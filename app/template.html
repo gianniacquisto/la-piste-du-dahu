@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{{NAME}} piste graph</title>
+<meta name="claude:search" content="Interactive 3D relief map of the {{NAME}} ski area as a directed graph. Find the fastest route between two points, close lifts, see what each ski level can reach, and play the shortest tour of every run. White snow relief with green, blue, red and black pistes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#12233d;--soft:#51617a;--line:#d5dfeb;--sky:#a9cdec;--hot:#d9006c;--g:#17853f;--b:#1763c6;--r:#cf2027;--k:#17181c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100dvh;display:grid;grid-template-columns:390px minmax(0,1fr);background:var(--sky);color:var(--ink);font:16px/1.45 Overpass,"Trebuchet MS",sans-serif;overflow:hidden}
+aside{background:#fff;overflow-y:auto;padding:22px 0 24px}
+h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 22px 6px}
+aside>p{margin:0 22px 14px;color:var(--soft)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:-3px}
+.q{border-top:1px solid var(--line)}
+.q>button{width:100%;min-height:48px;padding:10px 22px;border:0;background:none;text-align:left;font-weight:600;font-size:17px}
+.q>button:hover{background:#eef4fa}
+.q>button[aria-expanded=true]{font-weight:800;padding-bottom:4px}
+.a{padding:0 22px 18px}
+.a p{margin:6px 0 10px}
+.a .big{font-size:26px;font-weight:800;line-height:1.1;margin:10px 0 4px}
+.note{color:var(--soft);font-size:14px}
+label.f{display:block;font-size:14px;color:var(--soft);margin-top:8px}
+select{width:100%;height:44px;border:1px solid #9fb0c5;border-radius:6px;background:#fff;padding:0 8px;font-size:16px}
+.lv{display:flex;gap:6px;margin:12px 0}
+.lv button{flex:1;height:44px;border:2px solid var(--c);border-radius:22px;background:#fff;color:var(--c);font-weight:600}
+.lv button[aria-pressed=true]{background:var(--c);color:#fff}
+.act{height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-weight:600}
+ol,ul{list-style:none;margin:8px 0 0;padding:0}
+ol li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)}
+ol li i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+ol li i.lift{border-radius:0;height:4px;align-self:center}
+ol li span{flex:1}ol li b{font-weight:400;color:var(--soft);font-size:14px;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:44px;padding:6px 0;border:0;background:none;text-align:left}
+.row em{grid-column:1/-1;height:6px;background:#e4ecf5}
+.row em::before{content:"";display:block;height:100%;width:var(--w);background:var(--c,var(--ink))}
+.row[aria-pressed=true]{color:var(--hot)}.row[aria-pressed=true] em::before{background:var(--hot)}
+.row .off{text-decoration:line-through}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:4px 0}
+main{position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#top{cursor:grab}
+.tools{position:absolute;right:14px;top:14px;display:flex;gap:6px}
+.tools button{height:44px;min-width:44px;padding:0 12px;border:1px solid #9fb0c5;border-radius:6px;background:#fff;font-weight:600}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:5px 10px;border-radius:4px;font-size:14px;max-width:260px;display:none}
+#cred{position:absolute;right:10px;bottom:8px;font-size:13px;background:#ffffffd9;padding:2px 8px;margin:0}
+#cred a{color:inherit}
+@media(max-width:800px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:46dvh minmax(0,1fr)}main{grid-row:1}h1{font-size:28px}aside{padding-top:16px}}
+</style></head><body>
+<aside>
+<h1>{{NAME}} piste graph</h1>
+<p>Runs point down, lifts point up. Pick a question and see it answered on the mountain.</p>
+<div id="qs"></div>
+<details style="margin:16px 22px 0" class="note"><summary>How it works</summary>
+<p>Every junction and lift station is a node; every run section, lift and short walk is a one-way edge. Lines come from OpenStreetMap and heights from public terrain data, so both can differ from what is open on the day.</p>
+<p>Times are estimates: 11 to 23 km/h on runs by difficulty, typical lift speeds, and 90 seconds to queue and load. The École lift is drawn straight between its two mapped stations because its line is missing from the map. The closed Hourc chairlift is left out.</p></details>
+</aside>
+<main><canvas id="land"></canvas><canvas id="top" aria-label="Relief map of the ski area. Use the start and finish menus to choose places without the map."></canvas>
+<div class="tools"><button id="ccw" aria-label="Turn the mountain left">↺</button><button id="cw" aria-label="Turn the mountain right">↻</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="reset">Reset</button></div>
+<div id="tip"></div><p id="cred">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, terrain from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a></p></main>
+<script>
+{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const N=D.nodes,E=D.edges,T=D.terrain,HOT='#d9006c',INK='#12233d';
+const COL=['#66748a','#17853f','#1763c6','#cf2027','#17181c','#cf7a00'],LV=['','Green','Blue','Red','Black'];
+const lifts=[...new Set(E.filter(e=>e.t==='lift').map(e=>e.n))];
+const mins=s=>{const m=Math.round(s/60);return m<60?`${Math.max(m,1)} min`:`${Math.floor(m/60)} h ${m%60} min`};
+const km=m=>(m/1000).toFixed(1)+' km';
+
+/* Graph */
+let S={q:'route',a:N.findIndex(n=>n[3]==='Campbielh top'),b:N.findIndex(n=>n[3]==='Engaly top'),lv:4,closed:[],lap:0,step:D.tour.length,rot:0};
+const usable=(e,lv=S.lv,cl=S.closed)=>e.r<=lv&&!(e.t==='lift'&&cl.includes(e.n));
+function route(a,b,lv,cl){
+  const d=N.map(()=>1/0),via=[],done=[];d[a]=0;
+  for(;;){let u=-1;for(let i=0;i<N.length;i++)if(!done[i]&&d[i]<1/0&&(u<0||d[i]<d[u]))u=i;
+    if(u<0||u===b)break;done[u]=1;
+    E.forEach((e,i)=>{if(e.u===u&&usable(e,lv,cl)&&d[u]+e.s<d[e.v]){d[e.v]=d[u]+e.s;via[e.v]=i}})}
+  if(d[b]===1/0)return null;
+  const path=[];for(let n=b;n!==a;n=E[via[n]].u)path.unshift(via[n]);return{path,time:d[b]};
+}
+function flood(back,lv,cl){const seen=new Set([D.base]),st=[D.base];while(st.length){const n=st.pop();for(const e of E)if(usable(e,lv,cl)){const[f,t]=back?[e.v,e.u]:[e.u,e.v];if(f===n&&!seen.has(t)){seen.add(t);st.push(t)}}}return seen}
+function loop(lv,cl){const f=flood(0,lv,cl),b=flood(1,lv,cl),on=new Set();let m=0;
+  E.forEach((e,i)=>{if(usable(e,lv,cl)&&f.has(e.u)&&f.has(e.v)&&b.has(e.u)&&b.has(e.v)){on.add(i);if(e.t==='run')m+=e.len}});return{on,m}}
+globalThis.skigraph={route,loop,D};
+
+/* Questions */
+const steps=path=>{const out=[];for(const i of path){const e=E[i],l=out.at(-1);if(l&&l.t===e.t&&l.n===e.n&&(e.t!=='run'||l.r===e.r)){l.len+=e.len;l.s+=e.s}else out.push({...e})}
+  return'<ol>'+out.map(e=>`<li style="--c:${e.t==='run'?COL[e.r]:e.t==='lift'?INK:'#9aa7b8'}"><i class="${e.t}"></i><span>${e.t==='lift'?'Ride '+esc(e.n):e.t==='walk'?'Walk or skate':'Ski '+esc(e.n||'an unnamed link')}</span><b>${e.len<950?e.len+' m':km(e.len)}, ${mins(e.s)}</b></li>`).join('')+'</ol>'};
+const sum=(p,f)=>p.reduce((a,i)=>a+f(E[i]),0),isRun=e=>e.t==='run';
+const order=N.map((n,i)=>i).sort((a,b)=>N[a][3].localeCompare(N[b][3]));
+const opts=v=>[['Lift stations',1],['Junctions',0]].map(([l,k])=>`<optgroup label="${l}">`+order.filter(i=>N[i][4]===k).map(i=>`<option value="${i}"${i===v?' selected':''}>${esc(N[i][3])}</option>`).join('')+'</optgroup>').join('');
+const lvs=()=>'<div class="lv" role="group" aria-label="Hardest run allowed">'+[1,2,3,4].map(l=>`<button data-lv="${l}" id="lv${l}" style="--c:${COL[l]}" aria-pressed="${S.lv===l}">${LV[l]}</button>`).join('')+'</div>';
+const shut=()=>S.closed.length?`<p class="note">Closed: ${esc(S.closed.join(', '))}. <button id="open" class="act">Reopen all</button></p>`:'';
+const Q={
+route:{t:'What is the fastest way from A to B?',f(){const r=route(S.a,S.b,S.lv,S.closed);
+  return{on:r?.path||[],html:`<label class="f" for="a">Start</label><select id="a">${opts(S.a)}</select><label class="f" for="b">Finish</label><select id="b">${opts(S.b)}</select>${lvs()}<p class="note">Or click two points on the map. The colour is the hardest run allowed.</p>${shut()}`+
+  (S.a===S.b?'<p>Start and finish are the same place. Pick another finish.</p>':r?`<p class="big">${mins(r.time)}</p><p>${km(sum(r.path,e=>isRun(e)?e.len:0))} of skiing, ${(c=>c+(c===1?' lift':' lifts'))(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}</p>${steps(r.path)}`:'<p class="big">No way there</p><p>Allow harder runs, or reopen a lift.</p>')}}},
+level:{t:'What can I ski at my level?',f(){const l=loop(S.lv,S.closed);
+  return{fill:l.on,html:`${lvs()}<p class="big">${km(l.m)} of ${D.total} km</p><p>Runs you can reach from the Pic de Piau chair and still get back, never skiing anything harder than ${LV[S.lv].toLowerCase()}.</p>${shut()}`}}},
+close:{t:'What if a lift closes?',f(){const l=loop(4,S.closed);
+  return{fill:l.on,html:`<p class="big">${km(l.m)} left of ${D.total} km</p><p>Click lifts to close them. Bars show how much skiing you lose if only that lift stops.</p>`+D.critical.map(c=>`<button class="row" data-lift="${esc(c.lift)}" aria-pressed="${S.closed.includes(c.lift)}" style="--w:${c.lost/D.critical[0].lost*100}%"><span class="${S.closed.includes(c.lift)?'off':''}">${esc(c.lift)}</span><span>${c.lost?c.lost.toFixed(1)+' km':'none'}</span><em></em></button>`).join('')+shut()}}},
+tour:{t:'How long to ski every run?',f(){const p=D.tour.slice(0,S.step),all=D.tour,r=all.filter(i=>E[i].t==='lift').length,cur=E[all[Math.max(S.step-1,0)]];
+  return{fill:new Set(p),dot:p.at(-1),html:`<p class="big">${mins(sum(all,e=>e.s))}, ${r} lift rides</p><p>The quickest loop that covers all ${D.total} km at least once. You end up skiing ${km(sum(all,e=>isRun(e)?e.len:0))}, because some runs have to be repeated.</p><label class="f" for="step">Progress</label><input type="range" id="step" min="0" max="${all.length}" value="${S.step}"><button class="act" id="play">${playing?'Pause':'Play the tour'}</button><p id="now">${S.step?`${mins(sum(p,e=>e.s))} in: ${cur.t==='lift'?'riding '+esc(cur.n):cur.t==='walk'?'walking':'skiing '+esc(cur.n||'an unnamed link')}`:'At the start'}</p>`}}},
+longest:{t:'What is the longest run without a lift?',f(){const p=D.longest;return{on:p,html:`<p class="big">${km(sum(p,e=>e.len))}, ${sum(p,e=>e.drop)} m down</p><p>The longest chain of connected runs, with no lift and no walking.</p>${steps(p)}`}}},
+laps:{t:'Which lift gives the most vertical?',f(){const l=D.laps[S.lap],m=D.laps[0].per_hour;return{on:l.edges,html:`<p class="big">${l.per_hour} m down per hour</p><p>${esc(l.lift)}: ${l.minutes} minutes a lap, ${l.vertical} m each time, by the fastest way back.</p>`+D.laps.map((x,i)=>`<button class="row" data-lap="${i}" aria-pressed="${i===S.lap}" style="--w:${x.per_hour/m*100}%"><span>${esc(x.lift)}</span><span>${x.per_hour} m/h</span><em></em></button>`).join('')}}},
+busy:{t:'Where does everyone cross paths?',f(){const by={};E.forEach((e,i)=>{if(e.n&&e.t!=='walk')by[e.n]=Math.max(by[e.n]||0,D.between[i])});const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  return{heat:1,html:`<p class="big">${esc(top[0][0])}</p><p>The busiest section lies on ${Math.round(top[0][1]*100)}% of the fastest routes between all pairs of points. Thicker lines carry more routes. This is about the layout, not measured crowds.</p>`+top.map(([n,v])=>`<div class="row" style="--w:${v/top[0][1]*100}%"><span>${esc(n)}</span><span>${Math.round(v*100)}%</span><em></em></div>`).join('')}}}};
+let view={},playing=0;
+function panel(){
+  view=Q[S.q].f();const f=document.activeElement?.id;
+  $('qs').innerHTML=Object.entries(Q).map(([k,q])=>`<section class="q"><button id="q-${k}" data-q="${k}" aria-expanded="${k===S.q}">${q.t}</button>${k===S.q?`<div class="a">${view.html}</div>`:''}</section>`).join('');
+  if(f)$(f)?.focus({preventScroll:true});draw();
+}
+$('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.q){S.q=d.q;stop();if(d.q==='tour')S.step=D.tour.length}
+  else if(d.lv)S.lv=+d.lv;else if(d.lap)S.lap=+d.lap;
+  else if(d.lift)S.closed=S.closed.includes(d.lift)?S.closed.filter(x=>x!==d.lift):[...S.closed,d.lift];
+  else if(b.id==='open')S.closed=[];
+  else if(b.id==='play'){if(playing)stop();else{if(S.step>=D.tour.length)S.step=0;playing=setInterval(()=>{S.step++;if(S.step>=D.tour.length)stop();panel()},110)}}
+  panel();if(d.lift)[...document.querySelectorAll('[data-lift]')].find(x=>x.dataset.lift===d.lift)?.focus();
+  if(d.lap)document.querySelector(`[data-lap="${d.lap}"]`)?.focus()});
+$('qs').addEventListener('change',ev=>{const i=ev.target.id;if(i==='a'||i==='b'){S[i]=+ev.target.value;panel()}});
+$('qs').addEventListener('input',ev=>{if(ev.target.id==='step'){stop();S.step=+ev.target.value;view=Q.tour.f();const t=document.createElement('div');t.innerHTML=view.html;$('now').textContent=t.querySelector('#now').textContent;$('play').textContent='Play the tour';draw()}});
+function stop(){clearInterval(playing);playing=0}
+
+/* Relief: orthographic view of the height grid, painted back to front */
+const land=$('land'),top=$('top'),L=land.getContext('2d'),C=top.getContext('2d');
+const TILT=.72,EX=1.25,X0=N.reduce((a,n)=>a+n[0],0)/N.length,Y0=N.reduce((a,n)=>a+n[1],0)/N.length,Z0=2050;
+let W=0,H=0,dpr=1,cam={az:Math.PI,k:.2,x:0,y:0};
+const zg=(i,j)=>T.z[j*T.w+i];
+function height(x,y){const fx=Math.min(Math.max((x-T.x)/T.step,0),T.w-1.001),fy=Math.min(Math.max((y-T.y)/T.step,0),T.h-1.001),i=fx|0,j=fy|0,a=fx-i,b=fy-j;return(zg(i,j)*(1-a)+zg(i+1,j)*a)*(1-b)+(zg(i,j+1)*(1-a)+zg(i+1,j+1)*a)*b}
+function P(x,y,z){x-=X0;y-=Y0;const c=Math.cos(cam.az),s=Math.sin(cam.az);return[W/2+cam.x+(x*c-y*s)*cam.k,H/2+cam.y-((x*s+y*c)*Math.sin(TILT)+(z-Z0)*EX*Math.cos(TILT))*cam.k]}
+const SH=[];for(let j=0;j<T.h-1;j++)for(let i=0;i<T.w-1;i++){const gx=(zg(i+1,j)-zg(i,j))/T.step,gy=(zg(i,j+1)-zg(i,j))/T.step,l=Math.hypot(gx,gy,1),s=Math.max(0,(gx*.62-gy*.25+.75)/l),st=Math.hypot(gx,gy),t=Math.min(1,s*1.12),rock=Math.min(1,Math.max(0,(st-.85)*2.2));
+  const m=(a,b,q)=>a+(b-a)*q,c=[m(118,253,t),m(152,254,t),m(196,255,t)],r=[m(62,150,t),m(72,150,t),m(92,158,t)];SH.push(`rgb(${c.map((v,q)=>Math.round(m(v,r[q],rock*.75))).join()})`)}
+function terrain(){
+  L.setTransform(dpr,0,0,dpr,0,0);L.clearRect(0,0,W,H);
+  const px=new Float32Array(T.w*T.h),py=new Float32Array(T.w*T.h);
+  for(let j=0;j<T.h;j++)for(let i=0;i<T.w;i++){const q=P(T.x+i*T.step,T.y+j*T.step,zg(i,j));px[j*T.w+i]=q[0];py[j*T.w+i]=q[1]}
+  const s=Math.sin(cam.az),c=Math.cos(cam.az),is=[...Array(T.w-1).keys()],js=[...Array(T.h-1).keys()];if(s>0)is.reverse();if(c>0)js.reverse();
+  L.lineWidth=.7;
+  for(const j of js)for(const i of is){const a=j*T.w+i,b=a+1,d=a+T.w,e=d+1;L.beginPath();L.moveTo(px[a],py[a]);L.lineTo(px[b],py[b]);L.lineTo(px[e],py[e]);L.lineTo(px[d],py[d]);L.closePath();L.fillStyle=L.strokeStyle=SH[j*(T.w-1)+i];L.fill();L.stroke()}
+  const wall=(pts,col)=>{L.beginPath();for(const[i,j]of pts)L.lineTo(px[j*T.w+i],py[j*T.w+i]);for(const[i,j]of pts.reverse()){const q=P(T.x+i*T.step,T.y+j*T.step,1350);L.lineTo(...q)}L.closePath();L.fillStyle=col;L.fill()};
+  const I=[...Array(T.w).keys()],J=[...Array(T.h).keys()];
+  if(Math.abs(c)>.01)wall(I.map(i=>[i,c<0?T.h-1:0]),'#5d86b3');if(Math.abs(s)>.01)wall(J.map(j=>[s<0?T.w-1:0,j]),'#4d759f');
+}
+/* Runs follow the ground; lifts hang in straight lines */
+const LINE=E.map(e=>{const o=[];if(e.t==='lift'){const a=e.p[0],b=e.p.at(-1);return[[...a,height(...a)+12],[...b,height(...b)+12]]}
+  e.p.forEach((p,i)=>{if(i){const q=e.p[i-1],n=Math.ceil(Math.hypot(p[0]-q[0],p[1]-q[1])/25);for(let t=1;t<n;t++)o.push([q[0]+(p[0]-q[0])*t/n,q[1]+(p[1]-q[1])*t/n])}o.push(p)});return o.map(p=>[...p,height(...p)+3])});
+let scr=[];
+function stroke(i,w,col,a=1,dash=[]){C.globalAlpha=a;C.lineWidth=w;C.strokeStyle=col;C.setLineDash(dash);C.beginPath();for(const p of scr[i])C.lineTo(...p);C.stroke();C.setLineDash([]);C.globalAlpha=1}
+function arrow(i,col,size){const p=scr[i];let len=0;for(let k=1;k<p.length;k++)len+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);if(len<34)return;let g=len/2;
+  for(let k=1;k<p.length;k++){const dx=p[k][0]-p[k-1][0],dy=p[k][1]-p[k-1][1],l=Math.hypot(dx,dy);if(g<=l&&l){const x=p[k-1][0]+dx*g/l,y=p[k-1][1]+dy*g/l,ux=dx/l*size,uy=dy/l*size;C.fillStyle=col;C.beginPath();C.moveTo(x+ux,y+uy);C.lineTo(x-ux-uy*.9,y-uy+ux*.9);C.lineTo(x-ux+uy*.9,y-uy-ux*.9);C.fill();return}g-=l}}
+function text(s,x,y,col,boxes,size=14,wt=600){C.font=`${wt} ${size}px Overpass,sans-serif`;const w=C.measureText(s).width,b=[x-w/2-4,y-size,x+w/2+4,y+5];if(b[0]<4||b[2]>W-4||b[1]<62||b[3]>H-34||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))return;boxes.push(b);C.lineWidth=4;C.lineJoin='round';C.strokeStyle='#ffffffee';C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y)}
+function draw(){
+  if(!W)return;C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';
+  scr=LINE.map(l=>l.map(p=>P(...p)));
+  const on=new Set(view.on||[]),hi=view.on?.length,fill=view.fill,z=Math.min(1.7,Math.max(.8,cam.k/.24)),seen={};
+  E.forEach((e,i)=>{const lit=fill?fill.has(i):!hi,a=lit?1:fill?.28:.42;
+    if(e.t==='walk'){if(!hi&&!fill&&!view.heat)stroke(i,1.2*z,'#66748a',.5,[2,4]);return}
+    if(view.heat){const w=D.between[i];stroke(i,(1+w*24)*z,w>.18?HOT:e.t==='lift'?INK:COL[e.r],w>.18?.95:.5);return}
+    if(e.t==='run'){if(lit)stroke(i,5*z,'#fff',.8);stroke(i,3*z,lit||!fill?COL[e.r]:'#7b899c',a)}});
+  if(!view.heat)E.forEach((e,i)=>{if(e.t==='lift'){const no=S.closed.includes(e.n)&&['route','level','close'].includes(S.q);stroke(i,2*z,no?'#cf2027':INK,no?.9:fill&&!fill.has(i)?.4:hi?.6:1,no?[3,7]:[])}});
+  if(!hi&&!view.heat)E.forEach((e,i)=>{if(e.t==='run'&&(!fill||fill.has(i)))arrow(i,COL[e.r],5*z)});
+  if(hi){view.on.forEach(i=>stroke(i,10*z,'#fff'));view.on.forEach(i=>stroke(i,6*z,HOT));view.on.forEach(i=>arrow(i,'#fff',3.6*z))}
+  const boxes=[],pin=(n,l)=>{const p=P(N[n][0],N[n][1],height(N[n][0],N[n][1])+3);C.beginPath();C.arc(...p,13,0,7);C.fillStyle=HOT;C.fill();C.lineWidth=3;C.strokeStyle='#fff';C.stroke();C.fillStyle='#fff';C.font='800 15px Overpass,sans-serif';C.textAlign='center';C.fillText(l,p[0],p[1]+5);boxes.push([p[0]-15,p[1]-15,p[0]+15,p[1]+15])};
+  if(S.q==='route'){pin(S.a,'A');if(S.b!==S.a)pin(S.b,'B')}
+  if(view.dot!=null&&S.step<D.tour.length){const p=scr[view.dot].at(-1);C.beginPath();C.arc(...p,10,0,7);C.fillStyle=HOT;C.fill();C.lineWidth=3;C.strokeStyle='#fff';C.stroke()}
+  E.forEach((e,i)=>{if(e.t==='lift'&&!seen[e.n]){seen[e.n]=1;const a=scr[i][0],b=scr[i].at(-1);if(Math.hypot(a[0]-b[0],a[1]-b[1])>45)text(e.n.replace(/ \(.*/,''),(a[0]+b[0])/2,(a[1]+b[1])/2-6,INK,boxes,15,800)}});
+  const best={};E.forEach((e,i)=>{if(e.t==='run'&&e.n&&(!best[e.n]||E[best[e.n]].len<e.len))best[e.n]=i});
+  Object.entries(best).sort((a,b)=>E[b[1]].len-E[a[1]].len).forEach(([n,i])=>{const m=scr[i][scr[i].length>>1];if(E[i].len*cam.k>32)text(n,m[0],m[1]-7,COL[E[i].r],boxes,13)});
+}
+let raf=0;function all(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;terrain();draw()})}
+function fit(){cam.az=Math.PI;cam.x=cam.y=0;cam.k=1;const q=N.map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);cam.k=Math.min((W-70)/(x1-x0),(H-150)/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+12;all()}
+function zoom(f,x=W/2,y=H/2){const k=Math.min(2,Math.max(.06,cam.k*f));f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;all()}
+const turn=a=>{cam.az+=a;all()};
+$('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=()=>zoom(1.35);$('zout').onclick=()=>zoom(1/1.35);$('reset').onclick=fit;
+top.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+const pt=new Map();let moved=0,next='a';
+const nearest=(x,y)=>{let b=-1,d=26;N.forEach((n,i)=>{const p=P(n[0],n[1],height(n[0],n[1])+3),q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;b=i}});return b};
+top.addEventListener('pointerdown',e=>{top.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.offsetX,e.offsetY])});
+top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
+  if(!o){const n=nearest(e.offsetX,e.offsetY),t=$('tip');t.style.display=n<0?'none':'block';if(n>=0){t.textContent=N[n][3];t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
+  const now=[e.offsetX,e.offsetY];moved+=Math.hypot(now[0]-o[0],now[1]-o[1]);
+  if(pt.size===1){if(moved>5){cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];all()}}
+  else{const q=[...pt].find(([k])=>k!==e.pointerId)[1],f=Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1]));zoom(f,(now[0]+q[0])/2,(now[1]+q[1])/2)}
+  pt.set(e.pointerId,now)});
+top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moved>5||pt.size)return;const n=nearest(e.offsetX,e.offsetY);if(n<0)return;if(S.q!=='route'){stop();S.q='route'}S[next]=n;if(next==='a')S.b=n;next=next==='a'?'b':'a';panel()});
+top.addEventListener('pointercancel',e=>pt.delete(e.pointerId));top.addEventListener('pointerleave',()=>$('tip').style.display='none');
+let first=1;const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;dpr=Math.min(2,devicePixelRatio||1);for(const c of[land,top]){c.width=W*dpr;c.height=H*dpr}if(first&&W){first=0;fit()}else all()});
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S);const start=d=>{if(d?.q in Q)S={...S,...d};panel();ro.observe(top);document.fonts?.ready.then(draw)};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
