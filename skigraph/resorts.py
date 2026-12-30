@@ -9,6 +9,8 @@ picks: a day built from runs that guides and skiers recommend. Each stop is a ru
        whether the order comes from the sources (True) or from us (False).
 wider: the linked area this resort belongs to, itself an entry here; the page offers a switch between them.
 places: villages to name on the map. links: station pairs joined by a walk across a village.
+areas: what narrower passes cover, each with the villages (lat, lon) its slopes lead down to; see areas.py.
+area_lifts: lifts whose area is not the one they stand in, or that need a pass for several.
 skip: lifts to leave out, because the map shows no way back from them.
 clip: optional outline (lat, lon) of the resort's own ski area, for resorts joined to
       neighbours. Runs count when their midpoint is inside, lifts when both ends are.
@@ -74,6 +76,11 @@ RESORTS = {
         "places": {"Avoriaz": (46.191, 6.775), "Morzine": (46.180, 6.706), "Les Gets": (46.158, 6.669), "Châtel": (46.267, 6.841),
                    "Morgins": (46.238, 6.854), "Champoussin": (46.207, 6.866), "Les Crosets": (46.185, 6.835),
                    "Champéry": (46.175, 6.871), "Torgon": (46.306, 6.851), "La Chapelle": (46.292, 6.799)},
+        "areas": {"Avoriaz": [(46.191, 6.775), (46.207, 6.777), (46.214, 6.761), (46.189, 6.756)],
+                  "Morzine – Les Gets": [(46.180, 6.706), (46.158, 6.669)], "Châtel": [(46.267, 6.841), (46.235, 6.790)],
+                  "Torgon – La Chapelle": [(46.306, 6.851), (46.292, 6.799)], "Morgins": [(46.238, 6.854)],
+                  "Champéry – Les Crosets": [(46.175, 6.871), (46.185, 6.835), (46.207, 6.866)]},
+        "area_lifts": {"Super-Morzine": ["Avoriaz"], "Zore": ["Avoriaz"]},
         "picks": {
             "level": 3, "ordered": True,
             "stops": [("Chaux Fleurie", "Leave Avoriaz through Les Lindarets, heading for Châtel.", "Quittez Avoriaz par les Lindarets, direction Châtel."),
@@ -96,6 +103,9 @@ RESORTS = {
         "bbox": (44.87, 6.67, 45.06, 6.95), "view": 0, "area": ("France and Italy", "France et Italie"),
         "places": {"Montgenèvre": (44.931, 6.724), "Claviere": (44.939, 6.751), "Cesana": (44.946, 6.797), "Sansicario": (44.967, 6.815),
                    "Sestriere": (44.957, 6.879), "Sauze d'Oulx": (45.026, 6.859), "Pragelato": (44.988, 6.918)},
+        "areas": {"Montgenèvre": [(44.931, 6.724)], "Claviere – Cesana": [(44.939, 6.751), (44.946, 6.797)], "Sansicario": [(44.967, 6.815)],
+                  "Sestriere – Pragelato": [(44.957, 6.879), (44.988, 6.918)], "Sauze d'Oulx": [(45.026, 6.859)]},
+        "area_lifts": {"Cesana-Ski Lodge 1": ["Sansicario"]},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("93", "From Colle Bercia above Claviere, down towards Cesana.", "Depuis le Colle Bercia, au-dessus de Claviere, vers Cesana."),
@@ -113,6 +123,9 @@ RESORTS = {
         "links": [("Olympe 2 top", "Legends bottom")],
         "places": {"Courchevel": (45.415, 6.634), "La Tania": (45.432, 6.598), "Méribel": (45.397, 6.566), "Mottaret": (45.372, 6.581),
                    "Saint-Martin": (45.378, 6.505), "Les Menuires": (45.324, 6.538), "Val Thorens": (45.298, 6.580), "Orelle": (45.209, 6.546)},
+        "areas": {"Courchevel": [(45.415, 6.634), (45.432, 6.598)], "Méribel": [(45.397, 6.566), (45.372, 6.581)],
+                  "Les Menuires – Saint-Martin": [(45.324, 6.538), (45.378, 6.505)], "Val Thorens – Orelle": [(45.298, 6.580), (45.209, 6.546)]},
+        "area_lifts": {l: ["Méribel"] for l in ("Olympe 1", "Olympe 2 (lower)", "Olympe 2 (upper)")},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("Creux", "Long blue on the Courchevel side, named by the area’s own champions.", "Longue bleue côté Courchevel, citée par les champions du domaine."),
@@ -131,6 +144,9 @@ RESORTS = {
         "bbox": (45.45, 6.61, 45.62, 6.89), "view": 180, "area": ("Northern Alps", "Alpes du Nord"), "skip": ["Millerette"],
         "places": {"La Plagne": (45.506, 6.677), "Champagny": (45.456, 6.693), "Montalbert": (45.535, 6.637), "Montchavin": (45.560, 6.738),
                    "Peisey-Vallandry": (45.555, 6.762), "Arc 1800": (45.571, 6.779), "Arc 2000": (45.571, 6.828), "Villaroger": (45.595, 6.864)},
+        "areas": {"La Plagne": [(45.506, 6.677), (45.456, 6.693), (45.535, 6.637), (45.560, 6.738)],
+                  "Les Arcs – Peisey-Vallandry": [(45.555, 6.762), (45.571, 6.779), (45.571, 6.828), (45.595, 6.864)]},
+        "area_lifts": {f"Vanoise Express {i}": ["La Plagne", "Les Arcs – Peisey-Vallandry"] for i in (1, 2)},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("Levasset", "Very long, wide and gentle blue at La Plagne.", "Très longue bleue de La Plagne, large et douce."),
@@ -150,6 +166,7 @@ RESORTS = {
         "skip": ["Cascade", "Pays Désert", "Termignon 1", "Termignon 2"],
         "places": {"Tignes": (45.468, 6.906), "Val Claret": (45.455, 6.900), "Les Brévières": (45.507, 6.921), "La Daille": (45.460, 6.965),
                    "Val d'Isère": (45.448, 6.979), "Le Fornet": (45.450, 7.011)},
+        "areas": {"Tignes": [(45.468, 6.906), (45.455, 6.900), (45.507, 6.921)], "Val d'Isère": [(45.448, 6.979), (45.460, 6.965), (45.450, 7.011)]},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("Double M", "The long red off the Grande Motte glacier. It gets busy, so go early.", "La longue rouge du glacier de la Grande Motte. Elle se remplit : allez-y tôt."),
@@ -169,6 +186,8 @@ RESORTS = {
         "name": "Grand Massif", "base": "Grandes Platières bottom", "demo": ("Grand Massif Express bottom", "Grandes Platières top"),
         "bbox": (45.975, 6.61, 46.09, 6.80), "view": 180, "area": ("Northern Alps", "Alpes du Nord"),
         "places": {"Flaine": (46.005, 6.690), "Les Carroz": (46.026, 6.643), "Morillon": (46.081, 6.681), "Samoëns": (46.078, 6.722)},
+        "areas": {"Flaine": [(46.005, 6.690)], "Les Carroz": [(46.026, 6.643)], "Morillon": [(46.081, 6.681)], "Samoëns": [(46.050, 6.700), (46.078, 6.722)]},
+        "area_lifts": {"Vercland": ["Samoëns"]},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("Tourmaline", "The first blue Flaine’s ski school suggests, from Grands Vans.", "La première bleue conseillée par l’école de ski de Flaine, depuis les Grands Vans."),
@@ -189,6 +208,7 @@ RESORTS = {
         "bbox": (45.04, 6.02, 45.17, 6.15), "view": 45, "area": ("Northern Alps", "Alpes du Nord"),
         "links": [("Clos du Pré top", "Olmet bottom")],
         "places": {"Alpe d'Huez": (45.092, 6.070), "Auris": (45.056, 6.078), "Villard-Reculas": (45.097, 6.035), "Oz": (45.129, 6.071), "Vaujany": (45.157, 6.079)},
+        "areas": {"Alpe d'Huez": [(45.092, 6.070)], "Auris": [(45.056, 6.078)], "Villard-Reculas": [(45.097, 6.035)], "Oz – Vaujany": [(45.129, 6.071), (45.157, 6.079)]},
         "picks": {
             "level": 4, "ordered": False,
             "stops": [("Sarenne", "The signature run: a very long black from Pic Blanc, more about stamina than technique. Go early.", "La piste emblématique : une très longue noire depuis le Pic Blanc, plus endurante que technique. Allez-y tôt."),
@@ -205,6 +225,7 @@ RESORTS = {
         "name": "Serre Chevalier", "base": "Casse du Bœuf bottom", "demo": ("Prorel 1 bottom", "Yret top"),
         "bbox": (44.88, 6.47, 44.98, 6.64), "view": 215, "area": ("Southern Alps", "Alpes du Sud"),
         "places": {"Briançon": (44.898, 6.632), "Chantemerle": (44.934, 6.588), "Villeneuve": (44.944, 6.562), "Monêtier": (44.973, 6.510)},
+        "areas": {"Briançon": [(44.898, 6.632)], "Chantemerle": [(44.934, 6.588)], "Villeneuve": [(44.944, 6.562)], "Monêtier": [(44.973, 6.510)]},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("Cucumelle", "The long red several guides pick first: open snowfields, then larch forest.", "La longue rouge que plusieurs guides citent d’abord : grands champs de neige, puis mélèzes."),
@@ -238,6 +259,9 @@ RESORTS = {
         "bbox": (45.79, 6.48, 45.91, 6.75), "view": 150, "area": ("Northern Alps", "Alpes du Nord"),
         "links": [("Jaillet bottom", "Chamois bottom")],
         "places": {"Megève": (45.857, 6.617), "Combloux": (45.893, 6.626), "La Giettaz": (45.866, 6.530), "Saint-Gervais": (45.892, 6.709), "Saint-Nicolas": (45.852, 6.722)},
+        "areas": {"Rochebrune": [(45.848, 6.612)], "Mont d'Arbois – Saint-Gervais": [(45.857, 6.635), (45.892, 6.709), (45.852, 6.722)],
+                  "Jaillet – Combloux": [(45.862, 6.612), (45.893, 6.626)], "La Giettaz": [(45.866, 6.530)]},
+        "area_lifts": {"Chamois": ["Rochebrune"], "Rocharbois": ["Rochebrune", "Mont d'Arbois – Saint-Gervais"]},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("Prapacot", "Easy blue through the trees below the Princesse gondola.", "Bleue facile entre les arbres, sous la télécabine de la Princesse."),
@@ -256,6 +280,8 @@ RESORTS = {
         "bbox": (45.16, 6.14, 45.29, 6.32), "view": 180, "area": ("Northern Alps", "Alpes du Nord"), "skip": ["Roche Noire"],
         "places": {"Le Corbier": (45.241, 6.268), "La Toussuire": (45.256, 6.259), "Les Bottières": (45.282, 6.232),
                    "Saint-Sorlin": (45.219, 6.231), "Saint-Jean-d'Arves": (45.214, 6.268)},
+        "areas": {"Le Corbier": [(45.241, 6.268)], "La Toussuire": [(45.256, 6.259)], "Les Bottières": [(45.282, 6.232)],
+                  "Saint-Sorlin": [(45.219, 6.231)], "Saint-Jean-d'Arves": [(45.214, 6.268)]},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("Grande Vadrouille Haut", "Long, family-friendly blue round the Pointe du Corbier.", "Longue bleue familiale autour de la Pointe du Corbier."),
@@ -274,6 +300,8 @@ RESORTS = {
         "bbox": (45.72, 6.47, 45.845, 6.61), "view": 180, "area": ("Northern Alps", "Alpes du Nord"),
         "places": {"Les Saisies": (45.757, 6.538), "Crest-Voland": (45.794, 6.505), "Notre-Dame-de-Bellecombe": (45.808, 6.520),
                    "Flumet": (45.822, 6.540), "Praz-sur-Arly": (45.834, 6.570), "Hauteluce": (45.750, 6.583)},
+        "areas": {"Les Saisies": [(45.757, 6.538), (45.750, 6.583)], "Crest-Voland": [(45.794, 6.505)],
+                  "Notre-Dame-de-Bellecombe – Flumet": [(45.808, 6.520), (45.822, 6.540)], "Praz-sur-Arly": [(45.834, 6.570)]},
         "picks": {
             "level": 3, "ordered": False,
             "stops": [("Choucas", "The start of the area’s longest descent, from Mont Bisanne towards Crest-Voland.", "Le début de la plus longue descente du domaine, du mont Bisanne vers Crest-Voland."),

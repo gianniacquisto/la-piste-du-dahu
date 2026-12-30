@@ -1,5 +1,6 @@
 """Checks on every resort's graph, plus parity between the page's JavaScript and networkx."""
 import json, random, re, shutil, subprocess
+from pathlib import Path
 import networkx as nx
 import pytest
 from skigraph.analyze import *
@@ -60,7 +61,7 @@ def test_recommended_day_visits_every_stop(built):
     assert es[0][0] == es[-1][1] == base and starts == sorted(starts)
     assert all(a[1] == b[0] for a, b in zip(es, es[1:]))
     assert all(G.edges[e]["rank"] <= pk["level"] for e in es)
-    for (name, *_), i in zip(pk["stops"], starts):
+    for (name, *_), (i, _) in zip(pk["stops"], starts):
         assert name in (G.edges[es[i]].get("label"), G.edges[es[i]]["name"])
 
 
@@ -102,6 +103,42 @@ console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=
     for g, w in zip(out["got"], want):
         assert g[0] == (None if w[0] is None else pytest.approx(w[0], abs=.01))
         assert g[1] == pytest.approx(w[1], abs=.2)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_page_works_out_areas(built, tmp_path):
+    """The page redoes every analysis for the areas a skier picks: with all of them it must agree with networkx."""
+    _, data = built
+    f = tmp_path / "d.json"
+    f.write_text(json.dumps(data))
+    out = json.loads(subprocess.run(["node", str(Path(__file__).with_name("areas.js")), str(APP / "template.html"), str(f)],
+                                    capture_output=True, text=True, check=True).stdout)
+    w, E = out["whole"], data["edges"]
+    total = lambda es, k: sum(E[i][k] for i in es)
+    assert (w["nodes"], w["edges"], w["base"], w["low"], w["high"]) == (len(data["nodes"]), len(E), data["base"], data["low"], data["high"])
+    assert w["total"] == pytest.approx(data["total"], abs=.2) and w["loop"] == pytest.approx(data["loop"], abs=.2)
+    assert w["tour"] == pytest.approx(total(data["tour"], "s"), rel=1e-3)
+    assert w["far"] == pytest.approx(total(data["far"], "s"), abs=.2)
+    # Rounded lengths and equally good routes can differ a little.
+    assert w["longest"] == pytest.approx(total(data["longest"], "len"), rel=.01)
+    assert sum(abs(a - b) for a, b in zip(w["between"], data["between"])) / len(E) < .002
+    assert w["meet"] == pytest.approx([m["minutes"] for m in data["meet"]], abs=.11)
+    assert [v for _, v in w["laps"]] == pytest.approx([l["per_hour"] for l in data["laps"]], abs=2)
+    assert w["critical"] == pytest.approx({c["lift"]: c["lost"] for c in data["critical"]}, abs=.21)
+    assert w["easiest"] == {r["lift"]: r["level"] for r in data["easiest"]}
+    assert w["steep"] == pytest.approx([r["percent"] for r in data["steep"]], abs=1)
+    assert w["stops"] == [s[0] for s in data["picks"]["stops"]]
+    for part in out["parts"]:
+        assert not part["bad"], part
+        if len(part["areas"]) == 1:
+            assert part["loop"] > .5 * part["total"] and not part["apart"], part
+
+
+def test_every_lift_and_run_has_an_area(built):
+    G, data = built
+    assert all(bool(e["a"]) == (bool(data["areas"]) and e["t"] != "walk") for e in data["edges"])
+    names = {e["n"] for e in data["edges"] if e["t"] == "lift"}
+    assert set(G.graph.get("area_lifts", {})) <= names
 
 
 def test_linked_resorts_share_a_start():

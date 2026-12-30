@@ -195,7 +195,7 @@ def steepest(G, least=250):
 def recommended_day(G, base, stops, level):
     """Link recommended runs and lifts, in the order given, by the fastest way and return to base.
 
-    Returns (edges, index in edges where each stop begins).
+    Returns (edges, [start, end] of each stop within edges).
     """
     H = nx.MultiDiGraph()
     H.add_nodes_from(G)
@@ -222,7 +222,7 @@ def recommended_day(G, base, stops, level):
             reach = nx.single_source_dijkstra_path_length(H, here, weight="time")
             leg = max((es for es in pairs if es[0][0] in reach), key=lambda es: worth(es) - 2 * reach[es[0][0]])
         path += way(H, here, leg[0][0], lambda d: d["time"])
-        starts.append(len(path))
+        starts.append([len(path), len(path) + len(leg)])
         path += leg
         here = leg[-1][1]
     return path + way(H, here, base, lambda d: d["time"]), starts

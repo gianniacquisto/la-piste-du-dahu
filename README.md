@@ -4,6 +4,8 @@ Turns ski resorts into directed graphs and answers questions about them with net
 
 Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
+If your pass covers only part of a linked domain, pick its areas at the top of the panel. The map and every answer then use those areas alone, and the choice is remembered in the browser. The borders are approximate: a lift belongs to the village below its bottom station, a run to the village below its finish.
+
 **Live app: https://gianniacquisto.github.io/ski-graph/**
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -13,8 +15,9 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 
 - `skigraph/resorts.py`: the resorts, their outlines and the runs recommended for a day.
 - `skigraph/build.py`: OSM ways to `nx.MultiDiGraph`. Nodes are junctions, edges are runs, lifts and short walks.
+- `skigraph/areas.py`: which area each lift and run belongs to.
 - `skigraph/analyze.py`: one function per question.
-- `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
+- `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser, and so is every other answer once you pick areas; the tests check them against networkx.
 
 | Question | Method |
 |---|---|
@@ -37,7 +40,7 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 The page is in English and French: it follows the browser language, and addresses like `#avoriaz-fr` open one resort in one language. Text sits inline in the template as `tr('English','French')`.
 
-To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from): names, split lifts and missing links differ from place to place.
+To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph (`wider` ties a resort to its linked area, `areas` lists what narrower passes cover, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from): names, split lifts and missing links differ from place to place.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
 

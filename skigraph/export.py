@@ -3,6 +3,7 @@ import json, math
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from .analyze import *
+from .areas import edge_areas
 from .build import build
 from .fetch import DATA, REGION, REGION_ZOOM, extent
 from .resorts import RESORTS
@@ -41,11 +42,11 @@ def payload(key):
     E = list(G.edges(keys=True))
     ei = {x: i for i, x in enumerate(E)}
     lst = lambda es: [ei[x] for x in es]
-    edges = []
+    edges, need = [], edge_areas(G)
     for x in E:
         d = G.edges[x]
         edges.append(dict(u=ids[x[0]], v=ids[x[1]], t=d["type"], r=d["rank"], n=d.get("label") or d["name"],
-                          len=round(d["length"]), drop=d["drop"], s=round(d["time"], 1), p=[xy(*p) for p in d["pts"]]))
+                          len=round(d["length"]), drop=d["drop"], s=round(d["time"], 1), a=need[x], p=[xy(*p) for p in d["pts"]]))
     P = [p for x in E for p in G.edges[x]["pts"]]
     s, w, n, e = extent(key)
     box = (max(s, min(p[0] for p in P) - .008), max(w, min(p[1] for p in P) - .009), min(n, max(p[0] for p in P) + .005), min(e, max(p[1] for p in P) + .009))
@@ -63,8 +64,9 @@ def payload(key):
         laps=[{**l, "edges": lst(l["edges"])} for l in laps(G)][:10], critical=lift_criticality(G, base),
         easiest=[{**r, "edges": lst(r["edges"])} for r in easiest_down(G)],
         meet=[{**m, "node": ids[m["node"]]} for m in meeting_points(G, base)], far=lst(farthest_pair(G, base)),
-        picks=dict(path=lst(day), stops=[[*s, i] for s, i in zip(pk["stops"], starts)], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"]),
+        picks=dict(path=lst(day), stops=[[*s, *i] for s, i in zip(pk["stops"], starts)], level=pk["level"], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"]),
         steep=[{**r, "edges": lst(r["edges"])} for r in steepest(G)],
+        areas=[dict(name=n, at=xy(*p[0])) for n, p in cfg.get("areas", {}).items()],
         wider=cfg.get("wider"), places=[[*xy(*p), n] for n, p in cfg.get("places", {}).items()], joined=G.graph["joined"],
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data

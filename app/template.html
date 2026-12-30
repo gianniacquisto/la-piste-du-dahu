@@ -20,6 +20,8 @@ button{cursor:pointer;touch-action:manipulation}
 .lang button:first-child{border-radius:6px 0 0 6px;border-right:0}.lang button:last-child{border-radius:0 6px 6px 0}
 .lang button[aria-pressed=true]{background:var(--ink);color:#fff}
 .scope{display:flex;margin:0 22px 10px}.scope button{flex:1;min-height:44px;padding:0 8px;border:1px solid #9fb0c5;background:#fff;font-weight:600}.scope button:first-child{border-radius:6px 0 0 6px;border-right:0}.scope button:last-child{border-radius:0 6px 6px 0}.scope button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}.chips button{min-height:44px;padding:4px 14px;border:1px solid #9fb0c5;border-radius:22px;background:#fff;font-weight:600;text-align:left}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}.chips small{font-size:14px;font-weight:400}
+#areas{margin:0 22px 10px}#areas summary{font-weight:600}#areas p{margin:6px 0}
 .pick.wide{padding-left:38px;border-top:0}.pick.wide strong{font-size:17px}
 h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 22px 6px}
 #intro{margin:0 22px 14px;color:var(--soft)}
@@ -69,7 +71,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  #grip{display:block;position:sticky;top:0;z-index:2;width:100%;height:28px;border:0;background:#fff;touch-action:none;cursor:grab}
  #grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#9fb0c5;margin:auto}
  .bar{margin:0 16px 4px}h1{font-size:26px;margin:0 16px 4px}#intro{margin:0 16px 8px;font-size:15px}
- .scope{margin-inline:16px}
+ .scope,#areas{margin-inline:16px}
  .tabs{position:sticky;top:28px;z-index:1;background:#fff;padding:0 8px}
  .q>button,.pick{padding-inline:16px}.a{padding-inline:16px}details{margin-inline:16px}
  #zin,#zout{display:none}#info{bottom:16px}#cred{bottom:20px}
@@ -83,6 +85,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <h1 id="h1">Ski resort graphs</h1>
 <p id="intro"></p>
 <div id="scope" class="scope" role="group"></div>
+<details id="areas"><summary id="arsum"></summary><div id="chips" class="chips" role="group"></div><div id="arnote" class="note"></div></details>
 <div id="tabs" class="tabs"></div><div id="qs"></div>
 <details class="note"><summary id="how"></summary><div id="howtext"></div></details>
 </aside>
@@ -99,17 +102,18 @@ function use(d){D=d;N=d.nodes;E=d.edges;OUT=N.map(()=>[]);IN=N.map(()=>[]);E.for
 /* Colours switched off below the hardest one allowed: used only when nothing else connects */
 const AVOID=8,avoided=e=>e.t==='run'&&!!S.skip?.includes(e.r);
 const usable=(e,lv=S.lv,cl=S.closed)=>e.r<=lv&&!(e.t==='lift'&&cl.includes(e.n));
-/* Dijkstra from a (or, with back, to a). Settles every node it can reach, in order. */
+/* Dijkstra from a (or, with back, to a); a can be several places. Settles every node it can reach, in order. */
 function times(a,lv,cl,back=0){
-  const d=N.map(()=>1/0),via=[],done=[],seq=[],q=[[0,a]];d[a]=0;
+  const d=N.map(()=>1/0),via=[],done=[],seq=[],q=[];
   /* q is a binary heap of [time, node]; out-of-date entries are skipped when they surface */
   const push=x=>{let i=q.length;for(;i;){const p=(i-1)>>1;if(q[p][0]<=x[0])break;q[i]=q[p];i=p}q[i]=x};
   const pop=()=>{const r=q[0],x=q.pop();if(q.length){let i=0;for(;;){let c=2*i+1;if(c>=q.length)break;if(c+1<q.length&&q[c+1][0]<q[c][0])c++;if(q[c][0]>=x[0])break;q[i]=q[c];i=c}q[i]=x}return r};
+  for(const n of[a].flat()){d[n]=0;push([0,n])}
   while(q.length){const u=pop()[1];if(done[u])continue;done[u]=1;seq.push(u);
     for(const i of(back?IN:OUT)[u]){const e=E[i],w=back?e.u:e.v,c=d[u]+e.s*(avoided(e)?AVOID:1);if(usable(e,lv,cl)&&c<d[w]){d[w]=c;via[w]=i;push([c,w])}}}
   return{d,via,seq};
 }
-const trail=(via,a,b)=>{const p=[];for(let n=b;n!==a;n=E[via[n]].u)p.unshift(via[n]);return p};
+const trail=(via,a,b)=>{const p=[];for(let n=b;n!==a&&via[n]!=null;n=E[via[n]].u)p.push(via[n]);return p.reverse()};
 function route(a,b,lv,cl){const{d,via}=times(a,lv,cl);if(d[b]===1/0)return null;const path=trail(via,a,b);return{path,time:path.reduce((t,i)=>t+E[i].s,0)}}
 function flood(back,lv,cl){const seen=new Set([D.base]),st=[D.base];while(st.length)for(const i of(back?IN:OUT)[st.pop()]){const e=E[i],t=back?e.u:e.v;if(usable(e,lv,cl)&&!seen.has(t)){seen.add(t);st.push(t)}}return seen}
 function loop(lv,cl){const f=flood(0,lv,cl),b=flood(1,lv,cl),on=new Set();let m=0;
@@ -124,6 +128,111 @@ function plan(lv,cl,limit){
     for(const i of go){path.push(i);t+=E[i].s;if(todo.delete(i))fresh+=E[i].len}
     if(best<0)return{path,time:t,fresh};n=E[best].v}
 }
+/* Areas: a pass for part of a linked domain. mask has one bit per area; 0 means all of them.
+   A lift needs every area it belongs to; a run on the border of two is there with either. */
+const covers=(e,mask)=>e.t==='run'&&e.a?!!(e.a&mask):(e.a&mask)===e.a;
+/* Groups of places you can go round and round between (Tarjan, without recursion): the group number of each node */
+function groups(n,edges){
+  const out=Array.from({length:n},()=>[]),at=[],low=[],grp=Array(n).fill(-1),st=[];let t=0,g=0;for(const e of edges)out[e.u].push(e.v);
+  for(let r=0;r<n;r++)if(at[r]==null){const call=[[r,0]];at[r]=low[r]=t++;st.push(r);
+    while(call.length){const c=call.at(-1),u=c[0];if(c[1]<out[u].length){const v=out[u][c[1]++];if(at[v]==null){at[v]=low[v]=t++;st.push(v);call.push([v,0])}else if(grp[v]<0)low[u]=Math.min(low[u],at[v])}
+      else{call.pop();if(call.length)low[call.at(-1)[0]]=Math.min(low[call.at(-1)[0]],low[u]);if(low[u]===at[u]){let v;do grp[v=st.pop()]=g;while(v!==u);g++}}}}
+  return grp}
+/* The same resort with only the chosen areas in it. Answers that depend on what is open are worked out when first asked for. */
+function restrict(d,mask){
+  const has=e=>e.t!=='walk'&&covers(e,mask),used=new Set;d.edges.forEach(e=>{if(has(e)){used.add(e.u);used.add(e.v)}});
+  const ids=[...used].sort((a,b)=>a-b),to=new Map(ids.map((n,i)=>[n,i])),old=[],edges=[];
+  d.edges.forEach((e,i)=>{if(has(e)||e.t==='walk'&&used.has(e.u)&&used.has(e.v)){old.push(i);edges.push({...e,u:to.get(e.u),v:to.get(e.v)})}});
+  const nodes=ids.map(i=>d.nodes[i]),grp=groups(nodes.length,edges),size={},sum=f=>edges.reduce((a,e)=>a+(e.t==='run'&&f(e)?e.len:0),0),km=m=>Math.round(m/100)/10;
+  for(const e of edges)if(grp[e.u]===grp[e.v])size[grp[e.u]]=(size[grp[e.u]]||0)+(e.t==='run'?e.len:.001);
+  /* Start where the whole resort does if that still works, else at the chosen village nearest to a lift in the biggest linked part */
+  const main=+Object.keys(size).sort((a,b)=>size[b]-size[a])[0],lifts=edges.filter(e=>e.t==='lift'&&e.drop<0&&grp[e.u]===main),big=lifts.filter(e=>e.len>400),foot=(big.length?big:lifts).map(e=>e.u);
+  const towns=d.areas.filter((a,i)=>mask>>i&1).map(a=>a.at),far=n=>Math.min(...towns.map(([x,y])=>Math.hypot(nodes[n][0]-x,nodes[n][1]-y)));
+  const home=to.get(d.base),base=home!=null&&grp[home]===main?home:foot.sort((a,b)=>far(a)-far(b))[0]??0;
+  const z=nodes.map(n=>n[2]),xs=edges.flatMap(e=>e.p.map(p=>p[0])),ys=edges.flatMap(e=>e.p.map(p=>p[1])),lim=(v,f)=>v.reduce((a,b)=>f(a,b));
+  const T=d.terrain,cut=(v,o,n,f)=>Math.min(n,Math.max(0,Math.round((v-o)/T.step)+f)),pad=Math.ceil(700/T.step);
+  const i0=cut(lim(xs,Math.min),T.x,T.w,-pad),i1=cut(lim(xs,Math.max),T.x,T.w,pad),j0=cut(lim(ys,Math.min),T.y,T.h,-pad),j1=cut(lim(ys,Math.max),T.y,T.h,pad),grid=[];
+  for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++)grid.push(T.z[j*T.w+i]);
+  /* Areas that have pistes here, but none in the part you can go round */
+  const apart=d.areas.filter((a,i)=>mask>>i&1&&edges.some(e=>e.t==='run'&&e.a>>i&1)&&!edges.some(e=>e.t==='run'&&e.a>>i&1&&grp[e.u]===main&&grp[e.v]===main)).map(a=>a.name);
+  const r={...d,mask,nodes,edges,old,ids,base,apart,low:lim(z,Math.min),high:lim(z,Math.max),nlifts:new Set(edges.filter(e=>e.t==='lift').map(e=>e.n)).size,
+    total:km(sum(()=>1)),loop:km(sum(e=>grp[e.u]===main&&grp[e.v]===main)),
+    exits:d.edges.filter(e=>e.t==='run'&&!covers(e,mask)&&used.has(e.u)).map(e=>({u:to.get(e.u),n:e.n,r:e.r})),
+    places:d.places.filter(([x,y])=>nodes.some(n=>n[4]&&Math.hypot(n[0]-x,n[1]-y)<1200)),
+    terrain:{x:T.x+i0*T.step,y:T.y+j0*T.step,step:T.step,w:i1-i0,h:j1-j0,z:grid}};
+  const late=(k,f)=>Object.defineProperty(r,k,{configurable:true,enumerable:true,get(){const v=plain(f);Object.defineProperty(r,k,{value:v,enumerable:true});return v}});
+  const demo=d.demo.map(n=>to.get(n));
+  late('demo',()=>{if(demo.every(n=>n!=null&&grp[n]===main))return demo;const t=times(base,4,[]).d;return[base,nodes.reduce((b,n,i)=>n[4]&&grp[i]===main&&t[i]>t[b]?i:b,base)]});
+  let pairs;const all=()=>pairs||(pairs=everyPair(grp,main));
+  for(const k of['between','meet','far'])late(k,()=>all()[k]);
+  late('longest',longestDescent);late('laps',bestLaps);late('easiest',easiestDown);late('steep',steepest);late('critical',()=>critical(r.loop));
+  let trip;for(const k of['tour','joined'])late(k,()=>(trip||(trip=grandTour()))[k]);
+  late('picks',()=>picks(d,old));
+  return r}
+/* Colours a skier turned off do not matter to facts about the resort */
+function plain(f){const s=S.skip;S.skip=[];try{return f()}finally{S.skip=s}}
+const liftNames=()=>[...new Set(E.filter(e=>e.t==='lift').map(e=>e.n))];
+const uphill=n=>{let b=-1;E.forEach((e,i)=>{if(e.t==='lift'&&e.n===n&&(b<0||e.drop<E[b].drop))b=i});return b};
+/* Fastest routes between all places, in one pass: how many use each edge, average time to reach a place, and the longest one */
+function everyPair(grp,main){
+  const use=E.map(()=>0),to=N.map(()=>0),n=N.length,far=[-1,0,0],inside=grp.filter(g=>g===main).length;
+  for(let a=0;a<n;a++){const{d,via,seq}=times(a,4,[]),c=[];for(let i=seq.length-1;i>0;i--){const v=seq[i],k=(c[v]||0)+1,e=via[v];use[e]+=k;c[E[e].u]=(c[E[e].u]||0)+k}
+    if(grp[a]===main)for(const v of seq)if(grp[v]===main){to[v]+=d[v];if(d[v]>far[0])far.splice(0,3,d[v],a,v)}}
+  return{between:use.map(u=>u/Math.max(1,n*(n-1))),far:route(far[1],far[2],4,[]).path,
+    meet:N.map((x,i)=>i).filter(i=>N[i][4]&&grp[i]===main).sort((a,b)=>to[a]-to[b]).slice(0,8).map(node=>({node,minutes:Math.round(to[node]/Math.max(1,inside-1)/6)/10}))}}
+function longestDescent(){
+  const by=new Map;E.forEach((e,i)=>{if(e.t==='run'){const k=e.u+' '+e.v,o=by.get(k);if(o==null||E[o].len<e.len)by.set(k,i)}});
+  const live=new Set(by.values()),fall=i=>N[E[i].u][2]-N[E[i].v][2];
+  for(;;){const deg=N.map(()=>0),order=[];for(const i of live)deg[E[i].v]++;
+    const st=N.map((_,i)=>i).filter(i=>!deg[i]);while(st.length){const u=st.pop();order.push(u);for(const i of OUT[u])if(live.has(i)&&!--deg[E[i].v])st.push(E[i].v)}
+    if(order.length===N.length){const m=N.map(()=>0),via=[];for(const u of order)for(const i of OUT[u])if(live.has(i)&&m[u]+E[i].len>m[E[i].v]){m[E[i].v]=m[u]+E[i].len;via[E[i].v]=i}
+      return trail(via,-1,m.indexOf(m.reduce((a,b)=>Math.max(a,b),0)))}
+    /* Height noise can close a loop on flat ground: walk back round one and drop its least downhill section */
+    const done=new Set(order),seen=new Map,back=[];let u=N.findIndex((_,i)=>!done.has(i));
+    while(!seen.has(u)){seen.set(u,back.length);const i=IN[u].find(i=>live.has(i)&&!done.has(E[i].u));back.push(i);u=E[i].u}
+    live.delete(back.slice(seen.get(u)).reduce((a,b)=>fall(b)<fall(a)?b:a))}}
+function bestLaps(){const L=liftNames();
+  return L.map(lift=>{const i=uphill(lift),e=E[i],b=route(e.v,e.u,4,L);if(!b)return null;const t=e.s+b.time;return{lift,edges:[i,...b.path],minutes:Math.round(t/6)/10,vertical:-e.drop,per_hour:Math.round(-e.drop/t*3600)}}).filter(Boolean).sort((a,b)=>b.per_hour-a.per_hour).slice(0,10)}
+function easiestDown(){const L=liftNames();
+  return L.map(lift=>{const e=E[uphill(lift)];for(const level of[1,2,3,4]){const b=route(e.v,e.u,level,L);if(b)return{lift,level,edges:b.path}}return{lift,level:null,edges:[]}}).sort((a,b)=>(a.level||9)-(b.level||9)||a.lift.localeCompare(b.lift))}
+function steepest(){const by={};E.forEach((e,i)=>{if(e.t==='run'&&e.n)(by[e.n+' '+e.r]??=[]).push(i)});
+  return Object.values(by).map(edges=>{const f=k=>edges.reduce((a,i)=>a+E[i][k],0);return{run:E[edges[0]].n,level:E[edges[0]].r,percent:Math.round(100*f('drop')/f('len')),edges,len:f('len')}}).filter(r=>r.len>=250).sort((a,b)=>b.percent-a.percent).slice(0,10)}
+const critical=whole=>liftNames().map(lift=>({lift,lost:Math.max(0,Math.round((whole-loop(4,[lift]).m/1000)*10)/10)})).sort((a,b)=>b.lost-a.lost);
+/* The recommended day, keeping the stops that lie wholly inside the chosen areas */
+function picks(d,old){const to=new Map(old.map((o,i)=>[o,i])),pk=d.picks,path=[],stops=[];let here=D.base;
+  for(const s of pk.stops){const leg=pk.path.slice(s[3],s[4]).map(i=>to.get(i));if(leg.includes(undefined))continue;
+    const go=route(here,E[leg[0]].u,pk.level,[]),end=E[leg.at(-1)].v;if(!go||!route(end,D.base,pk.level,[]))continue;
+    path.push(...go.path);stops.push([...s.slice(0,3),path.length,path.length+leg.length]);path.push(...leg);here=end}
+  return{...pk,path:[...path,...route(here,D.base,pk.level,[]).path],stops,left:pk.stops.length-stops.length}}
+/* Every run at least once and back (directed Chinese postman), as grand_tour in analyze.py */
+function grandTour(){
+  const need=[...loop(4,[]).on].filter(i=>E[i].t==='run'),bal=N.map(()=>0),rides=E.map(()=>0);
+  for(const i of need){rides[i]=1;bal[E[i].v]++;bal[E[i].u]--}
+  /* Extra rides at least cost: send each surplus along the cheapest way to a shortage, undoing earlier choices where that is cheaper */
+  const flow=E.map(()=>0),pot=N.map(()=>0),n=N.length;
+  for(;;){const d=new Float64Array(n).fill(1/0),via=Array(n),done=new Uint8Array(n),q=[];let end=-1;
+    const push=x=>{let i=q.length;for(;i;){const p=(i-1)>>1;if(q[p][0]<=x[0])break;q[i]=q[p];i=p}q[i]=x},pop=()=>{const r=q[0],x=q.pop();if(q.length){let i=0;for(;;){let c=2*i+1;if(c>=q.length)break;if(c+1<q.length&&q[c+1][0]<q[c][0])c++;if(q[c][0]>=x[0])break;q[i]=q[c];i=c}q[i]=x}return r};
+    bal.forEach((b,i)=>{if(b>0){d[i]=0;push([0,i])}});
+    const reach=(u,v,c,k)=>{const w=d[u]+Math.max(0,c+pot[u]-pot[v]);if(w<d[v]-1e-9){d[v]=w;via[v]=k;push([w,v])}};
+    while(q.length){const u=pop()[1];if(done[u])continue;done[u]=1;if(bal[u]<0){end=u;break}
+      for(const i of OUT[u])reach(u,E[i].v,E[i].s,[i,1]);for(const i of IN[u])if(flow[i])reach(u,E[i].u,-E[i].s,[i,-1])}
+    if(end<0)break;
+    for(let i=0;i<n;i++)pot[i]+=Math.min(d[i],d[end]);
+    let u=end;bal[end]++;while(via[u]){const[i,k]=via[u];flow[i]+=k;u=k>0?E[i].u:E[i].v}bal[u]--}
+  flow.forEach((f,i)=>rides[i]+=f);
+  /* Separate loops are each joined by their cheapest round trip */
+  let joined=false;
+  for(;;){const nb=N.map(()=>[]);rides.forEach((k,i)=>{if(k){nb[E[i].u].push(E[i].v);nb[E[i].v].push(E[i].u)}});
+    const here=new Set([D.base]),st=[D.base];while(st.length)for(const v of nb[st.pop()])if(!here.has(v)){here.add(v);st.push(v)}
+    const rest=N.map((_,i)=>i).filter(i=>nb[i].length&&!here.has(i));if(!rest.length)break;joined=true;
+    const o=times([...here],4,[]);let best=null;
+    for(const v of rest.sort((a,b)=>o.d[a]-o.d[b]).slice(0,40)){const go=trail(o.via,-1,v),b=route(v,E[go[0]].u,4,[]),c=o.d[v]+b.time;if(!best||c<best.c)best={c,p:[...go,...b.path]}}
+    for(const i of best.p)rides[i]++}
+  /* Eulerian circuit */
+  const left=[...rides],next=N.map(()=>0),st=[[D.base,-1]],tour=[];
+  while(st.length){const[u,by]=st.at(-1);while(next[u]<OUT[u].length&&!left[OUT[u][next[u]]])next[u]++;
+    if(next[u]<OUT[u].length){const i=OUT[u][next[u]];left[i]--;st.push([E[i].v,i])}else{st.pop();if(by>=0)tour.push(by)}}
+  return{tour:tour.reverse(),joined}}
 /* Questions */
 
 /* Words */
@@ -155,7 +264,7 @@ const GROUPS=[[()=>tr('Get around','Se déplacer'),['route','meet','far']],[()=>
 const Q={
 route:{t:()=>tr('What is the fastest way from A to B?','Quel est le chemin le plus rapide de A à B ?'),f(){const r=route(S.a,S.b,S.lv,S.closed);
   return{on:r?.path||[],pins:[[S.a,'A'],[S.b,'B']],ctl:`<label class="f" for="a">${tr('Start','Départ')}</label><select id="a">${opts(S.a)}</select><label class="f" for="b">${tr('Finish','Arrivée')}</label><select id="b">${opts(S.b)}</select>${lvs()}<p class="note">${tr('Or tap two points on the map.','Ou touchez deux points de la carte.')}</p>`,
-  html:(S.a===S.b?p(tr('Start and finish are the same place. Pick another finish.','Le départ et l’arrivée sont au même endroit. Choisissez une autre arrivée.')):r?big(mins(r.time))+p(`${km(skied(r.path))} ${tr('of skiing','à ski')}, ${lifts(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}`)+extra(r.path)+steps(r.path):big(tr('No way there','Aucun itinéraire'))+p(tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.')))+shut()}}},
+  html:(S.a===S.b?p(tr('Start and finish are the same place. Pick another finish.','Le départ et l’arrivée sont au même endroit. Choisissez une autre arrivée.')):r?big(mins(r.time))+p(`${km(skied(r.path))} ${tr('of skiing','à ski')}, ${lifts(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}`)+extra(r.path)+steps(r.path):big(tr('No way there','Aucun itinéraire'))+p(D.mask?tr('Allow harder runs, reopen a lift or add an area.','Acceptez des pistes plus difficiles, rouvrez une remontée ou ajoutez un secteur.'):tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.')))+shut()}}},
 meet:{t:()=>tr('Where is the best place to meet?','Quel est le meilleur point de rendez-vous ?'),f(){const m=D.meet[S.meet],w=D.meet.at(-1).minutes;
   return{pins:[[m.node,'★']],html:big(esc(nm(N[m.node][3])))+p(tr(`From anywhere in the resort, it takes ${num(m.minutes)} minutes on average to get here.`,`Depuis n’importe où dans le domaine, il faut en moyenne ${num(m.minutes)} minutes pour y arriver.`))+D.meet.map((x,i)=>row('meet',i,esc(nm(N[x.node][3])),num(x.minutes,1)+' min',x.minutes/w*100)).join('')}}},
 far:{t:()=>tr('Which two places are farthest apart?','Quels sont les deux points les plus éloignés ?'),f(){const a=E[D.far[0]].u,b=E[D.far.at(-1)].v;
@@ -165,18 +274,19 @@ level:{t:()=>tr('What can I ski at my level?','Que puis-je skier à mon niveau ?
 stuck:{t:()=>tr('Where could I get stuck?','Où risque-t-on de rester coincé ?'),f(){const l=loop(S.lv,S.closed),on=[],L=new Set,R=new Set;
   E.forEach((e,i)=>{if(usable(e)&&l.f.has(e.u)&&!l.b.has(e.v)){if(e.t!=='walk')on.push(i);if(l.b.has(e.u)&&e.t!=='walk')(e.t==='lift'?L:R).add(e.n?nm(e.n):link())}});
   const c=L.size+R.size,li=(s,h)=>s.size?`<p><b>${h}</b><br>${esc([...s].sort().join(', '))}</p>`:'';
-  return{on,ctl:lvs(),html:(c?big(tr(`${c} ${c===1?'place':'places'} to avoid`,`${c} ${c===1?'piège':'pièges'} à éviter`))+p(tr('Past these you cannot get back without skiing something harder, or the map ends there.','Au-delà, impossible de revenir sans skier plus difficile, ou la carte s’arrête là.'))+li(L,tr('Lifts not to ride','Remontées à ne pas prendre'))+li(R,tr('Runs not to take','Pistes à ne pas prendre')):big(tr('Nowhere','Nulle part'))+p(tr('At this level, everything you can reach also leads back.','À ce niveau, tout ce qui est accessible permet aussi de revenir.')))+shut()}}},
+  return{on,ctl:lvs(),html:(c?big(tr(`${c} ${c===1?'place':'places'} to avoid`,`${c} ${c===1?'piège':'pièges'} à éviter`))+p(tr('Past these you cannot get back without skiing something harder, or the map ends there.','Au-delà, impossible de revenir sans skier plus difficile, ou la carte s’arrête là.'))+li(L,tr('Lifts not to ride','Remontées à ne pas prendre'))+li(R,tr('Runs not to take','Pistes à ne pas prendre')):big(tr('Nowhere','Nulle part'))+p(tr('At this level, everything you can reach also leads back.','À ce niveau, tout ce qui est accessible permet aussi de revenir.')))+li(new Set((D.exits||[]).filter(e=>e.r<=S.lv&&l.f.has(e.u)).map(e=>e.n||link())),tr('Runs that lead out of your areas','Pistes qui sortent de vos secteurs'))+shut()}}},
 easy:{t:()=>tr('What is the easiest way down from each lift?','Quelle est la descente la plus facile de chaque remontée ?'),f(){const r=D.easiest[S.easy];
   return{on:r.edges,html:big(esc(nm(r.lift)))+p(r.level?tr(`You can get back to the bottom on runs no harder than ${LV()[r.level-1].toLowerCase()}, ${km(skied(r.edges))} in all.`,`On peut revenir en bas par des pistes de difficulté ${LV()[r.level-1].toLowerCase()} au maximum, soit ${km(skied(r.edges))}.`):tr('No run leads back to the bottom of this lift.','Aucune piste ne ramène au départ de cette remontée.'))+D.easiest.map((x,i)=>row('easy',i,esc(nm(x.lift)),x.level?colour(x.level,LV()[x.level-1]):tr('none','aucune'))).join('')}}},
-best:{t:()=>tr('What do guides and skiers recommend for a day?','Quelle journée conseillent les guides et les skieurs ?'),f(){const r=D.picks,pt=i=>E[r.path[i]].u;
-  return{on:r.path,pins:r.stops.map((s,i)=>[pt(s[3]),String(i+1)]),html:big(tr(`${r.stops.length} stops, ${km(skied(r.path))}, ${rides(ridden(r.path))}`,`${r.stops.length} étapes, ${km(skied(r.path))}, ${rides(ridden(r.path))}`))+p(tr(`About ${mins(sum(r.path,e=>e.s))} on the move, which leaves time for lunch and for repeating your favourites.`,`Environ ${mins(sum(r.path,e=>e.s))} de ski et de remontées, ce qui laisse le temps de déjeuner et de refaire vos préférées.`))+
+best:{t:()=>tr('What do guides and skiers recommend for a day?','Quelle journée conseillent les guides et les skieurs ?'),f(){const r=D.picks,pt=i=>E[r.path[i]].u,out=r.left?`<p class="note">${tr(`${r.left} of the ${r.left+r.stops.length} recommended stops ${r.left===1?'is':'are'} left out: not reachable in the areas you chose.`,`${r.left} des ${r.left+r.stops.length} étapes conseillées ${r.left===1?'n’est pas incluse, car inaccessible':'ne sont pas incluses, car inaccessibles'} dans les secteurs choisis.`)}</p>`:'';
+  if(!r.stops.length)return{html:big(tr('Nothing in these areas','Rien dans ces secteurs'))+p(tr('The runs that guides recommend are all elsewhere. Add an area to see them.','Les pistes conseillées par les guides sont toutes ailleurs. Ajoutez un secteur pour les voir.'))};
+  return{on:r.path,pins:r.stops.map((s,i)=>[pt(s[3]),String(i+1)]),html:big(tr(`${r.stops.length} stops, ${km(skied(r.path))}, ${rides(ridden(r.path))}`,`${r.stops.length} étapes, ${km(skied(r.path))}, ${rides(ridden(r.path))}`))+p(tr(`About ${mins(sum(r.path,e=>e.s))} on the move, which leaves time for lunch and for repeating your favourites.`,`Environ ${mins(sum(r.path,e=>e.s))} de ski et de remontées, ce qui laisse le temps de déjeuner et de refaire vos préférées.`))+out+
   '<ol>'+r.stops.map((s,i)=>`<li><b class="n">${i+1}</b><span><strong>${esc(s[0])}</strong><br>${esc(tr(s[1],s[2]))}</span></li>`).join('')+'</ol>'+p(esc(tr(...r.tip)))+`<p class="note">${r.ordered?tr('The sectors and their order come from these pages; the exact route between them is calculated.','Les secteurs et leur ordre viennent de ces pages ; le trajet exact entre eux est calculé.'):tr('The runs come from these pages; the order and the route between them are ours.','Les pistes viennent de ces pages ; l’ordre et le trajet entre elles sont les nôtres.')} ${r.sources.map(([n,u])=>`<a href="${esc(u)}">${esc(n)}</a>`).join(', ')}</p><details class="in"><summary>${tr('Full route','Trajet complet')}</summary>${steps(r.path)}</details>`}}},
 day:{t:()=>tr('What can I ski in a few hours?','Que skier en quelques heures ?'),f(){const r=plan(S.lv,S.closed,S.hours*3600);
   return{fill:new Set(r.path),ctl:lvs()+`<label class="f" for="hours">${tr('Hours on snow','Heures sur la neige')}</label><input type="range" id="hours" min="1" max="8" step="0.5" value="${S.hours}">`,
   html:big(tr(`${num(S.hours,S.hours%1?1:0)} h: ${km(r.fresh)} of different runs`,`${num(S.hours,S.hours%1?1:0)} h : ${km(r.fresh)} de pistes différentes`))+p(tr(`${km(skied(r.path))} skied in all, ${rides(ridden(r.path))}, back where you started after ${mins(r.time)}. A good plan, not proven to be the best one.`,`${km(skied(r.path))} skiés en tout, ${rides(ridden(r.path))}, retour au départ après ${mins(r.time)}. Un bon programme, sans garantie que ce soit le meilleur.`))+extra(r.path)+steps(r.path)+shut()}}},
 tour:{t:()=>tr('How long to ski every run?','Combien de temps pour skier toutes les pistes ?'),f(){const all=D.tour,q=all.slice(0,S.step),c=E[all[Math.max(S.step-1,0)]],left=D.total-D.loop;
   return{fill:new Set(q),dot:S.step<all.length?q.at(-1):null,ctl:`<label class="f" for="step">${tr('Progress','Progression')}</label><input type="range" id="step" min="0" max="${all.length}" value="${S.step}"><button class="act" id="play">${playing?'Pause':tr('Play the tour','Lancer le parcours')}</button>`,
-  html:p(S.step?tr(`${mins(sum(q,e=>e.s))} in: `,`Après ${mins(sum(q,e=>e.s))} : `)+(c.t==='lift'?tr('riding ','montée ')+esc(nm(c.n)):c.t==='walk'?tr('walking','à pied'):tr('skiing ','descente : ')+esc(c.n||link())):tr('At the start','Au départ'))+big(`${mins(sum(all,e=>e.s))}, ${rides(ridden(all))}`)+p(tr(`${D.joined?'A loop, close to the quickest possible,':'The quickest loop'} that covers ${num(D.loop,1)} km at least once. You end up skiing ${km(skied(all))}, because some runs have to be repeated.`,`${D.joined?'Une boucle, proche de la plus rapide possible,':'La boucle la plus rapide'} qui couvre ${num(D.loop,1)} km au moins une fois. Vous skiez en tout ${km(skied(all))}, car certaines pistes doivent être répétées.`))+(left>.05?`<p class="note">${tr(`Another ${num(left,1)} km is left out because the map shows no way there and back.`,`${num(left,1)} km de plus sont exclus, car la carte n’indique pas d’aller-retour possible.`)}</p>`:'')}}},
+  html:p(S.step?tr(`${mins(sum(q,e=>e.s))} in: `,`Après ${mins(sum(q,e=>e.s))} : `)+(c.t==='lift'?tr('riding ','montée ')+esc(nm(c.n)):c.t==='walk'?tr('walking','à pied'):tr('skiing ','descente : ')+esc(c.n||link())):tr('At the start','Au départ'))+big(`${mins(sum(all,e=>e.s))}, ${rides(ridden(all))}`)+p(tr(`${D.joined?'A loop, close to the quickest possible,':'The quickest loop'} that covers ${num(D.loop,1)} km at least once. You end up skiing ${km(skied(all))}, because some runs have to be repeated.`,`${D.joined?'Une boucle, proche de la plus rapide possible,':'La boucle la plus rapide'} qui couvre ${num(D.loop,1)} km au moins une fois. Vous skiez en tout ${km(skied(all))}, car certaines pistes doivent être répétées.`))+(left>.05?`<p class="note">${tr(`Another ${num(left,1)} km is left out because ${D.mask?'these areas give':'the map shows'} no way there and back.`,`${num(left,1)} km de plus sont exclus, car ${D.mask?'ces secteurs ne permettent':'la carte n’indique'} pas d’aller-retour${D.mask?'':' possible'}.`)}</p>`:'')}}},
 longest:{t:()=>tr('What is the longest run without a lift?','Quelle est la plus longue descente sans remontée ?'),f(){const l=D.longest;
   return{on:l,html:big(`${km(sum(l,e=>e.len))}, ${num(sum(l,e=>e.drop))} m ${tr('down','de dénivelé')}`)+p(tr('The longest chain of connected runs, with no lift and no walking.','Le plus long enchaînement de pistes, sans remontée ni marche.'))+steps(l)}}},
 laps:{t:()=>tr('Which lift gives the most vertical?','Quelle remontée offre le plus de dénivelé ?'),f(){const l=D.laps[S.laps],m=D.laps[0].per_hour;
@@ -206,9 +316,24 @@ const whole=k=>ALL.resorts[k].wider||k;
 const card=(k,only)=>{const w=only?k:whole(k),d=ALL.resorts[w],n=ALL.resorts[k].name;return`<button class="pick${only?' wide':''}" id="r-${w}" data-key="${w}"><strong>${esc(only?tr(`${n} only`,`${n} seul`):w===k?n:tr(`${n}, with all of ${d.name}`,`${n}, avec tout le domaine ${d.name}`))}</strong><span>${tr(...d.area)}, ${num(d.total)} km, ${lifts(d.nlifts)}, ${num(d.low)} ${tr('to','à')} ${num(d.high)}\u00a0m</span></button>`+(w===k?'':card(k,1))};
 /* A resort and the linked area around it */
 const pair=()=>{const k=Object.keys(ALL.resorts).find(k=>ALL.resorts[k].wider&&(k===S.key||ALL.resorts[k].wider===S.key));return k?[ALL.resorts[k].wider,k]:[]};
+/* Which areas your pass covers. Nothing picked means the whole linked domain. */
+const full=()=>ALL.resorts[S.key],kept=k=>{try{const w=JSON.parse(localStorage.getItem('areas-'+k))||[];return ALL.resorts[k].areas.reduce((m,a,i)=>w.includes(a.name)?m|1<<i:m,0)}catch{return 0}};
+function chips(){const a=S.key?full().areas:[];$('areas').hidden=!a.length;if(!a.length)return;
+  const mine=a.filter((_,i)=>S.mask>>i&1).map(x=>x.name),chip=(i,on,l)=>`<button id="ar${i}" data-area="${i}" aria-pressed="${on}">${l}</button>`;
+  $('arsum').textContent=tr('Areas on your pass: ','Secteurs de votre forfait : ')+(mine.join(', ')||tr('all','tous'));$('chips').setAttribute('aria-label',tr('Areas on your pass','Secteurs de votre forfait'));
+  $('chips').innerHTML=chip(-1,!S.mask,`${tr('All','Tous')} <small>${num(full().total)} km</small>`)+a.map((x,i)=>chip(i,!!(S.mask>>i&1),`${esc(x.name)} <small>${num(full().edges.reduce((t,e)=>t+(e.t==='run'&&e.a>>i&1?e.len:0),0)/1000)} km</small>`)).join('');
+  $('arnote').innerHTML=(D.apart?.length?p(tr(`Not linked to the rest without another area: ${esc(D.apart.join(', '))}. Answers start from ${esc(nm(N[D.base][3]))}.`,`Sans liaison avec le reste sans un autre secteur : ${esc(D.apart.join(', '))}. Les réponses partent de ${esc(nm(N[D.base][3]))}.`)):'')+p(tr('Pick one or more. Borders are approximate, so check what your pass covers.','Choisissez-en un ou plusieurs. Les limites sont approximatives : vérifiez ce que couvre votre forfait.'))}
+/* Keep the chosen places and closures that still exist in the new set of areas */
+function choose(i){const n=full().areas.length;let m=i<0?0:S.mask^1<<i;if(m===(1<<n)-1)m=0;if(m===S.mask)return;
+  try{localStorage.setItem('areas-'+S.key,JSON.stringify(full().areas.filter((_,i)=>m>>i&1).map(a=>a.name)))}catch{}
+  stop();const id=k=>D.ids?D.ids[k]:k,a=id(S.a),b=id(S.b);load(S.key,m);const at=n=>D.ids?D.ids.indexOf(n):n;S.a=at(a);S.b=at(b);if(S.a<0||S.b<0)[S.a,S.b]=D.demo;next='a';
+  const L=new Set(D.edges.map(e=>e.n));S.closed=S.closed.filter(c=>L.has(c));S.meet=S.easy=S.laps=S.steep=0;if(S.q==='tour')S.step=D.tour.length;scene();words();panel();fit()}
+function load(key,mask){S.mask=mask;const d=ALL.resorts[key];use(mask?restrict(d,mask):d)}
+$('chips').onclick=e=>{const i=e.target.closest('button')?.dataset.area;if(i!=null)choose(+i)};
 function panel(){
   const f=document.activeElement?.id;
   const two=pair();$('scope').hidden=!two.length;$('scope').setAttribute('aria-label',tr('Area shown','Domaine affiché'));$('scope').innerHTML=two.map(k=>`<button id="s-${k}" data-key="${k}" aria-pressed="${k===S.key}">${esc(ALL.resorts[k].wider?tr(`${ALL.resorts[k].name} only`,`${ALL.resorts[k].name} seul`):ALL.resorts[k].name)}</button>`).join('');
+  chips();
   if(!S.key){view={};$('tabs').hidden=true;$('qs').innerHTML=Object.keys(ALL.region.pins).map(k=>card(k)).join('');draw();return}
   view=Q[S.q].f();const g=GROUPS.find(g=>g[1].includes(S.q));
   $('tabs').hidden=false;$('tabs').innerHTML=GROUPS.map((x,i)=>`<button id="g${i}" data-g="${i}" aria-pressed="${x===g}">${x[0]()}</button>`).join('');
@@ -333,7 +458,7 @@ top.addEventListener('pointercancel',e=>pt.delete(e.pointerId));top.addEventList
 /* Address: #avoriaz, #fr or #avoriaz-fr */
 function read(){const w=location.hash.slice(1).split('-');return{lang:w.find(x=>x==='en'||x==='fr'),key:w.find(x=>x in ALL.resorts)||null}}
 const write=(key,l)=>{location.hash=[key,l].filter(Boolean).join('-')};
-function open(key,keep){stop();next='a';S={key,q:'route',lv:S.lv,skip:S.skip,closed:[],meet:0,easy:0,laps:0,steep:0,hours:4,...keep};if(key){use(ALL.resorts[key]);S.a??=D.demo[0];S.b??=D.demo[1];S.step??=D.tour.length}
+function open(key,keep){stop();next='a';S={key,q:'route',lv:S.lv,skip:S.skip,closed:[],meet:0,easy:0,laps:0,steep:0,hours:4,mask:key?kept(key):0,...keep};if(key){load(key,S.mask);S.a??=D.demo[0];S.b??=D.demo[1];if(S.q==='tour')S.step??=D.tour.length;$('areas').open=innerWidth>800}
   scene();words();panel();panelEl.scrollTop=0;fit()}
 function go(key){write(key,lang)}
 $('back').onclick=()=>go(null);
