@@ -6,16 +6,17 @@ from .resorts import RESORTS
 DATA = Path(__file__).resolve().parent.parent / "data"
 ZOOM = 13
 UA = {"User-Agent": "ski-graph/0.1"}
-OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")  # tried in turn
 REGION, REGION_ZOOM = (41.9, -2.2, 47.4, 8.6), 6
 BORDERS = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson"
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
 
-def get(url, data=None, tries=4):
+def get(*urls, data=None, tries=4):
+    """Download the first address that answers, going round them again on failure."""
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data, UA), timeout=90) as r:
+            with urllib.request.urlopen(urllib.request.Request(urls[i % len(urls)], data, UA), timeout=90) as r:
                 return r.read()
         except Exception as e:
             if i == tries - 1:
@@ -47,7 +48,7 @@ def fetch(key, force=False):
         b = f"({s},{w},{n},{e})"
         q = (f'[out:json][timeout:60];(way["piste:type"="downhill"]{b};way["aerialway"]{b};'
              f'way["railway"="funicular"]{b};)->.w;.w out body geom;node(w.w)["aerialway"="station"];out body;')
-        raw = get(OVERPASS, urllib.parse.urlencode({"data": q}).encode())
+        raw = get(*OVERPASS, data=urllib.parse.urlencode({"data": q}).encode())
         d = json.loads(raw)
         if d.get("remark") or not d["elements"]:
             raise RuntimeError(f"Overpass returned an incomplete result: {d.get('remark')}")
