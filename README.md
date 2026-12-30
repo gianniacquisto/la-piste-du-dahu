@@ -30,4 +30,6 @@ To add a resort, add its bounding box and base station to `skigraph/resorts.py`.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
 
-Map data © OpenStreetMap contributors (ODbL). Terrain: AWS Terrain Tiles.
+## Licence
+
+The code is under the [MIT licence](LICENSE). The map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), and terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms. This covers `data/` and the data built into `docs/`.
