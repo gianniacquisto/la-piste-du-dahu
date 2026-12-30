@@ -139,7 +139,9 @@ const sum=(p,f)=>p.reduce((a,i)=>a+f(E[i]),0),skied=p=>sum(p,e=>e.t==='run'?e.le
 const link=()=>tr('an unnamed link','une liaison sans nom');
 const steps=path=>{const out=[];for(const i of path){const e=E[i],l=out.at(-1);if(l&&l.t===e.t&&l.n===e.n&&(e.t!=='run'||l.r===e.r)){l.len+=e.len;l.s+=e.s}else out.push({...e})}
   return'<ol>'+out.map(e=>`<li style="--c:${e.t==='run'?COL[e.r]:e.t==='lift'?INK:'#9aa7b8'}"><i class="dot ${e.t}"></i><span>${e.t==='lift'?tr('Ride ','Prendre ')+esc(nm(e.n)):e.t==='walk'?tr('Walk or skate','Marcher ou pousser'):tr('Ski ','Descendre ')+esc(e.n||link())}</span><b>${e.len<950?e.len+' m':km(e.len)}, ${mins(e.s)}</b></li>`).join('')+'</ol>'};
-const opts=v=>{const o=N.map((n,i)=>i).sort((a,b)=>nm(N[a][3]).localeCompare(nm(N[b][3]),lang));return[[tr('Lift stations','Gares des remontées'),1],[tr('Junctions','Jonctions'),0]].map(([l,k])=>`<optgroup label="${l}">`+o.filter(i=>N[i][4]===k).map(i=>`<option value="${i}"${i===v?' selected':''}>${esc(nm(N[i][3]))}</option>`).join('')+'</optgroup>').join('')};
+let sorted={};
+const byName=()=>{if(sorted.N!==N||sorted.lang!==lang){const c=new Intl.Collator(lang),t=N.map(n=>nm(n[3]));sorted={N,lang,o:N.map((n,i)=>i).sort((a,b)=>c.compare(t[a],t[b]))}}return sorted.o};
+const opts=v=>{const o=byName();return[[tr('Lift stations','Gares des remontées'),1],[tr('Junctions','Jonctions'),0]].map(([l,k])=>`<optgroup label="${l}">`+o.filter(i=>N[i][4]===k).map(i=>`<option value="${i}"${i===v?' selected':''}>${esc(nm(N[i][3]))}</option>`).join('')+'</optgroup>').join('')};
 const wants=r=>r<=S.lv&&!S.skip.includes(r);
 /* Skiing on colours that were turned off, needed to link up */
 const extra=path=>{const m=sum(path.filter(i=>avoided(E[i])),e=>e.len);return m?`<p class="note">${tr(`Includes ${m<950?m+' m':km(m)} on colours you turned off, because nothing else connects well.`,`Dont ${m<950?m+' m':km(m)} sur des couleurs désactivées, faute d’autre liaison pratique.`)}</p>`:''};
@@ -215,7 +217,9 @@ function panel(){
   $('qs').innerHTML=g[1].map(k=>`<section class="q"><button id="q-${k}" data-q="${k}" aria-expanded="${k===S.q}">${Q[k].t()}</button>${k===S.q?`<div class="a">${view.ctl||''}<div id="out">${view.html}</div></div>`:''}</section>`).join('');
   if(f)$(f)?.focus({preventScroll:true});draw();
 }
-function answer(){view=Q[S.q].f();$('out').innerHTML=view.html;const b=$('play');if(b)b.textContent=playing?'Pause':tr('Play the tour','Lancer le parcours');draw()}
+function answer(quick){view=Q[S.q].f();$('out').innerHTML=view.html;const b=$('play');if(b)b.textContent=playing?'Pause':tr('Play the tour','Lancer le parcours');quick?redraw():draw()}
+/* At most one answer per frame while a slider moves */
+let due=0;const soon=()=>{due||=requestAnimationFrame(()=>{due=0;if(S.key&&$('out'))answer(1)})};
 function stop(){clearInterval(playing);playing=0}
 function ask(q){stop();S.q=q;if(q==='tour')S.step=D.tour.length;panel();
   const b=$('q-'+q),top=b.getBoundingClientRect().top-panelEl.getBoundingClientRect().top;if(top<0||innerWidth<=800)panelEl.scrollTop+=top-(innerWidth<=800?28+47:0)}
@@ -223,11 +227,12 @@ $('scope').onclick=e=>{const k=e.target.closest('button')?.dataset.key;if(k&&k!=
 $('tabs').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(g)ask(GROUPS[g][1][0])};
 $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.key)return go(d.key);if(d.q)return ask(d.q);
-  if(b.id==='play'){if(playing)stop();else{if(S.step>=D.tour.length)S.step=0;const n=Math.max(1,Math.round(D.tour.length/450));playing=setInterval(()=>{S.step=Math.min(D.tour.length,S.step+n);if(S.step>=D.tour.length)stop();$('step').value=S.step;answer()},110)}return answer()}
+  if(b.id==='play'){if(playing)stop();else{if(S.step>=D.tour.length)S.step=0;const n=Math.max(1,Math.round(D.tour.length/450));playing=setInterval(()=>{S.step=Math.min(D.tour.length,S.step+n);if(S.step>=D.tour.length)stop();$('step').value=S.step;answer(playing)},110)}return answer()}
   if(d.lv){const r=+d.lv,c=[1,2,3,4].filter(x=>wants(x)!==(x===r));if(!c.length)return;S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x))}else if(d.set)S[d.set]=+d.i;else if(d.lift)S.closed=S.closed.includes(d.lift)?S.closed.filter(x=>x!==d.lift):[...S.closed,d.lift];else if(b.id==='open')S.closed=[];else return;
-  panel();if(d.set)document.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`)?.focus({preventScroll:true});if(d.lift)[...document.querySelectorAll('[data-lift]')].find(x=>x.dataset.lift===d.lift)?.focus({preventScroll:true})});
+  /* The answer changes, the menus above it do not: rebuilding thousands of options was most of the wait */
+  for(const x of document.querySelectorAll('[data-lv]'))x.setAttribute('aria-pressed',wants(+x.dataset.lv));answer();if(d.set)document.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`)?.focus({preventScroll:true});if(d.lift)[...document.querySelectorAll('[data-lift]')].find(x=>x.dataset.lift===d.lift)?.focus({preventScroll:true})});
 $('qs').addEventListener('change',ev=>{const i=ev.target.id;if(i==='a'||i==='b'){S[i]=+ev.target.value;answer()}});
-$('qs').addEventListener('input',ev=>{const i=ev.target.id;if(i==='step')stop();if(i==='step'||i==='hours'){S[i]=+ev.target.value;answer()}});
+$('qs').addEventListener('input',ev=>{const i=ev.target.id;if(i==='step')stop();if(i==='step'||i==='hours'){S[i]=+ev.target.value;soon()}});
 $('info').onclick=()=>{const c=$('cred');c.hidden=!c.hidden;$('info').setAttribute('aria-expanded',!c.hidden)};
 
 /* Pull-up panel on phones: drag the grip or tap it */
@@ -240,9 +245,20 @@ const sheet=h=>{document.documentElement.style.setProperty('--sheet',Math.round(
  g.onclick=()=>{if(was){was=0;return}snap=(snap+1)%3;sheet(SNAP()[snap])};
  addEventListener('resize',()=>{if(innerWidth<=800)sheet(SNAP()[snap])})}
 
-/* Relief: orthographic view of a height grid, painted back to front */
-const land=$('land'),top=$('top'),L=land.getContext('2d'),C=top.getContext('2d');
-let W=0,H=0,dpr=1,cam={az:0,k:.2,x:0,y:0},fitk=.2,held=0,T,SH,X0,Y0,Z0,EX,TILT,FLOOR,LINE=[],scr=[];
+/* Relief: orthographic view of a height grid, painted back to front, on the graphics card where there is one */
+const land=$('land'),top=$('top'),C=top.getContext('2d');
+const VS=`#version 300 es
+uniform vec3 o,sz;uniform vec4 v;uniform vec2 m;in vec3 p;in vec3 c;out vec3 f;
+void main(){vec3 q=p-o;float x=sz.x/2.+m.x+(q.x*v.x-q.y*v.y)*sz.z,y=sz.y/2.+m.y-((q.x*v.y+q.y*v.x)*v.z+q.z*v.w)*sz.z;gl_Position=vec4(x/sz.x*2.-1.,1.-y/sz.y*2.,0,1);f=c;}`,
+FS=`#version 300 es
+precision mediump float;in vec3 f;out vec4 k;void main(){k=vec4(f,1);}`;
+let G=land.getContext('webgl2',{antialias:true}),L,U,order,walls;
+function program(){const p=G.createProgram();for(const[t,c]of[[G.VERTEX_SHADER,VS],[G.FRAGMENT_SHADER,FS]]){const h=G.createShader(t);G.shaderSource(h,c);G.compileShader(h);G.attachShader(p,h)}
+  G.bindAttribLocation(p,0,'p');G.bindAttribLocation(p,1,'c');G.linkProgram(p);G.useProgram(p);U={};for(const n of['o','sz','v','m'])U[n]=G.getUniformLocation(p,n);
+  G.bindBuffer(G.ARRAY_BUFFER,G.createBuffer());G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,G.createBuffer());
+  G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,16,0);G.enableVertexAttribArray(1);G.vertexAttribPointer(1,3,G.UNSIGNED_BYTE,true,16,12)}
+if(G){program();land.addEventListener('webglcontextlost',e=>e.preventDefault());land.addEventListener('webglcontextrestored',()=>{program();if(T){upload();all()}})}else L=land.getContext('2d');
+let W=0,H=0,dpr=1,full=1,cam={az:0,k:.2,x:0,y:0},fitk=.2,held=0,T,SH,X0,Y0,Z0,EX,TILT,FLOOR,LINE=[],scr=[];
 const zg=(i,j)=>T.z[j*T.w+i];
 function height(x,y){const fx=Math.min(Math.max((x-T.x)/T.step,0),T.w-1.001),fy=Math.min(Math.max((y-T.y)/T.step,0),T.h-1.001),i=fx|0,j=fy|0,a=fx-i,b=fy-j;return(zg(i,j)*(1-a)+zg(i+1,j)*a)*(1-b)+(zg(i,j+1)*(1-a)+zg(i+1,j+1)*a)*b}
 function P(x,y,z){x-=X0;y-=Y0;const c=Math.cos(cam.az),s=Math.sin(cam.az);return[W/2+cam.x+(x*c-y*s)*cam.k,H/2+cam.y-((x*s+y*c)*Math.sin(TILT)+(z-Z0)*EX*Math.cos(TILT))*cam.k]}
@@ -250,37 +266,79 @@ function scene(){
   const wide=!S.key;T=wide?ALL.region.terrain:D.terrain;
   const pts=wide?Object.values(ALL.region.pins):N,mid=q=>{const v=pts.map(n=>n[q]);return(Math.min(...v)+Math.max(...v))/2};
   X0=mid(0);Y0=mid(1);[Z0,EX,TILT,FLOOR]=wide?[0,17,.98,-900]:[(D.low+D.high)/2,1.25,.72,D.low-400];
-  const g=wide?11:1,m=(a,b,q)=>a+(b-a)*q;SH=[];
-  for(let j=0;j<T.h-1;j++)for(let i=0;i<T.w-1;i++){const z=zg(i,j);if(wide&&z<=1){SH.push('rgb(112,166,212)');continue}
+  const g=wide?11:1,m=(a,b,q)=>a+(b-a)*q;SH=new Uint8Array((T.w-1)*(T.h-1)*3);let at=0;
+  for(let j=0;j<T.h-1;j++)for(let i=0;i<T.w-1;i++){const z=zg(i,j);if(wide&&z<=1){SH.set([112,166,212],at);at+=3;continue}
     const gx=(zg(i+1,j)-z)/T.step*g,gy=(zg(i,j+1)-z)/T.step*g,l=Math.hypot(gx,gy,1),t=Math.min(1,Math.max(0,(gx*.62-gy*.25+.75)/l)*1.12),st=Math.hypot(gx,gy),rock=wide?0:Math.min(1,Math.max(0,(st-.85)*2.2))*.75;
     const low=wide?Math.min(1,Math.max(0,1-z/1100)):0,hi=[253,254,255].map((v,q)=>m(v,[205,222,205][q],low)),sh=[118,152,196].map((v,q)=>m(v,[120,150,140][q],low)),rk=[m(62,150,t),m(72,150,t),m(92,158,t)];
-    SH.push(`rgb(${hi.map((v,q)=>Math.round(m(m(sh[q],v,t),rk[q],rock))).join()})`)}
+    SH.set(hi.map((v,q)=>Math.round(m(m(sh[q],v,t),rk[q],rock))),at);at+=3}
+  if(G)upload();
   /* Runs follow the ground; lifts hang in straight lines */
   const drape=(p,step,up)=>{const o=[];p.forEach((a,i)=>{if(i){const q=p[i-1],n=Math.ceil(Math.hypot(a[0]-q[0],a[1]-q[1])/step);for(let t=1;t<n;t++)o.push([q[0]+(a[0]-q[0])*t/n,q[1]+(a[1]-q[1])*t/n])}o.push(a)});return o.map(p=>[p[0],p[1],height(p[0],p[1])+up])};
   LINE=wide?ALL.region.borders.map(b=>drape(b,8000,0)):E.map(e=>e.t==='lift'?[e.p[0],e.p.at(-1)].map(q=>[...q,height(...q)+12]):drape(e.p,25,3));
+  LINE=LINE.map(l=>Float64Array.from(l.flat()));scr=LINE.map(l=>new Float64Array(l.length/3*2));moving=laid=0;
+}
+/* Four corners per square, so each keeps one flat shade, then the walls down to the floor on each side */
+function upload(){
+  const w=T.w,h=T.h,n=(w-1)*(h-1)*4,buf=new ArrayBuffer((n+(w+h)*4)*16),F=new Float32Array(buf),B=new Uint8Array(buf);let k=0;
+  const put=(i,j,z,r,g,b)=>{F[k*4]=T.x+i*T.step;F[k*4+1]=T.y+j*T.step;F[k*4+2]=z;B.set([r,g,b],k*16+12);k++};
+  for(let j=0,q=0;j<h-1;j++)for(let i=0;i<w-1;i++,q+=3)for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])put(i+a,j+b,zg(i+a,j+b),SH[q],SH[q+1],SH[q+2]);
+  const side=(n,at,...c)=>{const s=k;for(let q=0;q<n;q++){const[i,j]=at(q);put(i,j,zg(i,j),...c);put(i,j,FLOOR,...c)}return[s,n*2]};
+  walls=[side(w,i=>[i,0],93,134,179),side(w,i=>[i,h-1],93,134,179),side(h,j=>[0,j],77,117,159),side(h,j=>[w-1,j],77,117,159)];
+  G.bufferData(G.ARRAY_BUFFER,buf,G.STATIC_DRAW);order=null;
+}
+function relief(){
+  const s=Math.sin(cam.az),c=Math.cos(cam.az),w=T.w-1,h=T.h-1,o=(s>0)+2*(c>0);
+  if(o!==order){order=o;const I=new Uint32Array(w*h*6);let k=0;for(let b=0;b<h;b++)for(let a=0;a<w;a++){const q=((c>0?h-1-b:b)*w+(s>0?w-1-a:a))*4;I[k++]=q;I[k++]=q+1;I[k++]=q+2;I[k++]=q+1;I[k++]=q+3;I[k++]=q+2}G.bufferData(G.ELEMENT_ARRAY_BUFFER,I,G.STATIC_DRAW)}
+  G.viewport(0,0,land.width,land.height);G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);
+  G.uniform3f(U.o,X0,Y0,Z0);G.uniform3f(U.sz,land.width/dpr,land.height/dpr,cam.k);G.uniform4f(U.v,c,s,Math.sin(TILT),EX*Math.cos(TILT));G.uniform2f(U.m,cam.x+(W-land.width/dpr)/2,cam.y+(H-land.height/dpr)/2);
+  G.drawElements(G.TRIANGLES,w*h*6,G.UNSIGNED_INT,0);
+  if(Math.abs(c)>.01)G.drawArrays(G.TRIANGLE_STRIP,...walls[c<0?1:0]);if(Math.abs(s)>.01)G.drawArrays(G.TRIANGLE_STRIP,...walls[s<0?3:2]);
 }
 function terrain(){
+  if(G)return relief();
   L.setTransform(dpr,0,0,dpr,0,0);L.clearRect(0,0,W,H);
   const n=T.w*T.h,px=new Float32Array(n),py=new Float32Array(n);
   for(let j=0;j<T.h;j++)for(let i=0;i<T.w;i++){const q=P(T.x+i*T.step,T.y+j*T.step,zg(i,j));px[j*T.w+i]=q[0];py[j*T.w+i]=q[1]}
   const s=Math.sin(cam.az),c=Math.cos(cam.az),is=[...Array(T.w-1).keys()],js=[...Array(T.h-1).keys()];if(s>0)is.reverse();if(c>0)js.reverse();
   L.lineWidth=.7;
-  const quad=(i,j)=>{const a=j*T.w+i,b=a+1,d=a+T.w,e=d+1,x0=Math.min(px[a],px[b],px[d],px[e]),x1=Math.max(px[a],px[b],px[d],px[e]);if(x1<0||x0>W||Math.min(py[a],py[b],py[d],py[e])>H||Math.max(py[a],py[b],py[d],py[e])<0)return;L.beginPath();L.moveTo(px[a],py[a]);L.lineTo(px[b],py[b]);L.lineTo(px[e],py[e]);L.lineTo(px[d],py[d]);L.closePath();L.fillStyle=L.strokeStyle=SH[j*(T.w-1)+i];L.fill();L.stroke()};
+  const quad=(i,j)=>{const a=j*T.w+i,b=a+1,d=a+T.w,e=d+1,x0=Math.min(px[a],px[b],px[d],px[e]),x1=Math.max(px[a],px[b],px[d],px[e]);if(x1<0||x0>W||Math.min(py[a],py[b],py[d],py[e])>H||Math.max(py[a],py[b],py[d],py[e])<0)return;L.beginPath();L.moveTo(px[a],py[a]);L.lineTo(px[b],py[b]);L.lineTo(px[e],py[e]);L.lineTo(px[d],py[d]);L.closePath();const h=(j*(T.w-1)+i)*3;L.fillStyle=L.strokeStyle=`rgb(${SH[h]},${SH[h+1]},${SH[h+2]})`;L.fill();L.stroke()};
   for(const j of js)for(const i of is)quad(i,j);
   const wall=(pts,col)=>{L.beginPath();for(const[i,j]of pts)L.lineTo(px[j*T.w+i],py[j*T.w+i]);for(const[i,j]of pts.reverse())L.lineTo(...P(T.x+i*T.step,T.y+j*T.step,FLOOR));L.closePath();L.fillStyle=col;L.fill()};
   const I=[...Array(T.w).keys()],J=[...Array(T.h).keys()];
   if(Math.abs(c)>.01)wall(I.map(i=>[i,c<0?T.h-1:0]),'#5d86b3');if(Math.abs(s)>.01)wall(J.map(j=>[s<0?T.w-1:0,j]),'#4d759f');
 }
-function stroke(i,w,col,a=1,dash=[]){C.globalAlpha=a;C.lineWidth=w;C.strokeStyle=col;C.setLineDash(dash);C.beginPath();for(const p of scr[i])C.lineTo(...p);C.stroke();C.setLineDash([]);C.globalAlpha=1}
-function arrow(i,col,size){const p=scr[i];let len=0;for(let k=1;k<p.length;k++)len+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);if(len<34)return;let g=len/2;
-  for(let k=1;k<p.length;k++){const dx=p[k][0]-p[k-1][0],dy=p[k][1]-p[k-1][1],l=Math.hypot(dx,dy);if(g<=l&&l){const x=p[k-1][0]+dx*g/l,y=p[k-1][1]+dy*g/l,ux=dx/l*size,uy=dy/l*size;C.fillStyle=col;C.beginPath();C.moveTo(x+ux,y+uy);C.lineTo(x-ux-uy*.9,y-uy+ux*.9);C.lineTo(x-ux+uy*.9,y-uy-ux*.9);C.fill();return}g-=l}}
-function text(s,x,y,col,boxes,size=14,wt=600,force){C.font=`${wt} ${size}px Overpass,sans-serif`;const w=C.measureText(s).width,b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<60||b[3]>H-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.lineWidth=4;C.lineJoin='round';C.strokeStyle='#ffffffee';C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y)}
+/* Every line in screen pixels as x,y,x,y..., and whether any of it is in sight */
+let SEEN=[],moving=0,laid=0,PAINT=[],WORDS=[],SIZES={};
+function project(){const c=Math.cos(cam.az),s=Math.sin(cam.az),st=Math.sin(TILT),ct=Math.cos(TILT),k=cam.k,ox=W/2+cam.x,oy=H/2+cam.y;
+  for(let i=0;i<LINE.length;i++){const l=LINE[i],o=scr[i];let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0;
+    for(let a=0,b=0;a<l.length;a+=3,b+=2){const x=l[a]-X0,y=l[a+1]-Y0,u=o[b]=ox+(x*c-y*s)*k,v=o[b+1]=oy-((x*s+y*c)*st+(l[a+2]-Z0)*EX*ct)*k;if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}
+    SEEN[i]=x1>-20&&x0<W+20&&y1>-20&&y0<H+20}}
+/* thin leaves out points closer than that many pixels to the last one drawn */
+function trace(p,thin){let x=p[0],y=p[1];C.moveTo(x,y);const e=p.length-2;for(let k=2;k<=e;k+=2){const u=p[k],v=p[k+1];if(thin&&k<e&&Math.abs(u-x)+Math.abs(v-y)<thin)continue;C.lineTo(x=u,y=v)}}
+const SOLID=[];
+function pen(w,col,a,dash){C.globalAlpha=a;C.lineWidth=w;C.strokeStyle=col;C.setLineDash(dash)}
+function stroke(i,w,col,a=1,dash=SOLID){if(!SEEN[i])return;pen(w,col,a,dash);C.beginPath();trace(scr[i]);C.stroke();C.globalAlpha=1;if(dash.length)C.setLineDash(SOLID)}
+/* Adds an arrowhead halfway along a line to the current path */
+function arrow(i,size){if(!SEEN[i])return;const p=scr[i];let len=0;for(let k=2;k<p.length;k+=2)len+=Math.hypot(p[k]-p[k-2],p[k+1]-p[k-1]);if(len<34)return;let g=len/2;
+  for(let k=2;k<p.length;k+=2){const dx=p[k]-p[k-2],dy=p[k+1]-p[k-1],l=Math.hypot(dx,dy);if(g<=l&&l){const x=p[k-2]+dx*g/l,y=p[k-1]+dy*g/l,ux=dx/l*size,uy=dy/l*size;C.moveTo(x+ux,y+uy);C.lineTo(x-ux-uy*.9,y-uy+ux*.9);C.lineTo(x-ux+uy*.9,y-uy-ux*.9);C.closePath();return}g-=l}}
+/* What to paint, in order: [line, width, colour, opacity, dashes, arrow?]. At rest each is painted on its own.
+   In quick frames, equal styles share one path, which looks the same except where lines meet and is far quicker. */
+function paintAll(z){for(const[i,w,col,a,dash,head]of PAINT)if(head){if(SEEN[i]){C.beginPath();arrow(i,w*z);C.fillStyle=col;C.fill()}}else stroke(i,w*z,col,a,dash)}
+let GROUPED;
+function paintQuick(z){
+  if(!GROUPED){GROUPED=new Map();for(const o of PAINT){const w=Math.round(o[1]*4)/4,k=[w,o[2],o[3],o[4],o[5]].join('|');let g=GROUPED.get(k);if(!g)GROUPED.set(k,g=[w,...o.slice(2),[]]);g.at(-1).push(o[0])}}
+  for(const[w,col,a,dash,head,list]of GROUPED.values()){C.beginPath();if(head){for(const i of list)arrow(i,w*z);C.fillStyle=col;C.fill()}else{for(const i of list)if(SEEN[i])trace(scr[i],1.5);pen(w*z,col,a,dash);C.stroke()}}
+  C.globalAlpha=1;C.setLineDash(SOLID)}
+const width=(s,font)=>SIZES[font+s]??=(C.font=font,C.measureText(s).width);
+/* Returns whether there was room for it */
+function text(s,x,y,col,boxes,size=14,wt=600,force){if(!force&&(x<0||x>W||y<60||y>H))return;const font=`${wt} ${size}px Overpass,sans-serif`,w=width(s,font),b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<60||b[3]>H-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.font=font;C.lineWidth=4;C.lineJoin='round';C.strokeStyle='#ffffffee';C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y);return 1}
 function disc(p,r,l){C.beginPath();C.arc(...p,r,0,7);C.fillStyle=HOT;C.fill();C.lineWidth=3;C.strokeStyle='#fff';C.stroke();if(l){C.fillStyle='#fff';C.font='800 15px Overpass,sans-serif';C.textAlign='center';C.fillText(l,p[0],p[1]+5)}}
 let TAGS={};
 const pinAt=k=>{const[x,y]=ALL.region.pins[k];return P(x,y,height(x,y))};
 function north(){const x=30,y=H-(innerWidth<=800?48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='800 13px Overpass,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
-function draw(){
-  if(!W||!T)return;C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';scr=LINE.map(l=>l.map(p=>P(...p)));const boxes=[];north();
+/* In quick frames, names stay on the places they had and are laid out again in the full one that follows */
+function draw(quick){
+  if(!W||!T)return;quick&&=laid;if(!quick)clearTimeout(rest);C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';project();const boxes=[];north();
   if(!S.key){scr.forEach((_,i)=>stroke(i,1.6,'#3c5474',.75,[6,5]));
     const ps=Object.keys(ALL.region.pins).map(k=>[k,pinAt(k)]);
     const R=W<700?6:9,size=W<500?14:17;for(const[,q]of ps)boxes.push([q[0]-R-2,q[1]-R-2,q[0]+R+2,q[1]+R+2]);
@@ -293,28 +351,46 @@ function draw(){
     for(const[,q]of ps)disc(q,R);
     for(const[k]of ps)if(TAGS[k]){const b=TAGS[k];text(ALL.resorts[k].name,(b[0]+b[2])/2,b[3]-5,INK,[],size,800,1)}
     for(const[x,y,n]of ALL.region.cities){const q=P(x,y,height(x,y));C.beginPath();C.arc(...q,3,0,7);C.fillStyle='#3c5474';C.fill();text(n,q[0],q[1]-8,'#3c5474',boxes,14)}return}
-  const on=new Set(view.on||[]),hi=!!view.on,fill=view.fill,z=Math.min(1.6,Math.max(.6,cam.k/fitk*Math.min(1,W/700))),seen={};
-  E.forEach((e,i)=>{const lit=fill?fill.has(i):!hi,a=lit?1:fill?.28:.42;
-    if(e.t==='walk'){if(!hi&&!fill&&!view.heat)stroke(i,1.2*z,'#66748a',.5,[2,4]);return}
-    if(view.heat){const w=D.between[i]/view.heat;stroke(i,(1+w*12)*z,w>.35?HOT:e.t==='lift'?INK:COL[e.r],w>.35?.95:.5);return}
-    if(e.t==='run'){if(lit)stroke(i,5*z,'#fff',.8);stroke(i,3*z,lit||!fill?COL[e.r]:'#7b899c',a)}});
-  if(!view.heat)E.forEach((e,i)=>{if(e.t==='lift'){const no=S.closed.includes(e.n)&&['route','level','close','stuck','day'].includes(S.q);stroke(i,2*z,no?'#cf2027':INK,no?.9:fill&&!fill.has(i)?.4:hi?.6:1,no?[3,7]:[])}});
-  if(!hi&&!view.heat)E.forEach((e,i)=>{if(e.t==='run'&&(!fill||fill.has(i)))arrow(i,COL[e.r],5*z)});
-  if(hi){on.forEach(i=>stroke(i,10*z,'#fff'));on.forEach(i=>stroke(i,6*z,HOT));on.forEach(i=>arrow(i,'#fff',3.6*z))}
+  const on=new Set(view.on||[]),z=Math.min(1.6,Math.max(.6,cam.k/fitk*Math.min(1,W/700)));
+  if(quick)paintQuick(z);else{PAINT=paint(on);GROUPED=null;WORDS=[];laid=1;paintAll(z)}
   for(const[n,l]of view.pins||[]){const q=P(N[n][0],N[n][1],height(N[n][0],N[n][1])+3);disc(q,13,l);boxes.push([q[0]-15,q[1]-15,q[0]+15,q[1]+15])}
-  for(const[x,y,n]of D.places){const q=P(x,y,height(x,y));text(n,q[0],q[1]+(q[1]<80?24:-6),HOT,boxes,W<500?15:18,800)}
-  if(view.dot!=null)disc(scr[view.dot].at(-1),10);
-  E.forEach((e,i)=>{if(e.t==='lift'&&!seen[e.n]){seen[e.n]=1;const a=scr[i][0],b=scr[i].at(-1);if(Math.hypot(a[0]-b[0],a[1]-b[1])>45)text(e.n.replace(/ \(.*/,''),(a[0]+b[0])/2,(a[1]+b[1])/2-6,INK,boxes,W<500?13:15,800)}});
+  /* dy is the distance from the point on the ground to the name */
+  const name=(s,x,y,h,dy,col,...o)=>{const q=P(x,y,h);if(text(s,q[0],q[1]+dy,col,boxes,...o))WORDS.push([s,x,y,h,dy,col,...o])};
+  const spot=()=>{if(view.dot!=null)disc([...scr[view.dot].slice(-2)],10)};
+  if(quick){spot();for(const[s,x,y,h,dy,col,size,wt]of WORDS){const q=P(x,y,h);if(q[0]>-150&&q[0]<W+150&&q[1]>-20&&q[1]<H+30)text(s,q[0],q[1]+dy,col,[],size,wt,1)}return}
+  for(const[x,y,n]of D.places){const h=height(x,y);name(n,x,y,h,P(x,y,h)[1]<80?24:-6,HOT,W<500?15:18,800)}
+  spot();
+  const seen={};E.forEach((e,i)=>{if(e.t==='lift'&&!seen[e.n]){seen[e.n]=1;const p=scr[i],l=LINE[i];if(Math.hypot(p[0]-p[2],p[1]-p[3])>45)name(e.n.replace(/ \(.*/,''),(l[0]+l[3])/2,(l[1]+l[4])/2,(l[2]+l[5])/2,-6,INK,W<500?13:15,800)}});
   const best={};E.forEach((e,i)=>{if(e.t==='run'&&e.n&&(!best[e.n]||E[best[e.n]].len<e.len))best[e.n]=i});
-  Object.entries(best).sort((a,b)=>on.has(b[1])-on.has(a[1])||E[b[1]].len-E[a[1]].len).forEach(([n,i])=>{const m=scr[i][scr[i].length>>1];if(E[i].len*cam.k>32)text(n,m[0],m[1]-7,COL[E[i].r],boxes,13)});
+  Object.entries(best).sort((a,b)=>on.has(b[1])-on.has(a[1])||E[b[1]].len-E[a[1]].len).forEach(([n,i])=>{const l=LINE[i],m=(l.length/3>>1)*3;if(SEEN[i]&&E[i].len*cam.k>32)name(n,l[m],l[m+1],l[m+2],-7,COL[E[i].r],13,600)});
 }
-let raf=0;function all(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;terrain();draw()})}
-function fit(){held=0;if(!W||!T)return;cam.az=S.key?D.view*Math.PI/180:0;cam.x=cam.y=0;cam.k=1;
+function paint(on){
+  const hi=!!view.on,fill=view.fill,out=[],add=(i,w,col,a=1,dash=SOLID)=>out.push([i,w,col,a,dash,0]),head=(i,w,col)=>out.push([i,w,col,1,SOLID,1]);
+  E.forEach((e,i)=>{const lit=fill?fill.has(i):!hi,a=lit?1:fill?.28:.42;
+    if(e.t==='walk'){if(!hi&&!fill&&!view.heat)add(i,1.2,'#66748a',.5,[2,4]);return}
+    if(view.heat){const w=D.between[i]/view.heat;add(i,1+w*12,w>.35?HOT:e.t==='lift'?INK:COL[e.r],w>.35?.95:.5);return}
+    if(e.t==='run'){if(lit)add(i,5,'#fff',.8);add(i,3,lit||!fill?COL[e.r]:'#7b899c',a)}});
+  if(!view.heat)E.forEach((e,i)=>{if(e.t==='lift'){const no=S.closed.includes(e.n)&&['route','level','close','stuck','day'].includes(S.q);add(i,2,no?'#cf2027':INK,no?.9:fill&&!fill.has(i)?.4:hi?.6:1,no?[3,7]:SOLID)}});
+  if(!hi&&!view.heat)E.forEach((e,i)=>{if(e.t==='run'&&(!fill||fill.has(i)))head(i,5,COL[e.r])});
+  if(hi){on.forEach(i=>add(i,10,'#fff'));on.forEach(i=>add(i,6,HOT));on.forEach(i=>head(i,3.6,'#fff'))}
+  return out;
+}
+/* Where moving frames prove slow (no graphics card, old phone), they are painted at fewer pixels until the map stops */
+let raf=0,rest=0,slow=0;
+function pixels(d){if(d===dpr)return;dpr=d;for(const c of[land,top]){c.width=W*d;c.height=H*d}}
+function all(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;pixels(moving>1&&slow>2?1:full);terrain();draw(moving);
+  if(moving&&slow<3)requestAnimationFrame(u=>{slow=u-t>40?slow+1:0})})}
+/* Quick frames now, one full redraw when things stop changing (later if a finger is still down) */
+const settle=()=>{clearTimeout(rest);rest=setTimeout(()=>{moving=0;if(dpr===full)draw();else all()},pt.size?400:160)};
+const redraw=()=>{if(!laid)return draw();PAINT=paint(new Set(view.on||[]));GROUPED=null;draw(1);settle()};
+/* how: 1 for a button, 2 for a drag, pinch or wheel */
+const move=how=>{moving=how;all();settle()};
+function fit(){held=moving=0;if(!W||!T)return;cam.az=S.key?D.view*Math.PI/180:0;cam.x=cam.y=0;cam.k=1;
   const r=ALL.region,small=W<700,q=(S.key?N.map(n=>[n[0],n[1],n[2]]):[...Object.values(r.pins),...(small?[]:r.cities)].map(c=>[c[0],c[1],0])).map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   fitk=cam.k=Math.min((W-(S.key?small?36:80:small?150:260))/(x1-x0),(H-(small?110:S.key?130:220))/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+(small?16:20);all()}
-function zoom(f,x=W/2,y=H/2){held=1;const k=Math.min(fitk*10,Math.max(fitk*.4,cam.k*f));f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;all()}
-const turn=a=>{held=1;cam.az+=a;all()};
-$('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=()=>zoom(1.35);$('zout').onclick=()=>zoom(1/1.35);$('reset').onclick=fit;
+function zoom(f,x=W/2,y=H/2,how=2){held=1;const k=Math.min(fitk*10,Math.max(fitk*.4,cam.k*f));f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;move(how)}
+const turn=a=>{held=1;cam.az+=a;move(1)};
+$('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=()=>zoom(1.35,W/2,H/2,1);$('zout').onclick=()=>zoom(1/1.35,W/2,H/2,1);$('reset').onclick=fit;
 top.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 const pt=new Map();let moved=0,next='a';
 const closest=(o,x,y,r)=>{let b=null,d=r;for(const[k,p]of o){const q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;b=k}}return b};
@@ -323,12 +399,12 @@ top.addEventListener('pointerdown',e=>{top.setPointerCapture(e.pointerId);if(!pt
 top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
   if(!o){if(e.pointerType==='touch')return;const n=nearest(e.offsetX,e.offsetY,26),t=$('tip');top.style.cursor=n!=null?'pointer':'';t.style.display=n==null||!S.key?'none':'block';if(n!=null&&S.key){t.textContent=nm(N[n][3]);t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
   const now=[e.offsetX,e.offsetY];moved+=Math.hypot(now[0]-o[0],now[1]-o[1]);
-  if(pt.size===1){if(moved>6){held=1;cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];all()}}
+  if(pt.size===1){if(moved>6){held=1;cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];move(2)}}
   else{const q=[...pt].find(([k])=>k!==e.pointerId)[1],ang=p=>Math.atan2(p[1]-q[1],p[0]-q[0]);let da=ang(now)-ang(o);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;cam.az-=da;zoom(Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),(now[0]+q[0])/2,(now[1]+q[1])/2)}
   pt.set(e.pointerId,now)});
-top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moved>6||pt.size)return;const n=nearest(e.offsetX,e.offsetY,e.pointerType==='touch'?36:26);if(n==null)return;if(!S.key)return go(whole(n));
+top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moving)settle();if(moved>6||pt.size)return;const n=nearest(e.offsetX,e.offsetY,e.pointerType==='touch'?36:26);if(n==null)return;if(!S.key)return go(whole(n));
   stop();S.q='route';S[next]=n;if(next==='a')S.b=n;next=next==='a'?'b':'a';panel()});
-top.addEventListener('pointercancel',e=>pt.delete(e.pointerId));top.addEventListener('pointerleave',()=>$('tip').style.display='none');
+top.addEventListener('pointercancel',e=>{pt.delete(e.pointerId);if(moving)settle()});top.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
 /* Address: #avoriaz, #fr or #avoriaz-fr */
 function read(){const w=location.hash.slice(1).split('-');return{lang:w.find(x=>x==='en'||x==='fr'),key:w.find(x=>x in ALL.resorts)||null}}
@@ -339,9 +415,9 @@ function go(key){write(key,lang)}
 $('back').onclick=()=>go(null);
 for(const l of['en','fr'])$('lang-'+l).onclick=()=>{try{localStorage.setItem('lang',l)}catch{}write(S.key,l)};
 addEventListener('hashchange',()=>{const a=read();const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}if(a.key!==S.key)open(a.key)});
-const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;dpr=Math.min(2,devicePixelRatio||1);for(const c of[land,top]){c.width=W*dpr;c.height=H*dpr}if(held)all();else fit()});
+const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(held)all();else fit()});
 const start=d=>{let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
-  if(innerWidth<=800)sheet(SNAP()[snap]);open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});ro.observe(top);document.fonts?.ready.then(draw)};
+  if(innerWidth<=800)sheet(SNAP()[snap]);open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});ro.observe(top);document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
