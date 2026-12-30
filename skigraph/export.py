@@ -65,6 +65,7 @@ def payload(key):
         meet=[{**m, "node": ids[m["node"]]} for m in meeting_points(G, base)], far=lst(farthest_pair(G, base)),
         picks=dict(path=lst(day), stops=[[*s, i] for s, i in zip(pk["stops"], starts)], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"]),
         steep=[{**r, "edges": lst(r["edges"])} for r in steepest(G)],
+        wider=cfg.get("wider"), places=[[*xy(*p), n] for n, p in cfg.get("places", {}).items()], joined=G.graph["joined"],
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
 
@@ -91,7 +92,8 @@ if __name__ == "__main__":
         data = dict(zip(RESORTS, pool.map(only_data, RESORTS)))
         world = world.result()
     lat0, lon0, kx, ky = world.pop("origin")
-    world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()}
+    world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()
+                     if k not in {d["wider"] for d in data.values()}}
     blob = json.dumps(dict(resorts=data, region=world), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = (APP / "template.html").read_text().replace("/*DATA*/null", blob)
     DOCS.mkdir(exist_ok=True)

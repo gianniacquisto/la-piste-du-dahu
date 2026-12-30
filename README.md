@@ -1,6 +1,6 @@
 # Ski graph
 
-Turns ski resorts into directed graphs and answers questions about them with networkx. Resorts so far: Piau-Engaly, Avoriaz and Montgenèvre.
+Turns ski resorts into directed graphs and answers questions about them with networkx. Resorts so far: Piau-Engaly, Avoriaz and Montgenèvre, plus the linked areas around the last two: Portes du Soleil (France and Switzerland) and Via Lattea (France and Italy).
 
 **Live app: https://gianniacquisto.github.io/ski-graph/**
 
@@ -24,16 +24,18 @@ Turns ski resorts into directed graphs and answers questions about them with net
 | Easiest way down from each lift | shortest path on the lowest colour that connects |
 | A recommended day | runs picked from guides and reviews, linked by shortest paths |
 | What can I ski in a few hours | greedy: most new skiing per minute, always leaving time to get back |
-| Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` |
+| Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` (close to the best on the two linked areas, where separate loops have to be joined) |
 | Longest run without a lift | `dag_longest_path` |
 | Most vertical per hour | shortest path back to each lift |
 | Where paths cross | `edge_betweenness_centrality` |
 
 Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`.
 
+Each colour can be switched on or off. Nothing harder than the hardest one chosen is ever used; an easier colour that is off costs eight times its time, so it only serves as a link.
+
 The page is in English and French: it follows the browser language, and addresses like `#avoriaz-fr` open one resort in one language. Text sits inline in the template as `tr('English','French')`.
 
-To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph: names, split lifts and missing links differ from place to place.
+To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village): names, split lifts and missing links differ from place to place.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
 

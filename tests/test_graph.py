@@ -6,7 +6,7 @@ from skigraph.analyze import *
 from skigraph.export import APP, payload
 from skigraph.resorts import RESORTS
 
-LIFTS = {"piau": 9, "avoriaz": 35, "montgenevre": 24}
+LIFTS = {"piau": 9, "avoriaz": 35, "montgenevre": 24, "portesdusoleil": 153, "vialattea": 87}
 
 
 @pytest.fixture(scope="module", params=RESORTS)
@@ -80,9 +80,15 @@ def test_page_matches_networkx(built, tmp_path):
 use({json.dumps(data)});
 const plans=[];for(const lv of[1,2,4])for(const h of[1,4]){{const r=plan(lv,[],h*3600),q=r.path.map(i=>E[i]);
   plans.push(r.time<=h*3600+1&&q.every(e=>e.r<=lv)&&q.every((e,i)=>e.v===q[(i+1)%q.length].u)&&(!q.length||q[0].u===D.base))}}
-console.log(JSON.stringify({{plans,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
+S.skip=[1];for(const lv of[2,4]){{const r=plan(lv,[],4*3600),q=r.path.map(i=>E[i]);
+  plans.push(r.time<=4*3600+1&&q.every(e=>e.r<=lv)&&q.every((e,i)=>e.v===q[(i+1)%q.length].u))}}
+const greens=(a,b,s)=>{{S.skip=s;const r=route(a,b,4,[]);return r&&r.path.reduce((m,i)=>m+(E[i].t==='run'&&E[i].r===1?E[i].s:0),0)}};
+const skip={json.dumps(cases[:40])}.map(([a,b])=>[greens(a,b,[]),greens(a,b,[1])]);S.skip=[];
+console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert all(out["plans"])
+    # Turning greens off never adds green skiing, and never makes a place unreachable.
+    assert all((a is None) == (b is None) and (a is None or b <= a + .01) for a, b in out["skip"])
     assert any(w[0] is None for w in want) and any(w[0] for w in want)
     for g, w in zip(out["got"], want):
         assert g[0] == (None if w[0] is None else pytest.approx(w[0], abs=.01))

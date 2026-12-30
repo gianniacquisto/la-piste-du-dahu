@@ -95,12 +95,12 @@ def load(key):
         w = {"id": e["id"], "nodes": list(e["nodes"]), "pts": [(g["lat"], g["lon"]) for g in e["geometry"]],
              "name": t.get("piste:name") or t.get("name"), "tags": t}
         if kind and w["name"]:
-            w["name"] = re.sub(r"^(TCD \d+|TMX) ", "", w["name"])  # lift type codes, not names
+            w["name"] = re.sub(r"^(TCD \d+|TSD\d+|TMX) ", "", w["name"])  # lift type codes, not names
         if clip:
             p = w["pts"]
             if not (inside(p[0], clip) and inside(p[-1], clip) if kind else inside(p[len(p) // 2], clip)):
                 continue
-        if any(t.get(k) == "yes" for k in ("abandoned", "disused", "razed")) or "(fermé)" in (w["name"] or ""):
+        if any(t.get(k) == "yes" for k in ("abandoned", "disused", "razed")) or re.search(r"\((fermé|in disuso)\)", w["name"] or ""):
             skipped.append((w["name"], kind, "closed"))
         elif kind:
             if kind in LIFT:
@@ -127,14 +127,23 @@ def load(key):
     return runs, lifts, stations, skipped
 
 
+def box(run, pad):
+    """Rough outline of a run, to skip the exact distance for anything clearly too far away."""
+    lat, lon = zip(*run["pts"])
+    y = pad / 111195
+    x = y / math.cos(math.radians(max(lat)))
+    return min(lat) - y, max(lat) + y, min(lon) - x, max(lon) + x
+
+
 def snap(runs):
     """Insert a shared vertex where a run's endpoint touches the middle of another run."""
     n = 0
+    boxes = [box(r, 4 * SNAP_M) for r in runs]
     for r in runs:
         for end in (0, -1):
             nid, p = r["nodes"][end], r["pts"][end]
-            for o in runs:
-                if o is r or nid in o["nodes"]:
+            for o, (s, t, w, e) in zip(runs, boxes):
+                if not (s < p[0] < t and w < p[1] < e) or o is r or nid in o["nodes"]:
                     continue
                 d, q, i = min((*project(p, a, b), i) for i, (a, b) in enumerate(zip(o["pts"], o["pts"][1:])))
                 if d <= SNAP_M and min(dist(q, o["pts"][0]), dist(q, o["pts"][-1])) > MERGE_M:
@@ -147,10 +156,13 @@ def snap(runs):
 def snap_stations(runs, lifts, z):
     """Give every run passing within WALK_M of a lift station a junction at its closest point."""
     made = -1
+    boxes = [box(r, 2 * WALK_M) for r in runs]
     for w in lifts:
         for end in (0, -1):
             p = w["pts"][end]
-            for o in runs:
+            for o, (south, north, west, east) in zip(runs, boxes):
+                if not (south < p[0] < north and west < p[1] < east):
+                    continue
                 d, q, i = min((*project(p, a, b), i) for i, (a, b) in enumerate(zip(o["pts"], o["pts"][1:])))
                 if (d <= WALK_M and min(dist(q, o["pts"][0]), dist(q, o["pts"][-1])) > 2 * MERGE_M
                         and abs(z(*p) - z(*q)) <= 12):
@@ -214,7 +226,9 @@ def build(key):
     # Merge junctions that are practically the same place.
     near = nx.Graph()
     near.add_nodes_from(keys)
-    near.add_edges_from((a, b) for i, a in enumerate(keys) for b in keys[i + 1:] if dist(pos[a], pos[b]) <= MERGE_M)
+    gap = 2 * MERGE_M / 111195
+    near.add_edges_from((a, b) for i, a in enumerate(keys) for b in keys[i + 1:]
+                        if abs(pos[a][0] - pos[b][0]) < gap and dist(pos[a], pos[b]) <= MERGE_M)
     place, G = {}, nx.MultiDiGraph()
     for i, c in enumerate(sorted(nx.connected_components(near), key=min)):
         lat, lon = (sum(pos[n][k] for n in c) / len(c) for k in (0, 1))
@@ -253,7 +267,7 @@ def build(key):
             L = length(pts)
             dur = seconds(w["tags"].get("aerialway:duration"))
             ride = dur * L / length(w["pts"]) if dur else L / LIFT[w["kind"]]
-            d = dict(type="lift", kind=w["kind"], name=w["name"] or w["kind"], osm=w["id"], length=L,
+            d = dict(type="lift", kind=w["kind"], name=w["name"] or w["kind"].replace("_", " ").capitalize(), osm=w["id"], length=L,
                      drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=ride + BOARD_S, rank=0, pts=pts)
             G.add_edge(u, v, **d)
             if w["tags"].get("oneway") == "no" or w["kind"] in ("gondola", "cable_car", "funicular") and w["tags"].get("oneway") != "yes":
@@ -294,6 +308,13 @@ def build(key):
                 G.add_edge(u, v, type="walk", kind="walk", name=None, osm=None, length=L, rank=0,
                            drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / WALK, pts=[xy(u), xy(v)])
             far.append((G.nodes[s]["stations"], round(L)))
+    # Walks across a village that skiers do make, listed by hand in resorts.py.
+    for pair in RESORTS[key].get("links", []):
+        s, n = (next(n for n in stops if name in G.nodes[n]["stations"]) for name in pair)
+        L = dist(xy(s), xy(n))
+        for u, v in ((s, n), (n, s)):
+            G.add_edge(u, v, type="walk", kind="walk", name=None, osm=None, length=L, rank=0,
+                       drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / WALK, pts=[xy(u), xy(v)])
     dupes = dedupe(G)
     shared = ease_shared(G)
     # Runs with no way in or out of the rest of the resort (left over from closed sectors).
@@ -304,7 +325,7 @@ def build(key):
     # Labels: tell apart two lifts that share a name, and name junctions after what meets there.
     same = defaultdict(dict)
     for w in lifts:
-        same[w["name"] or w["kind"]][w["id"]] = w
+        same[w["name"] or w["kind"].replace("_", " ").capitalize()][w["id"]] = w
     tag = {}
     for name, ws in same.items():
         ws = list(ws.values())

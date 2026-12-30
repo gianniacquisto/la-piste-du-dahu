@@ -73,7 +73,8 @@ def grand_tour(G, base):
     """Ski every run at least once and return to base in the least time.
 
     Directed Chinese postman: min-cost flow picks the extra rides, then an Eulerian
-    circuit orders them.
+    circuit orders them. On large areas the flow can leave separate loops; each is then joined
+    by its cheapest round trip, so the result can be slightly longer than the best possible.
     """
     need = loop_runs(G, base)
     bal = Counter()
@@ -94,8 +95,21 @@ def grand_tour(G, base):
             for k, f in flow[u][v].items():
                 for _ in range(f):
                     T.add_edge(u, v, orig=k)
-    if not nx.is_eulerian(T):
-        raise RuntimeError("the tour splits into separate loops")
+    G.graph["joined"] = not nx.is_eulerian(T)
+    W = nx.MultiDiGraph((u, v, k, d) for u, v, k, d in G.edges(keys=True, data=True))
+    while True:
+        here = nx.node_connected_component(T.to_undirected(as_view=True), base)
+        rest = set(T) - here
+        if not rest:
+            break
+        out, way = nx.multi_source_dijkstra(W, here, weight="time")
+        # Round trip from the loop we have to each place in the others, back to where it left.
+        trips = []
+        for n in sorted(rest, key=out.get)[:40]:
+            back, home = nx.single_source_dijkstra(W, n, way[n][0], weight="time")
+            trips.append((out[n] + back, way[n] + home[1:]))
+        for u, v in nx.utils.pairwise(min(trips)[1]):
+            T.add_edge(u, v, orig=min(W[u][v], key=lambda k: W[u][v][k]["time"]))
     return [(u, v, T.edges[u, v, k]["orig"]) for u, v, k in nx.eulerian_circuit(T, source=base, keys=True)]
 
 
