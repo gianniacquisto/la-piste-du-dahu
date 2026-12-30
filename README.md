@@ -1,6 +1,8 @@
 # Ski graph
 
-Turns ski resorts into directed graphs and answers questions about them with networkx. Resorts so far: Piau-Engaly, Avoriaz and Montgenèvre, plus the linked areas around the last two: Portes du Soleil (France and Switzerland) and Via Lattea (France and Italy).
+Turns ski resorts into directed graphs and answers questions about them with networkx. Areas so far: Piau-Engaly, Portes du Soleil (from Avoriaz), Via Lattea (from Montgenèvre), Les 3 Vallées, Paradiski, Tignes – Val d'Isère, Grand Massif, Alpe d'Huez, Serre Chevalier, Les 2 Alpes, Megève – Évasion Mont-Blanc, Les Sybelles and Espace Diamant.
+
+Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
 **Live app: https://gianniacquisto.github.io/ski-graph/**
 
@@ -18,13 +20,13 @@ Turns ski resorts into directed graphs and answers questions about them with net
 |---|---|
 | Fastest way from A to B | Dijkstra |
 | Best place to meet | `closeness_centrality` |
-| Two places farthest apart | weighted diameter, `all_pairs_dijkstra_path_length` |
+| Two places farthest apart | weighted diameter, scipy's all-pairs `dijkstra` |
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
 | Where could I get stuck | reachable from the base, but not an ancestor of it |
 | Easiest way down from each lift | shortest path on the lowest colour that connects |
 | A recommended day | runs picked from guides and reviews, linked by shortest paths |
 | What can I ski in a few hours | greedy: most new skiing per minute, always leaving time to get back |
-| Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` (close to the best on the two linked areas, where separate loops have to be joined) |
+| Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` (close to the best on areas where separate loops have to be joined) |
 | Longest run without a lift | `dag_longest_path` |
 | Most vertical per hour | shortest path back to each lift |
 | Where paths cross | `edge_betweenness_centrality` |
@@ -35,7 +37,7 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 The page is in English and French: it follows the browser language, and addresses like `#avoriaz-fr` open one resort in one language. Text sits inline in the template as `tr('English','French')`.
 
-To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village): names, split lifts and missing links differ from place to place.
+To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from): names, split lifts and missing links differ from place to place.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
 

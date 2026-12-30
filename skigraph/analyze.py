@@ -1,6 +1,8 @@
 """The questions, each answered with a networkx algorithm. Edges are (u, v, key)."""
 from collections import Counter
 import networkx as nx
+import numpy as np
+from scipy.sparse import csgraph, csr_array
 
 LEVELS = {1: "green", 2: "blue", 3: "red", 4: "black"}
 
@@ -88,6 +90,7 @@ def grand_tour(G, base):
         F.add_edge(u, v, key=k, weight=round(d["time"]))
     _, flow = nx.network_simplex(F)
     T = nx.MultiDiGraph()
+    T.add_node(base)  # a village base may touch lifts only
     for u, v, k in need:
         T.add_edge(u, v, orig=k)
     for u in flow:
@@ -164,8 +167,14 @@ def meeting_points(G, base):
 def farthest_pair(G, base):
     """The two places with the longest fastest route between them (weighted diameter)."""
     H = home_loop(G, base)
-    far = max(((d, a, b) for a, ds in nx.all_pairs_dijkstra_path_length(H, weight="time") for b, d in ds.items()))
-    p = nx.shortest_path(H, far[1], far[2], weight="time")
+    names = sorted(H)
+    at = {n: i for i, n in enumerate(names)}
+    pairs = [(at[u], at[v], min(d["time"] for d in H[u][v].values())) for u, v in set(H.edges())]
+    i, j, t = zip(*pairs)
+    # scipy's all-pairs Dijkstra gives the same times as networkx, many times faster on the big areas.
+    T = csgraph.dijkstra(csr_array((t, (i, j)), shape=(len(names),) * 2))
+    a, b = np.argwhere(T >= T.max() - 1e-6)[-1]  # ties: the last pair, so the answer is stable
+    p = nx.shortest_path(H, names[a], names[b], weight="time")
     return [(a, b, min(H[a][b], key=lambda k: H[a][b][k]["time"])) for a, b in zip(p, p[1:])]
 
 
@@ -198,6 +207,7 @@ def recommended_day(G, base, stops, level):
         return [(u, v, min(S[u][v], key=lambda k: cost(S[u][v][k]))) for u, v in zip(p, p[1:])]
 
     lifts, path, starts, here = lift_groups(G), [], [], base
+    home = nx.ancestors(H, base) | {base}  # never end a stop somewhere this level cannot get back from
     ground = H.edge_subgraph([e for e in H.edges(keys=True) if H.edges[e]["type"] != "lift"])
     for name in stops:
         if name in lifts:
@@ -207,7 +217,7 @@ def recommended_day(G, base, stops, level):
             # A name can cover several branches: take a long unbroken descent, small gaps
             # allowed, that does not need a detour to start (a minute of travel weighs as 120 m of run).
             cost = lambda d: d["length"] * (.02 if d["name"] == name else 1)
-            pairs = [way(ground, a, b, cost) for a in ns for b in ns if ele(a) > ele(b) and nx.has_path(ground, a, b)]
+            pairs = [way(ground, a, b, cost) for a in ns for b in ns & home if ele(a) > ele(b) and nx.has_path(ground, a, b)]
             worth = lambda es: sum(G.edges[e]["length"] * (1 if G.edges[e]["name"] == name else -3) for e in es)
             reach = nx.single_source_dijkstra_path_length(H, here, weight="time")
             leg = max((es for es in pairs if es[0][0] in reach), key=lambda es: worth(es) - 2 * reach[es[0][0]])

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ski resort graphs</title>
-<meta name="claude:search" content="Interactive 3D relief maps of ski resorts as directed graphs. Pick a resort on a map of southern France, then ask questions: fastest route, what each level can ski, where you could get stuck, a day plan, lift closures. White snow relief with green, blue, red and black pistes. In English and French.">
+<meta name="claude:search" content="Interactive 3D relief maps of ski resorts as directed graphs. Pick a resort on a map of the French Alps and Pyrenees, then ask questions: fastest route, what each level can ski, where you could get stuck, a day plan, lift closures. White snow relief with green, blue, red and black pistes. In English and French.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
@@ -101,10 +101,12 @@ const AVOID=8,avoided=e=>e.t==='run'&&!!S.skip?.includes(e.r);
 const usable=(e,lv=S.lv,cl=S.closed)=>e.r<=lv&&!(e.t==='lift'&&cl.includes(e.n));
 /* Dijkstra from a (or, with back, to a). Settles every node it can reach, in order. */
 function times(a,lv,cl,back=0){
-  const d=N.map(()=>1/0),via=[],done=[],seq=[];d[a]=0;
-  for(;;){let u=-1;for(let i=0;i<N.length;i++)if(!done[i]&&d[i]<1/0&&(u<0||d[i]<d[u]))u=i;
-    if(u<0)break;done[u]=1;seq.push(u);
-    for(const i of(back?IN:OUT)[u]){const e=E[i],w=back?e.u:e.v,c=d[u]+e.s*(avoided(e)?AVOID:1);if(usable(e,lv,cl)&&c<d[w]){d[w]=c;via[w]=i}}}
+  const d=N.map(()=>1/0),via=[],done=[],seq=[],q=[[0,a]];d[a]=0;
+  /* q is a binary heap of [time, node]; out-of-date entries are skipped when they surface */
+  const push=x=>{let i=q.length;for(;i;){const p=(i-1)>>1;if(q[p][0]<=x[0])break;q[i]=q[p];i=p}q[i]=x};
+  const pop=()=>{const r=q[0],x=q.pop();if(q.length){let i=0;for(;;){let c=2*i+1;if(c>=q.length)break;if(c+1<q.length&&q[c+1][0]<q[c][0])c++;if(q[c][0]>=x[0])break;q[i]=q[c];i=c}q[i]=x}return r};
+  while(q.length){const u=pop()[1];if(done[u])continue;done[u]=1;seq.push(u);
+    for(const i of(back?IN:OUT)[u]){const e=E[i],w=back?e.u:e.v,c=d[u]+e.s*(avoided(e)?AVOID:1);if(usable(e,lv,cl)&&c<d[w]){d[w]=c;via[w]=i;push([c,w])}}}
   return{d,via,seq};
 }
 const trail=(via,a,b)=>{const p=[];for(let n=b;n!==a;n=E[via[n]].u)p.unshift(via[n]);return p};
@@ -194,17 +196,19 @@ function words(){
   $('h1').textContent=S.key?D.name:tr('Ski resort graphs','Domaines skiables en graphes');document.title=S.key?`${D.name}, ${tr('ski resort graph','le domaine en graphe')}`:$('h1').textContent;
   $('intro').textContent=S.key?`${num(D.total,1)} km, ${lifts(D.nlifts)}, ${num(D.low)} ${tr('to','à')} ${num(D.high)}\u00a0m`:tr('Pick a resort on the map or below, then ask it questions.','Choisissez une station sur la carte ou ci-dessous, puis posez vos questions.');
   $('back').textContent=tr('All resorts','Toutes les stations');$('back').hidden=!S.key;$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=CRED();
-  const aria={ccw:tr('Turn the map left','Tourner la carte à gauche'),cw:tr('Turn the map right','Tourner la carte à droite'),zin:tr('Zoom in','Zoomer'),zout:tr('Zoom out','Dézoomer'),info:tr('Map credits','Sources de la carte'),grip:tr('Resize the panel','Redimensionner le panneau'),top:S.key?tr('Relief map of the resort. Use the menus to choose places without the map.','Carte en relief du domaine. Les menus permettent de choisir sans la carte.'):tr('Map of southern France with the resorts. The same resorts are listed in the panel.','Carte du sud de la France avec les stations. La même liste figure dans le panneau.')};
+  const aria={ccw:tr('Turn the map left','Tourner la carte à gauche'),cw:tr('Turn the map right','Tourner la carte à droite'),zin:tr('Zoom in','Zoomer'),zout:tr('Zoom out','Dézoomer'),info:tr('Map credits','Sources de la carte'),grip:tr('Resize the panel','Redimensionner le panneau'),top:S.key?tr('Relief map of the resort. Use the menus to choose places without the map.','Carte en relief du domaine. Les menus permettent de choisir sans la carte.'):tr('Map of the French Alps and Pyrenees with the resorts. The same resorts are listed in the panel.','Carte des Alpes françaises et des Pyrénées avec les stations. La même liste figure dans le panneau.')};
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
   $('how').textContent=tr('How it works','Comment ça marche');
   $('howtext').innerHTML=p(tr('Every junction and lift station is a node; every run section, lift and short walk is a one-way edge. Lines come from OpenStreetMap and heights from public terrain data, so both can differ from what is open on the day.','Chaque jonction et chaque gare est un nœud ; chaque tronçon de piste, remontée ou courte marche est une arête à sens unique. Les tracés viennent d’OpenStreetMap et les altitudes de données publiques : ils peuvent différer de ce qui est ouvert le jour même.'))+p(tr('Times are estimates: 11 to 23 km/h on runs by difficulty, mapped ride times or typical lift speeds, 90 seconds to queue and load, and walks of up to 400 m between nearby lifts.','Les temps sont des estimations : 11 à 23 km/h sur les pistes selon la difficulté, durées de montée cartographiées ou vitesses habituelles, 90 secondes pour attendre et embarquer, et jusqu’à 400 m de marche entre remontées voisines.'))+(S.key?p(esc(tr(...D.note))):'')+p(CRED());
 }
-const card=(k,wide)=>{const d=ALL.resorts[k];return`<button class="pick${wide?' wide':''}" id="r-${k}" data-key="${k}"><strong>${wide?tr('With its neighbours: ','Avec ses voisines : '):''}${esc(d.name)}</strong><span>${tr(...d.area)}, ${num(d.total)} km, ${lifts(d.nlifts)}, ${num(d.low)} ${tr('to','à')} ${num(d.high)}\u00a0m</span></button>`+(d.wider?card(d.wider,1):'')};
+/* A resort joined to neighbours opens on the whole linked area, so every answer can use all of its pistes */
+const whole=k=>ALL.resorts[k].wider||k;
+const card=(k,only)=>{const w=only?k:whole(k),d=ALL.resorts[w],n=ALL.resorts[k].name;return`<button class="pick${only?' wide':''}" id="r-${w}" data-key="${w}"><strong>${esc(only?tr(`${n} only`,`${n} seul`):w===k?n:tr(`${n}, with all of ${d.name}`,`${n}, avec tout le domaine ${d.name}`))}</strong><span>${tr(...d.area)}, ${num(d.total)} km, ${lifts(d.nlifts)}, ${num(d.low)} ${tr('to','à')} ${num(d.high)}\u00a0m</span></button>`+(w===k?'':card(k,1))};
 /* A resort and the linked area around it */
-const pair=()=>{const k=Object.keys(ALL.resorts).find(k=>ALL.resorts[k].wider&&(k===S.key||ALL.resorts[k].wider===S.key));return k?[k,ALL.resorts[k].wider]:[]};
+const pair=()=>{const k=Object.keys(ALL.resorts).find(k=>ALL.resorts[k].wider&&(k===S.key||ALL.resorts[k].wider===S.key));return k?[ALL.resorts[k].wider,k]:[]};
 function panel(){
   const f=document.activeElement?.id;
-  const two=pair();$('scope').hidden=!two.length;$('scope').setAttribute('aria-label',tr('Area shown','Domaine affiché'));$('scope').innerHTML=two.map(k=>`<button id="s-${k}" data-key="${k}" aria-pressed="${k===S.key}">${esc(ALL.resorts[k].name)}</button>`).join('');
+  const two=pair();$('scope').hidden=!two.length;$('scope').setAttribute('aria-label',tr('Area shown','Domaine affiché'));$('scope').innerHTML=two.map(k=>`<button id="s-${k}" data-key="${k}" aria-pressed="${k===S.key}">${esc(ALL.resorts[k].wider?tr(`${ALL.resorts[k].name} only`,`${ALL.resorts[k].name} seul`):ALL.resorts[k].name)}</button>`).join('');
   if(!S.key){view={};$('tabs').hidden=true;$('qs').innerHTML=Object.keys(ALL.region.pins).map(k=>card(k)).join('');draw();return}
   view=Q[S.q].f();const g=GROUPS.find(g=>g[1].includes(S.q));
   $('tabs').hidden=false;$('tabs').innerHTML=GROUPS.map((x,i)=>`<button id="g${i}" data-g="${i}" aria-pressed="${x===g}">${x[0]()}</button>`).join('');
@@ -272,13 +276,22 @@ function arrow(i,col,size){const p=scr[i];let len=0;for(let k=1;k<p.length;k++)l
   for(let k=1;k<p.length;k++){const dx=p[k][0]-p[k-1][0],dy=p[k][1]-p[k-1][1],l=Math.hypot(dx,dy);if(g<=l&&l){const x=p[k-1][0]+dx*g/l,y=p[k-1][1]+dy*g/l,ux=dx/l*size,uy=dy/l*size;C.fillStyle=col;C.beginPath();C.moveTo(x+ux,y+uy);C.lineTo(x-ux-uy*.9,y-uy+ux*.9);C.lineTo(x-ux+uy*.9,y-uy-ux*.9);C.fill();return}g-=l}}
 function text(s,x,y,col,boxes,size=14,wt=600,force){C.font=`${wt} ${size}px Overpass,sans-serif`;const w=C.measureText(s).width,b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<60||b[3]>H-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.lineWidth=4;C.lineJoin='round';C.strokeStyle='#ffffffee';C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y)}
 function disc(p,r,l){C.beginPath();C.arc(...p,r,0,7);C.fillStyle=HOT;C.fill();C.lineWidth=3;C.strokeStyle='#fff';C.stroke();if(l){C.fillStyle='#fff';C.font='800 15px Overpass,sans-serif';C.textAlign='center';C.fillText(l,p[0],p[1]+5)}}
+let TAGS={};
 const pinAt=k=>{const[x,y]=ALL.region.pins[k];return P(x,y,height(x,y))};
 function north(){const x=30,y=H-(innerWidth<=800?48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='800 13px Overpass,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
 function draw(){
   if(!W||!T)return;C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';scr=LINE.map(l=>l.map(p=>P(...p)));const boxes=[];north();
   if(!S.key){scr.forEach((_,i)=>stroke(i,1.6,'#3c5474',.75,[6,5]));
     const ps=Object.keys(ALL.region.pins).map(k=>[k,pinAt(k)]);
-    for(const[k,q]of ps){disc(q,12);boxes.push([q[0]-15,q[1]-15,q[0]+15,q[1]+15]);text(ALL.resorts[k].name,q[0],q[1]-20,INK,boxes,W<500?17:21,800,1)}
+    const R=W<700?6:9,size=W<500?14:17;for(const[,q]of ps)boxes.push([q[0]-R-2,q[1]-R-2,q[0]+R+2,q[1]+R+2]);
+    /* Each name goes in the nearest free spot around its pin, with a line back to it when it had to move away */
+    TAGS={};C.font=`800 ${size}px Overpass,sans-serif`;
+    for(const[k,q]of ps){const w=C.measureText(ALL.resorts[k].name).width/2;
+      spot:for(let far=R+6;far<230;far+=9)for(const t of[-90,90,0,180,-45,45,-135,135,-20,20,160,-160]){const c=Math.cos(t*Math.PI/180),v=Math.sin(t*Math.PI/180),x=q[0]+c*(far+w),y=q[1]+v*(far+size/2)+size*.35,b=[x-w-4,y-size,x+w+4,y+5];
+        if(b[0]<4||b[2]>W-4||b[1]<60||b[3]>H-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;
+        boxes.push(b);TAGS[k]=b;if(far>R+16){C.beginPath();C.moveTo(...q);C.lineTo(x-c*w,y-size*.35-v*size/2);C.lineWidth=1.3;C.strokeStyle=INK;C.stroke()}break spot}}
+    for(const[,q]of ps)disc(q,R);
+    for(const[k]of ps)if(TAGS[k]){const b=TAGS[k];text(ALL.resorts[k].name,(b[0]+b[2])/2,b[3]-5,INK,[],size,800,1)}
     for(const[x,y,n]of ALL.region.cities){const q=P(x,y,height(x,y));C.beginPath();C.arc(...q,3,0,7);C.fillStyle='#3c5474';C.fill();text(n,q[0],q[1]-8,'#3c5474',boxes,14)}return}
   const on=new Set(view.on||[]),hi=!!view.on,fill=view.fill,z=Math.min(1.6,Math.max(.6,cam.k/fitk*Math.min(1,W/700))),seen={};
   E.forEach((e,i)=>{const lit=fill?fill.has(i):!hi,a=lit?1:fill?.28:.42;
@@ -305,7 +318,7 @@ $('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=(
 top.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 const pt=new Map();let moved=0,next='a';
 const closest=(o,x,y,r)=>{let b=null,d=r;for(const[k,p]of o){const q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;b=k}}return b};
-const nearest=(x,y,r)=>S.key?closest(N.map((n,i)=>[i,P(n[0],n[1],height(n[0],n[1])+3)]),x,y,r):closest(Object.keys(ALL.region.pins).flatMap(k=>{const q=pinAt(k);return[[k,q],[k,[q[0],q[1]-24]]]}),x,y,r+14);
+const nearest=(x,y,r)=>S.key?closest(N.map((n,i)=>[i,P(n[0],n[1],height(n[0],n[1])+3)]),x,y,r):Object.keys(TAGS).find(k=>{const b=TAGS[k];return x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]})??closest(Object.keys(ALL.region.pins).map(k=>[k,pinAt(k)]),x,y,r);
 top.addEventListener('pointerdown',e=>{top.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.offsetX,e.offsetY])});
 top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
   if(!o){if(e.pointerType==='touch')return;const n=nearest(e.offsetX,e.offsetY,26),t=$('tip');top.style.cursor=n!=null?'pointer':'';t.style.display=n==null||!S.key?'none':'block';if(n!=null&&S.key){t.textContent=nm(N[n][3]);t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
@@ -313,7 +326,7 @@ top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
   if(pt.size===1){if(moved>6){held=1;cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];all()}}
   else{const q=[...pt].find(([k])=>k!==e.pointerId)[1],ang=p=>Math.atan2(p[1]-q[1],p[0]-q[0]);let da=ang(now)-ang(o);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;cam.az-=da;zoom(Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),(now[0]+q[0])/2,(now[1]+q[1])/2)}
   pt.set(e.pointerId,now)});
-top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moved>6||pt.size)return;const n=nearest(e.offsetX,e.offsetY,e.pointerType==='touch'?36:26);if(n==null)return;if(!S.key)return go(n);
+top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moved>6||pt.size)return;const n=nearest(e.offsetX,e.offsetY,e.pointerType==='touch'?36:26);if(n==null)return;if(!S.key)return go(whole(n));
   stop();S.q='route';S[next]=n;if(next==='a')S.b=n;next=next==='a'?'b':'a';panel()});
 top.addEventListener('pointercancel',e=>pt.delete(e.pointerId));top.addEventListener('pointerleave',()=>$('tip').style.display='none');
 

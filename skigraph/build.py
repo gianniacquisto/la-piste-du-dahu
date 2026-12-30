@@ -16,6 +16,7 @@ SNAP_M = 25      # a run ending this close to another run joins it
 WALK_M = 90      # a lift station is walkable from junctions this close
 VILLAGE_M = 400  # lift bottoms this close, at about the same height, are joined by walking
 SHARED_M = 100   # longest stretch two crossing runs are taken to share
+START_M = 200    # longest shared start below a lift
 REACH_M = 250    # last resort for a station that no run touches
 FLAT_M = 150     # unnamed connectors up to this length can be skated both ways
 # Assumptions, not measurements: average speeds in m/s, stops included.
@@ -95,13 +96,15 @@ def load(key):
         w = {"id": e["id"], "nodes": list(e["nodes"]), "pts": [(g["lat"], g["lon"]) for g in e["geometry"]],
              "name": t.get("piste:name") or t.get("name"), "tags": t}
         if kind and w["name"]:
-            w["name"] = re.sub(r"^(TCD \d+|TSD\d+|TMX) ", "", w["name"])  # lift type codes, not names
+            w["name"] = re.sub(r"^(?:TMX|TS|TC|T(?:CD|SD|SF|KD|KE) ?\d*) (?:(?:de la|du|des|de) )?", "", w["name"])  # lift type codes, not names
         if clip:
             p = w["pts"]
             if not (inside(p[0], clip) and inside(p[-1], clip) if kind else inside(p[len(p) // 2], clip)):
                 continue
         if any(t.get(k) == "yes" for k in ("abandoned", "disused", "razed")) or re.search(r"\((fermé|in disuso)\)", w["name"] or ""):
             skipped.append((w["name"], kind, "closed"))
+        elif kind and w["name"] in RESORTS[key].get("skip", []):
+            skipped.append((w["name"], kind, "no way back"))
         elif kind:
             if kind in LIFT:
                 lifts.append({**w, "kind": kind})
@@ -205,6 +208,19 @@ def ease_shared(G):
         if through and through[1] < d["rank"]:
             done.append((d["name"], through[0], round(d["length"])))
             d.update(rank=through[1], kind=through[2], time=d["length"] / SKI.get(through[2], 4.0))
+    # Likewise at the top of a lift: if its only way off is a short harder section and an easier run begins
+    # where that ends, the easier run really starts at the lift.
+    for u in {v for _, v, d in G.edges(data=True) if d["type"] == "lift" and d["drop"] < 0}:
+        off = [(v, d) for _, v, d in G.out_edges(u, data=True) if d["type"] != "lift"]
+        if len(off) != 1 or off[0][1]["type"] != "run" or off[0][1]["length"] > START_M:
+            continue
+        v, d = off[0]
+        came = {e["name"] for *_, e in G.in_edges(v, data=True) if e["type"] == "run"}
+        starts = [e for *_, e in G.out_edges(v, data=True) if e["type"] == "run" and e["name"] and e["name"] not in came]
+        first = min(starts, key=lambda e: e["rank"], default=d)
+        if first["rank"] < d["rank"]:
+            done.append((d["name"], first["name"], round(d["length"])))
+            d.update(rank=first["rank"], kind=first["kind"], time=d["length"] / SKI.get(first["kind"], 4.0))
     return done
 
 
@@ -310,8 +326,8 @@ def build(key):
             far.append((G.nodes[s]["stations"], round(L)))
     # Walks across a village that skiers do make, listed by hand in resorts.py.
     for pair in RESORTS[key].get("links", []):
-        s, n = (next(n for n in stops if name in G.nodes[n]["stations"]) for name in pair)
-        L = dist(xy(s), xy(n))
+        ends = [[n for n in stops if name in G.nodes[n]["stations"]] for name in pair]
+        L, s, n = min((dist(xy(s), xy(n)), s, n) for s in ends[0] for n in ends[1])  # names can repeat
         for u, v in ((s, n), (n, s)):
             G.add_edge(u, v, type="walk", kind="walk", name=None, osm=None, length=L, rank=0,
                        drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / WALK, pts=[xy(u), xy(v)])
