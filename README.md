@@ -24,6 +24,8 @@ Turns a ski area into a directed graph and answers questions about it with netwo
 
 Ski speeds, lift speeds and the 90 second boarding time are assumptions, set at the top of `build.py`.
 
+The page is in English and French: it follows the browser language, and `#en` or `#fr` on the address forces one. Text sits inline in the template as `tr('English','French')`.
+
 To add a resort, add its bounding box and base station to `skigraph/resorts.py`. The tests and a few lines of page text name Piau directly.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.

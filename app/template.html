@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>{{NAME}} piste graph</title>
-<meta name="claude:search" content="Interactive 3D relief map of the {{NAME}} ski area as a directed graph. Find the fastest route between two points, close lifts, see what each ski level can reach, and play the shortest tour of every run. White snow relief with green, blue, red and black pistes.">
+<meta name="claude:search" content="Interactive 3D relief map of the {{NAME}} ski area as a directed graph. Find the fastest route between two points, close lifts, see what each ski level can reach, and play the shortest tour of every run. In English and French. White snow relief with green, blue, red and black pistes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
@@ -48,27 +48,33 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #cred{position:absolute;right:10px;bottom:8px;font-size:13px;background:#ffffffd9;padding:2px 8px;margin:0}
 #cred a{color:inherit}
 @media(max-width:800px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:46dvh minmax(0,1fr)}main{grid-row:1}h1{font-size:28px}aside{padding-top:16px}}
+.lang{float:right;display:flex;margin:0 22px 0 8px}.lang button{width:44px;height:44px;border:1px solid #9fb0c5;background:#fff;font-weight:600}.lang button:first-child{border-radius:6px 0 0 6px;border-right:0}.lang button:last-child{border-radius:0 6px 6px 0}.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
 </style></head><body>
 <aside>
-<h1>{{NAME}} piste graph</h1>
-<p>Runs point down, lifts point up. Pick a question and see it answered on the mountain.</p>
+<div class="lang" role="group" aria-label="Language / Langue"><button id="lang-en" lang="en" aria-label="English">EN</button><button id="lang-fr" lang="fr" aria-label="Français">FR</button></div>
+<h1 id="h1">{{NAME}} piste graph</h1>
+<p id="intro">Runs point down, lifts point up. Pick a question and see it answered on the mountain.</p>
 <div id="qs"></div>
-<details style="margin:16px 22px 0" class="note"><summary>How it works</summary>
-<p>Every junction and lift station is a node; every run section, lift and short walk is a one-way edge. Lines come from OpenStreetMap and heights from public terrain data, so both can differ from what is open on the day.</p>
-<p>Times are estimates: 11 to 23 km/h on runs by difficulty, typical lift speeds, and 90 seconds to queue and load. The École lift is drawn straight between its two mapped stations because its line is missing from the map. The closed Hourc chairlift is left out.</p></details>
+<details style="margin:16px 22px 0" class="note"><summary id="how">How it works</summary>
+<p id="how1">Every junction and lift station is a node; every run section, lift and short walk is a one-way edge. Lines come from OpenStreetMap and heights from public terrain data, so both can differ from what is open on the day.</p>
+<p id="how2">Times are estimates: 11 to 23 km/h on runs by difficulty, typical lift speeds, and 90 seconds to queue and load. The École lift is drawn straight between its two mapped stations because its line is missing from the map. The closed Hourc chairlift is left out.</p></details>
 </aside>
 <main><canvas id="land"></canvas><canvas id="top" aria-label="Relief map of the ski area. Use the start and finish menus to choose places without the map."></canvas>
 <div class="tools"><button id="ccw" aria-label="Turn the mountain left">↺</button><button id="cw" aria-label="Turn the mountain right">↻</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="reset">Reset</button></div>
-<div id="tip"></div><p id="cred">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, terrain from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a></p></main>
+<div id="tip"></div><p id="cred"><span id="c1">Map data ©</span> <a href="https://www.openstreetmap.org/copyright" id="c2">OpenStreetMap contributors</a>, <span id="c3">terrain from</span> <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a></p></main>
 <script>
 {
 const D=/*DATA*/null;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const N=D.nodes,E=D.edges,T=D.terrain,HOT='#d9006c',INK='#12233d';
-const COL=['#66748a','#17853f','#1763c6','#cf2027','#17181c','#cf7a00'],LV=['','Green','Blue','Red','Black'];
+let lang='en';
+const tr=(en,fr)=>lang==='fr'?fr:en,num=(v,d=0)=>v.toLocaleString(lang==='fr'?'fr-FR':'en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* Lift and place names arrive in English from the build; only the generic words change */
+const nm=s=>lang!=='fr'||!s?s:s.replace(/\(chair lift\)/g,'(télésiège)').replace(/\(rope tow\)/g,'(fil neige)').replace(/ bottom\b/g,' (départ)').replace(/ top\b/g,' (arrivée)').replace(/\) \(/g,', ').replace(/^(.*) junction,/,(m,a)=>`Jonction ${a.replace(/ and /g,' et ')},`).replace(/^Junction,/,'Jonction,');
+const COL=['#66748a','#17853f','#1763c6','#cf2027','#17181c','#cf7a00'],LV=()=>tr(['','Green','Blue','Red','Black'],['','Verte','Bleue','Rouge','Noire']);
 const lifts=[...new Set(E.filter(e=>e.t==='lift').map(e=>e.n))];
 const mins=s=>{const m=Math.round(s/60);return m<60?`${Math.max(m,1)} min`:`${Math.floor(m/60)} h ${m%60} min`};
-const km=m=>(m/1000).toFixed(1)+' km';
+const km=m=>num(m/1000,1)+' km';
 
 /* Graph */
 let S={q:'route',a:N.findIndex(n=>n[3]==='Campbielh top'),b:N.findIndex(n=>n[3]==='Engaly top'),lv:4,closed:[],lap:0,step:D.tour.length,rot:0};
@@ -88,30 +94,42 @@ globalThis.skigraph={route,loop,D};
 
 /* Questions */
 const steps=path=>{const out=[];for(const i of path){const e=E[i],l=out.at(-1);if(l&&l.t===e.t&&l.n===e.n&&(e.t!=='run'||l.r===e.r)){l.len+=e.len;l.s+=e.s}else out.push({...e})}
-  return'<ol>'+out.map(e=>`<li style="--c:${e.t==='run'?COL[e.r]:e.t==='lift'?INK:'#9aa7b8'}"><i class="${e.t}"></i><span>${e.t==='lift'?'Ride '+esc(e.n):e.t==='walk'?'Walk or skate':'Ski '+esc(e.n||'an unnamed link')}</span><b>${e.len<950?e.len+' m':km(e.len)}, ${mins(e.s)}</b></li>`).join('')+'</ol>'};
+  return'<ol>'+out.map(e=>`<li style="--c:${e.t==='run'?COL[e.r]:e.t==='lift'?INK:'#9aa7b8'}"><i class="${e.t}"></i><span>${e.t==='lift'?tr('Ride ','Prendre ')+esc(nm(e.n)):e.t==='walk'?tr('Walk or skate','Marcher ou pousser'):tr('Ski ','Descendre ')+esc(e.n||tr('an unnamed link','une liaison sans nom'))}</span><b>${e.len<950?e.len+' m':km(e.len)}, ${mins(e.s)}</b></li>`).join('')+'</ol>'};
 const sum=(p,f)=>p.reduce((a,i)=>a+f(E[i]),0),isRun=e=>e.t==='run';
-const order=N.map((n,i)=>i).sort((a,b)=>N[a][3].localeCompare(N[b][3]));
-const opts=v=>[['Lift stations',1],['Junctions',0]].map(([l,k])=>`<optgroup label="${l}">`+order.filter(i=>N[i][4]===k).map(i=>`<option value="${i}"${i===v?' selected':''}>${esc(N[i][3])}</option>`).join('')+'</optgroup>').join('');
-const lvs=()=>'<div class="lv" role="group" aria-label="Hardest run allowed">'+[1,2,3,4].map(l=>`<button data-lv="${l}" id="lv${l}" style="--c:${COL[l]}" aria-pressed="${S.lv===l}">${LV[l]}</button>`).join('')+'</div>';
-const shut=()=>S.closed.length?`<p class="note">Closed: ${esc(S.closed.join(', '))}. <button id="open" class="act">Reopen all</button></p>`:'';
+const order=()=>N.map((n,i)=>i).sort((a,b)=>nm(N[a][3]).localeCompare(nm(N[b][3]),lang));
+const opts=v=>[[tr('Lift stations','Gares des remontées'),1],[tr('Junctions','Jonctions'),0]].map(([l,k])=>`<optgroup label="${l}">`+order().filter(i=>N[i][4]===k).map(i=>`<option value="${i}"${i===v?' selected':''}>${esc(nm(N[i][3]))}</option>`).join('')+'</optgroup>').join('');
+const lvs=()=>'<div class="lv" role="group" aria-label="'+tr('Hardest run allowed','Difficulté maximale')+'">'+[1,2,3,4].map(l=>`<button data-lv="${l}" id="lv${l}" style="--c:${COL[l]}" aria-pressed="${S.lv===l}">${LV()[l]}</button>`).join('')+'</div>';
+const shut=()=>S.closed.length?`<p class="note">${tr('Closed:','Fermées\u00a0:')} ${esc(S.closed.map(nm).join(', '))}. <button id="open" class="act">${tr('Reopen all','Tout rouvrir')}</button></p>`:'';
 const Q={
-route:{t:'What is the fastest way from A to B?',f(){const r=route(S.a,S.b,S.lv,S.closed);
-  return{on:r?.path||[],html:`<label class="f" for="a">Start</label><select id="a">${opts(S.a)}</select><label class="f" for="b">Finish</label><select id="b">${opts(S.b)}</select>${lvs()}<p class="note">Or click two points on the map. The colour is the hardest run allowed.</p>${shut()}`+
-  (S.a===S.b?'<p>Start and finish are the same place. Pick another finish.</p>':r?`<p class="big">${mins(r.time)}</p><p>${km(sum(r.path,e=>isRun(e)?e.len:0))} of skiing, ${(c=>c+(c===1?' lift':' lifts'))(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}</p>${steps(r.path)}`:'<p class="big">No way there</p><p>Allow harder runs, or reopen a lift.</p>')}}},
-level:{t:'What can I ski at my level?',f(){const l=loop(S.lv,S.closed);
-  return{fill:l.on,html:`${lvs()}<p class="big">${km(l.m)} of ${D.total} km</p><p>Runs you can reach from the Pic de Piau chair and still get back, never skiing anything harder than ${LV[S.lv].toLowerCase()}.</p>${shut()}`}}},
-close:{t:'What if a lift closes?',f(){const l=loop(4,S.closed);
-  return{fill:l.on,html:`<p class="big">${km(l.m)} left of ${D.total} km</p><p>Click lifts to close them. Bars show how much skiing you lose if only that lift stops.</p>`+D.critical.map(c=>`<button class="row" data-lift="${esc(c.lift)}" aria-pressed="${S.closed.includes(c.lift)}" style="--w:${c.lost/D.critical[0].lost*100}%"><span class="${S.closed.includes(c.lift)?'off':''}">${esc(c.lift)}</span><span>${c.lost?c.lost.toFixed(1)+' km':'none'}</span><em></em></button>`).join('')+shut()}}},
-tour:{t:'How long to ski every run?',f(){const p=D.tour.slice(0,S.step),all=D.tour,r=all.filter(i=>E[i].t==='lift').length,cur=E[all[Math.max(S.step-1,0)]];
-  return{fill:new Set(p),dot:p.at(-1),html:`<p class="big">${mins(sum(all,e=>e.s))}, ${r} lift rides</p><p>The quickest loop that covers all ${D.total} km at least once. You end up skiing ${km(sum(all,e=>isRun(e)?e.len:0))}, because some runs have to be repeated.</p><label class="f" for="step">Progress</label><input type="range" id="step" min="0" max="${all.length}" value="${S.step}"><button class="act" id="play">${playing?'Pause':'Play the tour'}</button><p id="now">${S.step?`${mins(sum(p,e=>e.s))} in: ${cur.t==='lift'?'riding '+esc(cur.n):cur.t==='walk'?'walking':'skiing '+esc(cur.n||'an unnamed link')}`:'At the start'}</p>`}}},
-longest:{t:'What is the longest run without a lift?',f(){const p=D.longest;return{on:p,html:`<p class="big">${km(sum(p,e=>e.len))}, ${sum(p,e=>e.drop)} m down</p><p>The longest chain of connected runs, with no lift and no walking.</p>${steps(p)}`}}},
-laps:{t:'Which lift gives the most vertical?',f(){const l=D.laps[S.lap],m=D.laps[0].per_hour;return{on:l.edges,html:`<p class="big">${l.per_hour} m down per hour</p><p>${esc(l.lift)}: ${l.minutes} minutes a lap, ${l.vertical} m each time, by the fastest way back.</p>`+D.laps.map((x,i)=>`<button class="row" data-lap="${i}" aria-pressed="${i===S.lap}" style="--w:${x.per_hour/m*100}%"><span>${esc(x.lift)}</span><span>${x.per_hour} m/h</span><em></em></button>`).join('')}}},
-busy:{t:'Where does everyone cross paths?',f(){const by={};E.forEach((e,i)=>{if(e.n&&e.t!=='walk')by[e.n]=Math.max(by[e.n]||0,D.between[i])});const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  return{heat:1,html:`<p class="big">${esc(top[0][0])}</p><p>The busiest section lies on ${Math.round(top[0][1]*100)}% of the fastest routes between all pairs of points. Thicker lines carry more routes. This is about the layout, not measured crowds.</p>`+top.map(([n,v])=>`<div class="row" style="--w:${v/top[0][1]*100}%"><span>${esc(n)}</span><span>${Math.round(v*100)}%</span><em></em></div>`).join('')}}}};
+route:{t:()=>tr('What is the fastest way from A to B?','Quel est le chemin le plus rapide de A à B\u00a0?'),f(){const r=route(S.a,S.b,S.lv,S.closed);
+  return{on:r?.path||[],html:`<label class="f" for="a">${tr('Start','Départ')}</label><select id="a">${opts(S.a)}</select><label class="f" for="b">${tr('Finish','Arrivée')}</label><select id="b">${opts(S.b)}</select>${lvs()}<p class="note">${tr('Or click two points on the map. The colour is the hardest run allowed.','Ou cliquez sur deux points de la carte. La couleur est la difficulté maximale acceptée.')}</p>${shut()}`+
+  (S.a===S.b?`<p>${tr('Start and finish are the same place. Pick another finish.','Le départ et l’arrivée sont au même endroit. Choisissez une autre arrivée.')}</p>`:r?`<p class="big">${mins(r.time)}</p><p>${km(sum(r.path,e=>isRun(e)?e.len:0))} ${tr('of skiing','à ski')}, ${(c=>c+(c===1?tr(' lift',' remontée'):tr(' lifts',c?' remontées':' remontée')))(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}</p>${steps(r.path)}`:`<p class="big">${tr('No way there','Aucun itinéraire')}</p><p>${tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.')}</p>`)}}},
+level:{t:()=>tr('What can I ski at my level?','Que puis-je skier à mon niveau\u00a0?'),f(){const l=loop(S.lv,S.closed);
+  return{fill:l.on,html:`${lvs()}<p class="big">${km(l.m)} ${tr('of','sur')} ${num(D.total,1)} km</p><p>${tr('Runs you can reach from the Pic de Piau chair and still get back, never skiing anything harder than ','Pistes accessibles depuis le télésiège Pic de Piau, avec retour possible, sans jamais dépasser la difficulté ')+LV()[S.lv].toLowerCase()}.</p>${shut()}`}}},
+close:{t:()=>tr('What if a lift closes?','Et si une remontée ferme\u00a0?'),f(){const l=loop(4,S.closed);
+  return{fill:l.on,html:`<p class="big">${km(l.m)} ${tr('left of','restants sur')} ${num(D.total,1)} km</p><p>${tr('Click lifts to close them. Bars show how much skiing you lose if only that lift stops.','Cliquez sur une remontée pour la fermer. Les barres montrent les kilomètres perdus si elle seule s’arrête.')}</p>`+D.critical.map(c=>`<button class="row" data-lift="${esc(c.lift)}" aria-pressed="${S.closed.includes(c.lift)}" style="--w:${c.lost/D.critical[0].lost*100}%"><span class="${S.closed.includes(c.lift)?'off':''}">${esc(nm(c.lift))}</span><span>${c.lost?num(c.lost,1)+' km':tr('none','aucun')}</span><em></em></button>`).join('')+shut()}}},
+tour:{t:()=>tr('How long to ski every run?','Combien de temps pour skier toutes les pistes\u00a0?'),f(){const p=D.tour.slice(0,S.step),all=D.tour,r=all.filter(i=>E[i].t==='lift').length,cur=E[all[Math.max(S.step-1,0)]];
+  return{fill:new Set(p),dot:p.at(-1),html:`<p class="big">${mins(sum(all,e=>e.s))}, ${r} ${tr('lift rides','montées')}</p><p>${tr(`The quickest loop that covers all ${num(D.total,1)} km at least once. You end up skiing ${km(sum(all,e=>isRun(e)?e.len:0))}, because some runs have to be repeated.`,`La boucle la plus rapide qui couvre les ${num(D.total,1)} km au moins une fois. Vous skiez en tout ${km(sum(all,e=>isRun(e)?e.len:0))}, car certaines pistes doivent être répétées.`)}</p><label class="f" for="step">${tr('Progress','Progression')}</label><input type="range" id="step" min="0" max="${all.length}" value="${S.step}"><button class="act" id="play">${playing?'Pause':tr('Play the tour','Lancer le parcours')}</button><p id="now">${S.step?`${tr('','Après ')}${mins(sum(p,e=>e.s))}${tr(' in: ','\u00a0: ')}${cur.t==='lift'?tr('riding ','montée ')+esc(nm(cur.n)):cur.t==='walk'?tr('walking','à pied'):tr('skiing ','descente ')+esc(cur.n||tr('an unnamed link','d’une liaison sans nom'))}`:tr('At the start','Au départ')}</p>`}}},
+longest:{t:()=>tr('What is the longest run without a lift?','Quelle est la plus longue descente sans remontée\u00a0?'),f(){const p=D.longest;return{on:p,html:`<p class="big">${km(sum(p,e=>e.len))}, ${sum(p,e=>e.drop)} m ${tr('down','de dénivelé')}</p><p>${tr('The longest chain of connected runs, with no lift and no walking.','Le plus long enchaînement de pistes, sans remontée ni marche.')}</p>${steps(p)}`}}},
+laps:{t:()=>tr('Which lift gives the most vertical?','Quelle remontée offre le plus de dénivelé\u00a0?'),f(){const l=D.laps[S.lap],m=D.laps[0].per_hour;return{on:l.edges,html:`<p class="big">${num(l.per_hour)} ${tr('m down per hour','m de dénivelé par heure')}</p><p>${esc(nm(l.lift))}${tr(`: ${l.minutes} minutes a lap, ${l.vertical} m each time, by the fastest way back.`,`\u00a0: ${num(l.minutes,1)} minutes par rotation, ${l.vertical} m à chaque fois, par le retour le plus rapide.`)}</p>`+D.laps.map((x,i)=>`<button class="row" data-lap="${i}" aria-pressed="${i===S.lap}" style="--w:${x.per_hour/m*100}%"><span>${esc(nm(x.lift))}</span><span>${num(x.per_hour)} m/h</span><em></em></button>`).join('')}}},
+busy:{t:()=>tr('Where does everyone cross paths?','Où tout le monde se croise-t-il\u00a0?'),f(){const by={};E.forEach((e,i)=>{if(e.n&&e.t!=='walk')by[e.n]=Math.max(by[e.n]||0,D.between[i])});const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  return{heat:1,html:`<p class="big">${esc(top[0][0])}</p><p>${tr(`The busiest section lies on ${Math.round(top[0][1]*100)}% of the fastest routes between all pairs of points. Thicker lines carry more routes. This is about the layout, not measured crowds.`,`Le tronçon le plus emprunté se trouve sur ${Math.round(top[0][1]*100)}\u00a0% des itinéraires les plus rapides entre tous les points. Plus le trait est épais, plus il compte d’itinéraires. Cela décrit le plan du domaine, pas une affluence mesurée.`)}</p>`+top.map(([n,v])=>`<div class="row" style="--w:${v/top[0][1]*100}%"><span>${esc(nm(n))}</span><span>${Math.round(v*100)}${tr('%','\u00a0%')}</span><em></em></div>`).join('')}}}};
 let view={},playing=0;
+const FIX={h1:'Graphe des pistes de '+D.name,intro:'Les pistes descendent, les remontées montent. Choisissez une question et voyez la réponse sur la montagne.',how:'Comment ça marche',
+how1:'Chaque jonction et chaque gare est un nœud ; chaque tronçon de piste, remontée ou courte marche est une arête à sens unique. Les tracés viennent d’OpenStreetMap et les altitudes de données publiques de relief : ils peuvent différer de ce qui est ouvert le jour même.',
+how2:'Les temps sont des estimations : 11 à 23 km/h sur les pistes selon la difficulté, des vitesses de remontée habituelles et 90 secondes pour attendre et embarquer. La remontée École est tracée en ligne droite entre ses deux gares, car sa ligne manque sur la carte. Le télésiège du Hourc, fermé, n’est pas inclus.',
+c1:'Données ©',c2:'les contributeurs d’OpenStreetMap',c3:'relief'};
+const EN={};for(const k in FIX){EN[k]=$(k).textContent;FIX[k]=FIX[k].replace(/ ([;:?!%])/g,'\u00a0$1')}
+const ARIA={ccw:['Turn the mountain left','Tourner la montagne à gauche'],cw:['Turn the mountain right','Tourner la montagne à droite'],zin:['Zoom in','Zoomer'],zout:['Zoom out','Dézoomer'],top:['Relief map of the ski area. Use the start and finish menus to choose places without the map.','Carte en relief du domaine. Les menus Départ et Arrivée permettent de choisir sans la carte.']};
+function setLang(l){lang=l;document.documentElement.lang=l;for(const k in FIX)$(k).textContent=tr(EN,FIX)[k];for(const k in ARIA)$(k).setAttribute('aria-label',tr(...ARIA[k]));
+  $('reset').textContent=tr('Reset','Recentrer');document.title=$('h1').textContent;for(const k of['en','fr'])$('lang-'+k).setAttribute('aria-pressed',k===l)}
+for(const k of['en','fr'])$('lang-'+k).onclick=()=>{setLang(k);try{localStorage.setItem('lang',k)}catch{}history.replaceState(null,'','#'+k);panel()};
+let saved;try{saved=localStorage.getItem('lang')}catch{}
+setLang([location.hash.slice(1),saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en');
+addEventListener('hashchange',()=>{const l=location.hash.slice(1);if(l==='en'||l==='fr'){setLang(l);panel()}});
 function panel(){
   view=Q[S.q].f();const f=document.activeElement?.id;
-  $('qs').innerHTML=Object.entries(Q).map(([k,q])=>`<section class="q"><button id="q-${k}" data-q="${k}" aria-expanded="${k===S.q}">${q.t}</button>${k===S.q?`<div class="a">${view.html}</div>`:''}</section>`).join('');
+  $('qs').innerHTML=Object.entries(Q).map(([k,q])=>`<section class="q"><button id="q-${k}" data-q="${k}" aria-expanded="${k===S.q}">${q.t()}</button>${k===S.q?`<div class="a">${view.html}</div>`:''}</section>`).join('');
   if(f)$(f)?.focus({preventScroll:true});draw();
 }
 $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
@@ -123,7 +141,7 @@ $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)
   panel();if(d.lift)[...document.querySelectorAll('[data-lift]')].find(x=>x.dataset.lift===d.lift)?.focus();
   if(d.lap)document.querySelector(`[data-lap="${d.lap}"]`)?.focus()});
 $('qs').addEventListener('change',ev=>{const i=ev.target.id;if(i==='a'||i==='b'){S[i]=+ev.target.value;panel()}});
-$('qs').addEventListener('input',ev=>{if(ev.target.id==='step'){stop();S.step=+ev.target.value;view=Q.tour.f();const t=document.createElement('div');t.innerHTML=view.html;$('now').textContent=t.querySelector('#now').textContent;$('play').textContent='Play the tour';draw()}});
+$('qs').addEventListener('input',ev=>{if(ev.target.id==='step'){stop();S.step=+ev.target.value;view=Q.tour.f();const t=document.createElement('div');t.innerHTML=view.html;$('now').textContent=t.querySelector('#now').textContent;$('play').textContent=tr('Play the tour','Lancer le parcours');draw()}});
 function stop(){clearInterval(playing);playing=0}
 
 /* Relief: orthographic view of the height grid, painted back to front */
@@ -173,23 +191,23 @@ function draw(){
   Object.entries(best).sort((a,b)=>E[b[1]].len-E[a[1]].len).forEach(([n,i])=>{const m=scr[i][scr[i].length>>1];if(E[i].len*cam.k>32)text(n,m[0],m[1]-7,COL[E[i].r],boxes,13)});
 }
 let raf=0;function all(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;terrain();draw()})}
-function fit(){cam.az=Math.PI;cam.x=cam.y=0;cam.k=1;const q=N.map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);cam.k=Math.min((W-70)/(x1-x0),(H-150)/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+12;all()}
-function zoom(f,x=W/2,y=H/2){const k=Math.min(2,Math.max(.06,cam.k*f));f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;all()}
-const turn=a=>{cam.az+=a;all()};
+let held=0;function fit(){held=0;cam.az=Math.PI;cam.x=cam.y=0;cam.k=1;const q=N.map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);cam.k=Math.min((W-70)/(x1-x0),(H-150)/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+12;all()}
+function zoom(f,x=W/2,y=H/2){held=1;const k=Math.min(2,Math.max(.06,cam.k*f));f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;all()}
+const turn=a=>{held=1;cam.az+=a;all()};
 $('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=()=>zoom(1.35);$('zout').onclick=()=>zoom(1/1.35);$('reset').onclick=fit;
 top.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 const pt=new Map();let moved=0,next='a';
 const nearest=(x,y)=>{let b=-1,d=26;N.forEach((n,i)=>{const p=P(n[0],n[1],height(n[0],n[1])+3),q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;b=i}});return b};
 top.addEventListener('pointerdown',e=>{top.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.offsetX,e.offsetY])});
 top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
-  if(!o){const n=nearest(e.offsetX,e.offsetY),t=$('tip');t.style.display=n<0?'none':'block';if(n>=0){t.textContent=N[n][3];t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
+  if(!o){const n=nearest(e.offsetX,e.offsetY),t=$('tip');t.style.display=n<0?'none':'block';if(n>=0){t.textContent=nm(N[n][3]);t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
   const now=[e.offsetX,e.offsetY];moved+=Math.hypot(now[0]-o[0],now[1]-o[1]);
-  if(pt.size===1){if(moved>5){cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];all()}}
+  if(pt.size===1){if(moved>5){held=1;cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];all()}}
   else{const q=[...pt].find(([k])=>k!==e.pointerId)[1],f=Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1]));zoom(f,(now[0]+q[0])/2,(now[1]+q[1])/2)}
   pt.set(e.pointerId,now)});
 top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moved>5||pt.size)return;const n=nearest(e.offsetX,e.offsetY);if(n<0)return;if(S.q!=='route'){stop();S.q='route'}S[next]=n;if(next==='a')S.b=n;next=next==='a'?'b':'a';panel()});
 top.addEventListener('pointercancel',e=>pt.delete(e.pointerId));top.addEventListener('pointerleave',()=>$('tip').style.display='none');
-let first=1;const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;dpr=Math.min(2,devicePixelRatio||1);for(const c of[land,top]){c.width=W*dpr;c.height=H*dpr}if(first&&W){first=0;fit()}else all()});
+const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;dpr=Math.min(2,devicePixelRatio||1);for(const c of[land,top]){c.width=W*dpr;c.height=H*dpr}if(held)all();else if(W)fit()});
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);const start=d=>{if(d?.q in Q)S={...S,...d};panel();ro.observe(top);document.fonts?.ready.then(draw)};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
