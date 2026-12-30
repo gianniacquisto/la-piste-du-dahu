@@ -1,6 +1,6 @@
 # Ski graph
 
-Turns a ski area into a directed graph and answers questions about it with networkx. First resort: Piau-Engaly.
+Turns ski resorts into directed graphs and answers questions about them with networkx. Resorts so far: Piau-Engaly, Avoriaz and Montgenèvre.
 
 **Live app: https://gianniacquisto.github.io/ski-graph/**
 
@@ -9,27 +9,34 @@ Turns a ski area into a directed graph and answers questions about it with netwo
     .venv/bin/python -m skigraph.export    # write docs/index.html, one self-contained file
     .venv/bin/python -m pytest
 
+- `skigraph/resorts.py`: the resorts, their outlines and the runs recommended for a day.
 - `skigraph/build.py`: OSM ways to `nx.MultiDiGraph`. Nodes are junctions, edges are runs, lifts and short walks.
 - `skigraph/analyze.py`: one function per question.
-- `app/template.html`: the page. Routes and closures are computed live in the browser; the tests check them against networkx.
+- `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
 
-| Question | Algorithm |
+| Question | Method |
 |---|---|
 | Fastest way from A to B | Dijkstra |
+| Best place to meet | `closeness_centrality` |
+| Two places farthest apart | weighted diameter, `all_pairs_dijkstra_path_length` |
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
+| Where could I get stuck | reachable from the base, but not an ancestor of it |
+| Easiest way down from each lift | shortest path on the lowest colour that connects |
+| A recommended day | runs picked from guides and reviews, linked by shortest paths |
+| What can I ski in a few hours | greedy: most new skiing per minute, always leaving time to get back |
 | Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` |
 | Longest run without a lift | `dag_longest_path` |
 | Most vertical per hour | shortest path back to each lift |
 | Where paths cross | `edge_betweenness_centrality` |
 
-Ski speeds, lift speeds and the 90 second boarding time are assumptions, set at the top of `build.py`.
+Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`.
 
-The page is in English and French: it follows the browser language, and `#en` or `#fr` on the address forces one. Text sits inline in the template as `tr('English','French')`.
+The page is in English and French: it follows the browser language, and addresses like `#avoriaz-fr` open one resort in one language. Text sits inline in the template as `tr('English','French')`.
 
-To add a resort, add its bounding box and base station to `skigraph/resorts.py`. The tests and a few lines of page text name Piau directly.
+To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph: names, split lifts and missing links differ from place to place.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), and terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms. This covers `data/` and the data built into `docs/`.
+The code is under the [MIT licence](LICENSE). The map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.

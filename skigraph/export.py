@@ -1,57 +1,99 @@
-"""Build the graph, run the analyses and write docs/, which GitHub Pages serves.
-
-The first resort becomes docs/index.html; any other becomes docs/<resort>.html."""
-import json, math, sys
+"""Build every resort, run the analyses and write docs/index.html (one self-contained file)."""
+import json, math
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from .analyze import *
 from .build import build
+from .fetch import DATA, REGION, REGION_ZOOM, extent
 from .resorts import RESORTS
 from .terrain import Terrain
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
-STEP = 25  # metres between terrain samples
+CELLS = 24000  # terrain samples per map: more looks sharper but turns slower
+CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 4.84), "Marseille": (43.30, 5.37),
+          "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88)}
+
+
+def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0):
+    """Heights on a regular metric grid covering bbox, small enough to redraw while turning."""
+    s, w, n, e = bbox
+    x0, y0, x1, y1 = (w - lon0) * kx, (s - lat0) * ky, (e - lon0) * kx, (n - lat0) * ky
+    step = max(least, math.ceil(math.sqrt((x1 - x0) * (y1 - y0) / CELLS)))
+    nx_, ny_ = int((x1 - x0) // step), int((y1 - y0) // step)
+    at = lambda i, j: z(lat0 + (y0 + j * step) / ky, lon0 + (x0 + i * step) / kx)
+    around = [(a * smooth, b * smooth) for a in (-1, 0, 1) for b in (-1, 0, 1)] if smooth else [(0, 0)]
+    cap = lambda v, m: min(max(v, .5), m - 1.5)
+    val = lambda i, j: round(max(0, sum(at(cap(i + a, nx_), cap(j + b, ny_)) for a, b in around) / len(around)))
+    if not smooth:
+        val = lambda i, j: round(at(i, j))
+    return dict(x=round(x0), y=round(y0), step=step, w=nx_, h=ny_, z=[val(i, j) for j in range(ny_) for i in range(nx_)])
 
 
 def payload(key):
     G = build(key)
+    cfg = RESORTS[key]
     base = base_of(G)
-    s, w, n, e = G.graph["bbox"]
     lat0, lon0 = G.nodes[base]["lat"], G.nodes[base]["lon"]
     kx, ky = 111195 * math.cos(math.radians(lat0)), 111195
     xy = lambda lat, lon: [round((lon - lon0) * kx), round((lat - lat0) * ky)]
     ids = {n: i for i, n in enumerate(G)}
     E = list(G.edges(keys=True))
     ei = {x: i for i, x in enumerate(E)}
+    lst = lambda es: [ei[x] for x in es]
     edges = []
     for x in E:
         d = G.edges[x]
-        edges.append(dict(u=ids[x[0]], v=ids[x[1]], t=d["type"], r=d["rank"], k=d["kind"], n=d.get("label") or d["name"],
+        edges.append(dict(u=ids[x[0]], v=ids[x[1]], t=d["type"], r=d["rank"], n=d.get("label") or d["name"],
                           len=round(d["length"]), drop=d["drop"], s=round(d["time"], 1), p=[xy(*p) for p in d["pts"]]))
-    pts = [p for d in edges for p in d["p"]]
-    lo = [max(a, b) for a, b in zip((min(p[0] for p in pts) - 700, min(p[1] for p in pts) - 900), xy(s, w))]
-    hi = [min(a, b) for a, b in zip((max(p[0] for p in pts) + 700, max(p[1] for p in pts) + 500), xy(n, e))]
-    nx_, ny_ = (hi[0] - lo[0]) // STEP - 1, (hi[1] - lo[1]) // STEP - 1
-    z = Terrain(G.graph["bbox"])
-    grid = [round(z(lat0 + (lo[1] + j * STEP) / ky, lon0 + (lo[0] + i * STEP) / kx)) for j in range(ny_) for i in range(nx_)]
+    P = [p for x in E for p in G.edges[x]["pts"]]
+    s, w, n, e = extent(key)
+    box = (max(s, min(p[0] for p in P) - .008), max(w, min(p[1] for p in P) - .009), min(n, max(p[0] for p in P) + .005), min(e, max(p[1] for p in P) + .009))
     B = betweenness(G)
-    longest, tour = longest_descent(G), grand_tour(G, base)
+    station = lambda label: next(ids[n] for n, d in G.nodes(data=True) if label in d["stations"])
+    pk = cfg["picks"]
+    day, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
+    ele = [d["ele"] for _, d in G.nodes(data=True)]
     data = dict(
-        name=G.graph["name"], base=ids[base],
+        name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
+        low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
         nodes=[[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)],
-        edges=edges, terrain=dict(x=lo[0], y=lo[1], step=STEP, w=nx_, h=ny_, z=grid),
-        between=[round(B[x], 4) for x in E], longest=[ei[x] for x in longest], tour=[ei[x] for x in tour],
-        laps=[{**l, "edges": [ei[x] for x in l["edges"]]} for l in laps(G)], critical=lift_criticality(G, base),
-        levels=by_level(G, base), total=round(km(G, runs(G)), 1))
+        edges=edges, terrain=grid(Terrain(extent(key)), box, lat0, lon0, kx, ky, 25),
+        between=[round(B[x], 4) for x in E], longest=lst(longest_descent(G)), tour=lst(grand_tour(G, base)),
+        laps=[{**l, "edges": lst(l["edges"])} for l in laps(G)][:10], critical=lift_criticality(G, base),
+        easiest=[{**r, "edges": lst(r["edges"])} for r in easiest_down(G)],
+        meet=[{**m, "node": ids[m["node"]]} for m in meeting_points(G, base)], far=lst(farthest_pair(G, base)),
+        picks=dict(path=lst(day), stops=[[*s, i] for s, i in zip(pk["stops"], starts)], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"]),
+        steep=[{**r, "edges": lst(r["edges"])} for r in steepest(G)],
+        total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
 
 
+def region():
+    s, w, n, e = REGION
+    lat0, lon0 = (s + n) / 2, (w + e) / 2
+    kx, ky = 111195 * math.cos(math.radians(lat0)), 111195
+    xy = lambda lat, lon: [round((lon - lon0) * kx), round((lat - lat0) * ky)]
+    inner = (s + .1, w + .1, n - .1, e - .1)
+    return dict(terrain=grid(Terrain(REGION, REGION_ZOOM), inner, lat0, lon0, kx, ky, 1000, smooth=.35),
+                borders=[[xy(*p) for p in l] for l in json.loads((DATA / "raw" / "borders.json").read_text())],
+                cities=[[*xy(*p), c] for c, p in CITIES.items()],
+                origin=[lat0, lon0, kx, ky])
+
+
+def only_data(key):
+    return payload(key)[1]
+
+
 if __name__ == "__main__":
-    for key in sys.argv[1:] or RESORTS:
-        _, data = payload(key)
-        blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-        html = (APP / "template.html").read_text().replace("/*DATA*/null", blob).replace("{{NAME}}", data["name"])
-        out = DOCS / ("index.html" if key == next(iter(RESORTS)) else f"{key}.html")
-        out.parent.mkdir(exist_ok=True)
-        out.write_text(html)
-        print(out.relative_to(APP.parent), len(html) // 1024, "KB")
+    with ProcessPoolExecutor() as pool:
+        world = pool.submit(region)
+        data = dict(zip(RESORTS, pool.map(only_data, RESORTS)))
+        world = world.result()
+    lat0, lon0, kx, ky = world.pop("origin")
+    world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()}
+    blob = json.dumps(dict(resorts=data, region=world), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = (APP / "template.html").read_text().replace("/*DATA*/null", blob)
+    DOCS.mkdir(exist_ok=True)
+    (DOCS / "index.html").write_text(html)
+    print("docs/index.html", len(html) // 1024, "KB")

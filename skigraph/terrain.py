@@ -5,21 +5,22 @@ from .fetch import DATA, ZOOM, tile_xy
 
 
 class Terrain:
-    def __init__(self, bbox):
+    def __init__(self, bbox, zoom=ZOOM):
+        self.zoom = zoom
         s, w, n, e = bbox
-        (x0, y0), (x1, y1) = tile_xy(n, w), tile_xy(s, e)
+        (x0, y0), (x1, y1) = tile_xy(n, w, zoom), tile_xy(s, e, zoom)
         self.ox, self.oy = int(x0), int(y0)
         rows = []
         for y in range(int(y0), int(y1) + 1):
             row = []
             for x in range(int(x0), int(x1) + 1):
-                a = np.asarray(Image.open(DATA / "tiles" / f"{ZOOM}_{x}_{y}.png").convert("RGB")).astype(float)
+                a = np.asarray(Image.open(DATA / "tiles" / f"{zoom}_{x}_{y}.png").convert("RGB")).astype(float)
                 row.append(a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768)
             rows.append(np.hstack(row))
         self.z = np.vstack(rows)
 
     def px(self, lat, lon):
-        x, y = tile_xy(lat, lon)
+        x, y = tile_xy(lat, lon, self.zoom)
         return (x - self.ox) * 256 - .5, (y - self.oy) * 256 - .5
 
     def __call__(self, lat, lon):

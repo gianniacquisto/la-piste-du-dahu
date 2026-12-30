@@ -4,26 +4,29 @@ Nodes are junctions: way endpoints, vertices shared by two ways, and spots where
 an endpoint touches the middle of another run. Edges are run segments (downhill),
 lifts (uphill) and short links on foot.
 """
-import json, math
+import json, math, re
 from collections import defaultdict
 import networkx as nx
-from .fetch import DATA
+from .fetch import DATA, extent
 from .resorts import RESORTS
 from .terrain import Terrain
 
 MERGE_M = 15     # junctions closer than this are one place
 SNAP_M = 25      # a run ending this close to another run joins it
 WALK_M = 90      # a lift station is walkable from junctions this close
+VILLAGE_M = 400  # lift bottoms this close, at about the same height, are joined by walking
+SHARED_M = 100   # longest stretch two crossing runs are taken to share
 REACH_M = 250    # last resort for a station that no run touches
 FLAT_M = 150     # unnamed connectors up to this length can be skated both ways
 # Assumptions, not measurements: average speeds in m/s, stops included.
-SKI = {"novice": 3.0, "easy": 5.0, "intermediate": 6.5, "advanced": 6.0, "freeride": 4.0}
+SKI = {"novice": 3.0, "easy": 5.0, "intermediate": 6.5, "advanced": 6.0, "expert": 5.0, "extreme": 5.0}
 LIFT = {"chair_lift": 2.5, "platter": 3.0, "rope_tow": 1.0, "magic_carpet": .7,
         "gondola": 5.0, "cable_car": 8.0, "t-bar": 3.0, "drag_lift": 3.0, "j-bar": 3.0, "mixed_lift": 5.0, "funicular": 8.0,
         "unmapped": 1.0}  # both stations are in OSM but the line is not
 BOARD_S = 90     # queue plus loading, per ride
 WALK = .8
-RANK = {"link": 0, "novice": 1, "easy": 2, "intermediate": 3, "advanced": 4, "expert": 5, "freeride": 5, "extreme": 6}
+DRAG = {"platter", "t-bar", "j-bar", "drag_lift", "rope_tow"}
+RANK = {"link": 0, "novice": 1, "easy": 2, "intermediate": 3, "advanced": 4, "expert": 4, "extreme": 4}
 
 
 def dist(a, b):
@@ -45,10 +48,45 @@ def project(p, a, b):
     return dist(p, q), q
 
 
+def inside(p, poly):
+    hit = False
+    for (a, b), (c, d) in zip(poly, poly[1:] + poly[:1]):
+        if (a > p[0]) != (c > p[0]) and p[1] < (d - b) * (p[0] - a) / (c - a) + b:
+            hit = not hit
+    return hit
+
+
+def seconds(text):
+    """OSM ride times come as minutes ("4.5"), "8:00" or 4'20"."""
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)(?:[:'](\d+)\"?)?", (text or "").strip())
+    return float(m[1]) * 60 + int(m[2] or 0) if m else None
+
+
+def join_pieces(lifts, runs):
+    """Rejoin a lift that OSM splits into consecutive ways.
+
+    A true mid-station has runs beside it. Surface lifts, short stubs and joins far from any run are one lift.
+    """
+    remote = lambda p: all(project(p, a, b)[0] > WALK_M for r in runs for a, b in zip(r["pts"], r["pts"][1:]))
+    i = 0
+    while i < len(lifts):
+        a = lifts[i]
+        b = next((b for b in lifts if b is not a and b["name"] == a["name"] and b["nodes"][0] == a["nodes"][-1] and
+                  (a["kind"] in DRAG or min(length(a["pts"]), length(b["pts"])) < 60 or remote(a["pts"][-1]))), None)
+        if b:
+            long = max(a, b, key=lambda w: length(w["pts"]))
+            a.update(nodes=a["nodes"] + b["nodes"][1:], pts=a["pts"] + b["pts"][1:], tags=long["tags"], id=long["id"])
+            lifts.remove(b)
+            i = 0
+        else:
+            i += 1
+
+
 def load(key):
     els = json.loads((DATA / "raw" / f"{key}.json").read_text())["elements"]
     stations = {e["id"]: e["tags"].get("name") for e in els if e["type"] == "node"}
     runs, lifts, skipped = [], [], []
+    clip = RESORTS[key].get("clip")
     for e in els:
         if e["type"] != "way":
             continue
@@ -56,8 +94,14 @@ def load(key):
         kind = t.get("aerialway") or t.get("railway")
         w = {"id": e["id"], "nodes": list(e["nodes"]), "pts": [(g["lat"], g["lon"]) for g in e["geometry"]],
              "name": t.get("piste:name") or t.get("name"), "tags": t}
-        if any(t.get(k) == "yes" for k in ("abandoned", "disused", "razed")):
-            skipped.append((w["name"], kind, "abandoned"))
+        if kind and w["name"]:
+            w["name"] = re.sub(r"^(TCD \d+|TMX) ", "", w["name"])  # lift type codes, not names
+        if clip:
+            p = w["pts"]
+            if not (inside(p[0], clip) and inside(p[-1], clip) if kind else inside(p[len(p) // 2], clip)):
+                continue
+        if any(t.get(k) == "yes" for k in ("abandoned", "disused", "razed")) or "(fermé)" in (w["name"] or ""):
+            skipped.append((w["name"], kind, "closed"))
         elif kind:
             if kind in LIFT:
                 lifts.append({**w, "kind": kind})
@@ -65,8 +109,11 @@ def load(key):
                 skipped.append((w["name"], kind, "not a passenger lift"))
         elif w["nodes"][0] == w["nodes"][-1]:
             skipped.append((w["name"], "area", "mapped as an area, not a line"))
+        elif t.get("piste:difficulty") == "freeride":
+            skipped.append((w["name"], "freeride", "off-piste"))
         else:
             runs.append({**w, "kind": t.get("piste:difficulty") or "link"})
+    join_pieces(lifts, runs)
     # Two same-named stations that belong to no lift: the line itself is missing from OSM, so infer it.
     on_lift = {n for w in lifts for n in w["nodes"]} | {n for e in els if e["type"] == "way" and e["tags"].get("aerialway") for n in e["nodes"]}
     orphans = defaultdict(list)
@@ -74,7 +121,7 @@ def load(key):
         if e["type"] == "node" and e["id"] not in on_lift:
             orphans[e["tags"].get("name")].append(e)
     for name, pair in orphans.items():
-        if name and len(pair) == 2:
+        if name and len(pair) == 2 and all(not clip or inside((n["lat"], n["lon"]), clip) for n in pair):
             lifts.append({"id": None, "nodes": [n["id"] for n in pair], "pts": [(n["lat"], n["lon"]) for n in pair],
                           "name": name, "kind": "unmapped", "tags": {}})
     return runs, lifts, stations, skipped
@@ -131,9 +178,27 @@ def dedupe(G):
     return len(gone)
 
 
+def ease_shared(G):
+    """Where an easier run crosses a harder one, OSM may give the shared metres to the harder run only.
+
+    If the same run arrives at the start of a short section and leaves from its end, use its grade there.
+    """
+    done = []
+    for u, v, d in list(G.edges(data=True)):
+        if d["type"] != "run" or d["length"] > SHARED_M:
+            continue
+        came = {(e["name"], e["rank"], e["kind"]) for *_, e in G.in_edges(u, data=True) if e["type"] == "run" and e["name"]}
+        goes = {(e["name"], e["rank"], e["kind"]) for *_, e in G.out_edges(v, data=True) if e["type"] == "run" and e["name"]}
+        through = min(came & goes, key=lambda x: x[1], default=None)
+        if through and through[1] < d["rank"]:
+            done.append((d["name"], through[0], round(d["length"])))
+            d.update(rank=through[1], kind=through[2], time=d["length"] / SKI.get(through[2], 4.0))
+    return done
+
+
 def build(key):
     runs, lifts, stations, skipped = load(key)
-    z = Terrain(RESORTS[key]["bbox"])
+    z = Terrain(extent(key))
     snapped = snap(runs)
     uses = defaultdict(int)
     for n in snap_stations(runs, lifts, z):
@@ -186,25 +251,27 @@ def build(key):
             if not up:
                 u, v, pts = v, u, pts[::-1]
             L = length(pts)
-            dur = w["tags"].get("aerialway:duration", "")
-            ride = float(dur) * 60 * L / length(w["pts"]) if dur.replace(".", "", 1).isdigit() else L / LIFT[w["kind"]]
+            dur = seconds(w["tags"].get("aerialway:duration"))
+            ride = dur * L / length(w["pts"]) if dur else L / LIFT[w["kind"]]
             d = dict(type="lift", kind=w["kind"], name=w["name"] or w["kind"], osm=w["id"], length=L,
                      drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=ride + BOARD_S, rank=0, pts=pts)
             G.add_edge(u, v, **d)
-            if w["tags"].get("oneway") == "no" or w["kind"] in ("gondola", "cable_car", "funicular"):
+            if w["tags"].get("oneway") == "no" or w["kind"] in ("gondola", "cable_car", "funicular") and w["tags"].get("oneway") != "yes":
                 G.add_edge(v, u, **{**d, "drop": -d["drop"], "pts": pts[::-1]})
             for n, role in ((u, "bottom"), (v, "top")):
                 G.nodes[n]["stations"].append(f"{d['name']} {role}")
                 stops[n] = 1
     # Short walks between a lift station and nearby junctions that are not already joined to it.
     walks = 0
+    bottoms = {u for u, v, d in G.edges(data=True) if d["type"] == "lift" and d["drop"] < 0}
     for s in stops:
         for n in list(G):
             if n == s or G.has_edge(s, n) and G.has_edge(n, s):
                 continue
             a, b = ((G.nodes[k]["lat"], G.nodes[k]["lon"]) for k in (s, n))
             L = dist(a, b)
-            if L > WALK_M or abs(G.nodes[s]["ele"] - G.nodes[n]["ele"]) > 12:
+            climb = abs(G.nodes[s]["ele"] - G.nodes[n]["ele"])
+            if not (L <= WALK_M and climb <= 12 or L <= VILLAGE_M and climb <= 20 and s in bottoms and n in bottoms):
                 continue
             for u, v, pts in ((s, n, [a, b]), (n, s, [b, a])):
                 if not G.has_edge(u, v):
@@ -228,19 +295,32 @@ def build(key):
                            drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / WALK, pts=[xy(u), xy(v)])
             far.append((G.nodes[s]["stations"], round(L)))
     dupes = dedupe(G)
+    shared = ease_shared(G)
     # Runs with no way in or out of the rest of the resort (left over from closed sectors).
     main = max(nx.weakly_connected_components(G), key=len)
     cut_off = sorted({d["name"] or "unnamed" for u, v, d in G.edges(data=True) if u not in main})
     G.remove_nodes_from(set(G) - main)
-    G.graph.update(dupes=dupes, far=far, cut_off=cut_off)
+    G.graph.update(shared=shared, dupes=dupes, far=far, cut_off=cut_off)
     # Labels: tell apart two lifts that share a name, and name junctions after what meets there.
-    ids = defaultdict(set)
+    same = defaultdict(dict)
+    for w in lifts:
+        same[w["name"] or w["kind"]][w["id"]] = w
+    tag = {}
+    for name, ws in same.items():
+        ws = list(ws.values())
+        low, high = (lambda w: min(w["pts"][0], w["pts"][-1], key=lambda p: z(*p))), (lambda w: max(w["pts"][0], w["pts"][-1], key=lambda p: z(*p)))
+        if len(ws) == 1:
+            tag[ws[0]["id"]] = name
+        elif len({w["kind"] for w in ws}) == len(ws):
+            tag.update({w["id"]: f"{name} ({w['kind'].replace('_', ' ')})" for w in ws})
+        elif len(ws) == 2 and min(dist(high(a), low(b)) for a, b in (ws, ws[::-1])) < 100:
+            ws.sort(key=lambda w: z(*low(w)))
+            tag.update({ws[0]["id"]: f"{name} (lower)", ws[1]["id"]: f"{name} (upper)"})
+        else:
+            tag.update({w["id"]: f"{name} {i}" for i, w in enumerate(sorted(ws, key=lambda w: w["id"]), 1)})
     for *_, d in G.edges(data=True):
         if d["type"] == "lift":
-            ids[d["name"]].add(d["osm"])
-    for *_, d in G.edges(data=True):
-        if d["type"] == "lift":
-            d["label"] = d["name"] + (f" ({d['kind'].replace('_', ' ')})" if len(ids[d["name"]]) > 1 else "")
+            d["label"] = tag[d["osm"]]
     for n, nd in G.nodes(data=True):
         nd["stations"] = sorted({f"{d['label']} {r}" for es, r in ((G.out_edges(n, data=True), "bottom"), (G.in_edges(n, data=True), "top"))
                                  for *_, d in es if d["type"] == "lift" and d["drop"] < 0})

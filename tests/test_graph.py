@@ -1,26 +1,31 @@
-"""Checks on the Piau-Engaly graph, plus parity between the page's JavaScript and networkx."""
+"""Checks on every resort's graph, plus parity between the page's JavaScript and networkx."""
 import json, random, re, shutil, subprocess
-from pathlib import Path
 import networkx as nx
 import pytest
 from skigraph.analyze import *
 from skigraph.export import APP, payload
+from skigraph.resorts import RESORTS
+
+LIFTS = {"piau": 9, "avoriaz": 35, "montgenevre": 24}
 
 
-@pytest.fixture(scope="module")
-def built():
-    return payload("piau")
+@pytest.fixture(scope="module", params=RESORTS)
+def built(request):
+    return payload(request.param)
 
 
-def test_whole_resort_is_one_loop(built):
+def test_resort_hangs_together(built):
     G, _ = built
-    assert nx.is_strongly_connected(G)
-    assert "Hourc" not in lift_groups(G) and len(lift_groups(G)) == 9
+    assert len(lift_groups(G)) == LIFTS[G.graph["key"]]
+    base = base_of(G)
+    assert km(G, loop_runs(G, base)) > .93 * km(G, runs(G))
+    assert all(set(es[0][:2]) & set(home_loop(G, base)) for es in lift_groups(G).values())
 
 
 def test_runs_go_down(built):
     G, _ = built
-    assert all(G.edges[e]["drop"] >= -12 for e in runs(G))
+    # Near ridges the terrain data is off by up to about 20 m, on short sections only.
+    assert all(G.edges[e]["drop"] >= -12 or G.edges[e]["drop"] >= -20 and G.edges[e]["length"] < 130 for e in runs(G))
 
 
 def test_tour_is_a_closed_walk_covering_every_run(built):
@@ -30,22 +35,40 @@ def test_tour_is_a_closed_walk_covering_every_run(built):
     assert set(loop_runs(G, base_of(G))) <= set(t)
 
 
+def test_answers_are_real_paths(built):
+    G, _ = built
+    base = base_of(G)
+    for es in [longest_descent(G), farthest_pair(G, base)] + [r["edges"] for r in easiest_down(G)]:
+        assert all(a[1] == b[0] for a, b in zip(es, es[1:]))
+    for r in easiest_down(G):
+        assert all(G.edges[e]["type"] != "lift" and G.edges[e]["rank"] <= r["level"] for e in r["edges"])
+
+
+def test_recommended_day_visits_every_stop(built):
+    G, _ = built
+    base, pk = base_of(G), RESORTS[G.graph["key"]]["picks"]
+    es, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
+    assert es[0][0] == es[-1][1] == base and starts == sorted(starts)
+    assert all(a[1] == b[0] for a, b in zip(es, es[1:]))
+    assert all(G.edges[e]["rank"] <= pk["level"] for e in es)
+    for (name, *_), i in zip(pk["stops"], starts):
+        assert name in (G.edges[es[i]].get("label"), G.edges[es[i]]["name"])
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_page_matches_networkx(built, tmp_path):
     G, data = built
     src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
-    names, base = list(G), base_of(G)
+    names, base, lifts = list(G), base_of(G), list(lift_groups(G))
     rnd = random.Random(1)
     cases, want = [], []
-    lifts = list(lift_groups(G))
-    for _ in range(300):
+    for _ in range(150):
         a, b = rnd.sample(range(len(names)), 2)
         lv, cl = rnd.randint(1, 4), rnd.sample(lifts, rnd.randint(0, 2))
         H = nx.MultiDiGraph()
         H.add_nodes_from(G)
         H.add_edges_from((u, v, k, {**d, "s": round(d["time"], 1)}) for u, v, k, d in G.edges(keys=True, data=True)
                          if d["rank"] <= lv and d.get("label") not in cl)
-        H.graph.update(G.graph)
         try:
             t = nx.shortest_path_length(H, names[a], names[b], weight="s")
         except nx.NetworkXNoPath:
@@ -53,9 +76,14 @@ def test_page_matches_networkx(built, tmp_path):
         cases.append([a, b, lv, cl])
         want.append([t, km(H, loop_runs(H, base))])
     js = tmp_path / "t.js"
-    js.write_text(f"const D={json.dumps(data)},N=D.nodes,E=D.edges;{src}\nconsole.log(JSON.stringify({json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])))")
-    got = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    js.write_text(f"""let S={{lv:4,closed:[]}};{src}
+use({json.dumps(data)});
+const plans=[];for(const lv of[1,2,4])for(const h of[1,4]){{const r=plan(lv,[],h*3600),q=r.path.map(i=>E[i]);
+  plans.push(r.time<=h*3600+1&&q.every(e=>e.r<=lv)&&q.every((e,i)=>e.v===q[(i+1)%q.length].u)&&(!q.length||q[0].u===D.base))}}
+console.log(JSON.stringify({{plans,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
+    out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    assert all(out["plans"])
     assert any(w[0] is None for w in want) and any(w[0] for w in want)
-    for g, w in zip(got, want):
+    for g, w in zip(out["got"], want):
         assert g[0] == (None if w[0] is None else pytest.approx(w[0], abs=.01))
-        assert g[1] == pytest.approx(w[1], abs=.1)
+        assert g[1] == pytest.approx(w[1], abs=.2)

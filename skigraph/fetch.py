@@ -7,6 +7,8 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 ZOOM = 13
 UA = {"User-Agent": "ski-graph/0.1"}
 OVERPASS = "https://overpass-api.de/api/interpreter"
+REGION, REGION_ZOOM = (41.9, -2.2, 47.4, 8.6), 6
+BORDERS = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson"
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
 
@@ -28,6 +30,15 @@ def tile_xy(lat, lon, z=ZOOM):
     return (lon + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
 
 
+def extent(key):
+    """Area the terrain must cover: whole ways, which can run past the bbox, plus a margin."""
+    s, w, n, e = RESORTS[key]["bbox"]
+    ways = [x for x in json.loads((DATA / "raw" / f"{key}.json").read_text())["elements"] if x["type"] == "way"]
+    lat = [g["lat"] for x in ways for g in x["geometry"]] + [s, n]
+    lon = [g["lon"] for x in ways for g in x["geometry"]] + [w, e]
+    return min(lat) - .001, min(lon) - .001, max(lat) + .001, max(lon) + .001
+
+
 def fetch(key, force=False):
     s, w, n, e = RESORTS[key]["bbox"]
     out = DATA / "raw" / f"{key}.json"
@@ -41,18 +52,44 @@ def fetch(key, force=False):
         if d.get("remark") or not d["elements"]:
             raise RuntimeError(f"Overpass returned an incomplete result: {d.get('remark')}")
         out.write_bytes(raw)
-    x0, y0 = tile_xy(n, w)
-    x1, y1 = tile_xy(s, e)
+    fetch_tiles(extent(key))
+    print(key, len(json.loads(out.read_text())["elements"]), "elements")
+
+
+def fetch_tiles(bbox, zoom=ZOOM):
+    s, w, n, e = bbox
+    x0, y0 = tile_xy(n, w, zoom)
+    x1, y1 = tile_xy(s, e, zoom)
     for x in range(int(x0), int(x1) + 1):
         for y in range(int(y0), int(y1) + 1):
-            p = DATA / "tiles" / f"{ZOOM}_{x}_{y}.png"
+            p = DATA / "tiles" / f"{zoom}_{x}_{y}.png"
             if not p.exists():
                 p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_bytes(get(TILES.format(z=ZOOM, x=x, y=y)))
-    print(key, len(json.loads(out.read_text())["elements"]), "elements")
+                p.write_bytes(get(TILES.format(z=zoom, x=x, y=y)))
+
+
+def fetch_region():
+    """Coarse terrain and country borders for the map that lists the resorts."""
+    fetch_tiles(REGION, REGION_ZOOM)
+    p = DATA / "raw" / "borders.json"
+    if not p.exists():
+        lines = []
+        for f in json.loads(get(BORDERS))["features"]:
+            g = f["geometry"]
+            for l in [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]:
+                part = []
+                for lon, lat in l + [(999, 999)]:
+                    if REGION[0] < lat < REGION[2] and REGION[1] < lon < REGION[3]:
+                        part.append([round(lat, 3), round(lon, 3)])
+                    else:
+                        if len(part) > 1:
+                            lines.append(part)
+                        part = []
+        p.write_text(json.dumps(lines))
 
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--force"]
+    fetch_region()
     for k in args or RESORTS:
         fetch(k, "--force" in sys.argv)

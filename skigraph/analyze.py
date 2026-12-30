@@ -114,3 +114,91 @@ def laps(G):
         t = d["time"] + sum(G.edges[x]["time"] for x in way)
         out.append(dict(lift=name, edges=[e] + way, minutes=round(t / 60, 1), vertical=-d["drop"], per_hour=round(-d["drop"] / t * 3600)))
     return sorted(out, key=lambda r: -r["per_hour"])
+
+
+def easiest_down(G):
+    """For each lift, the lowest colour that still gets you from its top to its bottom without a lift."""
+    out = []
+    for name, es in lift_groups(G).items():
+        u, v, k = min(es, key=lambda e: G.edges[e]["drop"])
+        row = dict(lift=name, level=None, edges=[])
+        for r in LEVELS:
+            S = nx.MultiDiGraph()
+            S.add_nodes_from(G)
+            S.add_edges_from((a, b, q, d) for a, b, q, d in G.edges(keys=True, data=True) if d["type"] != "lift" and d["rank"] <= r)
+            if nx.has_path(S, v, u):
+                p = nx.shortest_path(S, v, u, weight="time")
+                row.update(level=r, edges=[(a, b, min(S[a][b], key=lambda q: S[a][b][q]["time"])) for a, b in zip(p, p[1:])])
+                break
+        out.append(row)
+    return sorted(out, key=lambda r: (r["level"] or 9, r["lift"]))
+
+
+def home_loop(G, base):
+    """The part of the resort you can go round and round: everything reachable from base and back."""
+    return G.subgraph(next(c for c in nx.strongly_connected_components(G) if base in c))
+
+
+def meeting_points(G, base):
+    """Lift stations ranked by average time to get there from everywhere else (closeness centrality)."""
+    H = home_loop(G, base)
+    C = nx.closeness_centrality(H, distance="time")
+    top = sorted((n for n in H if G.nodes[n]["stations"]), key=C.get, reverse=True)
+    return [dict(node=n, minutes=round(1 / C[n] / 60, 1)) for n in top[:8]]
+
+
+def farthest_pair(G, base):
+    """The two places with the longest fastest route between them (weighted diameter)."""
+    H = home_loop(G, base)
+    far = max(((d, a, b) for a, ds in nx.all_pairs_dijkstra_path_length(H, weight="time") for b, d in ds.items()))
+    p = nx.shortest_path(H, far[1], far[2], weight="time")
+    return [(a, b, min(H[a][b], key=lambda k: H[a][b][k]["time"])) for a, b in zip(p, p[1:])]
+
+
+def steepest(G, least=250):
+    """Named runs by average gradient, ignoring very short ones."""
+    by = {}
+    for e in runs(G):
+        if G.edges[e]["name"]:
+            by.setdefault((G.edges[e]["name"], G.edges[e]["rank"]), []).append(e)
+    out = []
+    for (name, r), es in by.items():
+        L = sum(G.edges[e]["length"] for e in es)
+        if L >= least:
+            out.append(dict(run=name, level=r, percent=round(100 * sum(G.edges[e]["drop"] for e in es) / L), edges=es))
+    return sorted(out, key=lambda r: -r["percent"])[:10]
+
+
+def recommended_day(G, base, stops, level):
+    """Link recommended runs and lifts, in the order given, by the fastest way and return to base.
+
+    Returns (edges, index in edges where each stop begins).
+    """
+    H = nx.MultiDiGraph()
+    H.add_nodes_from(G)
+    H.add_edges_from((u, v, k, d) for u, v, k, d in G.edges(keys=True, data=True) if d["rank"] <= level)
+    ele = lambda n: G.nodes[n]["ele"]
+
+    def way(S, a, b, cost):
+        p = nx.shortest_path(S, a, b, weight=lambda u, v, ks: min(cost(d) for d in ks.values()))
+        return [(u, v, min(S[u][v], key=lambda k: cost(S[u][v][k]))) for u, v in zip(p, p[1:])]
+
+    lifts, path, starts, here = lift_groups(G), [], [], base
+    ground = H.edge_subgraph([e for e in H.edges(keys=True) if H.edges[e]["type"] != "lift"])
+    for name in stops:
+        if name in lifts:
+            leg = [min(lifts[name], key=lambda e: G.edges[e]["drop"])]
+        else:
+            ns = {n for e in H.edges(keys=True) if H.edges[e]["type"] == "run" and H.edges[e]["name"] == name for n in e[:2]}
+            # A name can cover several branches: take a long unbroken descent, small gaps
+            # allowed, that does not need a detour to start (a minute of travel weighs as 120 m of run).
+            cost = lambda d: d["length"] * (.02 if d["name"] == name else 1)
+            pairs = [way(ground, a, b, cost) for a in ns for b in ns if ele(a) > ele(b) and nx.has_path(ground, a, b)]
+            worth = lambda es: sum(G.edges[e]["length"] * (1 if G.edges[e]["name"] == name else -3) for e in es)
+            reach = nx.single_source_dijkstra_path_length(H, here, weight="time")
+            leg = max((es for es in pairs if es[0][0] in reach), key=lambda es: worth(es) - 2 * reach[es[0][0]])
+        path += way(H, here, leg[0][0], lambda d: d["time"])
+        starts.append(len(path))
+        path += leg
+        here = leg[-1][1]
+    return path + way(H, here, base, lambda d: d["time"]), starts
