@@ -16,13 +16,15 @@ async function open(browser, name, key) {
   const { cpu, ...opts } = DEVICES[name], ctx = await browser.newContext({ ...opts, locale: 'en-GB' }), page = await ctx.newPage();
   await page.route(/^https?:/, r => r.abort()); // same fallback font every time, no network
   page.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exitCode = 1 });
-  await page.goto(pathToFileURL(path.resolve(page0)) + '#' + key + '-en');
+  await page.goto(pathToFileURL(path.resolve(page0)) + '#' + (key || 'map') + '-en');
   await page.waitForTimeout(1200);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Performance.enable');
   if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   const box = await page.locator('#top').boundingBox();
-  return { ctx, page, cdp, box, touch: !!opts.hasTouch, cx: box.x + box.width / 2, cy: box.y + box.height / 2 };
+  const o = { ctx, page, cdp, box, touch: !!opts.hasTouch, cx: box.x + box.width / 2, cy: box.y + box.height / 2 };
+  if (o.touch) { o.cy = box.y + box.height * .7; await fingers(o, 'touchStart', [o.cx, o.cy]); for (const d of [8, 16, 0]) await fingers(o, 'touchMove', [o.cx + d, o.cy]); await fingers(o, 'touchEnd'); await page.waitForTimeout(300) } // phones show the map buttons once the map is touched
+  return o;
 }
 const busy = async cdp => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value * 1000;
 
