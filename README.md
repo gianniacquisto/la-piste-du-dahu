@@ -1,12 +1,12 @@
 # La Piste du Dahu
 
-Interactive 3D maps for skiing and hiking in the Alps and Pyrenees, from the `ski-graph` repository.
+Interactive 3D maps for skiing and hiking in the Alps and Pyrenees, from the `la-piste-du-dahu` repository.
 
 Turns ski resorts into directed graphs and answers questions about them with networkx. There are 118 areas so far: the largest of the French, Swiss, Italian and Austrian Alps and of both sides of the Pyrenees, from Les 3 Vallées and Grandvalira to Zermatt, the Sella Ronda and Ski Arlberg. `skigraph/resorts.py` lists them all.
 
 Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
-**Live app: https://gianniacquisto.github.io/ski-graph/**
+**Live app: https://lapistedudahu.eu/**
 
 How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
