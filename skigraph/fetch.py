@@ -5,13 +5,16 @@ from PIL import Image
 from .resorts import RESORTS
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-ZOOM = 13
+ZOOM, NORTH_ZOOM, NORTH = 13, 12, 58  # tiles cover less ground the further north they are, so from this latitude the next zoom shows as much
 AROUND, AROUND_ZOOM = 15, 10  # km of rougher ground shown past each resort, so the map has a horizon
 UA = {"User-Agent": "la-piste-du-dahu/0.1"}
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")  # tried in turn
-COUNTRIES = ("France", "Spain", "Andorra", "Italy", "Switzerland", "Austria",  # every country with an area is shown whole on the map of all areas
-             "Monaco", "San Marino", "Vatican", "Liechtenstein")  # and the small ones between them, which would be holes
-REGION, REGION_ZOOM = (34.2, -12, 53, 21.2), 6  # those countries and some 200 km around them, over which the map fades out
+COUNTRIES = ("Andorra", "Austria", "Bosnia and Herzegovina", "Bulgaria", "Czechia", "Finland", "France", "Germany", "Italy", "Norway", "Poland",
+             "Romania", "Republic of Serbia", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland",  # every country with an area is shown whole on the map of all areas
+             "Albania", "Belgium", "Croatia", "Denmark", "Estonia", "Greece", "Hungary", "Ireland", "Kosovo", "Latvia", "Liechtenstein", "Lithuania", "Luxembourg",
+             "Monaco", "Montenegro", "Netherlands", "North Macedonia", "Portugal", "San Marino", "United Kingdom", "Vatican")  # and those between or beside them, which would be holes
+REGION, REGION_ZOOM = (30.5, -26, 73.5, 46), 5  # all the ground that map can show: those countries and what fades out around them
+WITHIN = (34.2, -12, 71.6, 33)  # islands outside this are left out: the Canaries, the Azores, Svalbard and overseas France. So is Jan Mayen
 NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_{}.geojson"
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
@@ -29,7 +32,11 @@ def get(*urls, data=None, tries=4, wait=None):
             time.sleep(wait or 5 * (i + 1))
 
 
-def tile_xy(lat, lon, z=ZOOM):
+def zoom_at(bbox):
+    return NORTH_ZOOM if bbox[0] > NORTH else ZOOM
+
+
+def tile_xy(lat, lon, z):
     """Fractional slippy-map tile coordinates."""
     n = 2 ** z
     return (lon + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
@@ -60,7 +67,8 @@ def fetch(key, force=False):
     if force or not out.exists():
         b = f"({s},{w},{n},{e})"
         q = (f'[out:json][timeout:60];(way["piste:type"="downhill"]{b};way["aerialway"]{b};'
-             f'way["railway"="funicular"]{b};)->.w;.w out body geom;node(w.w)["aerialway"="station"];out body;')
+             f'way["railway"="funicular"]{b};)->.w;.w out body geom;node(w.w)["aerialway"="station"];out body;'
+             'way.w["piste:type"];relation(bw)["piste:type"="downhill"]["name"];out body;')  # some names are on the whole run, not on its parts
         raw = get(*OVERPASS, data=urllib.parse.urlencode({"data": q}).encode())
         d = json.loads(raw)
         if d.get("remark") or not d["elements"]:
@@ -73,8 +81,9 @@ def fetch(key, force=False):
     print(key, len(json.loads(out.read_text())["elements"]), "elements")
 
 
-def fetch_tiles(bbox, zoom=ZOOM):
+def fetch_tiles(bbox, zoom=None):
     s, w, n, e = bbox
+    zoom = zoom or zoom_at(bbox)
     x0, y0 = tile_xy(n, w, zoom)
     x1, y1 = tile_xy(s, e, zoom)
     for x in range(int(x0), int(x1) + 1):
@@ -121,7 +130,7 @@ def fetch_region():
                 g = f["geometry"]
                 rings = [q[0] for q in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"])]
                 out[f["properties"]["ADMIN"]] = [[[round(lat, 3), round(lon, 3)] for lon, lat in r] for r in rings
-                                                 if all(REGION[0] < lat < REGION[2] and REGION[1] < lon < REGION[3] for lon, lat in r)]  # not the Canaries or overseas France
+                                                 if all(WITHIN[0] < lat < WITHIN[2] and WITHIN[1] < lon < WITHIN[3] and (lat < 70 or lon > 10) for lon, lat in r)]
         p.write_text(json.dumps(out))
     p = DATA / "raw" / "borders.json"
     if not p.exists():
