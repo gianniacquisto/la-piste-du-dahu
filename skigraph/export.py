@@ -14,7 +14,7 @@ from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import amenities, pages, peaks, tours, trails, trails_fetch, villages
+from . import amenities, live, pages, peaks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -226,7 +226,7 @@ def stats(data):
 
 
 def write(key):
-    """Write one resort's own files and return what the page itself needs to list and compare it."""
+    """Write one resort's own files."""
     data = payload(key)[1]
     if SUMMER and trails.found(key):
         paths = summer(key, data)[1]
@@ -234,7 +234,14 @@ def write(key):
         (DOCS / "summer" / f"{key}.js").write_text(js)
         data["summer"] = dict(km=paths["km"], routes=len(paths["routes"]), v=version(js))
     (DOCS / "winter" / f"{key}.js").write_text(f"skiWinter({pack(key)},{pack(data)})\n")
-    return summary(data, key)
+
+
+def write_live(key):
+    """Which lift and piste of LiftRadar is which here. Written for every area each time, from the finished map, so new names need no full export."""
+    f, found = DOCS / "live" / f"{key}.js", live.payload(read(key))
+    f.unlink(missing_ok=True)
+    if found:
+        f.write_text(f"skiLive({pack(key)},{pack(found)})\n")
 
 
 def version(text):
@@ -242,7 +249,9 @@ def version(text):
 
 
 def summary(data, key):
+    today = DOCS / "live" / f"{key}.js"
     return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), slug=pages.slug(data["name"]), ntours=len(data["tours"]), stats=stats(data), crest=skyline(data),
+                **(dict(live=version(today.read_text())) if today.exists() else {}),
                 size=sum((DOCS / kind / f"{key}.js").stat().st_size for kind in ("winter", "summer")[:1 + bool(data.get("summer"))]),  # bytes, for saving it offline
                 v=version((DOCS / "winter" / f"{key}.js").read_text()))
 
@@ -257,16 +266,17 @@ def read_back(key):
 
 if __name__ == "__main__":
     only = sys.argv[1:] or list(RESORTS)
-    for kind in ("winter", "summer") if SUMMER else ("winter",):
+    for kind in ("winter", "live", *(["summer"] if SUMMER else [])):
         (DOCS / kind).mkdir(parents=True, exist_ok=True)
         for p in (DOCS / kind).glob("*.js"):
             if p.stem not in RESORTS:
                 p.unlink()
     with ProcessPoolExecutor() as pool:
         world = pool.submit(region)
-        built = dict(zip(only, pool.map(write, only)))
+        list(pool.map(write, only))
+        list(pool.map(write_live, RESORTS))
         world = world.result()
-    data = {k: built.get(k) or read_back(k) for k in RESORTS}
+    data = {k: read_back(k) for k in RESORTS}
     lat0, lon0, kx, ky = world.pop("origin")
     world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
