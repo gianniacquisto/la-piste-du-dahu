@@ -169,12 +169,12 @@ def between(k, all_):
 def neighbours(l, k, all_, end=""):
     fr = l == "fr"
     items = "".join(f'<li><a href="../{slug(all_[x]["name"])}/">{esc(all_[x]["name"])}</a><span>{num(all_[x]["total"], l)}\u00a0km, {num(d, l)}\u00a0km {"à vol d’oiseau" if fr else "away in a straight line"}</span></li>' for d, x in between(k, all_))
-    return f'<h2>{"Domaines les plus proches" if fr else "Nearest ski areas"}</h2><ul class="areas">{items}</ul><p><a href="../">{"Tous les plans des pistes" if fr else "All piste maps"}</a></p>{end}'
+    return f'<h2>{"Domaines les plus proches" if fr else "Nearest ski areas"}</h2><ul class="areas">{items}</ul><p><a href="../">{"Tous les plans des pistes" if fr else "All ski maps"}</a></p>{end}'
 
 
 def picture(k, l, name, app):
     fr = l == "fr"
-    alt = f"Plan des pistes en 3D : {name}, pistes vertes, bleues, rouges et noires et remontées mécaniques" if fr else f"3D piste map of {name} with its green, blue, red and black runs and its lifts"
+    alt = f"Plan des pistes en 3D : {name}, pistes vertes, bleues, rouges et noires et remontées mécaniques" if fr else f"3D ski map of {name} with its green, blue, red and black runs and its lifts"
     return (f'<a class="map" href="{app}"><img src="../../img/{k}.jpg" width="1200" height="630" alt="{esc(alt)}"></a>'
             f'<p><a class="go" href="{app}">{"Ouvrir la carte 3D interactive" if fr else "Open the interactive 3D map"}</a></p>')
 
@@ -187,13 +187,13 @@ def ski(k, l, d, all_, site, brand):
     n, total = len(P), d["total"]
     by = S["by"]
     places = [p[2] for p in d["places"] if fold(p[2]) not in fold(name)]
-    title = t(f"{name} piste map in 3D: {n} runs, {d['nlifts']} lifts", f"Plan des pistes {name} en 3D : {n} pistes, {d['nlifts']} remontées")
+    title = t(f"{name} ski map in 3D: {n} pistes, {d['nlifts']} lifts", f"Plan des pistes {name} en 3D : {n} pistes, {d['nlifts']} remontées")
     if len(title) > 65:  # search engines cut long titles
         title = title.rsplit(",", 1)[0]
-    about = t(f"Interactive 3D piste map of {name}: {num(total, l)} km of runs, {d['nlifts']} lifts, {num(d['low'], l)} to {num(d['high'], l)} m. Every run with its colour, length and drop, the steepest ones, and the way from A to B.",
-              f"Carte 3D interactive des pistes, {name} : {num(total, l)} km, {d['nlifts']} remontées, de {num(d['low'], l)} à {num(d['high'], l)} m. Chaque piste avec sa couleur, sa longueur et son dénivelé, les plus raides et l’itinéraire de A à B.")
-    out = [f"<h1>{t(f'{esc(name)} piste map', f'Plan des pistes {esc(name)}')}</h1>"]
-    lead = t(f"All the runs and lifts of {esc(name)} on a 3D map you can turn, zoom and ask for directions.", f"{esc(name)} : toutes les pistes et remontées sur une carte 3D à tourner et à zoomer, qui donne aussi l’itinéraire d’un point à un autre.")
+    about = t(f"Ski map of {name} in 3D, with every piste and lift: {num(total, l)} km of runs, {d['nlifts']} lifts, {num(d['low'], l)} to {num(d['high'], l)} m. Colour, length and drop of each run, the steepest ones, and the way from A to B.",
+              f"Plan des pistes {name}, interactif et en 3D : {num(total, l)} km, {d['nlifts']} remontées, de {num(d['low'], l)} à {num(d['high'], l)} m. Chaque piste avec sa couleur, sa longueur et son dénivelé, les plus raides et l’itinéraire de A à B.")
+    out = [f"<h1>{t(f'{esc(name)} ski map', f'Plan des pistes {esc(name)}')}</h1>"]
+    lead = t(f"The {esc(name)} piste map in 3D: turn it, zoom in on any run or lift, and ask it for directions.", f"{esc(name)} : toutes les pistes et remontées sur une carte 3D à tourner et à zoomer, qui donne aussi l’itinéraire d’un point à un autre.")
     if places:
         lead += t(" On the map: ", " Sur la carte : ") + esc(", ".join(places[:-1]) + (t(" and ", " et ") if len(places) > 1 else "") + places[-1]) + "."
     out.append(f"<p>{lead}</p>")
@@ -259,7 +259,7 @@ def ski(k, l, d, all_, site, brand):
     if d["note"]:
         out.append(f"<h2>{t('About this map', 'À propos de ce plan')}</h2><p>{esc(d['note'][fr])}</p>")
     out.append(neighbours(l, k, all_, credits(l)))
-    crumbs = [(brand, ""), (t("Piste maps", "Plans des pistes"), f"{l}/"), (name, f"{l}/{slug(name)}/")]
+    crumbs = [(brand, ""), (t("Ski maps", "Plans des pistes"), f"{l}/"), (name, f"{l}/{slug(name)}/")]
     return page(site, l, {x: f"{x}/{slug(name)}/" for x in LANGS}, title, about, "\n".join(out), f"img/{k}.jpg", crumbs)
 
 
@@ -300,24 +300,24 @@ def touring(k, l, d, all_, site, brand):
            f"<h2>{t('The routes', 'Les itinéraires')}</h2>",
            f"<ul>{''.join(row(x) for x in T)}</ul>",
            f'<p class="note">{t("Time up follows Munter’s rule at an ordinary pace, without breaks.", "Le temps de montée suit la règle de Munter, à allure moyenne et sans les pauses.")}</p>',
-           f'<p><a href="../">{t(f"{esc(name)} piste map", f"Plan des pistes {esc(name)}")}</a></p>']
+           f'<p><a href="../">{t(f"{esc(name)} ski map", f"Plan des pistes {esc(name)}")}</a></p>']
     near = [(m, x) for m, x in sorted((math.hypot((o["at"][0] - d["at"][0]) * 111, (o["at"][1] - d["at"][1]) * 111 * math.cos(math.radians(d["at"][0]))), x) for x, o in all_.items() if x != k and o["ntours"] >= TOURS)][:NEAR]
     out.append(f"<h2>{t('Ski touring nearby', 'Ski de rando à proximité')}</h2><ul class=\"areas\">" + "".join(f'<li><a href="../../{slug(all_[x]["name"])}/{TOURING[l]}/">{esc(all_[x]["name"])}</a><span>{all_[x]["ntours"]} {t("routes", "itinéraires")}, {num(m, l)}\u00a0km {t("away in a straight line", "à vol d’oiseau")}</span></li>' for m, x in near) + "</ul>")
     out.append(credits(l, any(x["camp"] for x in T)))
-    crumbs = [(brand, ""), (t("Piste maps", "Plans des pistes"), f"{l}/"), (name, f"{l}/{s}/"), (t("Ski touring", "Ski de rando"), f"{l}/{s}/{TOURING[l]}/")]
+    crumbs = [(brand, ""), (t("Ski maps", "Plans des pistes"), f"{l}/"), (name, f"{l}/{s}/"), (t("Ski touring", "Ski de rando"), f"{l}/{s}/{TOURING[l]}/")]
     return page(site, l, {x: f"{x}/{s}/{TOURING[x]}/" for x in LANGS}, title, about, "\n".join(out), f"img/{k}.jpg", crumbs)
 
 
 def index(l, all_, site, brand):
     fr, t = l == "fr", lambda en, f: f if l == "fr" else en
     n = len(all_)
-    title = t(f"Piste maps in 3D: {n} ski resorts in the Alps and Pyrenees", f"Plans des pistes en 3D : {n} stations des Alpes et des Pyrénées")
+    title = t(f"Ski maps in 3D: {n} resorts in the Alps and Pyrenees", f"Plans des pistes en 3D : {n} stations des Alpes et des Pyrénées")
     about = t(f"3D piste maps of {n} ski resorts and areas in the Alps and Pyrenees, with every run and lift: length, drop, colours, steepest pistes and ski touring routes.",
               f"Les plans des pistes en 3D de {n} stations et domaines des Alpes et des Pyrénées, avec chaque piste et remontée : longueur, dénivelé, couleurs, pistes les plus raides et itinéraires de ski de rando.")
     regions = {}
     for k, d in all_.items():
         regions.setdefault(d["area"][fr], []).append(k)
-    out = [f"<h1>{t('Piste maps in 3D', 'Plans des pistes en 3D')}</h1>", f"<p>{about}</p>", f'<p><a class="go" href="../#map-{l}">{t("See them all on one map", "Les voir sur une seule carte")}</a></p>']
+    out = [f"<h1>{t('Ski maps in 3D', 'Plans des pistes en 3D')}</h1>", f"<p>{about}</p>", f'<p><a class="go" href="../#map-{l}">{t("See them all on one map", "Les voir sur une seule carte")}</a></p>']
     for r, ks in regions.items():
         items = ""
         for k in sorted(ks, key=lambda k: -all_[k]["total"]):
@@ -326,7 +326,7 @@ def index(l, all_, site, brand):
             items += f'<li><a href="{s}/">{esc(d["name"])}</a><span>{num(d["total"], l)}\u00a0km, {d["stats"]["lifts"]} {t("lifts", "remontées")}, {num(d["low"], l)} {t("to", "à")} {metres(d["high"], l)}{tour}</span></li>'
         out.append(f'<h2>{esc(r)}</h2><ul class="areas">{items}</ul>')
     out.append(f'<p class="note">{t("Lengths are measured on OpenStreetMap, where some runs are missing, so they can be below the official figures.", "Les longueurs sont mesurées sur OpenStreetMap, où il manque des pistes : elles peuvent être inférieures aux chiffres officiels.")}</p>' + credits(l))
-    return page(site, l, {x: f"{x}/" for x in LANGS}, title, about, "\n".join(out), "share.jpg", [(brand, ""), (t("Piste maps", "Plans des pistes"), f"{l}/")])
+    return page(site, l, {x: f"{x}/" for x in LANGS}, title, about, "\n".join(out), "share.jpg", [(brand, ""), (t("Ski maps", "Plans des pistes"), f"{l}/")])
 
 
 def write(docs, site, brand, summaries, read):

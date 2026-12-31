@@ -115,12 +115,12 @@ def region():
 
 def share(names):
     """What search engines, link previews and home screens read, all before the map data, as Google only reads the first 2 MB of a page."""
-    title = f"{NAME}: 3D piste maps and hiking maps"
-    about = f"Interactive 3D maps of {len(names)} ski areas in the Alps and Pyrenees. Find the way by piste and lift, plan a day at your level, and map hikes in summer."
+    title = f"{NAME} : plan des pistes, ski de rando et randonnée"  # in French, as most visitors search; docs/en/ is the start in English
+    about = f"Le plan des pistes en 3D de {len(names)} domaines des Alpes et des Pyrénées. Itinéraires sur les pistes, journées à votre niveau, ski de rando et randonnée. Also in English."
     app = {"@context": "https://schema.org", "@type": "WebApplication", "name": NAME, "url": SITE, "description": about, "image": SITE + "share.jpg",
-           "applicationCategory": "SportsApplication", "operatingSystem": "Any", "inLanguage": ["en", "fr"], "isAccessibleForFree": True}
+           "applicationCategory": "SportsApplication", "operatingSystem": "Any", "inLanguage": ["fr", "en"], "isAccessibleForFree": True}
     og = {"type": "website", "site_name": NAME, "title": title, "description": about, "url": SITE, "image": SITE + "share.jpg",
-          "image:width": 1200, "image:height": 630, "image:alt": "A 3D map of a ski area with its pistes in green, blue, red and black", "locale": "en_GB", "locale:alternate": "fr_FR"}
+          "image:width": 1200, "image:height": 630, "image:alt": "Plan des pistes en 3D, avec des pistes vertes, bleues, rouges et noires", "locale": "fr_FR", "locale:alternate": "en_GB"}
     return "\n".join([f'<meta name="description" content="{html.escape(about)}">', f'<link rel="canonical" href="{SITE}">',
                       *(f'<meta property="og:{k}" content="{html.escape(str(v))}">' for k, v in og.items()),
                       '<meta name="twitter:card" content="summary_large_image">',
@@ -132,11 +132,11 @@ def share(names):
 
 def areas(data):
     """The areas as plain links. The page replaces them once its script runs; until then, and for search engines, they are the page."""
-    row = lambda k, d: f'<li><a href="en/{d["slug"]}/">{html.escape(d["name"])}</a> (<a href="fr/{d["slug"]}/" lang="fr">plan des pistes</a>), {html.escape(d["area"][0] if isinstance(d["area"], (list, tuple)) else d["area"])}: {d["total"]:.0f} km, {d["stats"]["lifts"]} lifts, {d["low"]} to {d["high"]} m</li>'
-    return ('<div class="a"><p>3D maps of ski areas in the Alps and Pyrenees: find the way by piste and lift, see what you can ski at your level, plan a day, and map hikes in summer.</p>'
-            '<p lang="fr">Cartes 3D des domaines skiables des Alpes et des Pyrénées : trouvez votre chemin par les pistes et les remontées, voyez ce que vous pouvez skier à votre niveau, planifiez une journée et tracez vos randonnées en été.</p>'
+    row = lambda k, d: f'<li><a href="fr/{d["slug"]}/">Plan des pistes {html.escape(d["name"])}</a> (<a href="en/{d["slug"]}/" lang="en">ski map</a>), {html.escape(d["area"][1])} : {d["total"]:.0f} km, {d["stats"]["lifts"]} remontées, de {d["low"]} à {d["high"]} m</li>'
+    return ('<div class="a"><p>Le plan des pistes en 3D des domaines skiables des Alpes et des Pyrénées : trouvez votre chemin par les pistes et les remontées, voyez ce que vous pouvez skier à votre niveau, préparez une sortie de ski de rando et tracez vos randonnées en été.</p>'
+            '<p lang="en">3D ski maps of areas in the Alps and Pyrenees: find the way by piste and lift, see what you can ski at your level, and plan ski touring and summer hikes.</p>'
             '<ul>' + "".join(row(k, d) for k, d in data.items()) + '</ul>'
-            '<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Some touring routes © <a href="https://www.camptocamp.org">Camptocamp contributors</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div>')
+            '<p>Données © <a href="https://www.openstreetmap.org/copyright">les contributeurs d’OpenStreetMap</a>. Certains itinéraires de ski de rando © <a href="https://www.camptocamp.org">les contributeurs de Camptocamp</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div>')
 
 
 def publish(urls):
