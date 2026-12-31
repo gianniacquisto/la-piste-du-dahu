@@ -33,7 +33,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
 | Where could I get stuck | reachable from the base, but not an ancestor of it |
 | Easiest way down from each lift | shortest path on the lowest colour that connects |
-| A recommended day | runs picked from guides and reviews, linked by shortest paths |
+| A recommended day (hidden for now, `PICKS` in `export.py`) | runs picked from guides and reviews, linked by shortest paths |
 | What can I ski in a few hours | greedy: most new skiing per minute, always leaving time to get back |
 | Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` (close to the best on areas where separate loops have to be joined) |
 | Longest run without a lift | `dag_longest_path` |
