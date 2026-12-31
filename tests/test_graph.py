@@ -3,7 +3,7 @@ import hashlib, json, math, random, re, shutil, subprocess
 import networkx as nx
 import pytest
 from skigraph.analyze import *
-from skigraph.export import APP, DOCS, LEVELS, PICKS, payload, region, skyline, stats
+from skigraph.export import APP, DOCS, LEVELS, PICKS, flat, payload, region, skyline, stats
 from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
 from skigraph.terrain import Terrain
@@ -26,15 +26,28 @@ LIFTS = {"piau": 9, "saintlary": 26, "peyragudes": 23, "vallouron": 11, "grandto
          "saasfee": 24, "andermatt": 18, "disentis": 15, "kronplatz": 24, "livigno": 23, "mottolino": 9, "civetta": 27,
          "sanpellegrino": 17, "pila": 16, "arlberg": 90, "ischgl": 46, "zellamsee": 27, "mayrhofen": 53, "hochzillertal": 34,
          "hintertux": 23, "gurgl": 27, "serfaus": 48, "stubai": 25, "schladming": 51, "obertauern": 28, "gastein": 25,
-         "grossarl": 17, "montafon": 37, "nassfeld": 29}
+         "grossarl": 17, "montafon": 37, "nassfeld": 29,
+         "garmisch": 17, "fellhorn": 13, "feldberg": 20, "winterberg": 30, "sudelfeld": 14, "winklmoos": 15,
+         "krvavec": 13, "trysil": 38, "hemsedal": 23, "geilo": 10, "hafjell": 18,
+         "kvitfjell": 14, "norefjell": 15, "voss": 10, "oppdal": 15, "are": 36, "salen": 56, "tandadalen": 46,
+         "vemdalen": 13, "idre": 24, "stoten": 26, "levi": 27, "yllas": 26, "ruka": 24, "bansko": 19, "borovets": 14,
+         "pamporovo": 11, "jasna": 26, "lomnica": 10, "spindl": 5, "klinovec": 16, "szczyrk": 16, "zieleniec": 32,
+         "bialka": 27, "poiana": 7, "sinaia": 10, "sierranevada": 24, "kopaonik": 27, "jahorina": 22, "villars": 27, "flumserberg": 22, "hasliberg": 16, "scuol": 12, "toggenburg": 9, "savognin":
+         12, "obereggen": 20, "paganella": 16, "roccaraso": 29, "abetone": 15, "cimone": 11, "pratonevoso": 27,
+         "badkleinkirchheim": 26, "hinterstoder": 19, "katschberg": 18, "dachsteinwest": 24, "lelioran": 18,
+         "superbesse": 37, "labresse": 15, "metabief": 12}
 # Runs that end at a bus: Cascades, 10 km of the Grand Massif, down to Sixt; the Vallée Blanche, below Les Agudes at Peyragudes.
 # At Formigal two runs end by the road below the lifts. At Pal and La Pierre Saint-Martin a few runs have no mapped lift at one end.
 # In Switzerland, Italy and Austria many long runs end in a village with a train or a bus back, most of all below Parsenn at Davos.
+# Elsewhere the same goes for the run to the village at Hemsedal and the road down to Bansko, and at Špindlerův Mlýn for Stoh, whose lift is across the valley.
 IN_LOOP = {"grandmassif": .91, "peyragudes": .90, "formigal": .92, "palarinsal": .89, "pierresaintmartin": .91,
            "zermatt": .88, "laax": .85, "arosa": .91, "stmoritz": .87, "grimentz": .92, "engelberg": .92, "cortina": .89,
            "monterosa": .92, "hochkonig": .91, "aletsch": .82, "bormio": .85, "kitzbuhel": .88, "trecime": .83, "first": .86,
            "davos": .70, "corvatsch": .91, "adelboden": .84, "jungfrau": .90, "murren": .90, "cransmontana": .86,
-           "disentis": .84, "kronplatz": .90, "ischgl": .92, "hochzillertal": .90}
+           "disentis": .84, "kronplatz": .90, "ischgl": .92, "hochzillertal": .90,
+           "trysil": .92, "hemsedal": .83, "geilo": .85, "are": .87, "stoten": .93, "bansko": .89,
+           "spindl": .78, "klinovec": .90, "zieleniec": .91, "villars": .89, "scuol": .85,
+           "savognin": .89, "cimone": .85, "metabief": .89}
 # Runs the terrain data gets wrong: the Glacier run begins at a summit station on a cliff edge,
 # L'Oule follows a track cut into the steep shore of its lake, Chavanne starts on a narrow ridge, and the link from the
 # Diretta at La Thuile climbs a little before it drops. The next three are tracks cut into a slope.
@@ -145,6 +158,34 @@ console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=
         assert g[1] == pytest.approx(w[1], abs=.2)
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_records_keep_to_the_chosen_colours(built, tmp_path):
+    G, data = built
+    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
+    picks, shut = [[1, 2, 3, 4], [2, 3], [1, 2], [3], [4]], data["laps"][0]["lift"]
+    js = tmp_path / "r.js"
+    js.write_text(f"""let S={{lv:4,skip:[],closed:[]}};{src}
+use({json.dumps(data)});
+console.log(JSON.stringify({json.dumps(picks)}.map(c=>{{const lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<lv&&!c.includes(x));
+  return[longest(lv,[]),laps(lv,[]),laps(lv,[{json.dumps(shut)}]),steepest(lv)]}})))""")
+    E = data["edges"]
+    out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    for c, (long, lap, less, steep) in zip(picks, out):
+        H = nx.MultiDiGraph(**G.graph)
+        H.add_nodes_from(G.nodes(data=True))
+        H.add_edges_from((u, v, k, d) for u, v, k, d in G.edges(keys=True, data=True) if d["type"] != "run" or d["rank"] in (0, *c))
+        assert all(E[a]["v"] == E[b]["u"] for a, b in zip(long, long[1:]))
+        assert all(E[i]["t"] == "run" and E[i]["r"] in (0, *c) for i in long)
+        assert sum(E[i]["len"] for i in long) / 1000 == pytest.approx(km(H, longest_descent(H)), abs=.05)
+        assert [x["per_hour"] for x in lap] == pytest.approx([x["per_hour"] for x in laps(H)[:10]], abs=2)
+        assert all(E[i]["t"] != "run" or E[i]["r"] in (0, *c) for x in lap for i in x["edges"])
+        assert shut not in [x["lift"] for x in less]
+        assert all(x["level"] in (0, *c) for x in steep)
+    # With every colour on, the page finds the same steepest runs as the build.
+    top = lambda rows: sorted(x["percent"] for x in rows)
+    assert top(out[0][3]) == pytest.approx(top(data["steep"]), abs=1)
+
+
 def test_steepest_part(built):
     """The steepest 100 m is never gentler than the whole run, and lies on it."""
     G, data = built
@@ -215,11 +256,10 @@ def test_overview_shows_whole_countries():
     """Every area lies in a country that is drawn whole, and the map has faded out before it ends."""
     r = region()
     t = r["off"]
-    lat0, lon0, kx, ky = r["origin"]
     off = [(LEVELS.index(c) - 16) * 2500 for c in t["z"]]
     for k, v in RESORTS.items():
         s, w, n, e = v["bbox"]
-        x, y = ((w + e) / 2 - lon0) * kx, ((s + n) / 2 - lat0) * ky
+        x, y = flat((s + n) / 2, (w + e) / 2)
         assert off[round((y - t["y"]) / t["step"]) * t["w"] + round((x - t["x"]) / t["step"])] < t["step"], k
     x0, y0, x1, y1 = r["frame"]
     end = r["terrain"]

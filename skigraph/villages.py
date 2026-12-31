@@ -1,6 +1,7 @@
 """Towns, villages and hamlets named on the map, beside the few in resorts.py that every view shows."""
 import json, math, re
 from .fetch import DATA, around, extent
+from .latin import latin
 from .peaks import standing
 
 NEAR, BEYOND = 100, 50  # most names kept over the ski area itself, and in the valleys around it
@@ -29,7 +30,7 @@ def alike(a, b):
 def payload(key, xy, known=(), stops=()):
     """[x, y, name, 0 for a hamlet away from the pistes and 1 for the rest], first those that are far from any larger one.
     known: places already on the map, as [x, y, name]. stops: where pistes and lifts start, meet and end, as [x, y, ...]."""
-    rows = json.loads((DATA / "raw" / "villages" / f"{key}.json").read_text())
+    rows = [latin(r, r["at"][1]) for r in json.loads((DATA / "raw" / "villages" / f"{key}.json").read_text())]
     order = sorted(rows, key=lambda r: (SIZE[r["place"]], people(r), -r["id"]))
     rank = standing([{**r, "z": i} for i, r in enumerate(order)], around(key))
     big = {r["id"]: SIZE[r["place"]] > 0 or any(math.hypot(x - q[0], y - q[1]) < SLOPE_M for q in stops) for r in rows for x, y in [xy(*r["at"])]}

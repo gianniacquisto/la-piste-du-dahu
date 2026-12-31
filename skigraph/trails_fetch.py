@@ -4,7 +4,7 @@
 """
 import gzip, io, json, math, sys, time, urllib.parse
 from PIL import Image
-from .fetch import DATA, OVERPASS, TILES, ZOOM, extent, get, tile_xy
+from .fetch import DATA, OVERPASS, TILES, extent, get, tile_xy, zoom_at
 from .resorts import RESORTS
 
 RAW = DATA / "summer"
@@ -39,13 +39,13 @@ def area(key):
 
 def fetch_heights(box):
     """Terrain tiles the winter map does not have, in whole metres: a third of the size, and plenty for walking."""
-    pad = .002
-    (x0, y0), (x1, y1) = tile_xy(box[2] + pad, box[1] - pad), tile_xy(box[0] - pad, box[3] + pad)
+    pad, zoom = .002, zoom_at(box)
+    (x0, y0), (x1, y1) = tile_xy(box[2] + pad, box[1] - pad, zoom), tile_xy(box[0] - pad, box[3] + pad, zoom)
     for x in range(int(x0), int(x1) + 1):
         for y in range(int(y0), int(y1) + 1):
-            p = DATA / "tiles" / f"{ZOOM}_{x}_{y}.png"
+            p = DATA / "tiles" / f"{zoom}_{x}_{y}.png"
             if not p.exists():
-                r, g, b = Image.open(io.BytesIO(get(TILES.format(z=ZOOM, x=x, y=y)))).convert("RGB").split()
+                r, g, b = Image.open(io.BytesIO(get(TILES.format(z=zoom, x=x, y=y)))).convert("RGB").split()
                 Image.merge("RGB", (r, g, b.point(lambda v: 128))).save(p, optimize=True)
 
 
