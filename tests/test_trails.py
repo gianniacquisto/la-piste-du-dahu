@@ -4,10 +4,10 @@ import networkx as nx
 import pytest
 from skigraph.export import APP, summer
 from skigraph.resorts import RESORTS
-from skigraph.trails import climb, simplify
+from skigraph.trails import climb, found, simplify
 
 
-@pytest.fixture(scope="module", params=RESORTS)
+@pytest.fixture(scope="module", params=[k for k in RESORTS if found(k)])
 def built(request):
     s, w, n, e = RESORTS[request.param]["bbox"]
     G, d = summer(request.param, {"at": [(s + n) / 2, (w + e) / 2]})

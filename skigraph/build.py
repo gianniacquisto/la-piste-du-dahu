@@ -96,7 +96,8 @@ def load(key):
         w = {"id": e["id"], "nodes": list(e["nodes"]), "pts": [(g["lat"], g["lon"]) for g in e["geometry"]],
              "name": t.get("piste:name") or t.get("name"), "tags": t}
         if kind and w["name"]:
-            w["name"] = re.sub(r"^(?:TMX|TS|TC|T(?:CD|SD|SF|KD|KE) ?\d*) (?:(?:de la|du|des|de) )?", "", w["name"])  # lift type codes, not names
+            w["name"] = re.sub(r"^(?:TMX|TSC?|TCB?|TQ|CT|Telesilla|Telesquí|T(?:CD|SD|SF|KD|KE|K|C) ?\d*) (?:- )?(?:(?:de la|du|des|de) )?", "", w["name"])  # lift type codes, not names
+            w["name"] = re.sub(r"\s*\([^)]*=[^)]*$", "", w["name"])  # half a tag typed into the name
         if clip:
             p = w["pts"]
             if not (inside(p[0], clip) and inside(p[-1], clip) if kind else inside(p[len(p) // 2], clip)):
@@ -326,9 +327,10 @@ def build(key):
                 G.add_edge(u, v, type="walk", kind="walk", name=None, osm=None, length=L, rank=0,
                            drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / WALK, pts=[xy(u), xy(v)])
             far.append((G.nodes[s]["stations"], round(L)))
-    # Walks across a village that skiers do make, listed by hand in resorts.py.
+    # Walks that skiers do make but the map does not show, listed by hand in resorts.py.
     for pair in RESORTS[key].get("links", []):
-        ends = [[n for n in stops if name in G.nodes[n]["stations"]] for name in pair]
+        ends = [[n for n in stops if name in G.nodes[n]["stations"]] or
+                [n for n in G if name in {d["name"] for es in (G.in_edges, G.out_edges) for *_, d in es(n, data=True)}] for name in pair]
         L, s, n = min((dist(xy(s), xy(n)), s, n) for s in ends[0] for n in ends[1])  # names can repeat
         for u, v in ((s, n), (n, s)):
             G.add_edge(u, v, type="walk", kind="walk", name=None, osm=None, length=L, rank=0,
