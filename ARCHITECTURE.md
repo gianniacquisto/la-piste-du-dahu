@@ -2,7 +2,7 @@
 
 How the parts fit together. The [README](README.md) covers what the app does, how each question is answered and how to add a resort.
 
-La Piste du Dahu is a static site. Python turns public map data into graphs ahead of time and writes finished files to `docs/`, which GitHub Pages serves. Everything after that happens in the visitor's browser. There is no server, database, account or API key. The one thing asked of another site while the page is open is which lifts and pistes are open today.
+La Piste du Dahu is a static site. Python turns public map data into graphs ahead of time and writes finished files to `docs/`, which GitHub Pages serves. Everything after that happens in the visitor's browser. There is no server, database, account or API key. While the page is open the browser asks two other sites for live data: which lifts and pistes are open today, and the weather.
 
 ```mermaid
 flowchart TD
@@ -21,6 +21,7 @@ flowchart TD
   X --> DOCS[("docs/<br>committed site")]
   DOCS -->|GitHub Pages, from main| BR["4. Browser<br>draws the map, answers live questions"]
   LR2[LiftRadar, what is open today] --> BR
+  OM[Open-Meteo, the weather] --> BR
 ```
 
 ## 1. Download
@@ -100,13 +101,13 @@ To add a stop to the film, put an entry in the `stops` array of `welcome()`, bef
 - `go(f)`: what the map shows as `f` runs from 0 to 1. Set `S.q` and `view` inside `now(key, …)`, which redraws only when `key` changes. Call the app's own functions for answers; do not type in results.
 - `see()`: the points `[x, y, height]` the camera should fit in view.
 
-A few lines go by position and must move along with the stops: `i===6` in `stage()`, `lay()` and `turnTo()`, `at===6` and `at!==6` (the summer stop), `at===3` (today's lifts), and `cams[5]` and `cams[6]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
+A few lines go by position and must move along with the stops: `i===6` in `stage()`, `lay()` and `turnTo()`, `at===6` and `at!==6` (the summer stop), `at===3` (today's lifts and weather), and `cams[5]` and `cams[6]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 
 **The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops.
 
-**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. The visitor's position stays in the page. The only outside request the page itself makes is for its fonts, from Google Fonts. There is no service worker, so the app needs a connection.
+**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes three kinds of outside request: its fonts (Google Fonts), today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection.
 
 ## Checks
 
@@ -123,6 +124,7 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | Speeds, walking limits, how the winter graph is joined | the constants at the top of `skigraph/build.py` |
 | A precomputed answer | `skigraph/analyze.py`, `payload()` in `skigraph/export.py`, and `Q` in the template |
 | A live answer | the `Graph` section and `Q` in the template |
+| The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
