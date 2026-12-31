@@ -12,7 +12,7 @@ flowchart TD
   C2C[Camptocamp] --> F
   LR[LiftRadar, names only] --> F
   F["1. Download<br>fetch.py, trails_fetch.py, tours.py, live.py"] --> DATA[("data/<br>committed cache")]
-  DATA --> B["2. Build and analyse<br>build.py, analyze.py, trails.py, tours.py, peaks.py"]
+  DATA --> B["2. Build and analyse<br>build.py, analyze.py, trails.py, tours.py, peaks.py, villages.py"]
   R["resorts.py<br>the list of areas"] --> F
   R --> B
   B --> X["3. Write<br>export.py, pages.py"]
@@ -24,7 +24,7 @@ flowchart TD
 
 ## 1. Download
 
-`fetch.py` gets pistes, lifts, summits, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes; `live.py` gets the names LiftRadar uses for lifts and pistes. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
+`fetch.py` gets pistes, lifts, summits, villages, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes; `live.py` gets the names LiftRadar uses for lifts and pistes. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
 
 `data/` is committed, so the site can be rebuilt offline and a change in OpenStreetMap never reaches the app by surprise.
 
@@ -39,7 +39,7 @@ flowchart TD
 
 Most of `build.py` repairs the map data: joining runs that nearly touch, turning runs that point uphill, merging lifts split in pieces, and dropping what is cut off from the rest.
 
-Touring routes (`tours.py`) and summits (`peaks.py`) are drawn on the map but are in neither graph.
+Touring routes (`tours.py`), summits (`peaks.py`) and villages (`villages.py`) are drawn on the map but are in neither graph.
 
 `analyze.py` holds one function per precomputed question. `terrain.py` looks up heights in the cached tiles.
 
@@ -49,8 +49,8 @@ Touring routes (`tours.py`) and summits (`peaks.py`) are drawn on the map but ar
 
 | Output | Holds | Loaded |
 |---|---|---|
-| `docs/index.html` | the whole app, a summary of every area and the overview map (about 390 KB, 145 KB gzipped) | first |
-| `docs/winter/<area>.js` | graph, relief, touring routes, summits and precomputed answers (170 KB to 1.1 MB) | when the area is opened |
+| `docs/index.html` | the whole app, a summary of every area and the overview map (about 450 KB, 165 KB gzipped) | first |
+| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages and precomputed answers (170 KB to 1.1 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |

@@ -9,8 +9,10 @@ ZOOM = 13
 AROUND, AROUND_ZOOM = 15, 10  # km of rougher ground shown past each resort, so the map has a horizon
 UA = {"User-Agent": "ski-graph/0.1"}
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")  # tried in turn
-REGION, REGION_ZOOM = (41.9, -2.2, 48.3, 14.6), 6
-BORDERS = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson"
+COUNTRIES = ("France", "Spain", "Andorra", "Italy", "Switzerland", "Austria",  # every country with an area is shown whole on the map of all areas
+             "Monaco", "San Marino", "Vatican", "Liechtenstein")  # and the small ones between them, which would be holes
+REGION, REGION_ZOOM = (34.2, -12, 53, 21.2), 6  # those countries and some 200 km around them, over which the map fades out
+NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_{}.geojson"
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
 
@@ -67,6 +69,7 @@ def fetch(key, force=False):
     fetch_tiles(extent(key))
     fetch_tiles([v + d for v, d in zip(around(key), (-.01, -.01, .01, .01))], AROUND_ZOOM)
     fetch_peaks(key, force)
+    fetch_villages(key, force)
     print(key, len(json.loads(out.read_text())["elements"]), "elements")
 
 
@@ -83,35 +86,53 @@ def fetch_tiles(bbox, zoom=ZOOM):
                 Image.merge("RGB", (r, g, b.point(lambda v: v & 0xC0 | 0x20))).save(p, optimize=True)  # to a quarter of a metre: half the size
 
 
-def fetch_peaks(key, force=False):
-    """Named summits, out to where the mountains around the resort end."""
-    out = DATA / "raw" / "peaks" / f"{key}.json"
+def fetch_named(key, kind, query, keep, force=False):
+    """Named points out to where the mountains around the resort end, cached in data/raw/<kind>/."""
+    out = DATA / "raw" / kind / f"{key}.json"
     if out.exists() and not force:
         return
-    q = '[out:json][timeout:60];node["natural"="peak"]["name"]({:.4f},{:.4f},{:.4f},{:.4f});out body;'.format(*around(key))
-    d = json.loads(get(*OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(), tries=30, wait=6))
+    q = "[out:json][timeout:60];node{}[\"name\"]({:.4f},{:.4f},{:.4f},{:.4f});out body;".format(query, *around(key))
+    d = json.loads(get(*OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(), tries=30, wait=6).decode(errors="replace"))  # OSM cuts some long tags in the middle of a letter
     if d.get("remark") or not d["elements"]:
         raise RuntimeError(f"Overpass returned an incomplete result: {d.get('remark')}")
-    keep = ("name", "name:fr", "ele", "wikipedia")
-    rows = [dict(id=e["id"], at=[round(e["lat"], 5), round(e["lon"], 5)], **{k: e["tags"][k] for k in keep if k in e["tags"]})
+    rows = [dict(id=e["id"], at=[round(e["lat"], 5), round(e["lon"], 5)], **{k: e["tags"][k] for k in ("name", "name:fr", *keep) if k in e["tags"]})
             for e in sorted(d["elements"], key=lambda e: e["id"])]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("[" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "]\n")
-    print(key, len(rows), "summits", flush=True)
+    print(key, len(rows), kind, flush=True)
+
+
+def fetch_peaks(key, force=False):
+    fetch_named(key, "peaks", '["natural"="peak"]', ("ele", "wikipedia"), force)
+
+
+def fetch_villages(key, force=False):
+    fetch_named(key, "villages", '["place"~"^(city|town|village|hamlet)$"]', ("place", "population", "wikipedia"), force)
 
 
 def fetch_region():
-    """Coarse terrain and country borders for the map that lists the resorts."""
+    """Coarse terrain, the outlines of the countries and their borders for the map that lists the resorts."""
     fetch_tiles(REGION, REGION_ZOOM)
+    p = DATA / "raw" / "countries.json"
+    if not p.exists():
+        out = {}
+        for f in json.loads(get(NATURAL_EARTH.format("countries")))["features"]:
+            if f["properties"]["ADMIN"] in COUNTRIES:
+                g = f["geometry"]
+                rings = [q[0] for q in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"])]
+                out[f["properties"]["ADMIN"]] = [[[round(lat, 3), round(lon, 3)] for lon, lat in r] for r in rings
+                                                 if all(REGION[0] < lat < REGION[2] and REGION[1] < lon < REGION[3] for lon, lat in r)]  # not the Canaries or overseas France
+        p.write_text(json.dumps(out))
     p = DATA / "raw" / "borders.json"
     if not p.exists():
+        ours = {tuple(q) for rings in json.loads((DATA / "raw" / "countries.json").read_text()).values() for r in rings for q in r}  # the borders share their points with the countries
         lines = []
-        for f in json.loads(get(BORDERS))["features"]:
+        for f in json.loads(get(NATURAL_EARTH.format("boundary_lines_land")))["features"]:
             g = f["geometry"]
             for l in [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]:
                 part = []
                 for lon, lat in l + [(999, 999)]:
-                    if REGION[0] < lat < REGION[2] and REGION[1] < lon < REGION[3]:
+                    if (round(lat, 3), round(lon, 3)) in ours:
                         part.append([round(lat, 3), round(lon, 3)])
                     else:
                         if len(part) > 1:

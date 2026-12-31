@@ -6,12 +6,15 @@ import hashlib, html, json, math, shutil, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import distance_transform_edt
 from .analyze import *
 from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import live, pages, peaks, tours, trails, trails_fetch
+from . import live, pages, peaks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://gianniacquisto.github.io/ski-graph/"  # the public address, with a slash at the end. Change it here only, then export
@@ -20,11 +23,13 @@ APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
 CELLS = 24000  # terrain samples per map: more looks sharper but turns slower
 FAR_CELLS = 9000  # the same for the mountains around it, which only fill the background
+REGION_STEP = 6500  # metres between terrain samples on the map of all areas
 SUMMER = True  # True puts the summer maps in the page; without them it has no Winter / Summer switch
 PICKS = False  # True puts the days that guides recommend (`picks` in resorts.py) in the page and in the pages for search engines
 CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 4.84), "Marseille": (43.30, 5.37),
           "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88),
-          "Milano": (45.46, 9.19), "Zürich": (47.37, 8.54), "Bern": (46.95, 7.45), "Innsbruck": (47.27, 11.39), "Salzburg": (47.80, 13.04), "Venezia": (45.44, 12.33)}
+          "Milano": (45.46, 9.19), "Zürich": (47.37, 8.54), "Bern": (46.95, 7.45), "Innsbruck": (47.27, 11.39), "Salzburg": (47.80, 13.04), "Venezia": (45.44, 12.33),
+          "Paris": (48.86, 2.35), "Wien": (48.21, 16.37), "Madrid": (40.42, -3.70), "Barcelona": (41.39, 2.17), "Roma": (41.90, 12.50), "Napoli": (40.85, 14.27)}
 
 
 def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0, cells=CELLS):
@@ -75,10 +80,12 @@ def payload(key):
     ele = [d["ele"] for _, d in G.nodes(data=True)]
     z = Terrain(extent(key))
     steep = [{**r, "at": xy(*r["at"]), "edges": lst(r["edges"])} for r in steepness(G, z)]
+    places = [[*xy(*p), n] for n, p in cfg.get("places", {}).items()]
+    nodes = [[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)]
     data = dict(
         name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
         low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
-        nodes=[[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)],
+        nodes=nodes,
         edges=edges, terrain=grid(z, box, lat0, lon0, kx, ky, 25), around=far(key, lat0, lon0, kx, ky),
         between=[round(B[x], 4) for x in E], longest=lst(longest_descent(G)), tour=lst(grand_tour(G, base)),
         laps=[{**l, "edges": lst(l["edges"])} for l in laps(G)][:10], critical=lift_criticality(G, base),
@@ -86,8 +93,8 @@ def payload(key):
         meet=[{**m, "node": ids[m["node"]]} for m in meeting_points(G, base)], far=lst(farthest_pair(G, base)),
         picks=picks,
         steep=steepest(steep), peak=steepest(steep, "most"),
-        wider=cfg.get("wider"), places=[[*xy(*p), n] for n, p in cfg.get("places", {}).items()], joined=G.graph["joined"],
-        tours=tours.payload(key, xy), peaks=peaks.payload(key, xy),
+        wider=cfg.get("wider"), places=places, joined=G.graph["joined"],
+        tours=tours.payload(key, xy), peaks=peaks.payload(key, xy), villages=villages.payload(key, xy, places, nodes),
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
 
@@ -103,13 +110,35 @@ def summer(key, data):
     return G, dict(d, terrain=t)
 
 
+LEVELS = [chr(c) for c in range(35, 127) if chr(c) not in "<\\"]  # 90 levels as one character each, for grids too large to write as numbers. levels() in the template reads them
+
+
+def outside(t, shapes):
+    """Metres from each point of the grid t to the nearest of the shapes, negative inside them."""
+    img = Image.new("1", (t["w"], t["h"]))
+    for r in shapes:
+        ImageDraw.Draw(img).polygon([((x - t["x"]) / t["step"], (y - t["y"]) / t["step"]) for x, y in r], fill=1)
+    a = np.asarray(img)
+    return (distance_transform_edt(~a) - distance_transform_edt(a)) * t["step"]
+
+
 def region():
+    """The map of all areas: whole countries. Heights are written as half the square of their level, so low ground keeps the finest steps, and level 0 is sea.
+    off: how far each point is from the countries, in steps of 2.5 km from 40 km inside."""
     s, w, n, e = REGION
     lat0, lon0 = (s + n) / 2, (w + e) / 2
     kx, ky = 111195 * math.cos(math.radians(lat0)), 111195
     xy = lambda lat, lon: [round((lon - lon0) * kx), round((lat - lat0) * ky)]
-    inner = (s + .1, w + .1, n - .1, e - .1)
-    return dict(terrain=grid(Terrain(REGION, REGION_ZOOM), inner, lat0, lon0, kx, ky, 1000, smooth=.35),
+    t = grid(Terrain(REGION, REGION_ZOOM), (s + .1, w + .1, n - .1, e - .1), lat0, lon0, kx, ky, REGION_STEP, smooth=.35, cells=1e9)
+    shapes = [[xy(*p) for p in r] for c in json.loads((DATA / "raw" / "countries.json").read_text()).values() for r in c]
+    off = outside(t, shapes)
+    sea = lambda z, d: z <= 1 and d > -t["step"]  # low ground well inside a country, as in the Po delta, is not sea
+    every = 4
+    X, Y = zip(*(p for r in shapes for p in r))
+    return dict(terrain=dict(t, z="".join(LEVELS[0 if sea(z, d) else min(max(round(math.sqrt(2 * z)), 2), 89)] for z, d in zip(t["z"], off.flat))),
+                off=dict(x=t["x"], y=t["y"], step=t["step"] * every, w=len(off[0, ::every]), h=len(off[::every]),
+                         z="".join(LEVELS[round(min(max(d / 2500 + 16, 0), 89))] for d in off[::every, ::every].flat)),
+                frame=[min(X), min(Y), max(X), max(Y)],
                 borders=[[xy(*p) for p in l] for l in json.loads((DATA / "raw" / "borders.json").read_text())],
                 cities=[[*xy(*p), c] for c, p in CITIES.items()],
                 origin=[lat0, lon0, kx, ky])

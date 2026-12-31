@@ -11,7 +11,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits and terrain (cached in data/)
+    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
     .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
     .venv/bin/python -m skigraph.live      # download the names LiftRadar uses for lifts and pistes (also cached)
@@ -23,6 +23,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 - `skigraph/analyze.py`: one function per question.
 - `skigraph/trails.py`: footpaths to the summer walking graph.
 - `skigraph/peaks.py`: the summits named on the map.
+- `skigraph/villages.py`: the towns, villages and hamlets named on the map.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
 
 | Question | Method |
@@ -98,6 +99,10 @@ On a phone the home page has three tabs: the list of areas, highest first, a map
 The relief is shaded per pixel with WebGL 2, with a coarser ring of mountains around each resort (`AROUND` in `fetch.py`) for the skyline. Without WebGL 2 the map is drawn with flat shades and no ring.
 
 Summits are named with their height, which phones show once zoomed in. OpenStreetMap has several hundred around each resort, so those farthest from any higher summit come first, and a Wikipedia article counts double. Names hidden behind higher ground are left out.
+
+Villages are picked the same way, by their distance to a larger one, and more of them show once zoomed in, as do hamlets away from the pistes. The `places` of a resort in `resorts.py` are always named and in larger type; the rest come from OpenStreetMap (`villages.py`), leaving out those that repeat one of `places`.
+
+The map of all areas shows every country with an area whole (`COUNTRIES` in `fetch.py`) and fades out over the 175 km around them, so it has no visible edge. For an area in a new country, add the country there, widen `REGION` to some 200 km around it, delete `data/raw/countries.json` and `borders.json`, and run the download again; a test checks that every area lies in one of the countries.
 
 To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
