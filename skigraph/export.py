@@ -1,25 +1,28 @@
-"""Build every resort, run the analyses and write docs/index.html (one self-contained file)."""
-import json, math
+"""Build every resort, run the analyses and write docs/index.html, plus one file of footpaths per resort in docs/summer/."""
+import hashlib, json, math, shutil
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from .analyze import *
 from .build import build
-from .fetch import DATA, REGION, REGION_ZOOM, extent
+from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
+from . import trails, trails_fetch
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
 CELLS = 24000  # terrain samples per map: more looks sharper but turns slower
+FAR_CELLS = 9000  # the same for the mountains around it, which only fill the background
+SUMMER = False  # True puts the summer maps in the page; without them it has no Winter / Summer switch
 CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 4.84), "Marseille": (43.30, 5.37),
           "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88)}
 
 
-def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0):
+def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0, cells=CELLS):
     """Heights on a regular metric grid covering bbox, small enough to redraw while turning."""
     s, w, n, e = bbox
     x0, y0, x1, y1 = (w - lon0) * kx, (s - lat0) * ky, (e - lon0) * kx, (n - lat0) * ky
-    step = max(least, math.ceil(math.sqrt((x1 - x0) * (y1 - y0) / CELLS)))
+    step = max(least, math.ceil(math.sqrt((x1 - x0) * (y1 - y0) / cells)))
     nx_, ny_ = int((x1 - x0) // step), int((y1 - y0) // step)
     at = lambda i, j: z(lat0 + (y0 + j * step) / ky, lon0 + (x0 + i * step) / kx)
     around = [(a * smooth, b * smooth) for a in (-1, 0, 1) for b in (-1, 0, 1)] if smooth else [(0, 0)]
@@ -28,6 +31,11 @@ def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0):
     if not smooth:
         val = lambda i, j: round(at(i, j))
     return dict(x=round(x0), y=round(y0), step=step, w=nx_, h=ny_, z=[val(i, j) for j in range(ny_) for i in range(nx_)])
+
+
+def far(key, lat0, lon0, kx, ky):
+    b = around(key)
+    return grid(Terrain([v + d for v, d in zip(b, (-.01, -.01, .01, .01))], AROUND_ZOOM), b, lat0, lon0, kx, ky, 100, smooth=.3, cells=FAR_CELLS)
 
 
 def payload(key):
@@ -60,7 +68,7 @@ def payload(key):
         name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
         low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
         nodes=[[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)],
-        edges=edges, terrain=grid(z, box, lat0, lon0, kx, ky, 25),
+        edges=edges, terrain=grid(z, box, lat0, lon0, kx, ky, 25), around=far(key, lat0, lon0, kx, ky),
         between=[round(B[x], 4) for x in E], longest=lst(longest_descent(G)), tour=lst(grand_tour(G, base)),
         laps=[{**l, "edges": lst(l["edges"])} for l in laps(G)][:10], critical=lift_criticality(G, base),
         easiest=[{**r, "edges": lst(r["edges"])} for r in easiest_down(G)],
@@ -70,6 +78,17 @@ def payload(key):
         wider=cfg.get("wider"), places=[[*xy(*p), n] for n, p in cfg.get("places", {}).items()], joined=G.graph["joined"],
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
+
+
+def summer(key, data):
+    """The footpaths, placed on the same coordinates as the winter payload `data`, with wider terrain."""
+    lat0, lon0 = data["at"]
+    kx, ky, box = 111195 * math.cos(math.radians(lat0)), 111195, trails_fetch.area(key)
+    z = Terrain([v + d for v, d in zip(box, (-.001, -.001, .001, .001))])
+    t = grid(z, box, lat0, lon0, kx, ky, 25, cells=3 * CELLS)  # wider than the winter map, so more samples. A whole number of steps, so paths are cut where it ends
+    box = (lat0 + t["y"] / ky, lon0 + t["x"] / kx, lat0 + (t["y"] + (t["h"] - 1) * t["step"]) / ky, lon0 + (t["x"] + (t["w"] - 1) * t["step"]) / kx)
+    G, d = trails.payload(key, box, z, lambda lat, lon: [round((lon - lon0) * kx), round((lat - lat0) * ky)])
+    return G, dict(d, terrain=t)
 
 
 def region():
@@ -84,11 +103,26 @@ def region():
                 origin=[lat0, lon0, kx, ky])
 
 
+def pack(x):
+    return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+
+
 def only_data(key):
-    return payload(key)[1]
+    """The winter data, with a summary of the summer file, which is written next to the page."""
+    data = payload(key)[1]
+    if not SUMMER:
+        return data
+    paths = summer(key, data)[1]
+    js = f"skiTrails({pack(key)},{pack(paths)})\n"
+    (DOCS / "summer" / f"{key}.js").write_text(js)
+    data["summer"] = dict(km=paths["km"], routes=len(paths["routes"]), v=hashlib.md5(js.encode()).hexdigest()[:8])
+    return data
 
 
 if __name__ == "__main__":
+    shutil.rmtree(DOCS / "summer", ignore_errors=True)
+    if SUMMER:
+        (DOCS / "summer").mkdir(parents=True)
     with ProcessPoolExecutor() as pool:
         world = pool.submit(region)
         data = dict(zip(RESORTS, pool.map(only_data, RESORTS)))
@@ -96,8 +130,7 @@ if __name__ == "__main__":
     lat0, lon0, kx, ky = world.pop("origin")
     world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
-    blob = json.dumps(dict(resorts=data, region=world), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
     html = (APP / "template.html").read_text().replace("/*DATA*/null", blob)
-    DOCS.mkdir(exist_ok=True)
     (DOCS / "index.html").write_text(html)
     print("docs/index.html", len(html) // 1024, "KB")
