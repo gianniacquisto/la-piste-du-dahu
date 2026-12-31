@@ -11,7 +11,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages and terrain (cached in data/)
+    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages, toilets, restaurants, bars and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
     .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
     .venv/bin/python -m skigraph.export    # write docs/: the page, and the runs and footpaths of each area
@@ -23,6 +23,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 - `skigraph/trails.py`: footpaths to the summer walking graph.
 - `skigraph/peaks.py`: the summits named on the map.
 - `skigraph/villages.py`: the towns, villages and hamlets named on the map.
+- `skigraph/amenities.py`: the toilets, restaurants and bars.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
 
 | Question | Method |
@@ -50,6 +51,12 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location.
 
 **Where am I?** on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits (the Aa button turns it off) and is used on the page only, never sent anywhere. Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
+
+## Toilets, restaurants and bars
+
+**Toilets, food and bars** (`#avoriaz-eat`) shows one of the three on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. Picking one gives the way there (`approach()`, as for ski touring), its opening hours, phone and website where OpenStreetMap has them. Elsewhere, those by the pistes show once the map is zoomed in.
+
+`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
 
 ## Ski touring
 

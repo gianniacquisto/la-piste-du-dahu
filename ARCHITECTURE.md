@@ -11,7 +11,7 @@ flowchart TD
   NE[Natural Earth borders] --> F
   C2C[Camptocamp] --> F
   F["1. Download<br>fetch.py, trails_fetch.py, tours.py"] --> DATA[("data/<br>committed cache")]
-  DATA --> B["2. Build and analyse<br>build.py, analyze.py, trails.py, tours.py, peaks.py, villages.py"]
+  DATA --> B["2. Build and analyse<br>build.py, analyze.py, trails.py, tours.py, peaks.py, villages.py, amenities.py"]
   R["resorts.py<br>the list of areas"] --> F
   R --> B
   B --> X["3. Write<br>export.py, pages.py"]
@@ -22,7 +22,7 @@ flowchart TD
 
 ## 1. Download
 
-`fetch.py` gets pistes, lifts, summits, villages, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
+`fetch.py` gets pistes, lifts, summits, villages, toilets, restaurants, bars, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
 
 `data/` is committed, so the site can be rebuilt offline and a change in OpenStreetMap never reaches the app by surprise.
 
@@ -37,7 +37,7 @@ flowchart TD
 
 Most of `build.py` repairs the map data: joining runs that nearly touch, turning runs that point uphill, merging lifts split in pieces, and dropping what is cut off from the rest.
 
-Touring routes (`tours.py`), summits (`peaks.py`) and villages (`villages.py`) are drawn on the map but are in neither graph.
+Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants and bars (`amenities.py`) are drawn on the map but are in neither graph.
 
 `analyze.py` holds one function per precomputed question. `terrain.py` looks up heights in the cached tiles.
 
@@ -48,7 +48,7 @@ Touring routes (`tours.py`), summits (`peaks.py`) and villages (`villages.py`) a
 | Output | Holds | Loaded |
 |---|---|---|
 | `docs/index.html` | the whole app, a summary of every area and the overview map (about 450 KB, 165 KB gzipped) | first |
-| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages and precomputed answers (170 KB to 1.1 MB) | when the area is opened |
+| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars and precomputed answers (170 KB to 1.1 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
@@ -81,7 +81,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 | Live | Precomputed |
 |---|---|
 | routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing | ski every run, meeting points, farthest places, busiest crossing |
-| hikes, how far I can walk, the way to a touring route | longest and steepest runs, laps, easiest way down, recommended day, how much each lift matters |
+| hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants and bars | longest and steepest runs, laps, easiest way down, recommended day, how much each lift matters |
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
 

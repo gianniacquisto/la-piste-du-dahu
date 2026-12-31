@@ -1,0 +1,44 @@
+"""Checks on the toilets, restaurants and bars shown on the map."""
+import json, math
+import pytest
+from skigraph import amenities as A
+from skigraph.fetch import DATA, amenity_rows, nearby
+from skigraph.resorts import RESORTS
+
+
+def place(tmp_path, monkeypatch, *rows):
+    (tmp_path / "raw" / "amenities").mkdir(parents=True)
+    (tmp_path / "raw" / "amenities" / "x.json").write_text(json.dumps([dict(id=f"n{i}", **r) for i, r in enumerate(rows)]))
+    monkeypatch.setattr(A, "DATA", tmp_path)
+    return A.payload("x", lambda x, y: [x, y], [[[0, 0], [1000, 0]]], [[5000, 0]])
+
+
+def test_by_the_pistes_or_in_the_resort(tmp_path, monkeypatch):
+    rows = place(tmp_path, monkeypatch, dict(at=[500, 90], amenity="toilets"), dict(at=[5000, 100], amenity="bar", name="Top"),
+                 dict(at=[500, 700], amenity="pub", name="Town"), dict(at=[500, 1100], amenity="cafe", name="Too far"))
+    assert [(r[2], r[3], r[4]) for r in rows] == [(A.TOILETS, "", 1), (A.BAR, "Top", 1), (A.BAR, "Town", 0)]
+
+
+def test_private_closed_and_double_ones_are_left_out(tmp_path, monkeypatch):
+    rows = place(tmp_path, monkeypatch, dict(at=[1, 0], amenity="toilets", access="private"), dict(at=[1, 0], amenity="restaurant", name="Shut", opening_hours="closed"),
+                 dict(at=[100, 0], amenity="restaurant", name="Chalet"), dict(at=[130, 0], tourism="alpine_hut", name="Chalet"),
+                 dict(at=[900, 0], amenity="restaurant", name="Chalet"), dict(at=[300, 0], amenity="toilets", access="customers", fee="yes"))
+    assert [(r[0], r[2]) for r in rows] == [(300, A.TOILETS), (100, A.RESTAURANT), (900, A.RESTAURANT)]
+    assert rows[0][5] == dict(fee=1, own=1)
+
+
+def test_only_links_and_numbers_that_work():
+    assert [A.web({"website": u}) for u in ("https://a.fr/x", "www.a.fr", "javascript:alert(1)", 'https://a.fr/"onclick')] == ["https://a.fr/x", "https://www.a.fr", "", ""]
+    assert [A.phone({"phone": n}) for n in ("+33 4 79 00 00 00; +33 6", "04 79 00 00 00")] == ["+33 4 79 00 00 00", ""]
+
+
+def test_a_building_counts_as_its_middle():
+    rows = amenity_rows([dict(type="way", id=2, center=dict(lat=1, lon=1), tags=dict(amenity="bar", colour="red")), dict(type="node", id=1, lat=9, lon=9, tags=dict(amenity="bar"))], (0, 0, 2, 2))
+    assert rows == [dict(id="w2", at=[1, 1], amenity="bar")]
+
+
+@pytest.mark.parametrize("key", RESORTS)
+def test_every_area_was_downloaded(key):
+    rows, b = json.loads((DATA / "raw" / "amenities" / f"{key}.json").read_text()), nearby(key)
+    assert len(rows) >= 5 and len({r["id"] for r in rows}) == len(rows)
+    assert all(b[0] <= r["at"][0] <= b[2] and b[1] <= r["at"][1] <= b[3] for r in rows)
