@@ -17,7 +17,7 @@ from .terrain import Terrain
 from . import pages, peaks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
-SITE = "https://gianniacquisto.github.io/ski-graph/"  # the public address, with a slash at the end. Change it here only, then export
+SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
