@@ -90,11 +90,13 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 **Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work.
 
+**Welcome page.** `welcome()` shows it to first visitors (see `known()`), over the same map and with the same functions as the app; `WEL` is set while it is open, and `leave()` hands the page back. Its numbers are computed on the spot, so none is written down.
+
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 
 **The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops.
 
-**Kept on the device.** Display settings, language, colours and whether location is on are in `localStorage`. The visitor's position stays in the page. The only outside request the page itself makes is for its fonts, from Google Fonts. There is no service worker, so the app needs a connection.
+**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. The visitor's position stays in the page. The only outside request the page itself makes is for its fonts, from Google Fonts. There is no service worker, so the app needs a connection.
 
 ## Checks
 
