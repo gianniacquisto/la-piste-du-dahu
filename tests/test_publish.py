@@ -2,7 +2,7 @@
 import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
-from skigraph.export import SITE, read
+from skigraph.export import SITE, read, version
 from skigraph.pages import FOLD, LANGS, TOURING, TOURS, lifts, pistes, slug
 from skigraph.resorts import RESORTS
 
@@ -68,12 +68,15 @@ def test_no_link_or_picture_on_the_pages_is_broken():
             assert (DOCS / f[len(SITE):]).exists()
 
 
+FEW = {"pamporovo": 11, "spindl": 9, "poiana": 7}  # areas with fewer named pistes than any other
+
+
 def test_pages_hold_enough_and_agree_with_the_map():
     for k in RESORTS:
         d, s = read(k), slug(RESORTS[k]["name"])
         P, L = pistes(d), lifts(d)
         named = {e["n"] for e in d["edges"] if e["t"] == "run" and e["n"]}
-        assert {x["name"] for x in P} <= named and len(P) >= 12  # Jakobshorn has 13 named pistes
+        assert {x["name"] for x in P} <= named and len(P) >= FEW.get(k, 12)
         assert all(0 <= x["fall"] <= d["high"] - d["low"] and x["len"] > 0 for x in P + [dict(l, fall=l["up"]) for l in L])
         assert sum(x["len"] for x in P) <= sum(e["len"] for e in d["edges"] if e["t"] == "run")
         for l in LANGS:
@@ -81,3 +84,20 @@ def test_pages_hold_enough_and_agree_with_the_map():
             assert t.count("<tr>") >= len(P) + len(L) and f'#{k}-{l}"' in t
             assert ("<details>" in t) == (len(P) > FOLD)
             assert (f"{l}/{s}/{TOURING[l]}/" in PAGES) == (len(d["tours"]) >= TOURS)
+
+
+def test_what_is_needed_to_save_an_area_offline():
+    data = json.loads(PAGE[PAGE.index("const ALL=") + 10:PAGE.index(";\nconst $=")])["resorts"]
+    for k, d in data.items():
+        files = [DOCS / "winter" / f"{k}.js"] + ([DOCS / "summer" / f"{k}.js"] if d["summer"] else [])
+        assert d["size"] == sum(f.stat().st_size for f in files)
+        for f, v in zip(files, (d["v"], (d["summer"] or {}).get("v"))):
+            assert version(f.read_text()) == v and f'"v":"{v}"' in PAGE  # how the page checks that it matches the saved data
+    assert (DOCS / "sw.js").exists()
+
+
+def test_the_welcome_page_still_finds_what_it_shows():
+    guide = dict(re.findall(r"(\w+):'([^']+)'", re.search(r"const GUIDE=\{(.+?)\};", PAGE)[1]))
+    d = read(guide["key"])
+    assert {guide["from"], guide["to"]} <= {p[2] for p in d["places"]}
+    assert guide["tour"] in {t["name"] for t in d["tours"]} and (DOCS / "summer" / f"{guide['key']}.js").exists()

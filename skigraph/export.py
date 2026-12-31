@@ -6,25 +6,35 @@ import hashlib, html, json, math, shutil, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import distance_transform_edt
 from .analyze import *
 from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import pages, peaks, tours, trails, trails_fetch
+from . import amenities, live, pages, peaks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
-SITE = "https://gianniacquisto.github.io/ski-graph/"  # the public address, with a slash at the end. Change it here only, then export
+SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
 CELLS = 24000  # terrain samples per map: more looks sharper but turns slower
 FAR_CELLS = 9000  # the same for the mountains around it, which only fill the background
+REGION_STEP = 8500  # metres between terrain samples on the map of all areas
+CONE, MIDDLE = (42, 62), (50, 12)  # its projection: the latitudes shown at true scale, and the middle
+FADE = 180000  # metres past the countries over which it fades out
 SUMMER = True  # True puts the summer maps in the page; without them it has no Winter / Summer switch
 PICKS = False  # True puts the days that guides recommend (`picks` in resorts.py) in the page and in the pages for search engines
 CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 4.84), "Marseille": (43.30, 5.37),
           "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88),
-          "Milano": (45.46, 9.19), "Zürich": (47.37, 8.54), "Bern": (46.95, 7.45), "Innsbruck": (47.27, 11.39), "Salzburg": (47.80, 13.04), "Venezia": (45.44, 12.33)}
+          "Milano": (45.46, 9.19), "Zürich": (47.37, 8.54), "Bern": (46.95, 7.45), "Innsbruck": (47.27, 11.39), "Salzburg": (47.80, 13.04), "Venezia": (45.44, 12.33),
+          "London": (51.51, -.13), "Edinburgh": (55.95, -3.19), "Berlin": (52.52, 13.40), "München": (48.14, 11.58), "Hamburg": (53.55, 9.99), "Praha": (50.08, 14.43),
+          "Warszawa": (52.23, 21.01), "Kraków": (50.06, 19.94), "Budapest": (47.50, 19.04), "Ljubljana": (46.06, 14.51), "Beograd": (44.79, 20.45), "Sarajevo": (43.86, 18.41),
+          "Sofia": (42.70, 23.32), "București": (44.43, 26.10), "Athina": (37.98, 23.73), "Oslo": (59.91, 10.75), "Stockholm": (59.33, 18.07), "Helsinki": (60.17, 24.94), "København": (55.68, 12.57),
+          "Paris": (48.86, 2.35), "Wien": (48.21, 16.37), "Madrid": (40.42, -3.70), "Barcelona": (41.39, 2.17), "Roma": (41.90, 12.50), "Napoli": (40.85, 14.27)}
 
 
 def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0, cells=CELLS):
@@ -75,10 +85,12 @@ def payload(key):
     ele = [d["ele"] for _, d in G.nodes(data=True)]
     z = Terrain(extent(key))
     steep = [{**r, "at": xy(*r["at"]), "edges": lst(r["edges"])} for r in steepness(G, z)]
+    places = [[*xy(*p), n] for n, p in cfg.get("places", {}).items()]
+    nodes = [[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)]
     data = dict(
         name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
         low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
-        nodes=[[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)],
+        nodes=nodes,
         edges=edges, terrain=grid(z, box, lat0, lon0, kx, ky, 25), around=far(key, lat0, lon0, kx, ky),
         between=[round(B[x], 4) for x in E], longest=lst(longest_descent(G)), tour=lst(grand_tour(G, base)),
         laps=[{**l, "edges": lst(l["edges"])} for l in laps(G)][:10], critical=lift_criticality(G, base),
@@ -86,8 +98,9 @@ def payload(key):
         meet=[{**m, "node": ids[m["node"]]} for m in meeting_points(G, base)], far=lst(farthest_pair(G, base)),
         picks=picks,
         steep=steepest(steep), peak=steepest(steep, "most"),
-        wider=cfg.get("wider"), places=[[*xy(*p), n] for n, p in cfg.get("places", {}).items()], joined=G.graph["joined"],
-        tours=tours.payload(key, xy), peaks=peaks.payload(key, xy),
+        wider=cfg.get("wider"), places=places, joined=G.graph["joined"],
+        tours=tours.payload(key, xy), peaks=peaks.payload(key, xy), villages=villages.payload(key, xy, places, nodes),
+        amenities=amenities.payload(key, xy, [e["p"] for e in edges if e["t"] == "run"], [q for q in nodes if q[4]]),
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
 
@@ -103,22 +116,67 @@ def summer(key, data):
     return G, dict(d, terrain=t)
 
 
+LEVELS = [chr(c) for c in range(35, 127) if chr(c) not in "<\\"]  # 90 levels as one character each, for grids too large to write as numbers. levels() in the template reads them
+
+
+def outside(t, shapes):
+    """Metres from each point of the grid t to the nearest of the shapes, negative inside them."""
+    img = Image.new("1", (t["w"], t["h"]))
+    for r in shapes:
+        ImageDraw.Draw(img).polygon([((x - t["x"]) / t["step"], (y - t["y"]) / t["step"]) for x, y in r], fill=1)
+    a = np.asarray(img)
+    return (distance_transform_edt(~a) - distance_transform_edt(a)) * t["step"]
+
+
+def cone():
+    """Lambert's conic projection, true to scale at two latitudes: a flat grid of degrees would draw the far north twice as wide as it is."""
+    a, b = (math.radians(v) for v in CONE)
+    k = lambda v: math.tan(math.pi / 4 + v / 2)
+    n = math.log(math.cos(a) / math.cos(b)) / math.log(k(b) / k(a))
+    f = 6371000 * math.cos(a) * k(a) ** n / n
+    top = f / k(math.radians(MIDDLE[0])) ** n
+
+    def flat(lat, lon):
+        r, t = f / k(math.radians(lat)) ** n, n * math.radians(lon - MIDDLE[1])
+        return [round(r * math.sin(t)), round(top - r * math.cos(t))]
+
+    def unflat(x, y):
+        r = math.hypot(x, top - y)
+        return math.degrees(2 * math.atan((f / r) ** (1 / n)) - math.pi / 2), MIDDLE[1] + math.degrees(math.atan2(x, top - y) / n)
+    return flat, unflat
+
+
+flat, unflat = cone()
+
+
 def region():
-    s, w, n, e = REGION
-    lat0, lon0 = (s + n) / 2, (w + e) / 2
-    kx, ky = 111195 * math.cos(math.radians(lat0)), 111195
-    xy = lambda lat, lon: [round((lon - lon0) * kx), round((lat - lat0) * ky)]
-    inner = (s + .1, w + .1, n - .1, e - .1)
-    return dict(terrain=grid(Terrain(REGION, REGION_ZOOM), inner, lat0, lon0, kx, ky, 1000, smooth=.35),
-                borders=[[xy(*p) for p in l] for l in json.loads((DATA / "raw" / "borders.json").read_text())],
-                cities=[[*xy(*p), c] for c, p in CITIES.items()],
-                origin=[lat0, lon0, kx, ky])
+    """The map of all areas: whole countries. Heights are written as half the square of their level, so low ground keeps the finest steps, and level 0 is sea.
+    off: how far each point is from the countries, in steps of 2.5 km from 40 km inside."""
+    shapes = [[flat(*p) for p in r] for c in json.loads((DATA / "raw" / "countries.json").read_text()).values() for r in c]
+    X, Y = zip(*(p for r in shapes for p in r))
+    ground, step = Terrain(REGION, REGION_ZOOM), REGION_STEP
+    x0, y0 = min(X) - FADE, min(Y) - FADE
+    nx_, ny_ = int((max(X) + FADE - x0) // step) + 1, int((max(Y) + FADE - y0) // step) + 1
+    near = [(a * .35, b * .35) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+    at = lambda i, j: round(max(0, sum(ground(*unflat(x0 + (i + a) * step, y0 + (j + b) * step)) for a, b in near) / 9))
+    t = dict(x=round(x0), y=round(y0), step=step, w=nx_, h=ny_, z=[0] * (nx_ * ny_))
+    off = outside(t, shapes)
+    seen = off < FADE + step  # further out nothing is drawn
+    t["z"] = [at(i, j) if seen[j, i] else 0 for j in range(ny_) for i in range(nx_)]
+    sea = lambda z, d: z <= 1 and d > -t["step"]  # low ground well inside a country, as in the Po delta, is not sea
+    every = 4
+    return dict(terrain=dict(t, z="".join(LEVELS[0 if sea(z, d) else min(max(round(math.sqrt(2 * z)), 2), 89)] for z, d in zip(t["z"], off.flat))),
+                off=dict(x=t["x"], y=t["y"], step=t["step"] * every, w=len(off[0, ::every]), h=len(off[::every]),
+                         z="".join(LEVELS[round(min(max(d / 2500 + 16, 0), 89))] for d in off[::every, ::every].flat)),
+                frame=[min(X), min(Y), max(X), max(Y)],
+                borders=[[flat(*p) for p in l] for l in json.loads((DATA / "raw" / "borders.json").read_text())],
+                cities=[[*flat(*p), c] for c, p in CITIES.items()])
 
 
 def share(names):
     """What search engines, link previews and home screens read, all before the map data, as Google only reads the first 2 MB of a page."""
     title = f"{NAME} : plan des pistes, ski de rando et randonnée"  # in French, as most visitors search; docs/en/ is the start in English
-    about = f"Le plan des pistes en 3D de {len(names)} domaines des Alpes et des Pyrénées. Itinéraires sur les pistes, journées à votre niveau, ski de rando et randonnée. Also in English."
+    about = f"Le plan des pistes en 3D de {len(names)} domaines des Alpes, des Pyrénées et du reste de l’Europe. Itinéraires sur les pistes, journées à votre niveau, ski de rando et randonnée. Also in English."
     app = {"@context": "https://schema.org", "@type": "WebApplication", "name": NAME, "url": SITE, "description": about, "image": SITE + "share.jpg",
            "applicationCategory": "SportsApplication", "operatingSystem": "Any", "inLanguage": ["fr", "en"], "isAccessibleForFree": True}
     og = {"type": "website", "site_name": NAME, "title": title, "description": about, "url": SITE, "image": SITE + "share.jpg",
@@ -135,8 +193,8 @@ def share(names):
 def areas(data):
     """The areas as plain links. The page replaces them once its script runs; until then, and for search engines, they are the page."""
     row = lambda k, d: f'<li><a href="fr/{d["slug"]}/">Plan des pistes {html.escape(d["name"])}</a> (<a href="en/{d["slug"]}/" lang="en">ski map</a>), {html.escape(d["area"][1])} : {d["total"]:.0f} km, {d["stats"]["lifts"]} remontées, de {d["low"]} à {d["high"]} m</li>'
-    return ('<div class="a"><p>Le plan des pistes en 3D des domaines skiables des Alpes et des Pyrénées : trouvez votre chemin par les pistes et les remontées, voyez ce que vous pouvez skier à votre niveau, préparez une sortie de ski de rando et tracez vos randonnées en été.</p>'
-            '<p lang="en">3D ski maps of areas in the Alps and Pyrenees: find the way by piste and lift, see what you can ski at your level, and plan ski touring and summer hikes.</p>'
+    return ('<div class="a"><p>Le plan des pistes en 3D des domaines skiables des Alpes, des Pyrénées et du reste de l’Europe : trouvez votre chemin par les pistes et les remontées, voyez ce que vous pouvez skier à votre niveau, préparez une sortie de ski de rando et tracez vos randonnées en été.</p>'
+            '<p lang="en">3D ski maps of areas in the Alps, the Pyrenees and the rest of Europe: find the way by piste and lift, see what you can ski at your level, and plan ski touring and summer hikes.</p>'
             '<ul>' + "".join(row(k, d) for k, d in data.items()) + '</ul>'
             '<p>Données © <a href="https://www.openstreetmap.org/copyright">les contributeurs d’OpenStreetMap</a>. Certains itinéraires de ski de rando © <a href="https://www.camptocamp.org">les contributeurs de Camptocamp</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div>')
 
@@ -196,7 +254,7 @@ def stats(data):
 
 
 def write(key):
-    """Write one resort's own files and return what the page itself needs to list and compare it."""
+    """Write one resort's own files."""
     data = payload(key)[1]
     if SUMMER and trails.found(key):
         paths = summer(key, data)[1]
@@ -204,7 +262,14 @@ def write(key):
         (DOCS / "summer" / f"{key}.js").write_text(js)
         data["summer"] = dict(km=paths["km"], routes=len(paths["routes"]), v=version(js))
     (DOCS / "winter" / f"{key}.js").write_text(f"skiWinter({pack(key)},{pack(data)})\n")
-    return summary(data, key)
+
+
+def write_live(key):
+    """Which lift and piste of LiftRadar is which here. Written for every area each time, from the finished map, so new names need no full export."""
+    f, found = DOCS / "live" / f"{key}.js", live.payload(read(key))
+    f.unlink(missing_ok=True)
+    if found:
+        f.write_text(f"skiLive({pack(key)},{pack(found)})\n")
 
 
 def version(text):
@@ -212,7 +277,10 @@ def version(text):
 
 
 def summary(data, key):
+    today = DOCS / "live" / f"{key}.js"
     return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), slug=pages.slug(data["name"]), ntours=len(data["tours"]), stats=stats(data), crest=skyline(data),
+                **(dict(live=version(today.read_text())) if today.exists() else {}),
+                size=sum((DOCS / kind / f"{key}.js").stat().st_size for kind in ("winter", "summer")[:1 + bool(data.get("summer"))]),  # bytes, for saving it offline
                 v=version((DOCS / "winter" / f"{key}.js").read_text()))
 
 
@@ -226,18 +294,18 @@ def read_back(key):
 
 if __name__ == "__main__":
     only = sys.argv[1:] or list(RESORTS)
-    for kind in ("winter", "summer") if SUMMER else ("winter",):
+    for kind in ("winter", "live", *(["summer"] if SUMMER else [])):
         (DOCS / kind).mkdir(parents=True, exist_ok=True)
         for p in (DOCS / kind).glob("*.js"):
             if p.stem not in RESORTS:
                 p.unlink()
     with ProcessPoolExecutor() as pool:
         world = pool.submit(region)
-        built = dict(zip(only, pool.map(write, only)))
+        list(pool.map(write, only))
+        list(pool.map(write_live, RESORTS))
         world = world.result()
-    data = {k: built.get(k) or read_back(k) for k in RESORTS}
-    lat0, lon0, kx, ky = world.pop("origin")
-    world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()
+    data = {k: read_back(k) for k in RESORTS}
+    world["pins"] = {k: flat(*d["at"]) for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
     blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
     page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
