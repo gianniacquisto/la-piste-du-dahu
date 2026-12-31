@@ -8,8 +8,8 @@ from skigraph.resorts import RESORTS
 
 LIFTS = {"piau": 9, "saintlary": 26, "peyragudes": 23, "vallouron": 11, "grandtourmalet": 26, "superbagneres": 14,
          "luzardiden": 9, "cauterets": 9, "gavarnie": 8, "avoriaz": 35, "montgenevre": 24, "portesdusoleil": 153, "vialattea": 87,
-         "troisvallees": 175, "paradiski": 163, "tignesvaldisere": 78, "grandmassif": 65, "alpedhuez": 81, "serrechevalier": 68,
-         "les2alpes": 44, "evasionmontblanc": 82, "sybelles": 71, "espacediamant": 82}
+         "troisvallees": 175, "paradiski": 164, "tignesvaldisere": 78, "grandmassif": 65, "alpedhuez": 81, "serrechevalier": 68,
+         "les2alpes": 44, "evasionmontblanc": 83, "sybelles": 72, "espacediamant": 82}
 # Runs that end at a bus: Cascades, 10 km of the Grand Massif, down to Sixt; the Vallée Blanche, below Les Agudes at Peyragudes.
 IN_LOOP = {"grandmassif": .91, "peyragudes": .90}
 # Runs the terrain data gets wrong: the Glacier run begins at a summit station on a cliff edge,
@@ -28,6 +28,11 @@ def test_resort_hangs_together(built):
     base = base_of(G)
     assert km(G, loop_runs(G, base)) > IN_LOOP.get(G.graph["key"], .93) * km(G, runs(G))
     assert all(set(es[0][:2]) & set(home_loop(G, base)) for es in lift_groups(G).values())
+
+
+def test_unmapped_lifts_keep_their_own_name(built):
+    G, _ = built
+    assert all(d["label"].startswith(d["name"]) for *_, d in G.edges(data=True) if d["type"] == "lift")
 
 
 def test_runs_go_down(built):
@@ -104,6 +109,37 @@ console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=
     for g, w in zip(out["got"], want):
         assert g[0] == (None if w[0] is None else pytest.approx(w[0], abs=.01))
         assert g[1] == pytest.approx(w[1], abs=.2)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_directions_keep_what_matters(built, tmp_path):
+    """The short directions drop small sections, never time, lifts, long pistes or the hardest colour."""
+    _, data = built
+    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
+    rnd = random.Random(2)
+    pairs = [rnd.sample(range(len(data["nodes"])), 2) for _ in range(60)]
+    js = tmp_path / "d.js"
+    js.write_text(f"""let S={{lv:4,closed:[],skip:[]}};{src}
+use({json.dumps(data)});
+const routes={json.dumps(pairs)}.map(([a,b])=>route(a,b,4,[])).filter(Boolean).map(r=>({{path:r.path,signs:signs(r.path)}}));
+// Someone halfway along a long section of a run is sent on to where it ends, or is already at a junction.
+const mid=E.filter(e=>e.t==='run'&&e.len>400).map(e=>{{const[x,y]=e.p[e.p.length>>1],w=where(x,y);return w.d<=40&&!w.run||w.run&&w.n===w.run.v}});
+console.log(JSON.stringify({{routes,mid,at:N.every((n,i)=>where(n[0],n[1]).d===0),pistes:pistes()}}))""")
+    out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    E = data["edges"]
+    assert out["routes"] and all(out["mid"]) and out["at"]
+    for r in out["routes"]:
+        path, signs = [E[i] for i in r["path"]], r["signs"]
+        shown = [f for x in signs for f in x.get("follow", [])]
+        if signs:
+            assert sum(x["s"] for x in signs) == pytest.approx(sum(e["s"] for e in path))
+        ridden = [e["n"] for e in path if e["t"] == "lift"]
+        assert list(dict.fromkeys(x["lift"] for x in signs if "lift" in x)) == list(dict.fromkeys(ridden))
+        assert {e["n"] for e in path if e["t"] == "run" and e["n"] and e["len"] >= 60} <= {f["n"] for f in shown}
+        if any(f["t"] == "run" for f in shown) and not ridden:
+            assert max(f["r"] for f in shown) == max(e["r"] for e in path)
+    assert {n for n, _ in out["pistes"]} == {e["n"] for e in E if e["t"] == "run" and e["n"]}
+    assert all(any(e["u"] == i and e["n"] == n for e in E) for n, i in out["pistes"])
 
 
 def test_linked_resorts_share_a_start():
