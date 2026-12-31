@@ -50,6 +50,12 @@ Directions name the lifts to ride and the pistes to follow, leaving out stretche
 
 **Where am I?** on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits (the Aa button turns it off) and is used on the page only, never sent anywhere. Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
 
+## Weather
+
+Each area opens with a line of weather: the temperature at its highest lift, and the snow, wind or sky to expect. It leads to `#piau-weather`: now, the next 24 hours and seven days, at the top or the base, with new snow, gusts and the freezing level.
+
+The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and no server. It is free for non-commercial use only, up to 10,000 calls a day, under CC BY 4.0, so the credit under the forecast has to stay. A forecast is asked for again after half an hour (`FRESH`). The last six areas are kept in the browser for a day (`KEPT`), so there is something to read without signal; the page then says how old it is. These are model estimates, not the resort's own measurements, and snow depth is left out on purpose because models are poor at it in mountains.
+
 ## Ski touring
 
 Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab lists them with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).

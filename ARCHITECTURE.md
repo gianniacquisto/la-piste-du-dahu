@@ -2,7 +2,7 @@
 
 How the parts fit together. The [README](README.md) covers what the app does, how each question is answered and how to add a resort.
 
-La Piste du Dahu is a static site. Python turns public map data into graphs ahead of time and writes finished files to `docs/`, which GitHub Pages serves. Everything after that happens in the visitor's browser. There is no server, database, account or API key.
+La Piste du Dahu is a static site. Python turns public map data into graphs ahead of time and writes finished files to `docs/`, which GitHub Pages serves. Everything after that happens in the visitor's browser. There is no server, database, account or API key. The weather is the one thing fetched live, by the browser itself.
 
 ```mermaid
 flowchart TD
@@ -90,7 +90,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 **The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops.
 
-**Kept on the device.** Display settings, language, colours and whether location is on are in `localStorage`. The visitor's position stays in the page. The only outside request the page itself makes is for its fonts, from Google Fonts. There is no service worker, so the app needs a connection.
+**Kept on the device.** Display settings, language, colours and whether location is on are in `localStorage`. The visitor's position stays in the page. The last weather forecasts are kept there too. The page itself makes two kinds of outside request: its fonts, from Google Fonts, and the weather of the open area, from Open-Meteo, which is sent the area's position and never the visitor's. There is no service worker, so the app needs a connection.
 
 ## Checks
 
@@ -106,6 +106,7 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | Speeds, walking limits, how the winter graph is joined | the constants at the top of `skigraph/build.py` |
 | A precomputed answer | `skigraph/analyze.py`, `payload()` in `skigraph/export.py`, and `Q` in the template |
 | A live answer | the `Graph` section and `Q` in the template |
+| The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
