@@ -1,8 +1,8 @@
 # La Piste du Dahu
 
-Interactive 3D maps for skiing and hiking in the Alps and Pyrenees, from the `la-piste-du-dahu` repository.
+Interactive 3D maps for skiing and hiking in the Alps, the Pyrenees and the rest of Europe, from the `la-piste-du-dahu` repository.
 
-Turns ski resorts into directed graphs and answers questions about them with networkx. There are 118 areas so far: the largest of the French, Swiss, Italian and Austrian Alps and of both sides of the Pyrenees, from Les 3 Vallées and Grandvalira to Zermatt, the Sella Ronda and Ski Arlberg. `skigraph/resorts.py` lists them all.
+Turns ski resorts into directed graphs and answers questions about them with networkx. There are 177 areas in 18 countries so far: the largest of the Alps and of both sides of the Pyrenees, and well-known ones from Trysil, Åre and Levi to Jasná, Bansko and Sierra Nevada. `skigraph/resorts.py` lists them all.
 
 Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
@@ -94,7 +94,7 @@ It opens light or dark to match the device and changes with it. The half-filled 
 
 The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on a search box, the four colours and a tile for each question (`NAME`, `GIST`). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. Tapping a piste or lift on the map shows its details, except while choosing a start and finish. On phones the panel slides over the map and rests at one of three heights (`SNAP`). The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the Aa button opens the display settings: text size, light or dark, piste colours that stay apart with red-green colour blindness (`APART`), and language. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high.
 
-A first visitor at the bare address gets the **welcome page**: one real area fills the window, and scrolling walks once around it while the app answers its own questions there: a route, colours, a closed lift, a day, touring and summer. It ends on the map of all areas with a search box. Links to an area, anyone who has used the app on that device, saved areas and the installed app skip it. `#welcome` or "Take the tour of the app" at the end of the home page opens it again. The area, route and touring route are `GUIDE` in the template; to show a new feature, add an entry to `stops`.
+A first visitor at the bare address gets the **welcome page**: a film of about a minute that plays by itself. The camera goes once around one real area while the app answers its own questions there: a route, colours, a closed lift, a day, touring and summer. The only controls are pause, language and the way into the app; with reduced motion set on the device, it cuts between still views. It ends on the map of all areas with a search box. Links to an area, anyone who has used the app on that device, saved areas and the installed app skip it. `#welcome` or "Watch the tour of the app" at the end of the home page opens it again. The area, route and touring route are `GUIDE` in the template; to show a new feature, add an entry to `stops`.
 
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
 
@@ -128,4 +128,4 @@ They share `app/static/page.css`. Their pictures, also used as link previews, ar
 
 Routes from Camptocamp (`data/tours_camptocamp.json`, and those built into `docs/`) are © its contributors under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), simplified; each one links to its page.
 
-The code is under the [MIT licence](LICENSE). The rest of the map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
+The code is under the [MIT licence](LICENSE). The rest of the map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, except in six areas in Sweden and Finland, where it is Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved), and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.

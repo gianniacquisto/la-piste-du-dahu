@@ -8,6 +8,7 @@ import json, math, re
 from collections import defaultdict
 import networkx as nx
 from .fetch import DATA, extent
+from .latin import latin
 from .resorts import RESORTS
 from .terrain import Terrain
 
@@ -29,7 +30,7 @@ WALK = .8
 DRAG = {"platter", "t-bar", "j-bar", "drag_lift", "rope_tow"}
 RANK = {"link": 0, "novice": 1, "easy": 2, "intermediate": 3, "advanced": 4, "expert": 4, "extreme": 4}
 
-TYPO = {"wasy": "easy"}  # difficulties mistyped in OSM
+TYPO = {"wasy": "easy"}  # difficulties mistyped in OSM. Any other unknown one counts as not given
 
 
 def dist(a, b):
@@ -87,7 +88,10 @@ def join_pieces(lifts, runs):
 
 def load(key):
     els = json.loads((DATA / "raw" / f"{key}.json").read_text())["elements"]
+    for e in els:
+        e["tags"] = latin(e.get("tags", {}), RESORTS[key]["bbox"][1])
     stations = {e["id"]: e["tags"].get("name") for e in els if e["type"] == "node"}
+    whole = {m["ref"]: e["tags"]["name"] for e in els if e["type"] == "relation" and e["tags"].get("type") == "route" and "name" in e["tags"] and e["tags"].get("piste:grooming") != "backcountry" for m in e["members"] if m["type"] == "way"}  # runs mapped in parts and named as one
     runs, lifts, skipped = [], [], []
     clip = RESORTS[key].get("clip")
     for e in els:
@@ -96,7 +100,7 @@ def load(key):
         t = e["tags"]
         kind = t.get("aerialway") or t.get("railway")
         w = {"id": e["id"], "nodes": list(e["nodes"]), "pts": [(g["lat"], g["lon"]) for g in e["geometry"]],
-             "name": t.get("piste:name") or t.get("name") or t.get("piste:ref") or (None if t.get("highway") or t.get("aerialway") else t.get("ref")), "tags": t}  # many runs only have the number on their signs
+             "name": t.get("piste:name") or t.get("name") or whole.get(e["id"]) or t.get("piste:ref") or (None if t.get("highway") or t.get("aerialway") else t.get("ref")), "tags": t}  # many runs only have the number on their signs
         if kind and w["name"]:
             w["name"] = re.sub(r"^(?:TMX|TSC?|TCB?|TQ|CT|Telesilla|Telesquí|T(?:CD|SD|SF|KD|KE|K|C) ?\d*) (?:- )?(?:(?:de la|du|des|de) )?", "", w["name"])  # lift type codes, not names
             w["name"] = re.sub(r"\s*\([^)]*=[^)]*$", "", w["name"])  # half a tag typed into the name
@@ -118,7 +122,7 @@ def load(key):
         elif t.get("piste:difficulty") == "freeride":
             skipped.append((w["name"], "freeride", "off-piste"))
         else:
-            runs.append({**w, "kind": TYPO.get(t.get("piste:difficulty"), t.get("piste:difficulty")) or "link"})
+            runs.append({**w, "kind": next((x for x in (TYPO.get(t.get("piste:difficulty"), t.get("piste:difficulty")),) if x in RANK), "link")})
     join_pieces(lifts, runs)
     # Two same-named stations that belong to no lift: the line itself is missing from OSM, so infer it,
     # unless a lift of that name is mapped and only its stations are drawn apart from it.
@@ -331,7 +335,8 @@ def build(key):
             far.append((G.nodes[s]["stations"], round(L)))
     # Walks that skiers do make but the map does not show, listed by hand in resorts.py.
     for pair in RESORTS[key].get("links", []):
-        ends = [[n for n in stops if name in G.nodes[n]["stations"]] or
+        ends = [[min(G, key=lambda n: dist(name, xy(n)))] if isinstance(name, tuple) else  # a place without a name, as (lat, lon)
+                [n for n in stops if name in G.nodes[n]["stations"]] or
                 [n for n in G if name in {d["name"] for es in (G.in_edges, G.out_edges) for *_, d in es(n, data=True)}] for name in pair]
         L, s, n = min((dist(xy(s), xy(n)), s, n) for s in ends[0] for n in ends[1])  # names can repeat
         for u, v in ((s, n), (n, s)):

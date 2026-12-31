@@ -68,12 +68,15 @@ def test_no_link_or_picture_on_the_pages_is_broken():
             assert (DOCS / f[len(SITE):]).exists()
 
 
+FEW = {"pamporovo": 11, "spindl": 9, "poiana": 7}  # areas with fewer named pistes than any other
+
+
 def test_pages_hold_enough_and_agree_with_the_map():
     for k in RESORTS:
         d, s = read(k), slug(RESORTS[k]["name"])
         P, L = pistes(d), lifts(d)
         named = {e["n"] for e in d["edges"] if e["t"] == "run" and e["n"]}
-        assert {x["name"] for x in P} <= named and len(P) >= 12  # Jakobshorn has 13 named pistes
+        assert {x["name"] for x in P} <= named and len(P) >= FEW.get(k, 12)
         assert all(0 <= x["fall"] <= d["high"] - d["low"] and x["len"] > 0 for x in P + [dict(l, fall=l["up"]) for l in L])
         assert sum(x["len"] for x in P) <= sum(e["len"] for e in d["edges"] if e["t"] == "run")
         for l in LANGS:
