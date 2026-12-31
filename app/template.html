@@ -235,8 +235,8 @@ h1{text-wrap:balance}
 :root[data-theme=dark].welcome main{background:linear-gradient(#232a6b,#9a5f9e calc(var(--ridge,45%)*.6),#ffb092 var(--ridge,45%),var(--bg) calc(var(--ridge,45%) + 90px))!important}
 :root.welcome main.lands{background:var(--sea)!important}
 .welcome canvas{transition:opacity .25s}.welcome .veil canvas{opacity:0}
-.welcome #sky{display:flex;align-items:flex-end;justify-content:center;position:absolute;inset:0 0 auto;height:calc(var(--crest,40vh) + 2vh);margin:0;padding-bottom:4.5vh;overflow:hidden;font-size:min(15.4vw,40vh);font-weight:800;line-height:.8;letter-spacing:-.015em;text-align:center;white-space:nowrap;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
-.welcome #sky>span{display:block;padding-bottom:.02em;will-change:transform}.welcome #sky i{font-style:normal}
+.welcome #sky{display:block;position:absolute;z-index:1;inset:calc(76px*var(--z) + 1.5dvh) 0 auto;margin:0;font-size:min(15.4vw,30dvh);font-weight:800;line-height:.86;letter-spacing:-.015em;text-align:center;white-space:nowrap;pointer-events:none}
+.welcome #sky>span{display:block;will-change:transform}.welcome #sky i{font-style:normal}
 .welcome #info{z-index:5}.welcome #cred{z-index:5}
 #wel{position:fixed;inset:0;z-index:3;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #wel .card{position:absolute;left:40px;bottom:11vh;width:min(400px,calc(100% - 80px));padding:22px 24px;border-radius:24px;background:var(--bg);box-shadow:0 0 0 1px var(--line);zoom:var(--z);transition:opacity .35s,visibility .35s}
@@ -259,7 +259,7 @@ h1{text-wrap:balance}
 #welbar .reel{position:absolute;left:16px;right:16px;top:10px;display:flex;gap:4px;height:4px}#welbar .reel i{flex:1;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--ink) 22%,transparent)}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
 @media(max-width:800px){
- .welcome #sky{padding-bottom:9.5vh;font-size:min(28vw,16vh)}.welcome #sky i{display:block}
+ .welcome #sky{font-size:min(27vw,12.5dvh/var(--z))}.welcome #sky i{display:block}
  #wel .card,#wel .hero{left:12px;bottom:calc(30px + env(safe-area-inset-bottom));width:calc(100% - 24px);padding:16px 18px;border-radius:22px}
  #wel h2{font-size:28px}#wel .card p{margin-top:6px}#wel .card .facts{margin-top:10px}#wel .facts dd{font-size:26px}
  #wel .now1{min-height:52px;margin:12px -18px -16px;padding:8px 18px;font-size:23px;border-radius:0 0 22px 22px}
@@ -267,7 +267,8 @@ h1{text-wrap:balance}
  .welcome #info{bottom:calc(2px + env(safe-area-inset-bottom))!important;height:28px;right:8px}.welcome #cred{bottom:34px!important}
  #welbar{padding:20px 12px 0}#welbar .reel{left:12px;right:12px;top:8px}#welbar .hop:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 }
-@media(max-width:800px) and (max-height:640px){.welcome #sky{font-size:12vh}}
+/* A phone on its side: the name fits beside the buttons */
+@media(max-height:480px) and (orientation:landscape){.welcome #sky{top:calc(24px*var(--z));left:16px;font-size:min(13dvh,6.4vw);line-height:1;text-align:left}.welcome #sky i{display:inline}}
 @media(prefers-reduced-motion:reduce){.welcome canvas,#wel .card{transition:none}}
 </style><noscript><style>body.wait>#panel{display:block!important}</style></noscript></head><body class="wait"><div id="busy" role="status" hidden></div>
 <main><h1 id="sky"></h1><canvas id="land"></canvas><canvas id="top"></canvas>
@@ -1486,7 +1487,8 @@ function welcome(){
     cam={az,k:1,x:0,y:0};const q=l.map(p=>P(...p)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),lo=(a)=>a.reduce((x,y)=>Math.min(x,y)),hi=a=>a.reduce((x,y)=>Math.max(x,y)),x0=lo(xs),x1=hi(xs),y0=lo(ys),y1=hi(ys),k=Math.min((f[2]-f[0])/(x1-x0),(f[3]-f[1])/(y1-y0));
     return{az,k,x:(f[0]+f[2])/2-W/2+(W/2-(x0+x1)/2)*k,y:(f[1]+f[3])/2-H/2+(H/2-(y0+y1)/2)*k,top:f[1]-(small?22:48)}}
   function lay(){cams=[];if(!W||!T)return;const s0=S,v0=view,was=where;for(let i=0;i<stops.length-1;i++){if(i===6)continue;stage(i);cams[i]=aim(stops[i].see(),(D.view+i*60)*Math.PI/180,!i)}
-    const h=cams[0];h.y+=H*(phone()?.08:.06);h.top=H*(phone()?.41:.4);cams[5].top=-120;root.style.setProperty('--crest',Math.round(h.top)+'px');cams[6]={...cams[2],az:cams[0].az+2*Math.PI};S=s0;view=v0;where='';stage(at);walkable()}
+    /* The first view starts below the name, and the small line in the card goes when there is no room for both */
+    const h=cams[0],low=$('sky').offsetTop+$('sky').offsetHeight,note=box.querySelector('.hero .act~p,.hero .go2~p'),was1=H*(phone()?.41:.4);h.top=Math.max(was1,low+Math.max(H*.1,90));h.y+=H*(phone()?.14:.06)+(h.top-was1)*(phone()?1:.6);if(note){note.hidden=false;note.hidden=phone()&&box.querySelector('.hero').getBoundingClientRect().top<low+H*.2}cams[5].top=-120;cams[6]={...cams[2],az:cams[0].az+2*Math.PI};S=s0;view=v0;where='';stage(at);walkable()}
   /* The summer walk is known once its paths are in */
   function walkable(){if(at!==6||where!=='summer')return;const c=cam;stops[6].go(0);cams[6]=aim(stops[6].see(),D.view*Math.PI/180+2*Math.PI);cam=c}
   /* The camera drifts all the time and flies on to the next stop, starting from wherever it is, as the visitor can skip */
@@ -1497,8 +1499,8 @@ function welcome(){
     const s=stops[at],fly=!!S.key&&!still.matches&&time<(at?FLY*.9:2.2);if(!!WEL.flying!==fly){WEL.flying=fly;laid=0}
     s.go(Math.min(1,Math.max(0,(time-FLY)/(s.s-FLY-1.3))));
     bar.querySelectorAll('.reel i').forEach((x,i)=>x.style.setProperty('--p',i<at?1:i>at?0:Math.min(1,time/s.s)));
-    /* The name goes down behind the ridge like the sun */
-    const sun=at?1:Math.max(0,(time-s.s+.9)/.9);$('sky').firstChild.style.transform=`translateY(${ease(sun)*110}%)`;$('sky').style.visibility=sun>=1?'hidden':'';
+    /* The name is there from the first moment, in front of everything, and leaves over the top of the page */
+    const sun=at?1:Math.max(0,(time-s.s+.8)/.8);$('sky').firstChild.style.transform=still.matches?'':`translateY(${-ease(sun)*($('sky').offsetTop+$('sky').offsetHeight+20)}px)`;$('sky').style.visibility=sun>=1?'hidden':'';
     hid=phone()&&S.key?Math.round(H*.3):0;held=1;
     if(S.key){const c=sight();cam={az:c.az,k:c.k,x:c.x,y:c.y};fitk=cams[0].k;root.style.setProperty('--ridge',Math.round(c.top)+'px');skylineAt=(H/2+cam.y-c.top)/cam.k/Math.sin(TILT)-400*EX/Math.tan(TILT)}
     else{const r=ALL.region.frame;cam=aim([[r[0],r[1],0],[r[2],r[3],0]],0);fitk=cam.k}
