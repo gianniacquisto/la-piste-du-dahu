@@ -16,7 +16,7 @@ MARKS = ('node["natural"~"^(peak|saddle)$"]["name"]{b};node["mountain_pass"="yes
          'nwr["tourism"~"^(alpine_hut|wilderness_hut|viewpoint)$"]["name"]{b};nwr["natural"="water"]["name"]{b};'
          'nwr["waterway"="waterfall"]["name"]{b};node["place"~"^(town|village|hamlet)$"]["name"]{b};')
 KEEP = {"highway", "name", "sac_scale", "access", "foot", "trail_visibility", "natural", "mountain_pass", "tourism", "waterway",
-        "place", "route", "ref", "network", "from", "to", "abandoned", "disused", "ele", "tunnel", "surface"}
+        "place", "route", "ref", "network", "from", "to", "abandoned", "disused", "ele", "tunnel", "surface", "water"}
 
 
 def source(key):
