@@ -4,7 +4,7 @@ bbox: (south, west, north, east) to download.
 base: the station a skier starts from.
 view: compass turn of the opening view in degrees; 180 looks south.
 demo: start and finish of the route shown first.
-picks (optional: the page leaves the question out without it): a day built from runs that guides and skiers recommend. Each stop is a run or lift name with
+picks (optional, and hidden while PICKS in export.py is False): a day built from runs that guides and skiers recommend. Each stop is a run or lift name with
        the reason in English and French; level is the hardest colour used to link them; ordered says
        whether the order comes from the sources (True) or from us (False).
 wider: the linked area this resort belongs to, itself an entry here; the page offers a switch between them.
