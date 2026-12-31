@@ -11,6 +11,7 @@ import numpy as np
 from .fetch import DATA, OVERPASS, get
 from .resorts import RESORTS
 from .terrain import Terrain
+from . import trails
 from .trails import ROAD, SIMPLE_M, STEP_M, climb, load, simplify
 from .trails_fetch import area, fetch_heights, source
 from .build import dist
@@ -251,7 +252,7 @@ def payload(key, xy):
             m = min(marks, key=gap)
             name, place = m["name"], 1 if gap(m) <= MARK_M else 2
         if roads is None:
-            roads = [np.array(x["pts"]) for x in load(key, (s, w, n, e))[0] if x["kind"] >= ROAD]
+            roads = [np.array(x["pts"]) for x in load(key, (s, w, n, e))[0] if x["kind"] >= ROAD] if trails.found(key) else []
         road = roadside(roads, np.array(t["fine"][0]))
         segs = []
         for steep, a, b in t["runs"]:

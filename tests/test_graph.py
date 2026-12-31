@@ -1,9 +1,9 @@
 """Checks on every resort's graph, plus parity between the page's JavaScript and networkx."""
-import json, math, random, re, shutil, subprocess
+import hashlib, json, math, random, re, shutil, subprocess
 import networkx as nx
 import pytest
 from skigraph.analyze import *
-from skigraph.export import APP, payload
+from skigraph.export import APP, DOCS, payload, skyline, stats
 from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
 from skigraph.terrain import Terrain
@@ -11,12 +11,20 @@ from skigraph.terrain import Terrain
 LIFTS = {"piau": 9, "saintlary": 26, "peyragudes": 23, "vallouron": 11, "grandtourmalet": 26, "superbagneres": 14,
          "luzardiden": 9, "cauterets": 9, "gavarnie": 8, "avoriaz": 35, "montgenevre": 24, "portesdusoleil": 153, "vialattea": 87,
          "troisvallees": 175, "paradiski": 164, "tignesvaldisere": 78, "grandmassif": 65, "alpedhuez": 81, "serrechevalier": 68,
-         "les2alpes": 44, "evasionmontblanc": 83, "sybelles": 72, "espacediamant": 82}
+         "les2alpes": 44, "evasionmontblanc": 83, "sybelles": 72, "espacediamant": 82,
+         "brevent": 14, "grandsmontets": 10, "balme": 13, "contamines": 25, "laclusaz": 51, "grandbornand": 24, "larosiere": 48,
+         "saintefoy": 6, "valcenis": 32, "valloire": 33, "areches": 15, "aussois": 10, "lanorma": 15, "valfrejus": 10,
+         "chamrousse": 19, "septlaux": 23, "villarddelans": 21, "risoulvars": 38, "lesorres": 21, "orcieres": 23,
+         "puysaintvincent": 12, "praloup": 39, "devoluy": 21, "isola": 20, "auron": 20, "ax": 23, "grandvalira": 75, "palarinsal": 31,
+         "arcalis": 11, "baqueira": 36, "gourette": 12, "pierresaintmartin": 13, "fontromeu": 24, "lesangles": 22, "formigal": 23,
+         "astuncandanchu": 42, "cerler": 20, "masellamolina": 34, "puymorens": 9}
 # Runs that end at a bus: Cascades, 10 km of the Grand Massif, down to Sixt; the Vallée Blanche, below Les Agudes at Peyragudes.
-IN_LOOP = {"grandmassif": .91, "peyragudes": .90}
+# At Formigal two runs end by the road below the lifts. At Pal and La Pierre Saint-Martin a few runs have no mapped lift at one end.
+IN_LOOP = {"grandmassif": .91, "peyragudes": .90, "formigal": .92, "palarinsal": .89, "pierresaintmartin": .91}
 # Runs the terrain data gets wrong: the Glacier run begins at a summit station on a cliff edge,
-# and L'Oule follows a track cut into the steep shore of its lake.
-BAD_HEIGHT = {("tignesvaldisere", 1589619167), ("saintlary", 114580070)}
+# L'Oule follows a track cut into the steep shore of its lake, Chavanne starts on a narrow ridge, and the link from the
+# Diretta at La Thuile climbs a little before it drops.
+BAD_HEIGHT = {("tignesvaldisere", 1589619167), ("saintlary", 114580070), ("brevent", 217807400), ("larosiere", 918215945)}
 
 
 @pytest.fixture(scope="module", params=RESORTS)
@@ -63,8 +71,11 @@ def test_answers_are_real_paths(built):
 
 
 def test_recommended_day_visits_every_stop(built):
-    G, _ = built
-    base, pk = base_of(G), RESORTS[G.graph["key"]]["picks"]
+    G, data = built
+    base, pk = base_of(G), RESORTS[G.graph["key"]].get("picks")
+    if not pk:
+        assert data["picks"] is None
+        return
     es, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
     assert es[0][0] == es[-1][1] == base and starts == sorted(starts)
     assert all(a[1] == b[0] for a, b in zip(es, es[1:]))
@@ -102,10 +113,10 @@ S.skip=[1];for(const lv of[2,4]){{const r=plan(lv,[],4*3600),q=r.path.map(i=>E[i
   plans.push(r.time<=4*3600+1&&q.every(e=>e.r<=lv)&&q.every((e,i)=>e.v===q[(i+1)%q.length].u))}}
 const greens=(a,b,s)=>{{S.skip=s;const r=route(a,b,4,[]);return r&&r.path.reduce((m,i)=>m+(E[i].t==='run'&&E[i].r===1?E[i].s:0),0)}};
 const skip={json.dumps(cases[:40])}.map(([a,b])=>[greens(a,b,[]),greens(a,b,[1])]);S.skip=[];
-console.log(JSON.stringify({{plans,skip,stats:stats(D),got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
+console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert all(out["plans"])
-    s = out["stats"]
+    s = stats(data)
     for r, m in enumerate(s["by"]):
         assert m / 1000 == pytest.approx(km(G, [e for e in runs(G) if G.edges[e]["rank"] == r]), abs=.2)
     assert s["km"] / 1000 == pytest.approx(data["total"], abs=.3)
@@ -162,6 +173,19 @@ console.log(JSON.stringify({{routes,mid,at:N.every((n,i)=>where(n[0],n[1]).d===0
             assert max(f["r"] for f in shown) == max(e["r"] for e in path)
     assert {n for n, _ in out["pistes"]} == {e["n"] for e in E if e["t"] == "run" and e["n"]}
     assert all(any(e["u"] == i and e["n"] == n for e in E) for n, i in out["pistes"])
+
+
+def test_skyline_fits_its_strip(built):
+    z = skyline(built[1])
+    assert len(z) == 65 and min(z) == 3 and max(z) <= 29
+
+
+def test_page_loads_the_files_it_was_built_with():
+    """The page holds a summary of every resort, and its own file holds the rest."""
+    page = (DOCS / "index.html").read_text()
+    for k in RESORTS:
+        text = (DOCS / "winter" / f"{k}.js").read_text()
+        assert text.startswith(f'skiWinter("{k}",') and hashlib.md5(text.encode()).hexdigest()[:8] in page
 
 
 def test_linked_resorts_share_a_start():

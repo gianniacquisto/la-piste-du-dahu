@@ -1,6 +1,6 @@
 # Ski graph
 
-Turns ski resorts into directed graphs and answers questions about them with networkx. Areas so far, in the Pyrenees: Piau-Engaly, Saint-Lary, Peyragudes, Val Louron, Grand Tourmalet, Luchon-Superbagnères, Luz Ardiden, Cauterets and Gavarnie-Gèdre. In the Alps: Portes du Soleil (from Avoriaz), Via Lattea (from Montgenèvre), Les 3 Vallées, Paradiski, Tignes – Val d'Isère, Grand Massif, Alpe d'Huez, Serre Chevalier, Les 2 Alpes, Megève – Évasion Mont-Blanc, Les Sybelles and Espace Diamant.
+Turns ski resorts into directed graphs and answers questions about them with networkx. There are 60 areas so far: the largest of the French Alps and of both sides of the Pyrenees, from Les 3 Vallées, Paradiski and Portes du Soleil to Grandvalira, Baqueira Beret and Formigal. `skigraph/resorts.py` lists them all.
 
 Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
@@ -10,7 +10,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
     .venv/bin/python -m skigraph.fetch     # download pistes, lifts and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
     .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
-    .venv/bin/python -m skigraph.export    # write docs/index.html, and the footpaths in docs/summer/
+    .venv/bin/python -m skigraph.export    # write docs/: the page, and the runs and footpaths of each area
     .venv/bin/python -m pytest
 
 - `skigraph/resorts.py`: the resorts, their outlines and the runs recommended for a day.
@@ -65,9 +65,11 @@ A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens on
 
 Times follow DIN 33466: 4 km/h on the flat, 300 m/h up, 500 m/h down, the smaller part counting half. Difficulty is OSM's `sac_scale` in four steps; paths without one are shown as not graded and are always allowed, with a warning. Lifts are only landmarks, because OSM rarely says which run in summer. The map reaches 2 to 4 km beyond the ski area.
 
-Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened, which keeps them out of `index.html`.
+Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened.
 
 ## The page
+
+`docs/index.html` holds the page, the map of all areas and a few figures for each one. The runs, lifts, relief and answers of an area load from `docs/winter/<resort>.js` when it is opened, so adding areas barely slows the first visit.
 
 The page is in English and French: it follows the browser language, and addresses like `#avoriaz-fr` open one resort in one language. Text sits inline in the template as `tr('English','French')`.
 
@@ -79,9 +81,9 @@ On a phone the home page has three tabs: the list of areas, highest first, a map
 
 The relief is shaded per pixel with WebGL 2, with a coarser ring of mountains around each resort (`AROUND` in `fetch.py`) for the skyline. Without WebGL 2 the map is drawn with flat shades and no ring.
 
-To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
+To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
-GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
+GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app. `python -m skigraph.export <resort> ...` rebuilds only the areas named, and the page.
 
 To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, turning and answering in Chromium (needs [Playwright](https://playwright.dev)); add `--shots dir` to save screenshots and every answer, to compare two builds.
 
