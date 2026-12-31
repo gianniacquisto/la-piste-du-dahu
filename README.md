@@ -11,7 +11,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages and terrain (cached in data/)
+    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages, toilets, restaurants, bars and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
     .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
     .venv/bin/python -m skigraph.live      # download the names LiftRadar uses for lifts and pistes (also cached)
@@ -24,6 +24,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 - `skigraph/trails.py`: footpaths to the summer walking graph.
 - `skigraph/peaks.py`: the summits named on the map.
 - `skigraph/villages.py`: the towns, villages and hamlets named on the map.
+- `skigraph/amenities.py`: the toilets, restaurants and bars.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
 
 | Question | Method |
@@ -61,6 +62,12 @@ The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and 
 - `skigraph/live.py` works out ahead of time which of LiftRadar's lifts is which of ours, by name, then by the height of both ends or, for pistes, height and colour. What cannot be told apart is left out. It writes `docs/live/<area>.js`; areas without one say that openings are not known.
 - Run `python -m skigraph.live` and then the export at the start of a season, or when many lifts of an area show as unknown. `data/live.json` holds names, ids and heights only, never a state. The heights come from OpenSkiData (© OpenStreetMap contributors, ODbL).
 - The files read are marked experimental by LiftRadar and may change without notice; everything then shows as unknown.
+
+## Toilets, restaurants and bars
+
+**Toilets, food and bars** (`#avoriaz-eat`) shows one of the three on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, or bar) takes the phone's location and opens the first of the list. Picking one gives the way there (`approach()`, as for ski touring), its opening hours, phone and website where OpenStreetMap has them. Elsewhere, those by the pistes show once the map is zoomed in.
+
+`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
 
 ## Ski touring
 

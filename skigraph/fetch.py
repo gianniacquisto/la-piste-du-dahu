@@ -15,6 +15,9 @@ COUNTRIES = ("Andorra", "Austria", "Bosnia and Herzegovina", "Bulgaria", "Czechi
              "Monaco", "Montenegro", "Netherlands", "North Macedonia", "Portugal", "San Marino", "United Kingdom", "Vatican")  # and those between or beside them, which would be holes
 REGION, REGION_ZOOM = (30.5, -26, 73.5, 46), 5  # all the ground that map can show: those countries and what fades out around them
 WITHIN = (34.2, -12, 71.6, 33)  # islands outside this are left out: the Canaries, the Azores, Svalbard and overseas France. So is Jan Mayen
+TOWN_M = 1000  # how far past the resort toilets, restaurants and bars are looked for
+AMENITIES = ('nwr["amenity"~"^(toilets|restaurant|cafe|fast_food|bar|pub|biergarten)$"]', 'nwr["tourism"="alpine_hut"]')
+AMENITY_TAGS = ("amenity", "tourism", "name", "access", "fee", "wheelchair", "opening_hours", "phone", "contact:phone", "website", "contact:website")
 NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_{}.geojson"
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
@@ -78,6 +81,7 @@ def fetch(key, force=False):
     fetch_tiles([v + d for v, d in zip(around(key), (-.01, -.01, .01, .01))], AROUND_ZOOM)
     fetch_peaks(key, force)
     fetch_villages(key, force)
+    fetch_amenities(key, force)
     print(key, len(json.loads(out.read_text())["elements"]), "elements")
 
 
@@ -117,6 +121,41 @@ def fetch_peaks(key, force=False):
 
 def fetch_villages(key, force=False):
     fetch_named(key, "villages", '["place"~"^(city|town|village|hamlet)$"]', ("place", "population", "wikipedia"), force)
+
+
+def nearby(key):
+    """Where toilets, restaurants and bars are looked for: the resort and the villages at its foot."""
+    s, w, n, e = extent(key)
+    k = math.cos(math.radians((s + n) / 2))
+    return s - TOWN_M / 111195, w - TOWN_M / 111195 / k, n + TOWN_M / 111195, e + TOWN_M / 111195 / k
+
+
+def amenity_rows(elements, box):
+    """What the build reads of the toilets, restaurants and bars inside box. A building counts as its middle."""
+    rows = []
+    for e in sorted(elements, key=lambda e: (e["type"], e["id"])):
+        c, t = e.get("center", e), e["tags"]
+        if box[0] <= c["lat"] <= box[2] and box[1] <= c["lon"] <= box[3]:
+            rows.append(dict(id=e["type"][0] + str(e["id"]), at=[round(c["lat"], 5), round(c["lon"], 5)], **{k: t[k] for k in AMENITY_TAGS if k in t}))
+    return rows
+
+
+def fetch_amenities(key, force=False):
+    out = DATA / "raw" / "amenities" / f"{key}.json"
+    if out.exists() and not force:
+        return
+    q = "[out:json][timeout:60];({});out center;".format("".join(f + "({:.4f},{:.4f},{:.4f},{:.4f});".format(*nearby(key)) for f in AMENITIES))
+    d = json.loads(get(*OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(), tries=30, wait=6).decode(errors="replace"))
+    if d.get("remark"):  # none at all is a possible answer, unlike for summits
+        raise RuntimeError(f"Overpass returned an incomplete result: {d['remark']}")
+    write_amenities(key, amenity_rows(d["elements"], nearby(key)))
+
+
+def write_amenities(key, rows):
+    out = DATA / "raw" / "amenities" / f"{key}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("[" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "]\n")
+    print(key, len(rows), "amenities", flush=True)
 
 
 def fetch_region():
