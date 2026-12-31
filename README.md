@@ -80,6 +80,8 @@ To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
 
+The public address is `SITE` in `skigraph/export.py`. It feeds the link preview, the sitemap and, for a domain of its own, `docs/CNAME`; set up the domain's DNS before merging a change to it. The icons and the preview picture are in `app/static/`. Search engines read the plain list of areas that the page starts with (`areas`), because Google stops 2 MB into a page, before the map data ends.
+
 To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, turning and answering in Chromium (needs [Playwright](https://playwright.dev)); add `--shots dir` to save screenshots and every answer, to compare two builds.
 
 ## Licence
