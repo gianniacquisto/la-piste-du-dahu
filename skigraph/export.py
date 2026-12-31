@@ -11,7 +11,7 @@ from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import tours, trails, trails_fetch
+from . import peaks, tours, trails, trails_fetch
 
 NAME = "La Piste du Dahu"
 SITE = "https://gianniacquisto.github.io/ski-graph/"  # the public address, with a slash at the end. Change it here only, then export
@@ -85,7 +85,7 @@ def payload(key):
         picks=picks,
         steep=steepest(steep), peak=steepest(steep, "most"),
         wider=cfg.get("wider"), places=[[*xy(*p), n] for n, p in cfg.get("places", {}).items()], joined=G.graph["joined"],
-        tours=tours.payload(key, xy),
+        tours=tours.payload(key, xy), peaks=peaks.payload(key, xy),
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
 
