@@ -26,7 +26,7 @@ h1{flex:1;margin:0;font-size:39px;line-height:1;font-weight:800}
 .key h1{order:8;flex:1 0 100%;font-size:var(--fs,54px)}
 #intro{order:9;flex:1 0 100%;margin:0;font-weight:600}.key #intro{margin-top:-6px}
 .rnd{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:24px;background:var(--ctl)}
-.key #theme{order:3}.key #season{order:2;margin-left:auto}
+.key #theme{order:3}.key #season{order:2}.key #back{margin-right:auto}
 #under{order:7;flex:1 0 100%;display:flex;justify-content:space-between}
 .lang,.scope{display:flex;padding:3px;border-radius:24px;background:var(--sec)}
 .lang button,.scope button{flex:1;min-height:42px;padding:0 12px;border:0;border-radius:21px;background:none;font-weight:700;line-height:1.15}
@@ -497,7 +497,7 @@ const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreet
 function words(){
   document.documentElement.lang=lang;for(const k of['en','fr'])$('lang-'+k).setAttribute('aria-pressed',k===lang);
   title();document.title=S.key?`${D.name}, ${S.summer?tr('hiking map','carte de randonnée'):tr('ski resort graph','le domaine en graphe')}`:$('h1').textContent;
-  $('season').hidden=S.all===1;$('season').setAttribute('aria-label',tr('Season','Saison'));$('season').innerHTML=[tr('Winter','Hiver'),tr('Summer','Été')].map((t,i)=>`<button id="y${i}" data-summer="${i}" aria-pressed="${i===+S.summer}">${t}</button>`).join('');
+  $('season').hidden=S.all===1||!HIKES;$('season').setAttribute('aria-label',tr('Season','Saison'));$('season').innerHTML=[tr('Winter','Hiver'),tr('Summer','Été')].map((t,i)=>`<button id="y${i}" data-summer="${i}" aria-pressed="${i===+S.summer}">${t}</button>`).join('');
   $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?tr('Tap a name to open it.','Touchez un nom pour l’ouvrir.'):S.key?`${num(D.total,1)} km, ${lifts(D.nlifts)}, ${num(D.low)} ${tr('to','à')} ${num(D.high)}\u00a0m`:S.all?tr('Totals and rankings for the Alps and the Pyrenees.','Totaux et classements pour les Alpes et les Pyrénées.'):tr(`${Object.keys(ALL.region.pins).length} ski areas, highest first`,`${Object.keys(ALL.region.pins).length} domaines, du plus haut au plus bas`);
   $('back').innerHTML=icon('back');$('back').hidden=!S.key;$('seek').innerHTML=icon('search');$('seek').hidden=!!S.key||S.all;$('theme').innerHTML=icon('theme');$('hunt').placeholder=tr('Name or region','Nom ou région');if(S.key||S.all)hunt(0);
   document.body.className=S.key?'key'+(S.summer?' hike':''):['home','home stats','home map'][+S.all||0];
@@ -510,6 +510,7 @@ function words(){
 }
 /* A resort joined to neighbours opens on the whole linked area, so every answer can use all of its pistes */
 const whole=k=>ALL.resorts[k].wider||k;
+const HIKES=Object.values(ALL.resorts).some(d=>d.summer);
 const hikes=k=>{const{km:d,routes:n}=ALL.resorts[k].summer||{};return d==null?tr('No summer map yet','Pas encore de carte d’été'):`${num(d)} km ${tr('of paths','de sentiers')}, ${n} ${tr(n===1?'waymarked route':'waymarked routes',n<2?'itinéraire balisé':'itinéraires balisés')}`};
 /* The skyline of an area as its pistes face the viewer: highest ground in each of 65 columns, as heights in a 32 px strip */
 const crest={};const skyline=k=>crest[k]??=(()=>{const d=ALL.resorts[k],t=d.terrain,a=d.view*Math.PI/180,c=Math.cos(a),n=Math.sin(a),xs=d.nodes.map(q=>q[0]*c-q[1]*n),lo=Math.min(...xs),w=(Math.max(...xs)-lo)/64,o=Array(65).fill(0);
@@ -880,7 +881,7 @@ top.addEventListener('pointercancel',e=>{pt.delete(e.pointerId);if(moving)settle
 const TRAILS={};self.skiTrails=(k,d)=>{const w=ALL.resorts[k],lifts=w.edges.filter(e=>e.t==='lift'&&e.drop<0).map(e=>({...e,u:-1,v:-1}));d=unpack(d,w);d.edges.push(...lifts);TRAILS[k]=d};
 function fetchTrails(k){if(!ALL.resorts[k].summer){S.failed=2;return}const s=document.createElement('script');s.src=`summer/${k}.js?${ALL.resorts[k].summer.v}`;s.onload=s.onerror=()=>{s.remove();if(S.key!==k||!S.summer)return;if(TRAILS[k])open(k,{},1);else{S.failed=1;panel()}};document.head.append(s)}
 /* Address: #avoriaz, #fr or #avoriaz-fr; -summer shows the paths; #stats or #stats-fr compares all resorts, #map shows them on a map */
-function read(){const w=location.hash.slice(1).split('-');return{lang:w.find(x=>x==='en'||x==='fr'),key:w.find(x=>x in ALL.resorts)||null,all:w.includes('stats')?1:w.includes('map')?2:0,summer:w.includes('summer')}}
+function read(){const w=location.hash.slice(1).split('-');return{lang:w.find(x=>x==='en'||x==='fr'),key:w.find(x=>x in ALL.resorts)||null,all:w.includes('stats')?1:w.includes('map')?2:0,summer:HIKES&&w.includes('summer')}}
 const write=(key,l,all,summer=S.summer)=>{location.hash=[key||['','stats','map'][+all||0],summer&&all!==1?'summer':'',l].filter(Boolean).join('-')};
 function open(key,keep,still){stop();if(trip)$('trip').close();next='a';const summer=read().summer&&read().all!==1;S={key,summer,q:summer?'hike':'level',grade:S.grade||3,back:S.back??1,n:2,trail:0,lv:S.lv,skip:S.skip,closed:[],meet:0,easy:0,laps:0,steep:0,peak:S.peak,by:S.by||'km',where:S.where,hours:summer?6:4,...keep,all:!key&&read().all};
   if(key&&summer){useTrails(TRAILS[key]||{...ALL.resorts[key],nodes:[],edges:[],marks:[]});if(TRAILS[key]){if(S.a==null)[S.a,S.b]=firstWalk()}else fetchTrails(key)}

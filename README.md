@@ -44,6 +44,8 @@ Directions name the lifts to ride and the pistes to follow, leaving out stretche
 
 ## Summer
 
+Not in the live page yet: set `SUMMER = True` in `skigraph/export.py` to build it in.
+
 A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly.
 
 - **Map a hike**: up to eight stops, one way, there and back, or as a loop that avoids the way out (paths already used cost three times their time). It gives distance, climb, time, difficulty, a height profile, directions and a GPX file.
