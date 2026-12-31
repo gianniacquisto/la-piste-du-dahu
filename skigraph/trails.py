@@ -8,6 +8,7 @@ from collections import defaultdict
 import networkx as nx
 import numpy as np
 from .build import dist, length, project
+from .latin import latin
 from .trails_fetch import RAW, source
 
 SAC = {"strolling": 1, "hiking": 1, "mountain_hiking": 2, "demanding_mountain_hiking": 3,
@@ -72,6 +73,8 @@ def load(key, box):
     """Pieces of path inside the box, the waymarked routes, and the landmarks."""
     els = json.loads(gzip.decompress((RAW / f"{source(key)}.json.gz").read_bytes()))
     s, w, n, e = box
+    for x in els:
+        x["tags"] = latin(x["tags"], w)
     within = lambda p: s < p[0] < n and w < p[1] < e
     routes, on = [], defaultdict(set)
     for x in els:

@@ -311,9 +311,9 @@ def touring(k, l, d, all_, site, brand):
 def index(l, all_, site, brand):
     fr, t = l == "fr", lambda en, f: f if l == "fr" else en
     n = len(all_)
-    title = t(f"Ski maps in 3D: {n} resorts in the Alps and Pyrenees", f"Plans des pistes en 3D : {n} stations des Alpes et des Pyrénées")
-    about = t(f"3D piste maps of {n} ski resorts and areas in the Alps and Pyrenees, with every run and lift: length, drop, colours, steepest pistes and ski touring routes.",
-              f"Les plans des pistes en 3D de {n} stations et domaines des Alpes et des Pyrénées, avec chaque piste et remontée : longueur, dénivelé, couleurs, pistes les plus raides et itinéraires de ski de rando.")
+    title = t(f"Ski maps in 3D: {n} resorts in Europe", f"Plans des pistes en 3D : {n} stations en Europe")
+    about = t(f"3D piste maps of {n} ski resorts and areas in the Alps, the Pyrenees and the rest of Europe, with every run and lift: length, drop, colours, steepest pistes and ski touring routes.",
+              f"Les plans des pistes en 3D de {n} stations et domaines des Alpes, des Pyrénées et du reste de l’Europe, avec chaque piste et remontée : longueur, dénivelé, couleurs, pistes les plus raides et itinéraires de ski de rando.")
     regions = {}
     for k, d in all_.items():
         regions.setdefault(d["area"][fr], []).append(k)

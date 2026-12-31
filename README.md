@@ -1,8 +1,8 @@
 # La Piste du Dahu
 
-Interactive 3D maps for skiing and hiking in the Alps and Pyrenees, from the `la-piste-du-dahu` repository.
+Interactive 3D maps for skiing and hiking in the Alps, the Pyrenees and the rest of Europe, from the `la-piste-du-dahu` repository.
 
-Turns ski resorts into directed graphs and answers questions about them with networkx. There are 118 areas so far: the largest of the French, Swiss, Italian and Austrian Alps and of both sides of the Pyrenees, from Les 3 Vallées and Grandvalira to Zermatt, the Sella Ronda and Ski Arlberg. `skigraph/resorts.py` lists them all.
+Turns ski resorts into directed graphs and answers questions about them with networkx. There are 177 areas in 18 countries so far: the largest of the Alps and of both sides of the Pyrenees, and well-known ones from Trysil, Åre and Levi to Jasná, Bansko and Sierra Nevada. `skigraph/resorts.py` lists them all.
 
 Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
@@ -126,4 +126,4 @@ They share `app/static/page.css`. Their pictures, also used as link previews, ar
 
 Routes from Camptocamp (`data/tours_camptocamp.json`, and those built into `docs/`) are © its contributors under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), simplified; each one links to its page.
 
-The code is under the [MIT licence](LICENSE). The rest of the map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
+The code is under the [MIT licence](LICENSE). The rest of the map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, except in six areas in Sweden and Finland, where it is Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved), and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
