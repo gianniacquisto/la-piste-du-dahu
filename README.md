@@ -53,7 +53,7 @@ Directions name the lifts to ride and the pistes to follow, leaving out stretche
 
 ## Ski touring
 
-Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab lists them with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).
+Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab draws them all on the map, to pick there or from a list, with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).
 
 - `skigraph/tours.py` downloads them (`python -m skigraph.tours`, cached in `data/tours*.json`), joins their pieces and measures them. They stay out of the graph, so no route, day plan or total uses them, and the app never makes one up.
 - Stretches on ground of 30° or more are red. That is the steepness of the ground itself, read across 50 m of terrain data, so short steep pitches are missed and slopes above the route are not looked at. The page says that it knows nothing about snow or avalanche risk.
@@ -66,7 +66,7 @@ Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resor
 A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly.
 
 - **Map a hike**: up to eight stops, one way, there and back, or as a loop that avoids the way out (paths already used cost three times their time). It gives distance, climb, time, difficulty, a height profile, directions and a GPX file.
-- **Waymarked routes**: the signed walking routes in OpenStreetMap that cross the map.
+- **Waymarked routes**: the signed walking routes in OpenStreetMap that cross the map, drawn in the colour of their difficulty and picked there or from a list. Where several share a path, a tap opens the shortest and lists the others.
 - **Where can I walk in a few hours**: huts, lakes, passes and peaks that can be reached and returned from in time.
 
 Times follow DIN 33466: 4 km/h on the flat, 300 m/h up, 500 m/h down, the smaller part counting half. Difficulty is OSM's `sac_scale` in four steps; paths without one are shown as not graded and are always allowed, with a warning. Lifts are only landmarks, because OSM rarely says which run in summer. The map reaches 2 to 4 km beyond the ski area.
