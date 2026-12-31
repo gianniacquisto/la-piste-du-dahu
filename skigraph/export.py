@@ -1,5 +1,8 @@
-"""Build every resort, run the analyses and write docs/index.html, plus one file of footpaths per resort in docs/summer/."""
-import hashlib, json, math, shutil
+"""Build every resort, run the analyses and write docs/index.html, plus one file of pistes per resort in docs/winter/ and one of footpaths in docs/summer/.
+
+    python -m skigraph.export [resort ...]     # with names, only those are built again; the others are read back from docs/
+"""
+import hashlib, json, math, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from .analyze import *
@@ -59,8 +62,10 @@ def payload(key):
     box = (max(s, min(p[0] for p in P) - .008), max(w, min(p[1] for p in P) - .009), min(n, max(p[0] for p in P) + .005), min(e, max(p[1] for p in P) + .009))
     B = betweenness(G)
     station = lambda label: next(ids[n] for n, d in G.nodes(data=True) if label in d["stations"])
-    pk = cfg["picks"]
-    day, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
+    pk, picks = cfg.get("picks"), None
+    if pk:
+        day, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
+        picks = dict(path=lst(day), stops=[[*s, i] for s, i in zip(pk["stops"], starts)], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"])
     ele = [d["ele"] for _, d in G.nodes(data=True)]
     z = Terrain(extent(key))
     steep = [{**r, "at": xy(*r["at"]), "edges": lst(r["edges"])} for r in steepness(G, z)]
@@ -73,7 +78,7 @@ def payload(key):
         laps=[{**l, "edges": lst(l["edges"])} for l in laps(G)][:10], critical=lift_criticality(G, base),
         easiest=[{**r, "edges": lst(r["edges"])} for r in easiest_down(G)],
         meet=[{**m, "node": ids[m["node"]]} for m in meeting_points(G, base)], far=lst(farthest_pair(G, base)),
-        picks=dict(path=lst(day), stops=[[*s, i] for s, i in zip(pk["stops"], starts)], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"]),
+        picks=picks,
         steep=steepest(steep), peak=steepest(steep, "most"),
         wider=cfg.get("wider"), places=[[*xy(*p), n] for n, p in cfg.get("places", {}).items()], joined=G.graph["joined"],
         tours=tours.payload(key, xy),
@@ -108,26 +113,77 @@ def pack(x):
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
 
-def only_data(key):
-    """The winter data, with a summary of the summer file, which is written next to the page."""
+def skyline(data):
+    """The highest ground in each of 65 columns as the pistes face the viewer, as heights in a 32 px strip."""
+    t, a = data["terrain"], math.radians(data["view"])
+    c, n = math.cos(a), math.sin(a)
+    xs = [x * c - y * n for x, y, *_ in data["nodes"]]
+    lo = min(xs)
+    w = (max(xs) - lo) / 64
+    top = [0] * 65
+    for at, z in enumerate(t["z"]):
+        j, i = divmod(at, t["w"])
+        q = round(((t["x"] + i * t["step"]) * c - (t["y"] + j * t["step"]) * n - lo) / w)
+        if 0 <= q < 65:
+            top[q] = max(top[q], z)
+    for i, v in enumerate(top):
+        top[i] = v or (top[i - 1] if i else data["high"])
+    z = [(top[max(i - 1, 0)] + 2 * v + top[min(i + 1, 64)]) / 4 for i, v in enumerate(top)]
+    span = max(max(z) - min(z), 1)
+    return [round(3 + (max(z) - v) * 26 / span, 1) for v in z]
+
+
+def stats(data):
+    """What the page compares areas by. Lengths in metres, times in seconds."""
+    E = data["edges"]
+    add = lambda path, k: round(sum(E[i][k] for i in path))
+    by = [0] * 5
+    for e in E:
+        if e["t"] == "run":
+            by[e["r"]] += e["len"]
+    peak, steep, lap = data["peak"][0], data["steep"][0], data["laps"][0]
+    return dict(by=by, km=data["total"] * 1000, lifts=data["nlifts"], high=data["high"], span=data["high"] - data["low"],
+                long=add(data["longest"], "len"), fall=add(data["longest"], "drop"), most=peak["most"], mostOn=peak["run"],
+                mean=steep["percent"], meanOn=steep["run"], lap=lap["per_hour"], lapOn=lap["lift"], tour=add(data["tour"], "s"))
+
+
+def write(key):
+    """Write one resort's own files and return what the page itself needs to list and compare it."""
     data = payload(key)[1]
-    if not SUMMER:
-        return data
-    paths = summer(key, data)[1]
-    js = f"skiTrails({pack(key)},{pack(paths)})\n"
-    (DOCS / "summer" / f"{key}.js").write_text(js)
-    data["summer"] = dict(km=paths["km"], routes=len(paths["routes"]), v=hashlib.md5(js.encode()).hexdigest()[:8])
-    return data
+    if SUMMER and trails.found(key):
+        paths = summer(key, data)[1]
+        js = f"skiTrails({pack(key)},{pack(paths)})\n"
+        (DOCS / "summer" / f"{key}.js").write_text(js)
+        data["summer"] = dict(km=paths["km"], routes=len(paths["routes"]), v=version(js))
+    (DOCS / "winter" / f"{key}.js").write_text(f"skiWinter({pack(key)},{pack(data)})\n")
+    return summary(data, key)
+
+
+def version(text):
+    return hashlib.md5(text.encode()).hexdigest()[:8]
+
+
+def summary(data, key):
+    return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), stats=stats(data), crest=skyline(data),
+                v=version((DOCS / "winter" / f"{key}.js").read_text()))
+
+
+def read_back(key):
+    return summary(json.loads((DOCS / "winter" / f"{key}.js").read_text()[len(f"skiWinter({pack(key)},"):-2]), key)
 
 
 if __name__ == "__main__":
-    shutil.rmtree(DOCS / "summer", ignore_errors=True)
-    if SUMMER:
-        (DOCS / "summer").mkdir(parents=True)
+    only = sys.argv[1:] or list(RESORTS)
+    for kind in ("winter", "summer") if SUMMER else ("winter",):
+        (DOCS / kind).mkdir(parents=True, exist_ok=True)
+        for p in (DOCS / kind).glob("*.js"):
+            if p.stem not in RESORTS:
+                p.unlink()
     with ProcessPoolExecutor() as pool:
         world = pool.submit(region)
-        data = dict(zip(RESORTS, pool.map(only_data, RESORTS)))
+        built = dict(zip(only, pool.map(write, only)))
         world = world.result()
+    data = {k: built.get(k) or read_back(k) for k in RESORTS}
     lat0, lon0, kx, ky = world.pop("origin")
     world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
