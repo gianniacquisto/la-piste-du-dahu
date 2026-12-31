@@ -52,6 +52,7 @@ Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resor
 - `skigraph/tours.py` downloads them (`python -m skigraph.tours`, cached in `data/tours*.json`), joins their pieces and measures them. They stay out of the graph, so no route, day plan or total uses them, and the app never makes one up.
 - Stretches on ground of 30° or more are red. That is the steepness of the ground itself, read across 50 m of terrain data, so short steep pitches are missed and slopes above the route are not looked at. The page says that it knows nothing about snow or avalanche risk.
 - Time up is Munter's rule at 4 units an hour, a unit being 1 km or 100 m of climb.
+- **Getting to the start** (`approach()` in the template) finds the quickest way from a lift, a piste, a village or the phone's location. It joins the winter graph to the roads, tracks and paths graded easy in `docs/summer/`, loaded only when lifts and pistes do not lead there. Other summer paths are never used, since they can cross avalanche slopes in winter, and at most 300 m at either end is off the map. Beyond 6 km on foot it only offers directions by car, a Google Maps link that carries the start and nothing about the user.
 - Unnamed routes are called after the landmark at their top, or the nearest one.
 
 ## Summer
