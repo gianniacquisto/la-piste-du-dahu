@@ -926,12 +926,12 @@ const rise=n=>{snap=n;if(phone())sheet(SNAP()[n])};
 /* Relief: orthographic view of a height grid with rougher ground around it, shaded for each pixel on the graphics card where there is one */
 const land=$('land'),top=$('top'),C=top.getContext('2d');
 const VS=`#version 300 es
-uniform vec3 o,sz;uniform vec4 v;uniform vec2 m,t;in vec3 p;in vec2 g;out vec3 w;out vec2 s;out float d;
+uniform vec3 o,sz;uniform vec4 v;uniform vec2 m,t;in vec3 p;in vec2 g;in float f;out vec3 w;out vec2 s;out float d,off;
 void main(){vec3 q=p-o;float x=sz.x/2.+m.x+(q.x*v.x-q.y*v.y)*sz.z,y=sz.y/2.+m.y-((q.x*v.y+q.y*v.x)*v.z+q.z*v.w)*sz.z;d=q.x*v.y+q.y*v.x;
-gl_Position=vec4(x/sz.x*2.-1.,1.-y/sz.y*2.,(d*t.x-q.z*t.y)/2e6,1);w=p;s=g;}`,
-/* k: dark, summer, whole region, pixels per point. box: the fine grid, which the rough one leaves free. R: how far the ground is shown */
+gl_Position=vec4(x/sz.x*2.-1.,1.-y/sz.y*2.,(d*t.x-q.z*t.y)/2e6,1);w=p;s=g;off=f;}`,
+/* k: dark, summer, whole region, pixels per point. box: the fine grid, which the rough one leaves free. R: how far the ground is shown. off: metres outside the countries of the whole region, over which it fades away */
 FS=`#version 300 es
-precision highp float;uniform vec3 o,sun;uniform vec4 k,box;uniform vec2 R;uniform float far;in vec3 w;in vec2 s;in float d;out vec4 c;
+precision highp float;uniform vec3 o,sun;uniform vec4 k,box;uniform vec2 R;uniform float far;in vec3 w;in vec2 s;in float d,off;out vec4 c;
 float h(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float line(float st,float wd){float e=max(fwidth(w.z),1e-3);return clamp(wd*k.w+.5-abs(fract(w.z/st+.5)-.5)*st/e,0.,1.)*smoothstep(5.,14.,st/e/k.w);}
@@ -939,7 +939,7 @@ float line(float st,float wd){float e=max(fwidth(w.z),1e-3);return clamp(wd*k.w+
 void main(){
 vec2 q=w.xy-o.xy;float r=length(q),a=1.;
 if(k.z<.5){if(r>R.x||d>R.y)discard;if(far>.5&&w.x>box.x+90.&&w.x<box.z-90.&&w.y>box.y+90.&&w.y<box.w-90.)discard;a=1.-S(R.x*.72,R.x,r);}
-else{vec2 e=min(w.xy-box.xy,box.zw-w.xy);a=S(0.,60000.,min(e.x,e.y));}
+else{a=1.-S(0.,175000.,off);if(a<=0.)discard;if(w.z>1.)a*=mix(1.,.6,S(-4000.,12000.,off));}
 float L=dot(normalize(vec3(-s,1)),sun),sl=length(s),z=w.z;vec3 b;
 if(k.z>.5&&z<=1.){c=vec4(mix(vec3(.72,.82,.92),vec3(.137,.165,.42),k.x)*a,a);return;}
 /* Fine grain fades out before it gets smaller than a pixel */
@@ -961,7 +961,7 @@ if(k.x<.5){
 c=vec4(b*a,a);}`;
 let G=land.getContext('webgl2',{antialias:true}),L,U,MESH=[];
 function program(){const p=G.createProgram();for(const[t,c]of[[G.VERTEX_SHADER,VS],[G.FRAGMENT_SHADER,FS]]){const h=G.createShader(t);G.shaderSource(h,c);G.compileShader(h);G.attachShader(p,h)}
-  G.bindAttribLocation(p,0,'p');G.bindAttribLocation(p,1,'g');G.linkProgram(p);G.useProgram(p);U={};for(const n of['o','sz','v','m','t','k','box','R','far','sun'])U[n]=G.getUniformLocation(p,n);G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);MESH=[]}
+  G.bindAttribLocation(p,0,'p');G.bindAttribLocation(p,1,'g');G.bindAttribLocation(p,2,'f');G.linkProgram(p);G.useProgram(p);U={};for(const n of['o','sz','v','m','t','k','box','R','far','sun'])U[n]=G.getUniformLocation(p,n);G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);MESH=[]}
 if(G){program();land.addEventListener('webglcontextlost',e=>e.preventDefault());land.addEventListener('webglcontextrestored',()=>{program();if(T){upload();all()}})}else L=land.getContext('2d');
 let W=0,H=0,dpr=1,full=1,cam={az:0,k:.2,x:0,y:0},fitk=.2,held=0,T,SH,RAD=1e9,SUN,X0,Y0,Z0,EX,TILT,FLOOR,LINE=[],scr=[];
 const zg=(i,j)=>T.z[j*T.w+i];let TOURS=[];
@@ -973,8 +973,13 @@ function level(T,x,y){const zg=(i,j)=>T.z[j*T.w+i],fx=Math.min(Math.max((x-T.x)/
 function P(x,y,z){x-=X0;y-=Y0;const c=Math.cos(cam.az),s=Math.sin(cam.az);return[W/2+cam.x+(x*c-y*s)*cam.k,H/2+cam.y-((x*s+y*c)*Math.sin(TILT)+(z-Z0)*EX*Math.cos(TILT))*cam.k]}
 /* Both seasons are centred on the winter resort, so switching keeps the map where it is */
 const frame=()=>SLOPES[S.key].nodes;
+/* The map of all areas, unpacked the first time it shows. Without a graphics card every other point is enough. off: metres outside the countries */
+const levels=s=>Array.from(s,c=>(c=c.charCodeAt(0),c-35-(c>60)-(c>92)));
+let LANDS;function countries(){if(LANDS)return LANDS;const{terrain:t,off:o}=ALL.region,z=levels(t.z),far={...o,z:levels(o.z)},k=G?1:2,w=Math.ceil(t.w/k),h=Math.ceil(t.h/k),step=t.step*k,n=w*h,Z=new Float32Array(n),off=new Float32Array(n);
+  for(let q=0;q<n;q++){const i=q%w,j=q/w|0,v=z[j*k*t.w+i*k];Z[q]=v?v*v/2:-25;off[q]=(level(far,t.x+i*step,t.y+j*step)-16)*2500}
+  return LANDS={x:t.x,y:t.y,step,w,h,z:Z,off}}
 function scene(){
-  const wide=!S.key;T=wide?ALL.region.terrain:D.terrain;
+  const wide=!S.key;T=wide?countries():D.terrain;
   const pts=wide?Object.values(ALL.region.pins):frame(),mid=q=>{const v=pts.map(n=>n[q]);return(Math.min(...v)+Math.max(...v))/2};
   X0=mid(0);Y0=mid(1);[Z0,EX,TILT,FLOOR]=wide?[0,17,.98,-900]:[(D.low+D.high)/2,1.5,.68,S.summer?T.z.reduce((a,b)=>Math.min(a,b))-150:D.low-400];
   /* The low sun stands behind the viewer, so the slopes with the pistes are the bright ones */
@@ -996,9 +1001,11 @@ function mesh(t,z){const w=t.w,h=t.h,F=new Float32Array(w*h*5),I=new Uint32Array
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){F.set([t.x+i*t.step,t.y+j*t.step,at(i,j),(at(i+1,j)-at(i-1,j))/2/t.step*g,(at(i,j+1)-at(i,j-1))/2/t.step*g],k);k+=5}
   k=0;for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const q=j*w+i;I[k++]=q;I[k++]=q+1;I[k++]=q+w;I[k++]=q+1;I[k++]=q+w+1;I[k++]=q+w}
   const a=G.createVertexArray(),v=G.createBuffer(),e=G.createBuffer();G.bindVertexArray(a);G.bindBuffer(G.ARRAY_BUFFER,v);G.bufferData(G.ARRAY_BUFFER,F,G.STATIC_DRAW);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,e);G.bufferData(G.ELEMENT_ARRAY_BUFFER,I,G.STATIC_DRAW);
-  G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,20,0);G.enableVertexAttribArray(1);G.vertexAttribPointer(1,2,G.FLOAT,false,20,12);return{a,v,e,n:I.length}}
+  G.enableVertexAttribArray(0);G.vertexAttribPointer(0,3,G.FLOAT,false,20,0);G.enableVertexAttribArray(1);G.vertexAttribPointer(1,2,G.FLOAT,false,20,12);
+  let f=null;if(t.off){f=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,f);G.bufferData(G.ARRAY_BUFFER,t.off,G.STATIC_DRAW);G.enableVertexAttribArray(2);G.vertexAttribPointer(2,1,G.FLOAT,false,4,0)}
+  return{a,v,e,f,n:I.length}}
 function upload(){
-  for(const m of MESH){G.deleteVertexArray(m.a);G.deleteBuffer(m.v);G.deleteBuffer(m.e)}
+  for(const m of MESH){G.deleteVertexArray(m.a);G.deleteBuffer(m.v);G.deleteBuffer(m.e);G.deleteBuffer(m.f)}
   const r=S.key&&D.around;if(!r){MESH=[mesh(T,T.z)];return}
   const rough=(x,y)=>{const fx=Math.min(Math.max((x-r.x)/r.step,0),r.w-1.001),fy=Math.min(Math.max((y-r.y)/r.step,0),r.h-1.001),i=fx|0,j=fy|0,a=fx-i,b=fy-j,z=(i,j)=>r.z[j*r.w+i];return(z(i,j)*(1-a)+z(i+1,j)*a)*(1-b)+(z(i,j+1)*(1-a)+z(i+1,j+1)*a)*b};
   const rim=Math.max(3,Math.round(500/T.step)),z=Float32Array.from(T.z);for(let j=0;j<T.h;j++)for(let i=0;i<T.w;i++){const e=Math.min(i,j,T.w-1-i,T.h-1-j);if(e<rim){const f=e/rim;z[j*T.w+i]=z[j*T.w+i]*f+rough(T.x+i*T.step,T.y+j*T.step)*(1-f)}}
@@ -1019,8 +1026,8 @@ function terrain(){
   for(let j=0;j<T.h;j++)for(let i=0;i<T.w;i++){const q=P(T.x+i*T.step,T.y+j*T.step,zg(i,j));px[j*T.w+i]=q[0];py[j*T.w+i]=q[1]}
   const s=Math.sin(cam.az),c=Math.cos(cam.az),is=[...Array(T.w-1).keys()],js=[...Array(T.h-1).keys()];if(s>0)is.reverse();if(c>0)js.reverse();
   L.lineWidth=.7;
-  const quad=(i,j)=>{const a=j*T.w+i,b=a+1,d=a+T.w,e=d+1,x0=Math.min(px[a],px[b],px[d],px[e]),x1=Math.max(px[a],px[b],px[d],px[e]);if(x1<0||x0>W||Math.min(py[a],py[b],py[d],py[e])>H||Math.max(py[a],py[b],py[d],py[e])<0)return;L.beginPath();L.moveTo(px[a],py[a]);L.lineTo(px[b],py[b]);L.lineTo(px[e],py[e]);L.lineTo(px[d],py[d]);L.closePath();const h=(j*(T.w-1)+i)*3;L.fillStyle=L.strokeStyle=`rgb(${SH[h]},${SH[h+1]},${SH[h+2]})`;L.fill();L.stroke()};
-  for(const j of js)for(const i of is)quad(i,j);
+  const quad=(i,j)=>{const a=j*T.w+i,b=a+1,d=a+T.w,e=d+1,u=T.off?Math.min(1,1-T.off[a]/175e3)*(T.off[a]>4e3&&T.z[a]>1?.6:1):1;if(u<=0)return;const x0=Math.min(px[a],px[b],px[d],px[e]),x1=Math.max(px[a],px[b],px[d],px[e]);if(x1<0||x0>W||Math.min(py[a],py[b],py[d],py[e])>H||Math.max(py[a],py[b],py[d],py[e])<0)return;L.beginPath();L.moveTo(px[a],py[a]);L.lineTo(px[b],py[b]);L.lineTo(px[e],py[e]);L.lineTo(px[d],py[d]);L.closePath();const h=(j*(T.w-1)+i)*3;L.fillStyle=L.strokeStyle=`rgb(${SH[h]},${SH[h+1]},${SH[h+2]})`;L.globalAlpha=u;L.fill();if(u===1)L.stroke();L.globalAlpha=1};
+  for(const j of js)for(const i of is)quad(i,j);if(T.off)return;
   const wall=(pts,col)=>{L.beginPath();for(const[i,j]of pts)L.lineTo(px[j*T.w+i],py[j*T.w+i]);for(const[i,j]of pts.reverse())L.lineTo(...P(T.x+i*T.step,T.y+j*T.step,FLOOR));L.closePath();L.fillStyle=col;L.fill()};
   const I=[...Array(T.w).keys()],J=[...Array(T.h).keys()];
   if(Math.abs(c)>.01)wall(I.map(i=>[i,c<0?T.h-1:0]),TH.wall);if(Math.abs(s)>.01)wall(J.map(j=>[s<0?T.w-1:0,j]),TH.wall);
@@ -1103,30 +1110,34 @@ function draw(quick){
   const longest=i=>{const e=E[i];if(e.t==='run'&&e.n&&(!best[e.n]||E[best[e.n]].len<e.len))best[e.n]=i},order=()=>Object.keys(best).sort((a,b)=>E[best[b]].len-E[best[a]].len);
   const follow=new Set(on.size?signs([...on]).flatMap(x=>x.follow||[]).map(f=>f.n):[]);
   on.forEach(longest);on.forEach(lift);const mine=order().filter(n=>follow.has(n));mine.forEach(run);
-  /* The best-known summits come before the lifts and pistes, the others take the room left */
-  summits(name,.4);E.forEach((e,i)=>lift(i));
+  /* The best-known summits and villages come before the lifts and pistes, the others take the room left */
+  summits(name,.4);villages(name,.5);E.forEach((e,i)=>lift(i));
   if(!on.size||cam.k>fitk*1.8){E.forEach((e,i)=>{if(!follow.has(e.n))longest(i)});order().filter(n=>!follow.has(n)).forEach(run)}
-  summits(name,1);
+  villages(name,1);summits(name,1);
 }
 /* Names in summer: those on the walk first, then the best-known summits, villages, huts, passes and lakes, more of them once zoomed in */
 function landmarks(name,on){
-  const RANK={village:0,hut:1,pass:2,lake:3,fall:4,view:4,hamlet:4},near=new Set();for(const i of on){near.add(E[i].u);near.add(E[i].v)}
-  const known=new Set(D.places.map(p=>p[2])),l=(D.marks||[]).filter(m=>!known.has(m[3])&&(m[4]!=='peak'||near.has(m[5]))).map(m=>[m,near.has(m[5])?-1:RANK[m[4]]]).sort((a,b)=>a[1]-b[1]||b[0][2]-a[0][2]);
+  const RANK={hut:1,pass:2,lake:3,fall:4,view:4},near=new Set();for(const i of on){near.add(E[i].u);near.add(E[i].v)}
+  const known=new Set(D.places.map(p=>p[2])),l=(D.marks||[]).filter(m=>!known.has(m[3])&&(m[4]in RANK||near.has(m[5]))).map(m=>[m,near.has(m[5])?-1:RANK[m[4]]]).sort((a,b)=>a[1]-b[1]||b[0][2]-a[0][2]);
   let room=Math.max(8,W/45)*Math.max(1,(cam.k/fitk)**2);
-  let told=0;for(const[[x,y,z,n,k],rank]of l){if(rank>=0&&!told++)summits(name,.5);if(room<=0)break;const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H-hid)continue;const c=WORDS.length;name(({peak:'▲ ',hut:'⌂ '}[k]||'')+n,x,y,h,-7,k==='lake'||k==='fall'?TH.water:k==='hut'?TH.bare:INK,W<500?12:13,k==='village'||k==='hut'?800:600);if(WORDS.length>c)room--}
-  summits(name,1);
+  let told=0;for(const[[x,y,z,n,k],rank]of l){if(rank>=0&&!told++){summits(name,.5);villages(name,.6)}if(room<=0)break;const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H-hid)continue;const c=WORDS.length;name(({peak:'▲ ',hut:'⌂ '}[k]||'')+n,x,y,h,-7,k==='lake'||k==='fall'?TH.water:k==='hut'?TH.bare:INK,W<500?12:13,k==='village'||k==='hut'?800:600);if(WORDS.length>c)room--}
+  villages(name,1);summits(name,1);
 }
-/* Mountains, the ones that stand out most first, more of them once zoomed in. share: how much of their room to use.
+/* Mountains and villages, the ones that stand out most first, more of them once zoomed in. share: how much of their room to use.
    Skips those the view hides: faded out around the edge, past the skyline, or behind higher ground. */
-function summits(name,share){
-  const s=Math.sin(cam.az),c=Math.cos(cam.az),rise=Math.tan(TILT)/EX,far=G?edge()*.95:1e9,zoomed=cam.k/fitk,size=W<500?12:13,tall=W>=700||zoomed>1.8,done=new Set(WORDS.filter(w=>w[0]==='▲').map(w=>w[1]+','+w[2]));
+function summits(name,share){const size=W<500?12:13,tall=W>=700||cam.k/fitk>1.8;
+  dotted(name,D.peaks,'▲',Math.max(8,W/60)*share,([,,z,n])=>[n+(tall&&z?` ${num(z)} m`:''),TH.peak,size,700])}
+/* Hamlets away from the pistes wait until the map is zoomed in */
+function villages(name,share){const size=W<500?12:14;dotted(name,cam.k>fitk*1.8?D.villages:D.villages.filter(v=>v[3]),'●',Math.max(6,W/90)*share,([,,n,big])=>[n,TH.town,big?size:size-1,big?700:600])}
+function dotted(name,list,mark,room,label){
+  const s=Math.sin(cam.az),c=Math.cos(cam.az),rise=Math.tan(TILT)/EX,far=G?edge()*.95:1e9,done=new Set(WORDS.filter(w=>w[0]===mark).map(w=>w[1]+','+w[2]));
   const foot=W<500?90:0,inside=(x,y)=>x>T.x&&y>T.y&&x<T.x+(T.w-1)*T.step&&y<T.y+(T.h-1)*T.step;
   const hidden=(x,y,h)=>{for(let t=150;t<2500;t+=100)if(height(x-s*t,y-c*t)>h+t*rise+15)return 1};
-  let room=Math.max(8,W/60)*Math.max(1,zoomed**2)*share-done.size;
-  for(const[x,y,z,n]of D.peaks){if(room<=0)break;const dx=x-X0,dy=y-Y0;
+  room=room*Math.max(1,(cam.k/fitk)**2)-done.size;
+  for(const o of list){if(room<=0)break;const[x,y]=o,dx=x-X0,dy=y-Y0;
     if(done.has(x+','+y)||!inside(x,y)&&(!G||Math.hypot(dx,dy)>RAD*.85)||dx*s+dy*c>far)continue;
     const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H-hid-foot||hidden(x,y,h))continue;
-    const k=WORDS.length;name(n+(tall&&z?` ${num(z)} m`:''),x,y,h,-8,TH.peak,size,700);if(WORDS.length>k){room--;name('▲',x,y,h,3,TH.peak,8,600,1)}}
+    const k=WORDS.length,[n,col,size,wt]=label(o);name(n,x,y,h,-8,col,size,wt);if(WORDS.length>k){room--;name(mark,x,y,h,3,col,8,600,1)}}
 }
 const FAR=.08; /* pixels per metre */
 function paintTrails(on){
@@ -1166,9 +1177,9 @@ const redraw=()=>{if(!laid)return draw();PAINT=paint(new Set(view.on||[]));GROUP
 const move=how=>{moving=how;all();settle()};
 /* Shows the whole resort, or the walk or route in the answer when asked to */
 function fit(walk){gliding++;GPS.follow=0;held=moving=0;if(!W||!T)return;cam.az=S.key?D.view*Math.PI/180:0;cam.x=cam.y=0;cam.k=1;
-  const r=ALL.region,small=W<700,q=(S.key?(walk===1&&view.pts?view.see:walk===1&&view.on?.length?view.on.flatMap(i=>E[i].p):S.summer?[...frame(),...(view.on||[]).flatMap(i=>E[i].p)]:frame()).map(n=>[n[0],n[1],n[2]??height(n[0],n[1])]):[...Object.values(r.pins),...(small?[]:r.cities)].map(c=>[c[0],c[1],0])).map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const r=ALL.region,small=W<700,q=(S.key?(walk===1&&view.pts?view.see:walk===1&&view.on?.length?view.on.flatMap(i=>E[i].p):S.summer?[...frame(),...(view.on||[]).flatMap(i=>E[i].p)]:frame()).map(n=>[n[0],n[1],n[2]??height(n[0],n[1])]):[[r.frame[0],r.frame[1],0],[r.frame[2],r.frame[3],0]]).map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const up=lid(),foot=small?S.key?walk===1&&S.q==='route'?140:64:40:60; /* a route stays clear of the buttons */
-  fitk=cam.k=Math.min((W-(S.key?small?36:80:small?150:260))/(x1-x0),Math.max(90,H-hid-up-foot-(S.key?30:small?60:100))/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+(up-hid-foot)/2+(S.key?14:8);skylineAt=(H/2+cam.y-up-(small?14:50))/cam.k/Math.sin(TILT)-400*EX/Math.tan(TILT);all()}
+  fitk=cam.k=Math.min((W-(S.key?small?36:80:small?12:60))/(x1-x0),Math.max(90,H-hid-up-foot-(S.key?30:small?60:100))/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+(up-hid-foot)/2+(S.key?14:8);skylineAt=(H/2+cam.y-up-(small?14:50))/cam.k/Math.sin(TILT)-400*EX/Math.tan(TILT);all()}
 /* The same, but moving there instead of jumping */
 let gliding=0;function glide(){const a={...cam},b0=skylineAt;fit();const b={...cam},b1=skylineAt;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now(),me=++gliding;
   const go=()=>{if(me!==gliding||held)return;const t=Math.min(1,(performance.now()-t0)/280),e=1-(1-t)**3;for(const k in b)cam[k]=a[k]+(b[k]-a[k])*e;skylineAt=b0+(b1-b0)*e;if(t<1){move(1);held=0;requestAnimationFrame(go)}else{moving=0;all()}};go()}
@@ -1177,7 +1188,9 @@ function centre(){const m=here(),k=Math.max(cam.k,Math.min(.16,fitk*10)),c=Math.
   top.parentNode.classList.add('moved');held=0;const go=()=>{if(me!==gliding||held)return;const t=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(1,(performance.now()-t0)/450),e=1-(1-t)**3;for(const i in b)cam[i]=a[i]+(b[i]-a[i])*e;if(t<1){move(1);requestAnimationFrame(go)}else{held=1;moving=0;all()}};go()}
 /* After a change in the panel: moves the map only if part of the walk is out of sight */
 function seek(){if(view.on?.some(i=>[E[i].p[0],E[i].p.at(-1)].some(q=>{const[x,y]=P(q[0],q[1],height(q[0],q[1]));return x<0||x>W||y<TOP||y>H-hid-50})))fit(1)}
-function zoom(f,x=W/2,y=H/2,how=2){held=1;const k=Math.min(fitk*10,Math.max(fitk*.4,cam.k*f));f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;move(how)}
+/* How far in the map goes: further from the whole countries, as they start out smaller */
+const closeUp=()=>fitk*(S.key?10:14);
+function zoom(f,x=W/2,y=H/2,how=2){held=1;const k=Math.min(closeUp(),Math.max(fitk*.4,cam.k*f));f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;move(how)}
 const turn=a=>{held=1;cam.az+=a;move(1)};
 $('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=()=>zoom(1.35,W/2,(H-hid)/2,1);$('zout').onclick=()=>zoom(1/1.35,W/2,(H-hid)/2,1);$('reset').onclick=()=>fit();
 top.addEventListener('wheel',e=>{e.preventDefault();GPS.follow=0;zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
@@ -1199,7 +1212,7 @@ top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moving)settle();i
   if(S.summer)return tapStop(n);
   stop();if(next==='a'){S.loc=null;S.own=1}S[next]=n;S.as={...S.as,[next]:null};if(next==='a'&&!S.keep){S.b=n;S.as=null}S.keep=0;next=next==='a'||isMe()?'b':'a';panel()});
 /* Whether a tap on the map of all areas could mean several pins, so that it should zoom in first */
-const crowd=(k,x,y)=>{const b=TAGS[k];return cam.k<fitk*9.9&&!(b&&x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])&&Object.keys(ALL.region.pins).filter(k=>{const p=pinAt(k);return Math.hypot(p[0]-x,p[1]-y)<22}).length>1};
+const crowd=(k,x,y)=>{const b=TAGS[k];return cam.k<closeUp()*.99&&!(b&&x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])&&Object.keys(ALL.region.pins).filter(k=>{const p=pinAt(k);return Math.hypot(p[0]-x,p[1]-y)<22}).length>1};
 /* The piste or lift drawn closest to a point on the screen */
 const tourAt=(x,y,r)=>{const i=lineAt(TOURS.map((_,i)=>i+E.length),x,y,r);return i==null?null:TOURS[i-E.length][0]};
 const edgeAt=(x,y,r)=>lineAt(E.flatMap((e,i)=>e.t==='run'||e.t==='lift'?[i]:[]),x,y,r);
@@ -1254,7 +1267,8 @@ const keep=()=>CAN?`<div class="keep" role="status">${keeping()}</div>`:'';
 function kept(){const e=document.querySelector('.keep');if(!e||!S.key)return;const f=e.contains(document.activeElement);e.innerHTML=keeping();if(f)e.querySelector('button')?.focus({preventScroll:true})}
 if(CAN)for(const e of['online','offline'])addEventListener(e,kept);
 /* Address: #avoriaz, #fr or #avoriaz-fr; -summer shows the paths; #stats or #stats-fr compares all resorts, #map shows them on a map */
-function read(){const w=location.hash.slice(1).split('-');return{q:w.find(x=>x!=='it'&&x in Q),lang:w.find(x=>x==='en'||x==='fr'),key:w.find(x=>x in ALL.resorts)||null,all:w.includes('stats')?1:w.includes('map')?2:0,summer:HIKES&&w.includes('summer')}}
+/* An old link to a guides' day opens the area itself when that day is hidden */
+function read(){const w=location.hash.slice(1).split('-'),key=w.find(x=>x in ALL.resorts)||null;return{q:w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks)),lang:w.find(x=>x==='en'||x==='fr'),key,all:w.includes('stats')?1:w.includes('map')?2:0,summer:HIKES&&w.includes('summer')}}
 const write=(key,l,all,summer=S.summer,q=key===S.key?asked():'')=>{location.hash=[key||['','stats','map'][+all||0],summer&&all!==1?'summer':'',key&&q!=='level'&&q!=='hike'?q:'',l].filter(Boolean).join('-')};
 function open(key,keep,still){if(key&&!SLOPES[key])return fetchWinter(key,keep);busy(null);stop();if(trip)$('trip').close();next='a';const at=read(),summer=at.summer&&at.all!==1,q=at.q&&(home(at.q)==='hike')===!!summer&&(at.q!=='touring'||SLOPES[key]?.tours?.length)?at.q:summer?'hike':'level';stepped=0;S={key,summer,q,grade:S.grade||3,back:S.back??1,n:2,trail:0,touring:0,lv:S.lv,skip:S.skip,closed:[],meet:0,easy:0,laps:0,steep:0,peak:S.peak,by:S.by||'km',where:S.where,hours:summer?6:4,...keep,all:!key&&read().all};
   if(key&&summer){useTrails(TRAILS[key]||{...SLOPES[key],nodes:[],edges:[],marks:[]});if(TRAILS[key]){if(S.a==null)[S.a,S.b]=firstWalk()}else fetchTrails(key)}
