@@ -3,7 +3,7 @@ import hashlib, json, math, random, re, shutil, subprocess
 import networkx as nx
 import pytest
 from skigraph.analyze import *
-from skigraph.export import APP, DOCS, payload, skyline, stats
+from skigraph.export import APP, DOCS, PICKS, payload, skyline, stats
 from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
 from skigraph.terrain import Terrain
@@ -88,8 +88,8 @@ def test_answers_are_real_paths(built):
 def test_recommended_day_visits_every_stop(built):
     G, data = built
     base, pk = base_of(G), RESORTS[G.graph["key"]].get("picks")
+    assert bool(data["picks"]) == bool(pk and PICKS)
     if not pk:
-        assert data["picks"] is None
         return
     es, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
     assert es[0][0] == es[-1][1] == base and starts == sorted(starts)
