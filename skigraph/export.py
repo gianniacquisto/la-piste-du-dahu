@@ -1,5 +1,5 @@
-"""Build every resort, run the analyses and write docs/index.html (one self-contained file)."""
-import json, math
+"""Build every resort, run the analyses and write docs/index.html, plus one file of footpaths per resort in docs/summer/."""
+import hashlib, json, math, shutil
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from .analyze import *
@@ -7,6 +7,7 @@ from .build import build
 from .fetch import DATA, REGION, REGION_ZOOM, extent
 from .resorts import RESORTS
 from .terrain import Terrain
+from . import trails, trails_fetch
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
@@ -15,11 +16,11 @@ CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 
           "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88)}
 
 
-def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0):
+def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0, cells=CELLS):
     """Heights on a regular metric grid covering bbox, small enough to redraw while turning."""
     s, w, n, e = bbox
     x0, y0, x1, y1 = (w - lon0) * kx, (s - lat0) * ky, (e - lon0) * kx, (n - lat0) * ky
-    step = max(least, math.ceil(math.sqrt((x1 - x0) * (y1 - y0) / CELLS)))
+    step = max(least, math.ceil(math.sqrt((x1 - x0) * (y1 - y0) / cells)))
     nx_, ny_ = int((x1 - x0) // step), int((y1 - y0) // step)
     at = lambda i, j: z(lat0 + (y0 + j * step) / ky, lon0 + (x0 + i * step) / kx)
     around = [(a * smooth, b * smooth) for a in (-1, 0, 1) for b in (-1, 0, 1)] if smooth else [(0, 0)]
@@ -72,6 +73,17 @@ def payload(key):
     return G, data
 
 
+def summer(key, data):
+    """The footpaths, placed on the same coordinates as the winter payload `data`, with wider terrain."""
+    lat0, lon0 = data["at"]
+    kx, ky, box = 111195 * math.cos(math.radians(lat0)), 111195, trails_fetch.area(key)
+    z = Terrain([v + d for v, d in zip(box, (-.001, -.001, .001, .001))])
+    t = grid(z, box, lat0, lon0, kx, ky, 25, cells=3 * CELLS)  # wider than the winter map, so more samples. A whole number of steps, so paths are cut where it ends
+    box = (lat0 + t["y"] / ky, lon0 + t["x"] / kx, lat0 + (t["y"] + (t["h"] - 1) * t["step"]) / ky, lon0 + (t["x"] + (t["w"] - 1) * t["step"]) / kx)
+    G, d = trails.payload(key, box, z, lambda lat, lon: [round((lon - lon0) * kx), round((lat - lat0) * ky)])
+    return G, dict(d, terrain=t)
+
+
 def region():
     s, w, n, e = REGION
     lat0, lon0 = (s + n) / 2, (w + e) / 2
@@ -84,11 +96,23 @@ def region():
                 origin=[lat0, lon0, kx, ky])
 
 
+def pack(x):
+    return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+
+
 def only_data(key):
-    return payload(key)[1]
+    """The winter data, with a summary of the summer file, which is written next to the page."""
+    data = payload(key)[1]
+    paths = summer(key, data)[1]
+    js = f"skiTrails({pack(key)},{pack(paths)})\n"
+    (DOCS / "summer" / f"{key}.js").write_text(js)
+    data["summer"] = dict(km=paths["km"], routes=len(paths["routes"]), v=hashlib.md5(js.encode()).hexdigest()[:8])
+    return data
 
 
 if __name__ == "__main__":
+    shutil.rmtree(DOCS / "summer", ignore_errors=True)
+    (DOCS / "summer").mkdir(parents=True)
     with ProcessPoolExecutor() as pool:
         world = pool.submit(region)
         data = dict(zip(RESORTS, pool.map(only_data, RESORTS)))
@@ -96,8 +120,7 @@ if __name__ == "__main__":
     lat0, lon0, kx, ky = world.pop("origin")
     world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
-    blob = json.dumps(dict(resorts=data, region=world), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
     html = (APP / "template.html").read_text().replace("/*DATA*/null", blob)
-    DOCS.mkdir(exist_ok=True)
     (DOCS / "index.html").write_text(html)
     print("docs/index.html", len(html) // 1024, "KB")

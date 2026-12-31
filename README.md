@@ -8,12 +8,14 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
     .venv/bin/python -m skigraph.fetch     # download pistes, lifts and terrain (cached in data/)
-    .venv/bin/python -m skigraph.export    # write docs/index.html, one self-contained file
+    .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
+    .venv/bin/python -m skigraph.export    # write docs/index.html, and the footpaths in docs/summer/
     .venv/bin/python -m pytest
 
 - `skigraph/resorts.py`: the resorts, their outlines and the runs recommended for a day.
 - `skigraph/build.py`: OSM ways to `nx.MultiDiGraph`. Nodes are junctions, edges are runs, lifts and short walks.
 - `skigraph/analyze.py`: one function per question.
+- `skigraph/trails.py`: footpaths to the summer walking graph.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
 
 | Question | Method |
@@ -40,9 +42,23 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location, which stays on the page.
 
+## Summer
+
+A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly.
+
+- **Map a hike**: up to eight stops, one way, there and back, or as a loop that avoids the way out (paths already used cost three times their time). It gives distance, climb, time, difficulty, a height profile, directions and a GPX file.
+- **Waymarked routes**: the signed walking routes in OpenStreetMap that cross the map.
+- **Where can I walk in a few hours**: huts, lakes, passes and peaks that can be reached and returned from in time.
+
+Times follow DIN 33466: 4 km/h on the flat, 300 m/h up, 500 m/h down, the smaller part counting half. Difficulty is OSM's `sac_scale` in four steps; paths without one are shown as not graded and are always allowed, with a warning. Lifts are only landmarks, because OSM rarely says which run in summer. The map reaches 2 to 4 km beyond the ski area.
+
+Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened, which keeps them out of `index.html`.
+
+## The page
+
 The page is in English and French: it follows the browser language, and addresses like `#avoriaz-fr` open one resort in one language. Text sits inline in the template as `tr('English','French')`.
 
-To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
+To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
 

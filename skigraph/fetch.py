@@ -12,7 +12,7 @@ BORDERS = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
 
-def get(*urls, data=None, tries=4):
+def get(*urls, data=None, tries=4, wait=None):
     """Download the first address that answers, going round them again on failure."""
     for i in range(tries):
         try:
@@ -22,7 +22,7 @@ def get(*urls, data=None, tries=4):
             if i == tries - 1:
                 raise
             print("  retry:", e, flush=True)
-            time.sleep(5 * (i + 1))
+            time.sleep(wait or 5 * (i + 1))
 
 
 def tile_xy(lat, lon, z=ZOOM):
