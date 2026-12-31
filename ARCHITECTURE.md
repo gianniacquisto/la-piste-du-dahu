@@ -1,0 +1,142 @@
+# Architecture
+
+How the parts fit together. The [README](README.md) covers what the app does, how each question is answered and how to add a resort.
+
+La Piste du Dahu is a static site. Python turns public map data into graphs ahead of time and writes finished files to `docs/`, which GitHub Pages serves. Everything after that happens in the visitor's browser. There is no server, database, account or API key. While the page is open the browser asks two other sites for live data: which lifts and pistes are open today, and the weather.
+
+```mermaid
+flowchart TD
+  OSM[OpenStreetMap via Overpass] --> F
+  AWS[AWS terrain tiles] --> F
+  COP[Copernicus terrain, six areas] --> F
+  NE[Natural Earth borders] --> F
+  C2C[Camptocamp] --> F
+  LR[LiftRadar, names only] --> F
+  F["1. Download<br>fetch.py, copernicus.py, trails_fetch.py, tours.py, live.py"] --> DATA[("data/<br>committed cache")]
+  DATA --> B["2. Build and analyse<br>build.py, analyze.py, trails.py, tours.py, peaks.py, villages.py, amenities.py"]
+  R["resorts.py<br>the list of areas"] --> F
+  R --> B
+  B --> X["3. Write<br>export.py, pages.py"]
+  T["app/template.html"] --> X
+  X --> DOCS[("docs/<br>committed site")]
+  DOCS -->|GitHub Pages, from main| BR["4. Browser<br>draws the map, answers live questions"]
+  LR2[LiftRadar, what is open today] --> BR
+  OM[Open-Meteo, the weather] --> BR
+```
+
+## 1. Download
+
+`fetch.py` gets pistes, lifts, summits, villages, toilets, restaurants, bars, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes; `live.py` gets the names LiftRadar uses for lifts and pistes. `copernicus.py` then writes over the terrain of six areas in Sweden and Finland, where the usual source is 17 to 35 m off; run it again after fetching those. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
+
+`data/` is committed, so the site can be rebuilt offline and a change in OpenStreetMap never reaches the app by surprise.
+
+## 2. Build and analyse
+
+`resorts.py` is the configuration: one entry per area, with its box on the map, base station, recommended runs and hand-made corrections. There are 179 entries for 177 areas, because Avoriaz and Montgenèvre are also inside a larger linked area (`wider`).
+
+| Graph | Built by | Nodes | Edges |
+|---|---|---|---|
+| Winter, `MultiDiGraph` | `build.py` | junctions and lift stations | runs, lifts and short walks, one way each, weighted by time |
+| Summer, `MultiGraph` | `trails.py` | path junctions and landmarks | paths, walked either way, with a time for each direction |
+
+Most of `build.py` repairs the map data: joining runs that nearly touch, turning runs that point uphill, merging lifts split in pieces, and dropping what is cut off from the rest.
+
+Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants and bars (`amenities.py`) are drawn on the map but are in neither graph.
+
+`analyze.py` holds one function per precomputed question. `terrain.py` looks up heights in the cached tiles. `latin.py` writes Bulgarian and Serbian names (and Greek) in Latin letters.
+
+## 3. Write
+
+`python -m skigraph.export` builds the areas in parallel and writes:
+
+| Output | Holds | Loaded |
+|---|---|---|
+| `docs/index.html` | the whole app, a summary of every area and the overview map (about 670 KB, 220 KB gzipped) | first |
+| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars and precomputed answers (130 KB to 1.1 MB) | when the area is opened |
+| `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
+| `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
+| `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |
+| `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
+| `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
+
+`index.html` is `app/template.html` with four placeholders filled in: `{{NAME}}`, `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
+
+With area names as arguments, only those areas are built again; the summaries of the others are read back from `docs/winter/`. A change to the Python that affects every area therefore needs a full export.
+
+Pictures in `docs/img/` are the exception: `bench/pictures.js` takes them from the built map, and is run separately.
+
+### The data files
+
+Each file is a script that makes one call, `skiWinter("piau", {…})` or `skiTrails("piau", {…})`. A script tag works even when the page is opened from a folder, where `fetch()` does not. The page asks for `winter/piau.js?<hash>`, a hash of the contents, so a changed file is never served from an old cache.
+
+Positions are whole metres east and north of the area's base station. Nodes and edges refer to each other by index:
+
+- node: `[x, y, height, label, is a station]`
+- winter edge: `u`, `v` (from, to), `t` (`run`, `lift` or `walk`), `r` (colour, 0 to 4), `n` (name), `len`, `drop`, `s` (seconds), `p` (points)
+- summer edges are packed tighter; `unpack()` in the template opens them
+
+A change to this format has to be made in `export.py` or `trails.py`, in the template, and in `pages.py`, which reads the winter files too.
+
+## 4. In the browser
+
+`app/template.html` is the whole app: styles, markup and plain JavaScript, with no framework, dependencies or bundler. Its sections start with comments such as `/* Graph */`, `/* Questions */`, `/* Panel */` and `/* Relief … */`.
+
+**Who computes what.** Answers that depend on the visitor's choices are worked out live. Slow ones that are the same for everybody come ready-made in the winter file.
+
+| Live | Precomputed |
+|---|---|
+| routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing, and the longest run, steepest runs and laps once a colour is off or something is closed | ski every run, meeting points, farthest places, busiest crossing |
+| hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants and bars | longest and steepest runs and laps on every colour, easiest way down, recommended day, how much each lift matters |
+
+**State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
+
+**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work.
+
+**Welcome page.** `welcome()` shows it to first visitors (see `known()`), over the same map and with the same functions as the app; `WEL` is set while it is open, and `leave()` hands the page back. Its numbers are computed on the spot, so none is written down.
+
+To add a stop to the film, put an entry in the `stops` array of `welcome()`, before the last one (the map of all areas):
+
+- `s`: how many seconds it lasts, 7 to 10. Keep the whole film to about a minute, so shorten, merge or replace another stop.
+- `html()`: a heading and one sentence, in English and French with `tr()`. An element with `data-out="name"` is filled later with `out('name', html)`.
+- `go(f)`: what the map shows as `f` runs from 0 to 1. Set `S.q` and `view` inside `now(key, …)`, which redraws only when `key` changes. Call the app's own functions for answers; do not type in results.
+- `see()`: the points `[x, y, height]` the camera should fit in view.
+
+A few lines go by position and must move along with the stops: `i===6` in `stage()`, `lay()` and `turnTo()`, `at===6` and `at!==6` (the summer stop), `at===3` (today's lifts and weather), and `cams[5]` and `cams[6]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
+
+**One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
+
+**The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops.
+
+**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes three kinds of outside request: its fonts (Google Fonts), today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection.
+
+## Checks
+
+`python -m pytest` builds every area from `data/` and also needs Node. The code between `/* Graph */` and `/* Questions */` in the template is cut out and run in Node, and its routes and closures are compared with networkx. That code must therefore stay free of anything that needs a browser, and those two comments must stay. Other tests check the files in `docs/`.
+
+Nothing runs the tests or the export automatically. The steps for a change are: edit, export, test, commit `docs/` with the source, and merge to `main`. GitHub Pages then publishes it.
+
+## Where to change things
+
+| To change | Edit |
+|---|---|
+| An area, or add one | `skigraph/resorts.py` |
+| Its country or mountain range, or their names | `skigraph/places.py` |
+| Speeds, walking limits, how the winter graph is joined | the constants at the top of `skigraph/build.py` |
+| A precomputed answer | `skigraph/analyze.py`, `payload()` in `skigraph/export.py`, and `Q` in the template |
+| A live answer | the `Graph` section and `Q` in the template |
+| The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
+| Look, wording or controls | `app/template.html` |
+| The plain pages | `skigraph/pages.py` and `app/static/page.css` |
+| The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
+| Anything in `docs/` | not by hand: export overwrites it, and `bench/pictures.js` the pictures |
+
+### Saved areas
+
+"Save for offline" puts an area's two data files, the page and its fonts in one browser cache, `dahu-offline`. `app/static/sw.js`, a service worker, answers from it. It is registered with the first saved area and removed with the last, so other visitors never have it.
+
+- **The page fills the cache, the worker only reads it.** The code is under `/* Offline */` in the template.
+- **Page:** the network comes first, and the saved copy after a failure or 4 seconds. An update is therefore never held back.
+- **Data:** the saved copy comes first, as its address has the hash of its contents.
+- **Updates:** each visit with a connection downloads what changed in the saved areas. The newer page is saved only once the data it asks for is, so the two always match.
+
+Saved areas belong to one address: a move to another domain means saving them again. The worker does nothing when the page is opened from a folder. A change to the worker has to keep working with pages saved earlier.
