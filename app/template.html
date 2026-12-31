@@ -390,6 +390,58 @@ function reach(a,grade,limit){
   const out=real(0),home=real(1),t=N.map((_,i)=>out[i]+home[i]),on=new Set();
   E.forEach((e,i)=>{if(e.t==='path'&&e.r<=grade&&Math.min(out[e.u]+e.s+home[e.v],out[e.v]+e.b+home[e.u])<=limit)on.add(i)});return{t,on};
 }
+/* Getting to the start of a tour: lifts and pistes, and on foot only along roads, tracks and paths graded easy, since any other
+   summer path can cross an avalanche slope in winter. w: the winter area, f: its footpaths, or null while they are not loaded.
+   A place is a node number, or a point [x, y]. Gives the legs in order: {i, p} for a run or lift, {p, len, up, down, n, k} on foot; k -1 is unmapped ground. */
+const NEAR_M=300,LINK_UP_M=150,CELL=200;
+const onFoot=e=>e.t==='path'&&(e.k>=1||e.r===1);
+const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+/* The point of the line p nearest to q: [distance, segment, share of that segment, point] */
+function nearestOn(p,q){let b=[1/0];for(let k=1;k<p.length;k++){const[a,c]=p[k-1],u=p[k][0]-a,v=p[k][1]-c,t=Math.max(0,Math.min(1,((q[0]-a)*u+(q[1]-c)*v)/(u*u+v*v||1))),at=[a+t*u,c+t*v],d=gap(at,q);if(d<b[0])b=[d,k,t,at.concat(p[k].length>2?p[k-1][2]+t*(p[k][2]-p[k-1][2]):[])]}return b}
+const footNets=new WeakMap();
+/* Which pieces of the footpaths hang together, and the edges in each square of the map */
+function footNet(f){if(footNets.has(f))return footNets.get(f);
+  const E=f.edges,adj=f.nodes.map(()=>[]),comp=f.nodes.map(()=>-1),cells=new Map();
+  E.forEach((e,i)=>{if(!onFoot(e))return;adj[e.u].push(i);adj[e.v].push(i);const seen=new Set();
+    e.p.forEach((q,k)=>{const o=k?e.p[k-1]:q,n=Math.ceil(gap(o,q)/CELL)||1;for(let t=1;t<=n;t++)seen.add(Math.floor((o[0]+(q[0]-o[0])*t/n)/CELL)+','+Math.floor((o[1]+(q[1]-o[1])*t/n)/CELL))});
+    for(const c of seen){if(!cells.has(c))cells.set(c,[]);cells.get(c).push(i)}});
+  let c=0;adj.forEach((_,a)=>{if(comp[a]>=0)return;const st=[a];comp[a]=c;while(st.length){const u=st.pop();for(const i of adj[u]){const v=E[i].u===u?E[i].v:E[i].u;if(comp[v]<0){comp[v]=c;st.push(v)}}}c++});
+  const net={adj,comp,cells};footNets.set(f,net);return net}
+/* The nearest spot within r metres of q on each separate network of paths */
+function snaps(f,q,r){const{cells,comp}=footNet(f),best=new Map(),R=Math.ceil(r/CELL),X=Math.floor(q[0]/CELL),Y=Math.floor(q[1]/CELL),seen=new Set();
+  for(let i=X-R;i<=X+R;i++)for(let j=Y-R;j<=Y+R;j++)for(const e of cells.get(i+','+j)||[]){if(seen.has(e))continue;seen.add(e);const h=nearestOn(f.edges[e].p,q),c=comp[f.edges[e].u];if(h[0]<=r&&!(best.get(c)?.h[0]<=h[0]))best.set(c,{e,h})}
+  return[...best.values()]}
+/* A stretch on foot along p. Heights come with the points; without them the ground counts as flat. */
+function leg(p,n,k){let len=0,up=0,down=0;for(let i=1;i<p.length;i++){len+=gap(p[i-1],p[i]);const z=(p[i][2]-p[i-1][2])||0;if(z>0)up+=z;else down-=z}return{p,n,k,len,up,down,s:pace(len,up,down)}}
+function approach(w,f,from,goal,lv,cl){
+  const n=w.nodes.length,m=f?f.nodes.length:0,A=n+m,B=A+1,more=new Map(),add=(a,b,l,c)=>{if(!more.has(a))more.set(a,[]);more.get(a).push([b,l,c??l.s*(l.k===BUSY?4:1)])};
+  const line=(e,h,back)=>{const p=back?[...e.p.slice(h[1]).reverse(),h[3]]:[...e.p.slice(0,h[1]),h[3]];return p},flat=(a,b)=>leg([a,b],null,-1);
+  /* Ties point q to the footpaths: out leaves it, in arrives there */
+  const tie=(id,q,r,out,inn)=>{if(!f)return[];const l=snaps(f,q,r);for(const{e:i,h}of l){const e=f.edges[i],off=[q.slice(0,2),h[3].slice(0,2)];
+      for(const[v,back]of[[e.u,0],[e.v,1]]){const p=line(e,h,back);const go=(p,rev)=>{const a=leg(p,e.n,e.k),o=flat(...rev?off:[off[1],off[0]]);return{legs:rev?[o,a]:[a,o],s:a.s+o.s,k:e.k}};
+        if(out)add(id,n+v,go([...p].reverse(),1));if(inn)add(n+v,id,go(p,0))}}return l};
+  const start=typeof from==='number'?w.nodes[from]:from;
+  const a1=tie(A,start,typeof from==='number'?LINK_UP_M:NEAR_M,1,0),b1=tie(B,goal,NEAR_M,0,1);
+  for(const x of a1)for(const y of b1)if(x.e===y.e){const e=f.edges[x.e],[i,j]=[x.h,y.h],fw=i[1]<j[1]||i[1]===j[1]&&i[2]<=j[2],[lo,hi]=fw?[i,j]:[j,i],p=[lo[3],...e.p.slice(lo[1],hi[1]),hi[3]],l=leg(fw?p:p.reverse(),e.n,e.k),o=flat(start,i[3]),q=flat(j[3],goal);add(A,B,{legs:[o,l,q],s:o.s+l.s+q.s,k:e.k})}
+  if(gap(start,goal)<=NEAR_M)add(A,B,flat(start,goal));
+  if(typeof from==='number')add(A,from,{legs:[],s:0});
+  w.nodes.forEach((q,i)=>{if(typeof from!=='number'&&gap(q,from)<=NEAR_M)add(A,i,flat(from,q));if(gap(q,goal)<=NEAR_M)add(i,B,flat(q,goal))});
+  /* Joining or leaving a run partway */
+  w.edges.forEach((e,i)=>{if(e.t!=='run')return;const share=h=>(e.p.slice(1,h[1]).reduce((a,q,k)=>a+gap(q,e.p[k]),0)+gap(e.p[h[1]-1],h[3]))/(e.p.slice(1).reduce((a,q,k)=>a+gap(q,e.p[k]),0)||1);
+    const g=nearestOn(e.p,goal);if(g[0]<=NEAR_M){const c=share(g),o=flat(g[3],goal);add(e.u,B,{legs:[{i,p:line(e,g,0),part:c,s:e.s*c},o],s:e.s*c+o.s,i})}
+    if(typeof from!=='number'){const g=nearestOn(e.p,from);if(g[0]<=NEAR_M){const c=1-share(g),o=flat(from,g[3]);add(A,e.v,{legs:[o,{i,p:line(e,g,1).reverse(),part:c,s:e.s*c}],s:e.s*c+o.s,i})}}});
+  if(f)w.nodes.forEach((q,i)=>{if(w.nodes[i][4]||OUT[i].length)tie(i,q,LINK_UP_M,1,1)});
+  const d=new Float64Array(B+1).fill(1/0),via=[],done=[],{q,push,pop}=heap(A);d[A]=0;
+  const relax=(u,v,c,l)=>{if(d[u]+c<d[v]){d[v]=d[u]+c;via[v]=[u,l];push([d[v],v])}};
+  const{adj}=f?footNet(f):{};
+  while(q.length){const u=pop()[1];if(done[u])continue;done[u]=1;if(u===B)break;
+    if(u<n)for(const i of OUT[u]){const e=w.edges[i];if(usable(e,lv,cl))relax(u,e.v,e.s*(avoided(e)?AVOID:1),{i,p:e.p,s:e.s})}
+    else if(u<A)for(const i of adj[u-n]){const e=f.edges[i],fw=e.u===u-n;relax(u,n+(fw?e.v:e.u),(fw?e.s:e.b)*(e.k===BUSY?4:1),{e,fw})}
+    for(const[v,l,c]of more.get(u)||[])if(l.i==null||usable(w.edges[l.i],lv,cl))relax(u,v,c,l)}
+  if(d[B]===1/0)return null;
+  const legs=[];for(let v=B;v!==A;v=via[v][0]){const l=via[v][1];legs.unshift(...l.legs||[l.e?{p:l.fw?l.e.p:[...l.e.p].reverse(),n:l.e.n,k:l.e.k,len:l.e.len,up:l.fw?l.e.up:l.e.down,down:l.fw?l.e.down:l.e.up,s:l.fw?l.e.s:l.e.b}:l])}
+  const out=legs.filter(l=>l.i!=null||l.len>1),foot=out.filter(l=>l.i==null);
+  return{legs:out,time:out.reduce((a,l)=>a+l.s,0),foot:foot.reduce((a,l)=>a+l.len,0),off:foot.reduce((a,l)=>a+(l.k<0?l.len:0),0),hard:Math.max(0,...out.map(l=>l.i==null?0:w.edges[l.i].r))}}
 /* Directions: one line for as long as a street, a path name or a waymarked route carries on */
 function follow(path){
   const out=[];let live=null;
@@ -440,12 +492,12 @@ const places=()=>{if(sorted.N!==N||sorted.lang!==lang){if(S.summer){const c=new 
     [tr('Start of a piste','Départ d’une piste'),az(pistes().map(([n,i])=>[i,`${n}, ${N[i][2]} m`,Math.max(...OUT[i].filter(k=>E[k].n===n&&E[k].t==='run').map(k=>E[k].r))]))]].map(([l,o])=>[l,o.map(x=>[...x,fold(x[1])])])}}return sorted.o};
 /* Search ignores accents, capitals and punctuation; every word typed has to appear */
 const fold=s=>' '+s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const matches=q=>{const w=fold(q).trim().split(' ').filter(Boolean),o=places();if(!w.length)return o;
+const matches=q=>{const w=fold(q).trim().split(' ').filter(Boolean),o=S.q==='touring'?[[tr('Villages','Villages'),spots().map((x,i)=>[i+N.length,x[2],0,fold(x[2])])],...places()].filter(x=>x[1].length):places();if(!w.length)return o;
   const rank=t=>t.startsWith(' '+w.join(' '))?0:w.every(x=>t.includes(' '+x))?1:w.every(x=>t.includes(x))?2:3;
   return o.map(([l,o])=>[l,o.map(x=>[x,rank(x.at(-1))]).filter(x=>x[1]<3).sort((a,b)=>a[1]-b[1]).map(x=>x[0])]).filter(x=>x[1].length)};
 /* What the search box says: the piste that was picked, or the name of the place */
 const isMe=()=>S.loc?.[0]==='run'||S.loc?.[0]==='near';
-const called=id=>id==='a'&&isMe()?tr('My location','Ma position'):S.as?.[id]||nm(N[S[id]][3]);
+const called=id=>id==='s'?atMe()?tr('My location','Ma position'):S.s<N.length?S.as?.s||nm(N[S.s][3]):spots()[S.s-N.length][2]:id==='a'&&isMe()?tr('My location','Ma position'):S.as?.[id]||nm(N[S[id]][3]);
 const finder=(id,label)=>`<label class="f" for="${id}">${label}</label><input class="find" id="${id}" type="text" role="combobox" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" placeholder="${S.summer?tr('Search a hut, lake, pass or peak','Chercher un refuge, lac, col ou sommet'):tr('Search a lift or piste','Chercher une remontée ou une piste')}" value="${esc(called(id))}"><ul class="found" id="${id}-list" role="listbox" aria-label="${label}" hidden></ul>`;
 const whereabouts=(l=S.loc)=>({wait:()=>tr('Finding your location…','Recherche de votre position…'),denied:()=>tr('Your location is blocked. Allow it for this page in your browser settings.','Votre position est bloquée. Autorisez-la pour cette page dans les réglages du navigateur.'),
   none:()=>tr('Your location could not be found. Search for a place instead.','Position introuvable. Cherchez plutôt un lieu.'),far:()=>tr(`You are too far from ${D.name} to start from here.`,`Vous êtes trop loin de ce domaine (${D.name}) pour partir d’ici.`),
@@ -477,6 +529,38 @@ const tourName=t=>t.place===1?tr(`Route to ${t.name}`,`Itinéraire : ${t.name}`)
 const tourPts=t=>t.pts??=t.segs.flatMap(([hard,f],k)=>{const o=[];let x=0,y=0,z=0;for(let i=0;i<f.length;i+=3)o.push([x+=f[i],y+=f[i+1],z+=f[i+2],hard]);return k?o.slice(1):o});
 /* Heights along a tour as profile() wants them; the slack between drawn and measured length is spread evenly */
 const tourCourse=t=>{const o=[];let m=0,q;for(const p of tourPts(t)){if(q)m+=Math.hypot(p[0]-q[0],p[1]-q[1]);o.push([p[0],p[1],p[2],m,p[3]]);q=p}return o.map(p=>[p[0],p[1],p[2],p[3]/(m||1)*t.len,p[4]])};
+/* Where to set off from: the lift stations and pistes, and the villages, numbered after them */
+const spots=()=>{const o=D.places.map(p=>[p[0],p[1],p[2]]),have=new Set(o.map(p=>p[2]));for(const m of TRAILS[S.key]?.marks||[])if(m[4]==='village'&&!have.has(m[3])){have.add(m[3]);o.push([m[0],m[1],m[3]])}return o};
+const FAR_FOOT=6000;
+const atMe=()=>S.s==='me';
+let way={};
+/* The way to the start of a tour; loads the paths when lifts and pistes alone do not lead there */
+function wayTo(t){
+  const goal=tourPts(t)[0].slice(0,3),me=atMe()&&mine();if(atMe()&&!me)return{};
+  const from=me?[me.x,me.y]:S.s<N.length?S.s:spots()[S.s-N.length],f=TRAILS[S.key]||null,key=[S.key,S.touring,me?`${Math.round(me.x/20)},${Math.round(me.y/20)}`:S.s,S.lv,S.skip.join(),S.closed.join(),!!f].join('|');
+  if(way.key===key)return way;const go=f=>{let r=approach(D,f,from,goal,S.lv,S.closed);if(!r&&S.lv<4)r=approach(D,f,from,goal,4,S.closed);return r};
+  const at=f?go(f):typeof from==='number'?go(null):null;
+  if(!f&&(!at||at.foot>400)&&ALL.resorts[S.key].summer&&!S.noPaths){loadPaths(S.key);return way={key,wait:1}}
+  return way={key,r:at}}
+function loadPaths(k){if(loadPaths.now===k)return;loadPaths.now=k;script(`summer/${k}.js?${ALL.resorts[k].summer.v}`,()=>{loadPaths.now=null;if(S.key!==k||S.summer)return;if(!TRAILS[k])S.noPaths=1;if(S.q==='touring'){const y=panelEl.scrollTop;if(!document.activeElement?.classList.contains('find'))panel();panelEl.scrollTop=y;fit(1)}})}
+/* Consecutive legs as lines to follow: lifts and pistes as everywhere else, walks by road or path name */
+function wayList(legs){const out=[];let ski=[];
+  const flush=()=>{if(!ski.length)return;const last=ski.at(-1);out.push(...signs(ski.map(l=>l.i)).map(x=>x.lift?`<li><i class="dot lift" style="--c:${INK}"></i><span>${tr('Ride ','Prendre ')+esc(nm(x.lift))}</span><b>${mins(x.s)}</b></li>`:`<li><span>${x.follow.map(f=>`<span class="sign">${f.t==='walk'?`<i class="dot" style="--c:var(--edge)"></i>${tr('Walk','Marcher')} ${f.len} m`:`<i class="dot" style="--c:${COL[f.r]}"></i><strong>${esc(f.n||link())}</strong>`}</span>`).join('')}</span></li>`));
+    if(last.part!=null&&last.part<.97&&legs.at(-1)!==last&&ski.length)out.push(`<li>${icon('sign')}<span>${tr(`Leave ${esc(E[last.i].n||link())} partway down`,`Quitter ${esc(E[last.i].n||link())} en cours de descente`)}</span></li>`);ski=[]};
+  let walk=null;const step=()=>{if(walk&&walk.len>=20)out.push(`<li><i class="dot" style="--c:var(--edge)"></i><span>${walk.k<0?tr('Cross to the next point, no path mapped','Rejoindre le point suivant, sans chemin sur la carte'):tr('Walk or skin along ','À pied ou en peaux par ')+esc(walk.n||[tr('a path','un sentier'),tr('a track','un chemin'),tr('a road','une route'),tr('a main road, take care','une route principale, prudence')][walk.k])}${walk.up>=20?`<br><span class="note">↑ ${num(walk.up)} m</span>`:''}</span><b>${metres(walk.len)}</b></li>`);walk=null};
+  for(const l of legs){if(l.i!=null){step();ski.push(l);continue}flush();if(walk&&walk.k===l.k&&walk.n===l.n){walk.len+=l.len;walk.up+=l.up}else if(walk&&l.k>=0&&walk.k>=0&&l.len<120){walk.len+=l.len;walk.up+=l.up}else{step();walk={...l}}}
+  step();flush();return'<ol class="go">'+out.join('')+'</ol>'}
+function gettingThere(t){
+  S.s??=D.base;const w=wayTo(t),r=w.r,far=r&&r.foot>FAR_FOOT,kx=111195*Math.cos(D.at[0]*Math.PI/180),ok=r&&!far;
+  const close=t.road?.[2]<=400,drive=t.road&&(close||!ok&&!w.wait)?`<a class="act${ok?' alt':''}" style="text-decoration:none" href="https://www.google.com/maps/dir/?api=1&amp;destination=${(D.at[0]+t.road[1]/111195).toFixed(5)},${(D.at[1]+t.road[0]/kx).toFixed(5)}" target="_blank" rel="noopener">${close?tr('Drive to the start','Y aller en voiture'):tr('Drive to the nearest road','Aller en voiture à la route la plus proche')}</a>`:'';
+  return h3(tr('Getting to the start','Rejoindre le départ'))+`<div class="from">${finder('s',tr('From','Depuis'))}<button id="from-me" class="rnd" style="background:var(--sec)" title="${tr('Start from my location','Partir de ma position')}" aria-label="${tr('Start from my location','Partir de ma position')}">${icon('here')}</button></div><p class="note" id="from-note" role="status">${esc(meNote())}</p>`
+    +(w.wait?p(tr('Looking for paths and roads…','Recherche des chemins et des routes…')):atMe()&&!mine()?'':!r?p(tr('No way there on lifts, pistes, roads or easy paths from this place.','Pas d’accès depuis ce lieu par les remontées, les pistes, les routes ou des sentiers faciles.')):!r.legs.length||r.time<60?p(tr('You are at the start.','Vous êtes au départ.')):far?p(tr(`It is ${km(r.foot)} on foot from here.`,`Il y a ${km(r.foot)} à pied depuis ce lieu.`)):
+      `<p><strong>${mins(r.time)}</strong>${r.foot>=50?tr(`, with ${metres(r.foot)} on foot`,`, dont ${metres(r.foot)} à pied`):''}</p>`+wayList(r.legs)
+      +(r.hard>S.lv?`<p class="note">${tr('This uses harder pistes than the colours you ski.','Ce trajet emprunte des pistes plus difficiles que vos couleurs.')}</p>`:''))
+    +(drive?`<div class="acts">${drive}</div>`:'')
+    +`<p class="note">${S.noPaths?tr('The roads and paths could not be loaded, so only lifts and pistes are used. ','Les routes et chemins n’ont pas pu être chargés : seules les remontées et les pistes sont prises en compte. '):''}${tr('Lifts, roads and paths may be closed or under snow.','Les remontées, routes et chemins peuvent être fermés ou enneigés.')}${drive&&t.road[2]>60?' '+tr(`The nearest road is about ${metres(t.road[2])} from the start in a straight line.`,`La route la plus proche est à environ ${metres(t.road[2])} du départ à vol d’oiseau.`):''}</p>`}
+const meNote=()=>S.meWhy==='far'?tr('You are too far away to start from here. You can drive to the start, or pick a place.','Vous êtes trop loin pour partir d’ici. Rejoignez le départ en voiture ou choisissez un lieu.'):whereabouts([S.meWhy||(atMe()&&!mine()?GPS.fix&&S.key?'far':'none':'')]);
+function startFromMe(){const k=S.key;S.meWhy='wait';if($('from-note'))$('from-note').textContent=meNote();track(why=>{if(S.key!==k||S.q!=='touring')return;S.meWhy=why||(mine()?'':GPS.fix.acc>VAGUE?'vague':'far');if(!S.meWhy){S.s='me'}panel();if(!S.meWhy)fit(1)})}
 const isDown=t=>!t.trip&&t.down>t.up*1.2;
 const LETTERS='abcdefgh',stopsOf=()=>[...LETTERS].slice(0,S.n).map(k=>S[k]);
 const gradeOf=r=>r?GR()[r-1]:tr('Not graded','Non classé'),dotOf=r=>`<i class="dot" style="--c:${r?COL[r]:BARE()}"></i>`;
@@ -537,12 +621,13 @@ reach:{t:()=>tr('Where can I walk in a few hours?','Où marcher en quelques heur
     +l.slice(0,60).map(m=>`<button class="row vs" data-goal="${m[5]}"><span>${esc(m[3])}<small>${ICON[m[4]]}, ${num(m[2])} m</small></span><span>${mins(t[m[5]])}</span></button>`).join('')+(l.length>60?`<p class="note">${tr(`The ${l.length-60} closest are not listed.`,`Les ${l.length-60} plus proches ne sont pas affichés.`)}</p>`:'')+care()}}},
 touring:{t:()=>tr('Which ski touring routes are here?','Quels itinéraires de ski de randonnée ici ?'),f(){const l=D.tours,t=l[S.touring],fact=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`,dn=isDown(t),pts=tourPts(t);
   const sub=t=>[t.marked?tr('waymarked','balisé'):'',t.fork?tr('side branch','variante'):'',isDown(t)?tr('mapped downhill','tracé à la descente'):'',t.trip?tr('there and back','aller-retour'):'',t.rating?tr(`ski rating ${t.rating}`,`cotation ski ${t.rating}`):'',t.grade?TGRADE()[t.grade-1].toLowerCase():'',t.steep?tr(`${metres(t.steep)} at 30° or more`,`${metres(t.steep)} à 30° ou plus`):''].filter(Boolean).join(', ');
-  return{fill:new Set,pts,ends:[pts[0],t.trip?pts.reduce((a,b)=>b[2]>a[2]?b:a):pts.at(-1)],html:big(esc(tourName(t)))
+  const there=gettingThere(t),lead=way.r&&way.r.foot<=FAR_FOOT?way.r.legs:[];
+  return{fill:new Set,pts,see:[...pts,...lead.flatMap(l=>l.p.map(q=>[q[0],q[1],height(q[0],q[1])]))],lead,ends:[pts[0],t.trip?pts.reduce((a,b)=>b[2]>a[2]?b:a):pts.at(-1)],html:big(esc(tourName(t)))
     +p([t.trip?tr('There and back','Aller-retour'):'',t.marked?tr('Waymarked','Balisé'):tr('Waymarking unknown','Balisage non indiqué'),t.rating?tr(`ski rating ${t.rating} out of 5.6`,`cotation ski ${t.rating} sur 5.6`):t.grade?tr('difficulty on the map: ','difficulté sur la carte : ')+TGRADE()[t.grade-1].toLowerCase():tr('no difficulty on the map','pas de difficulté sur la carte')].filter(Boolean).join(', ').replace(/, [WB]/,x=>x.toLowerCase())+'.')
     +'<dl class="facts">'+fact(tr('Length','Longueur'),km(t.len))+(dn?fact(tr('Drop','Descente'),num(t.down)+' m'):fact(tr('Climb','Montée'),num(t.up)+' m')+fact(tr('Time up, about','Montée, environ'),mins(Math.max(1,Math.round(t.time/900))*900)))+fact(tr('Steepest ground','Pente max'),tr('about ','env. ')+t.max+'°')+'</dl>'
     +profile({},tourCourse(t))
     +`<p>${t.steep?`<i class="dot" style="--c:${COL[3]}"></i> `+tr(`${metres(t.steep)} cross slopes of 30° or more, in red. Avalanches are most common on slopes this steep.`,`${metres(t.steep)} traversent des pentes de 30° ou plus, en rouge. C’est surtout sur ces pentes que partent les avalanches.`):tr('No slope of 30° or more was found under the route, but steeper slopes above it can still slide onto it.','Aucune pente de 30° ou plus n’a été trouvée sous l’itinéraire, mais des pentes plus raides au-dessus peuvent y déclencher une avalanche.')}</p>`
-    +tourCare()+`<div class="acts"><button class="act" id="tourgpx">${tr('Download GPX','Télécharger le GPX')}</button>${t.web?`<a class="act alt" style="text-decoration:none" href="${esc(t.web)}" target="_blank" rel="noopener">${tr('More on this route','En savoir plus')}</a>`:''}</div>`+(t.camp?`<p class="note">${tr('Route by the contributors of','Itinéraire des contributeurs de')} <a href="${esc(t.web)}" target="_blank" rel="noopener">Camptocamp</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, ${tr('simplified here. Harder and unrated routes are left out.','simplifié ici. Les itinéraires plus difficiles ou sans cotation ne sont pas affichés.')}</p>`:'')
+    +there+tourCare()+`<div class="acts"><button class="act" id="tourgpx">${tr('Download GPX','Télécharger le GPX')}</button>${t.web?`<a class="act alt" style="text-decoration:none" href="${esc(t.web)}" target="_blank" rel="noopener">${tr('More on this route','En savoir plus')}</a>`:''}</div>`+(t.camp?`<p class="note">${tr('Route by the contributors of','Itinéraire des contributeurs de')} <a href="${esc(t.web)}" target="_blank" rel="noopener">Camptocamp</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, ${tr('simplified here. Harder and unrated routes are left out.','simplifié ici. Les itinéraires plus difficiles ou sans cotation ne sont pas affichés.')}</p>`:'')
     +`<h3>${tr(`${l.length} ${l.length===1?'route':'routes'} on the map`,`${l.length} ${l.length<2?'itinéraire':'itinéraires'} sur la carte`)}</h3>`
     +l.map((x,i)=>`<button class="row vs" data-set="touring" data-i="${i}" aria-pressed="${i===S.touring}"><span>${esc(tourName(x))}<small>${esc(sub(x))}</small></span><span>${isDown(x)?'↓':'↑'} ${num(isDown(x)?x.down:x.up)} m</span></button>`).join('')}}},
 it:{t:()=>'',f(){const on=whole1(S.it),e=E[S.it],lift=e.t==='lift',z=on.flatMap(i=>[N[E[i].u][2],N[E[i].v][2]]),up=Math.max(...z)-Math.min(...z),len=sum(on,x=>x.len),r=Math.max(...on.map(i=>E[i].r)),shutNow=S.closed.includes(e.n),fact=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
@@ -681,6 +766,7 @@ $('hunt').oninput=()=>{wanted=$('hunt').value;panel();panelEl.scrollTop=0};
 $('tabs').onclick=e=>{const{act,all}=e.target.closest('button')?.dataset||{};if(all)return write(null,lang,+all);if(!act)return;const summer=act==='hike';if(summer!==!!S.summer)write(S.key,lang,0,summer,act);else ask(act)};
 $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.key)return go(d.key);if(d.ask){ask(d.ask);if(b.id==='q-route'){$('b').focus();browse($('b'))}return}if(b.id==='start')return follow1();if(b.id==='again'){S.failed=0;fetchTrails(S.key);return panel()}if(S.summer&&hiking(b,d))return;if(d.where){S.where=+d.where;return panel()}if(d.peak){S.peak=+d.peak;S.steep=0;return panel()}
+  if(b.id==='from-me')return startFromMe();
   if(b.id==='tourgpx')return tourGpx();
   if(b.id==='swap'){[S.a,S.b]=[S.b,S.a];S.as={a:S.as?.b,b:S.as?.a};S.loc=null;S.own=1;return panel()}
   if(b.id==='unpick')return ask(S.from);if(b.id==='stopit'){const n=E[S.it].n;S.closed=S.closed.includes(n)?S.closed.filter(x=>x!==n):[...S.closed,n];return panel()}
@@ -714,7 +800,7 @@ function find(i,q){const l=$(i.id+'-list'),o=matches(q);let k=0;
   l.hidden=false;l.scrollTop=0;i.setAttribute('aria-expanded','true');mark(i,q.trim()?l.querySelector('[role=option]'):null)}
 const unfind=i=>{$(i.id+'-list').hidden=true;i.setAttribute('aria-expanded','false');mark(i);i.value=called(i.id);if(low!=null){const l=low;low=null;rise(l)}};
 const browse=i=>{if(i.getAttribute('aria-expanded')==='true')return;if(phone()&&snap<2){low=snap;rise(2)}i.select();find(i,'');i.scrollIntoView({block:'start'})};
-const choose=(i,li)=>{S[i.id]=+li.dataset.n;S.as={...S.as,[i.id]:'piste'in li.dataset?li.textContent:null};if(i.id==='a'){S.loc=null;S.own=1}next=i.id==='a'||isMe()?'b':'a';S.taps=2;unfind(i);panel();if(isMe())hail('');if(S.summer||isMe())seek()};
+const choose=(i,li)=>{S[i.id]=+li.dataset.n;S.as={...S.as,[i.id]:'piste'in li.dataset?li.textContent:null};if(i.id==='a'){S.loc=null;S.own=1}if(i.id==='s'){S.meWhy='';unfind(i);panel();return fit(1)}next=i.id==='a'||isMe()?'b':'a';S.taps=2;unfind(i);panel();if(isMe())hail('');if(S.summer||isMe())seek()};
 $('qs').addEventListener('mousedown',ev=>{if(ev.target.closest('.found'))ev.preventDefault()});
 $('qs').addEventListener('click',ev=>{const i=box(ev.target),li=ev.target.closest('.found [role=option]');if(i)browse(i);else if(li)choose($(li.parentNode.id[0]),li);else if(ev.target.closest('#here'))locate()});
 $('qs').addEventListener('input',ev=>{const i=box(ev.target);if(i){const q=i.value;if(i.getAttribute('aria-expanded')!=='true'){browse(i);i.setSelectionRange(q.length,q.length)}find(i,q)}});
@@ -962,6 +1048,10 @@ const width=(s,font)=>SIZES[font+s]??=(C.font=font,C.measureText(s).width);
 /* Returns whether there was room for it */
 function text(s,x,y,col,boxes,size=14,wt=600,force){if(S.key)size*=Math.min(textSize,1.3);if(!force&&(x<0||x>W||y<TOP||y>H-hid))return;const font=`${wt} ${size}px Barlow,sans-serif`,w=width(s,font),b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<TOP-10||b[3]>H-hid-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.font=font;C.lineWidth=4;C.lineJoin='round';C.strokeStyle=TH.halo;C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y);return 1}
 function disc(p,r,l){C.beginPath();C.arc(...p,r,0,7);C.fillStyle=TH.pin[0];C.fill();C.lineWidth=3;C.strokeStyle=TH.pin[1];C.stroke();if(l){C.fillStyle=TH.pin[2];C.font='700 15px Barlow,sans-serif';C.textAlign='center';C.fillText(l,p[0],p[1]+5)}}
+/* The way to the start of a tour: a line along lifts and pistes, dots on foot */
+function lead(legs,z){for(const l of legs){l.h??=(l.i!=null&&E[l.i].t==='lift'?[l.p[0],l.p.at(-1)]:l.p).flatMap((q,k,a)=>{const o=k?a[k-1]:q,n=l.i!=null&&E[l.i].t==='lift'?1:Math.ceil(gap(o,q)/40)||1;return Array.from({length:n},(_,t)=>[o[0]+(q[0]-o[0])*(t+1)/n,o[1]+(q[1]-o[1])*(t+1)/n])}).map(q=>[...q,height(...q)+4])}
+  const path=f=>{C.beginPath();for(const l of legs)if(f(l))l.h.forEach((q,k)=>{const s=P(...q);k?C.lineTo(...s):C.moveTo(...s)})},foot=l=>l.i==null;
+  path(()=>1);pen(8*z,TH.halo,1,SOLID);C.stroke();path(l=>!foot(l));pen(4*z,INK,1,SOLID);C.stroke();path(foot);pen(5*z,INK,1,[.1,9*z]);C.stroke();C.setLineDash(SOLID);C.globalAlpha=1}
 let TAGS={},TOP=60;
 const pinAt=k=>{const[x,y]=ALL.region.pins[k];return P(x,y,height(x,y))};
 function north(){const x=30,y=H-hid-(innerWidth<=800?S.key?62:48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='700 13px Barlow,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
@@ -991,6 +1081,7 @@ function draw(quick){
   const on=new Set(view.on||[]),z=Math.min(1.6,Math.max(.6,cam.k/fitk*Math.min(1,W/700)));
   if(quick)paintQuick(z);else{PAINT=paint(on);GROUPED=null;WORDS=[];laid=1;paintAll(z)}
   for(const[n,l]of view.pins||[]){const q=P(N[n][0],N[n][1],height(N[n][0],N[n][1])+3);disc(q,13,l);boxes.push([q[0]-15,q[1]-15,q[0]+15,q[1]+15])}
+  if(view.lead?.length)lead(view.lead,z);
   for(const[k,q]of(view.ends||[]).entries()){const s=P(q[0],q[1],height(q[0],q[1])+4);disc(s,13,'AB'[k]);boxes.push([s[0]-15,s[1]-15,s[0]+15,s[1]+15])}
   for(const[x,y,l]of view.marks||[]){const q=P(x,y,height(x,y)+3);disc(q,11,l);boxes.push([q[0]-13,q[1]-13,q[0]+13,q[1]+13])}
   /* dy is the distance from the point on the ground to the name */
@@ -1056,7 +1147,7 @@ const redraw=()=>{if(!laid)return draw();PAINT=paint(new Set(view.on||[]));GROUP
 const move=how=>{moving=how;all();settle()};
 /* Shows the whole resort, or the walk or route in the answer when asked to */
 function fit(walk){gliding++;GPS.follow=0;held=moving=0;if(!W||!T)return;cam.az=S.key?D.view*Math.PI/180:0;cam.x=cam.y=0;cam.k=1;
-  const r=ALL.region,small=W<700,q=(S.key?(walk===1&&view.pts?view.pts:walk===1&&view.on?.length?view.on.flatMap(i=>E[i].p):S.summer?[...frame(),...(view.on||[]).flatMap(i=>E[i].p)]:frame()).map(n=>[n[0],n[1],n[2]??height(n[0],n[1])]):[...Object.values(r.pins),...(small?[]:r.cities)].map(c=>[c[0],c[1],0])).map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const r=ALL.region,small=W<700,q=(S.key?(walk===1&&view.pts?view.see:walk===1&&view.on?.length?view.on.flatMap(i=>E[i].p):S.summer?[...frame(),...(view.on||[]).flatMap(i=>E[i].p)]:frame()).map(n=>[n[0],n[1],n[2]??height(n[0],n[1])]):[...Object.values(r.pins),...(small?[]:r.cities)].map(c=>[c[0],c[1],0])).map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const up=lid(),foot=small?S.key?walk===1&&S.q==='route'?140:64:40:60; /* a route stays clear of the buttons */
   fitk=cam.k=Math.min((W-(S.key?small?36:80:small?150:260))/(x1-x0),Math.max(90,H-hid-up-foot-(S.key?30:small?60:100))/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+(up-hid-foot)/2+(S.key?14:8);skylineAt=(H/2+cam.y-up-(small?14:50))/cam.k/Math.sin(TILT)-400*EX/Math.tan(TILT);all()}
 /* The same, but moving there instead of jumping */

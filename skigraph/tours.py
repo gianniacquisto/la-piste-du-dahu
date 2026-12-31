@@ -7,10 +7,12 @@ Camptocamp's routes are under CC BY-SA 3.0: each one keeps its link and its cred
 import json, math, re, sys, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 import networkx as nx
+import numpy as np
 from .fetch import DATA, OVERPASS, get
 from .resorts import RESORTS
 from .terrain import Terrain
-from .trails import SIMPLE_M, STEP_M, climb, load, simplify
+from . import trails
+from .trails import ROAD, SIMPLE_M, STEP_M, climb, load, simplify
 from .trails_fetch import area, fetch_heights, source
 from .build import dist
 
@@ -27,6 +29,7 @@ SPAN_M = 25       # steepness is read across twice this distance, about what the
 SCRAP_M = 40      # shorter changes between steep and not steep are ignored
 MARK_M = 150      # an unnamed route is called after a landmark this close to its top, else after the nearest one
 PAD = .001
+DRIVE_M = 3000   # how far from the start a road is still worth naming
 
 
 def fetch(force=False):
@@ -217,10 +220,24 @@ def measure(t):
     return dict(t, time=up_s, trip=int(trip), fine=fine, h=h, slopes=s, runs=kept, up=up, down=down, len=sum(d), steep=sum(sum(d[a:b]) for x, a, b in kept if x), max=max(s))
 
 
+def roadside(roads, p):
+    """The nearest point on a road within DRIVE_M of p, and how far it is."""
+    k, best = math.cos(math.radians(p[0])), None
+    for q in roads:
+        a, b = (q[:-1] - p) * (111195, 111195 * k), (q[1:] - p) * (111195, 111195 * k)
+        v = b - a
+        t = np.clip(-(a * v).sum(1) / np.maximum((v * v).sum(1), 1e-9), 0, 1)
+        d = np.hypot(*(a + t[:, None] * v).T)
+        i = int(d.argmin())
+        if d[i] <= DRIVE_M and (not best or d[i] < best[1]):
+            best = q[i] + t[i] * (q[i + 1] - q[i]), float(d[i])
+    return best
+
+
 def payload(key, xy):
     """Routes that lie mostly on the walking map of this resort, waymarked ones first."""
     s, w, n, e = area(key)
-    marks = None
+    marks = roads = None
     out = []
     for t in found() + (camptocamp(key) if key in CAMP_AREAS else []):
         if sum(s < p[0] < n and w < p[1] < e for p in t["pts"]) * 2 < len(t["pts"]):
@@ -234,12 +251,15 @@ def payload(key, xy):
             gap = lambda m: max(0, dist(m["at"], top) - m["half"])
             m = min(marks, key=gap)
             name, place = m["name"], 1 if gap(m) <= MARK_M else 2
+        if roads is None:
+            roads = [np.array(x["pts"]) for x in load(key, (s, w, n, e))[0] if x["kind"] >= ROAD] if trails.found(key) else []
+        road = roadside(roads, np.array(t["fine"][0]))
         segs = []
         for steep, a, b in t["runs"]:
             p = simplify([(*xy(*q), round(v)) for q, v in zip(t["fine"][a:b + 1], t["h"][a:b + 1])], SIMPLE_M)
             segs.append([int(steep), [int(c) for c in p[0]] + [int(v - u) for q, r in zip(p, p[1:]) for u, v in zip(q, r)]])
         out.append(dict(name=name, short=t.get("short", name), rating=t.get("rating", ""), camp=int("rating" in t), time=round(t["time"]), trip=t["trip"], place=place, grade=t["grade"], marked=int(t["marked"]), web=t["web"], fork=t["fork"], len=round(t["len"]), up=round(t["up"]),
-                        down=round(t["down"]), steep=round(t["steep"]), max=round(t["max"]), segs=segs))
+                        down=round(t["down"]), steep=round(t["steep"]), max=round(t["max"]), road=road and [*xy(*road[0]), round(road[1])], segs=segs))
     return sorted(out, key=lambda t: (-t["marked"], t["rating"], t["place"] > 0, t["fork"], -t["len"]))
 
 
