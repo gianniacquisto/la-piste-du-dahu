@@ -109,14 +109,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--mark);margin:0}
 details{margin:12px 16px 0}.a details{margin:0}summary{min-height:44px;line-height:44px;cursor:pointer}
 
 
-.dahu{position:absolute;right:30px;top:-62px;height:46px;color:#101216;pointer-events:none}:root[data-theme=dark] .dahu{color:#191d50}@media(max-width:800px){.dahu{top:-51px;height:40px}}body:not(.key):not(.stats) #qs{position:relative}
 /* Every ski area as a ridge, one behind the other */
-body:not(.key):not(.stats) aside{padding:calc(62px*var(--z)) 0 0;background:var(--below);--below:#829dba}
+body:not(.key):not(.stats) aside{padding:34px 0 0;background:var(--below);--below:#829dba}
 :root[data-theme=dark] body:not(.key):not(.stats) aside{--below:#1c1f52}
 body:not(.key):not(.stats) #qs{background:var(--sky)}
 :root[data-theme=dark] body:not(.key) #head{background:linear-gradient(#232a6b,#9a5f9e)}
-body:not(.key):not(.stats) aside{background:linear-gradient(var(--sky) calc(88px*var(--z)),var(--below) 0)}
-:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 calc(88px*var(--z)),var(--below) 0)}
+body:not(.key):not(.stats) aside{background:linear-gradient(var(--sky) 60px,var(--below) 0)}
+:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 60px,var(--below) 0)}
 :root[data-theme=dark] body:not(.key):not(.stats) #qs{background:none}
 .peak{position:relative;display:flex;flex-direction:column;width:100%;height:94px;padding:0 16px;border:0;background:var(--b);color:var(--i);text-align:left}
 .peak>svg{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:32px;fill:var(--b);pointer-events:none}
@@ -237,7 +236,7 @@ h1{text-wrap:balance}
  input[type=range]{height:44px}details{margin:4px 12px 0}summary{min-height:44px;line-height:44px;font-size:14px}
  #foot{padding:0 12px 10px}#foot details{margin:0}
  .peak{height:70px;padding:0 12px}.peak .t{font-size:22px;line-height:25px}.peak .u{font-size:14px}.peak>svg{height:26px}.bar4{height:15px;padding:2px}.bar4 i{height:11px}
- body:not(.key):not(.stats) aside{padding-top:calc(52px*var(--z));background:linear-gradient(var(--sky) calc(76px*var(--z)),var(--below) 0)}:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 calc(76px*var(--z)),var(--below) 0)}
+ body:not(.key):not(.stats) aside{padding-top:26px;background:linear-gradient(var(--sky) 50px,var(--below) 0)}:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 50px,var(--below) 0)}
  .tools button{height:44px;min-width:44px}
  #trip h2{margin-top:0;font-size:min(var(--fs),76px)}#trip .sub{margin-top:8px;font-size:18px}#trip header{padding-top:4px;font-size:16px}#trip footer{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}#trip footer>p{font-size:15px}#trip ul{margin-bottom:10px;font-size:24px}#trip .two button{height:56px;border-radius:28px;font-size:18px}#prev{width:68px}
 }
@@ -294,8 +293,6 @@ const ICON={back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 
 route:'<circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.300 3.300 0 0 0 0-6.500H9a3.300 3.300 0 0 1 0-6.500h6.500"/>',level:'<path d="M3 19.500L10 6l4 7.500 2-3 5 9z"/>',day:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',chart:'<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>',map:'<path d="M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13"/>',sign:'<path d="M12 21V3M12 5h6.500L21 7.500 18.500 10H12M12 12H5.500L3 14.500 5.500 17H12"/>'};
 ICON.skin='<path d="M3 20.500h18M4.500 16.500L18 4.500M18 4.500h-5M18 4.500v5"/>';
 ICON.snow='<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800M9.500 4L12 6.500 14.500 4M9.500 20l2.500-2.500 2.500 2.500"/>';ICON.sun='<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.700M12 18.800v2.700M2.500 12h2.700M18.800 12h2.700M5.300 5.300l1.900 1.900M16.800 16.800l1.900 1.900M18.700 5.300l-1.900 1.900M7.200 16.800l-1.900 1.900"/>';ICON.swap='<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500"/>';ICON.lift='<path d="M3 6.500L21 3.500M12 5v5M5.500 10h13v6.500a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3zM5.500 14.500h13M12 10v4.500"/>';ICON.here='<circle cx="12" cy="12" r="6.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>';
-/* The dahu of legend: a goat whose legs are shorter on the uphill side. The same drawing as app/static/icon.svg */
-const DAHU='<svg class="dahu" viewBox="88 24 352 400" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="10" d="M132 232c12-20 34-26 58-26h84c26 0 40-14 48-34l18-40c8-18 22-26 40-22l20 6 32 26c8 8 6 16-4 20l-40 14c-10 22-14 44-20 66-8 32-30 46-60 48l-120 4c-34 2-66-22-56-62z"/><path fill="none" stroke-width="31" stroke-linejoin="miter" d="M151 270l-7 56 10 86M205 276l-8 52 10 56M298 268l4 68M343 246l6 66"/><path stroke-width="8" d="M130 218c-16-6-26-20-26-38 16 4 28 14 34 28zM352 122l-36-2 24 20z"/><path fill="none" stroke-width="17" d="M362 112c-4-32-22-52-54-52M384 110c4-40-16-66-50-74"/></g></svg>';
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 let S={key:null,q:'level',lv:4,skip:[],closed:[]};
 
@@ -763,7 +760,7 @@ function panel(){
   const f=document.activeElement?.id;
   const two=pair();$('scope').hidden=!two.length;$('scope').setAttribute('aria-label',tr('Area shown','Domaine affiché'));$('scope').innerHTML=two.map(k=>`<button id="s-${k}" data-key="${k}" aria-pressed="${k===S.key}">${esc(ALL.resorts[k].wider?tr(`${ALL.resorts[k].name} only`,`${ALL.resorts[k].name} seul`):ALL.resorts[k].name)}</button>`).join('');
   if(!S.key){view={};$('scope').hidden=true;$('tabs').hidden=false;$('tabs').innerHTML=[[0,'level',tr('Mountains','Montagnes')],[2,'map',tr('Map','Carte')],[1,'chart',tr('Compare','Comparer')]].map(([i,k,t])=>`<button id="v${i}" data-all="${i}" aria-pressed="${i===(+S.all||0)}">${icon(k)}${t}</button>`).join('');
-    $('qs').innerHTML=S.all===1?compare():(wanted?'':DAHU)+peaks();if(f)$(f)?.focus({preventScroll:true});draw();return}
+    $('qs').innerHTML=S.all===1?compare():peaks();if(f)$(f)?.focus({preventScroll:true});draw();return}
   const acts=ACTS(),q=asked();$('tabs').hidden=acts.length<2;$('tabs').innerHTML=acts.map(([k,t,i],n)=>`<button id="g${n}" data-act="${k}" aria-pressed="${k===home(q)}">${icon(i)}${t}</button>`).join('');
   if(S.summer&&!TRAILS[S.key]){view={};$('qs').innerHTML=`<div class="a" role="status">${S.failed===2?p(tr('This area has no summer map yet.','Ce domaine n’a pas encore de carte d’été.')):S.failed?p(tr('The paths could not be loaded. Check your connection.','Les sentiers n’ont pas pu être chargés. Vérifiez votre connexion.'))+`<button class="act" id="again">${tr('Try again','Réessayer')}</button>`:p(tr('Loading the paths…','Chargement des sentiers…'))}</div>`;draw();return}
   view=Q[S.q].f();title();const deep=S.q!=='it'&&S.q!==home();
