@@ -1,0 +1,8 @@
+[{"id": "n1094418457", "at": [41.83782, 14.00265], "tourism": "alpine_hut", "name": "Esagono"},
+{"id": "n5496065756", "at": [41.8246, 14.02987], "amenity": "restaurant", "name": "Il Boschetto", "phone": "+39 0864 62199"},
+{"id": "n5507499402", "at": [41.8248, 14.02796], "amenity": "restaurant", "name": "Bar Telecabina", "phone": "+39 0864 63539"},
+{"id": "n13253657264", "at": [41.85527, 14.06966], "amenity": "restaurant", "name": "Il Vischio"},
+{"id": "n13253718816", "at": [41.83104, 14.04649], "amenity": "restaurant", "name": "La Baita"},
+{"id": "w305869301", "at": [41.82689, 14.0158], "amenity": "bar"},
+{"id": "w490682700", "at": [41.85404, 14.0009], "amenity": "restaurant", "name": "Rifugio \"Il Prato\""},
+{"id": "w1197721773", "at": [41.83779, 14.06631], "amenity": "restaurant", "name": "Ristorante Rifugio Campetto degli Alpini"}]
