@@ -43,7 +43,7 @@ aside{grid-area:3/1;background:var(--bg);overflow-y:auto;overscroll-behavior:con
 aside>.scope{margin:0 16px 10px}
 #chips{position:sticky;top:0;z-index:2;display:flex;gap:8px;margin-bottom:10px;padding:4px 16px 8px;background:var(--bg);overflow-x:auto;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}#chips.more{padding-right:44px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 52px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 52px),#0000)}
 #chips button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--sec);font-weight:700;white-space:nowrap}#chips button[aria-pressed=true]{background:var(--seg);color:var(--segi)}
-#mini,#fade{display:none}
+#fade{display:none}
 .q>h2{margin:0;padding:0 16px;font-size:20px;font-weight:700;line-height:1.25;text-wrap:balance}
 .top{display:flex;align-items:center;gap:10px}.top .big{flex:1}.top .rnd{background:var(--sec)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 16px}.facts div{display:flex;flex-direction:column-reverse}.facts dt{color:var(--soft);font-size:15px}.facts dd{margin:0;font:800 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
@@ -142,39 +142,65 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  .key h1,.key #intro{pointer-events:none!important}
  .home:not(.map){display:flex;flex-direction:column}.home:not(.map) main{display:none}
  .home aside{flex:1;min-height:0}.home.map aside{display:none}.home #tabs{order:3}
- .home.map main{position:fixed;inset:0 0 calc(64px + env(safe-area-inset-bottom))}
+ .home.map main{position:fixed;inset:0 0 calc(51px + env(safe-area-inset-bottom))}
  #tabs{position:relative;z-index:3;border:0;border-top:1px solid var(--line);padding:3px 6px calc(4px + env(safe-area-inset-bottom))}
  .key #tabs,.home.map #tabs{position:fixed;inset:auto 0 0}
  /* The map keeps its size and the panel slides over it. --y: how far the panel is down from its highest place, --rest: the same once it has settled */
- .key main{position:fixed;inset:0 0 auto;height:calc(100dvh - 186px)}
- .key #fade{display:block;position:fixed;inset:28px 0 auto;height:58px;z-index:1;pointer-events:none;background:linear-gradient(transparent,var(--bg) 80%);transform:translateY(var(--y,40dvh))}
- .key aside{position:fixed;inset:72px 0 0;z-index:2;padding:0 0 calc(76px + env(safe-area-inset-bottom) + var(--rest,40dvh));scroll-padding:90px 0 calc(84px + env(safe-area-inset-bottom) + var(--rest,40dvh));transform:translateY(var(--y,40dvh));will-change:transform;opacity:.999} /* not quite opaque: Chromium misplaces the visible part of a WebGL canvas that an opaque layer half covers */
+ .key main{position:fixed;inset:0 0 auto;height:calc(100dvh - 146px)}
+ .key #fade{display:block;position:fixed;inset:4px 0 auto;height:58px;z-index:1;pointer-events:none;background:linear-gradient(transparent,var(--bg) 80%);transform:translateY(var(--y,40dvh))}
+ .key aside{position:fixed;inset:60px 0 0;z-index:2;padding:0 0 calc(62px + env(safe-area-inset-bottom) + var(--rest,40dvh));scroll-padding:72px 0 calc(68px + env(safe-area-inset-bottom) + var(--rest,40dvh));transform:translateY(var(--y,40dvh));will-change:transform;opacity:.999} /* not quite opaque: Chromium misplaces the visible part of a WebGL canvas that an opaque layer half covers */
  .key aside,.key #fade{transition:transform .28s cubic-bezier(.2,.8,.3,1)}.drag .key aside,.drag .key #fade{transition:none}
  .up .key aside{border-radius:20px 20px 0 0}
- .key #chips{top:28px}
- /* Panel all the way up: the name moves between the buttons */
- .up .key #head{background:var(--sky)!important}.up .key #season{visibility:hidden}
- .key #mini{display:block;position:absolute;inset:12px 76px auto;height:48px;font:800 26px/48px "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}.up .key #mini{opacity:1}
- .up .key h1,.up .key #intro{visibility:hidden}
- .key #grip{display:block;position:sticky;top:0;z-index:2;width:100%;height:28px;border:0;background:var(--bg);touch-action:none;cursor:grab}
+ .key #chips{top:20px}
+ .up .key #head{background:var(--sky)!important}
+ .key #grip{display:block;position:sticky;top:0;z-index:2;width:100%;height:20px;border:0;background:var(--bg);touch-action:none;cursor:grab}
  #grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--edge);margin:auto}
  #zin,#zout{display:none}
  .key .tools{top:auto;bottom:calc(var(--hid,0px) + 76px);right:10px;z-index:1}.home .tools{top:auto;bottom:12px;right:52px}
  .key main:not(.moved) .tools{display:none}
  .key #info{bottom:calc(var(--hid,0px) + 30px);z-index:1}.key #cred{bottom:calc(var(--hid,0px) + 34px);z-index:1}
 }
-@media(max-width:800px){.key main.moved+#head{background:linear-gradient(var(--sky) 45%,transparent)!important}}
+@media(max-width:800px){.key main.moved+#head{background:linear-gradient(var(--sky) 60%,transparent)!important}}
 #here,#swap{color:var(--ink)}
 #head .scope button,#head .lang button{flex:none}
-@media(prefers-reduced-motion:reduce){.key aside,.key #fade,.key #mini{transition:none!important}}
-@media(max-width:800px){.key.hike #head{background:linear-gradient(var(--sky) 45%,transparent)!important}}
-@media(max-width:385px){.lv.all button{padding:0 14px;font-size:17px}.lv.all .nice{font-size:27px}#head{padding:12px}#head .scope button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.key aside,.key #fade{transition:none!important}}
+@media(max-width:800px){.key.hike #head{background:linear-gradient(var(--sky) 60%,transparent)!important}}
 h1{text-wrap:balance}
+/* Phones: one short bar on top, small type, slim controls, so the map and the lists get the room */
+@media(max-width:800px){
+ body{font-size:15px;line-height:1.35}
+ #head,.key #head{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:0 8px;padding:8px 12px;min-height:60px;align-items:center}
+ .key #head{grid-template-columns:auto minmax(0,1fr) auto}
+ #head h1,.key h1{grid-area:1/1;align-self:end;font-size:var(--fs,26px);line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #head #intro{grid-area:2/1;align-self:start;margin:0;font-size:13px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .key #head h1{grid-area:1/2}.key #head #intro{grid-area:2/2}.key #back{margin:0}
+ #head>:is(#back,#season,#seek,#theme){grid-row:1/3}#head #back{grid-column:1}.key #season{grid-column:3}
+ #head>#hunt{grid-area:3/1/4/-1;height:44px;margin-top:8px;font-size:16px}
+ .rnd{width:44px;height:44px}svg.i{width:22px;height:22px}
+ #head #season button{display:grid;place-items:center;width:38px;min-height:38px;padding:0}
+ #tabs{padding:2px 6px calc(2px + env(safe-area-inset-bottom))!important}#tabs button{min-height:46px;gap:1px;font-size:12px}
+ #chips{gap:6px;margin-bottom:6px;padding:2px 12px 6px}#chips button{min-height:36px;padding:0 13px;border-radius:18px;font-size:14px}
+ aside>.scope{margin:0 12px 6px}.scope button,.lang button{min-height:36px;font-size:14px}
+ .q>h2{padding:0 12px;font-size:16px}.a{padding:0 12px 12px}.a p{margin:4px 0 8px}.note,label.f,.facts dt,.legend,.vs small{font-size:13px}.a p.note{line-height:1.3}
+ .a .big{font-size:23px;margin:8px 0 2px}.a .huge{font-size:38px}
+ .lv{gap:6px;margin:8px 0}.lv button{height:38px;font-size:14px}.lv.gr button{font-size:13px}
+ .lv.all{gap:7px}.lv.all button{height:44px;padding:0 15px;border-radius:22px;font-size:15px}.lv.all .nice{font-size:22px}
+ .act{min-height:42px;padding:0 16px}.act.go{min-height:46px;margin:6px 0 2px;border-radius:23px;font-size:16px}
+ .find,#by{height:44px;font-size:16px}#here,#swap{height:44px}.from{grid-template-columns:minmax(0,1fr) 44px}.drop{width:44px;height:44px}
+ .row{min-height:38px;padding:4px 0;gap:2px 10px}.row em{height:6px}ol li{padding:4px 0}.go li{padding:7px 0;font-size:15px}ol li b{font-size:13px}ol li .n{width:22px;height:22px;line-height:22px;font-size:13px}
+ .facts{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px 12px;margin:6px 0 10px}.facts dd{font-size:22px}.facts dt{line-height:1.2}
+ input[type=range]{height:36px}details{margin:4px 12px 0}summary{min-height:40px;line-height:40px;font-size:14px}
+ #foot{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:0 8px;padding:0 12px 10px}#foot details{grid-column:1/-1;margin:0}#foot .lang{width:96px;margin:4px 0}#foot .rnd{background:var(--sec)}
+ .peak{height:70px;padding:0 12px}.peak .t{font-size:22px;line-height:25px}.peak .u{font-size:14px}.peak>svg{height:26px}.bar4{height:15px;padding:2px}.bar4 i{height:11px}
+ body:not(.key):not(.stats) aside{padding-top:26px;background:linear-gradient(var(--sky) 50px,var(--below) 0)}:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 50px,var(--below) 0)}
+ .tools button{height:40px;min-width:40px}
+ #trip h2{margin-top:0;font-size:min(var(--fs),76px)}#trip .sub{margin-top:8px;font-size:18px}#trip header{padding-top:4px;font-size:16px}#trip footer{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}#trip footer>p{font-size:15px}#trip ul{margin-bottom:10px;font-size:24px}#trip .two button{height:56px;border-radius:28px;font-size:18px}#prev{width:68px}
+}
 </style></head><body>
 <main><canvas id="land"></canvas><canvas id="top"></canvas>
 <div class="tools"><button id="ccw">↺</button><button id="cw">↻</button><button id="zin">+</button><button id="zout">−</button><button id="reset">Reset</button></div>
 <div id="tip"></div><button id="info" aria-expanded="false" aria-controls="cred">ⓘ</button><p id="cred" hidden></p></main>
-<header id="head"><button id="back" class="rnd"></button><span id="mini" aria-hidden="true"></span><h1 id="h1">Pick a mountain</h1><button id="seek" class="rnd" aria-expanded="false" aria-controls="hunt"></button><button id="theme" class="rnd"></button>
+<header id="head"><button id="back" class="rnd"></button><h1 id="h1">Pick a mountain</h1><button id="seek" class="rnd" aria-expanded="false" aria-controls="hunt"></button><button id="theme" class="rnd"></button>
 <input id="hunt" type="search" autocomplete="off" enterkeyhint="search" hidden>
 <div id="under"><div id="season" class="scope" role="group"></div><div id="lang" class="lang" role="group" aria-label="Language / Langue"><button id="lang-en" lang="en" aria-label="English">EN</button><button id="lang-fr" lang="fr" aria-label="Français">FR</button></div></div>
 <p id="intro"></p></header>
@@ -207,7 +233,8 @@ dress();
 const tint=r=>mode==='dark'&&r===4?'#fff':COL[r];
 const ICON={back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',theme:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/>',
 route:'<circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.300 3.300 0 0 0 0-6.500H9a3.300 3.300 0 0 1 0-6.500h6.500"/>',level:'<path d="M3 19.500L10 6l4 7.500 2-3 5 9z"/>',day:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',chart:'<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>',map:'<path d="M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13"/>',sign:'<path d="M12 21V3M12 5h6.500L21 7.500 18.500 10H12M12 12H5.500L3 14.500 5.500 17H12"/>'};
-ICON.skin='<path d="M3 20.500h18M4.500 16.500L18 4.500M18 4.500h-5M18 4.500v5"/>';ICON.swap='<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500"/>';ICON.lift='<path d="M3 6.500L21 3.500M12 5v5M5.500 10h13v6.500a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3zM5.500 14.500h13M12 10v4.500"/>';ICON.here='<circle cx="12" cy="12" r="6.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>';
+ICON.skin='<path d="M3 20.500h18M4.500 16.500L18 4.500M18 4.500h-5M18 4.500v5"/>';
+ICON.snow='<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800M9.500 4L12 6.500 14.500 4M9.500 20l2.500-2.500 2.500 2.500"/>';ICON.sun='<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.700M12 18.800v2.700M2.500 12h2.700M18.800 12h2.700M5.300 5.300l1.900 1.900M16.800 16.800l1.900 1.900M18.700 5.300l-1.900 1.900M7.200 16.800l-1.900 1.900"/>';ICON.swap='<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500"/>';ICON.lift='<path d="M3 6.500L21 3.500M12 5v5M5.500 10h13v6.500a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3zM5.500 14.500h13M12 10v4.500"/>';ICON.here='<circle cx="12" cy="12" r="6.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>';
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 let S={key:null,q:'level',lv:4,skip:[],closed:[]};
 
@@ -463,9 +490,9 @@ touring:{t:()=>tr('Which ski touring routes are here?','Quels itinéraires de sk
   const sub=t=>[t.marked?tr('waymarked','balisé'):'',t.fork?tr('side branch','variante'):'',isDown(t)?tr('mapped downhill','tracé à la descente'):'',t.grade?TGRADE()[t.grade-1].toLowerCase():'',t.steep?tr(`${metres(t.steep)} at 30° or more`,`${metres(t.steep)} à 30° ou plus`):''].filter(Boolean).join(', ');
   return{fill:new Set,pts,ends:[pts[0],pts.at(-1)],html:big(esc(tourName(t)))
     +p([t.marked?tr('Waymarked','Balisé'):tr('Waymarking unknown','Balisage non indiqué'),t.grade?tr('difficulty on the map: ','difficulté sur la carte : ')+TGRADE()[t.grade-1].toLowerCase():tr('no difficulty on the map','pas de difficulté sur la carte')].join(', ')+'.')
-    +'<dl class="facts">'+fact(tr('Length','Longueur'),km(t.len))+(dn?fact(tr('Drop','Descente'),num(t.down)+' m'):fact(tr('Climb','Montée'),num(t.up)+' m')+fact(tr('Time up, about','Montée, environ'),mins(Math.round(skinning(t)/900)*900)))+fact(tr('Steepest slope crossed','Pente la plus raide traversée'),tr('about ','env. ')+t.max+'°')+'</dl>'
+    +'<dl class="facts">'+fact(tr('Length','Longueur'),km(t.len))+(dn?fact(tr('Drop','Descente'),num(t.down)+' m'):fact(tr('Climb','Montée'),num(t.up)+' m')+fact(tr('Time up, about','Montée, environ'),mins(Math.round(skinning(t)/900)*900)))+fact(tr('Steepest ground','Pente max'),tr('about ','env. ')+t.max+'°')+'</dl>'
     +profile({},tourCourse(t))
-    +`<p><i class="dot" style="--c:${COL[3]}"></i> ${t.steep?tr(`${metres(t.steep)} cross slopes of 30° or more, in red. Avalanches are most common on slopes this steep.`,`${metres(t.steep)} traversent des pentes de 30° ou plus, en rouge. C’est surtout sur ces pentes que partent les avalanches.`):tr('No slope of 30° or more was found under the route, but steeper slopes above it can still slide onto it.','Aucune pente de 30° ou plus n’a été trouvée sous l’itinéraire, mais des pentes plus raides au-dessus peuvent y déclencher une avalanche.')}</p>`
+    +`<p>${t.steep?`<i class="dot" style="--c:${COL[3]}"></i> `+tr(`${metres(t.steep)} cross slopes of 30° or more, in red. Avalanches are most common on slopes this steep.`,`${metres(t.steep)} traversent des pentes de 30° ou plus, en rouge. C’est surtout sur ces pentes que partent les avalanches.`):tr('No slope of 30° or more was found under the route, but steeper slopes above it can still slide onto it.','Aucune pente de 30° ou plus n’a été trouvée sous l’itinéraire, mais des pentes plus raides au-dessus peuvent y déclencher une avalanche.')}</p>`
     +tourCare()+`<div class="acts"><button class="act" id="tourgpx">${tr('Download GPX','Télécharger le GPX')}</button>${t.web?`<a class="act alt" style="text-decoration:none" href="${esc(t.web)}" target="_blank" rel="noopener">${tr('More on this route','En savoir plus')}</a>`:''}</div>`
     +`<h3>${tr(`${l.length} ${l.length===1?'route':'routes'} on the map`,`${l.length} ${l.length<2?'itinéraire':'itinéraires'} sur la carte`)}</h3>`
     +l.map((x,i)=>`<button class="row vs" data-set="touring" data-i="${i}" aria-pressed="${i===S.touring}"><span>${esc(tourName(x))}<small>${esc(sub(x))}</small></span><span>${isDown(x)?'↓':'↑'} ${num(isDown(x)?x.down:x.up)} m</span></button>`).join('')}}},
@@ -542,11 +569,11 @@ const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreet
 function words(){
   document.documentElement.lang=lang;for(const k of['en','fr'])$('lang-'+k).setAttribute('aria-pressed',k===lang);
   title();document.title=S.key?`${D.name}, ${S.summer?tr('hiking map','carte de randonnée'):tr('ski resort graph','le domaine en graphe')}`:$('h1').textContent;
-  $('season').hidden=S.all===1||!HIKES;$('season').setAttribute('aria-label',tr('Season','Saison'));$('season').innerHTML=[tr('Winter','Hiver'),tr('Summer','Été')].map((t,i)=>`<button id="y${i}" data-summer="${i}" aria-pressed="${i===+S.summer}">${t}</button>`).join('');
-  $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?tr('Tap a name to open it.','Touchez un nom pour l’ouvrir.'):S.key?`${num(D.total,1)} km, ${lifts(D.nlifts)}, ${num(D.low)} ${tr('to','à')} ${num(D.high)}\u00a0m`:S.all?tr('Totals and rankings for the Alps and the Pyrenees.','Totaux et classements pour les Alpes et les Pyrénées.'):tr(`${Object.keys(ALL.region.pins).length} ski areas, highest first`,`${Object.keys(ALL.region.pins).length} domaines, du plus haut au plus bas`);
+  $('season').hidden=S.all===1||!HIKES;$('season').setAttribute('aria-label',tr('Season','Saison'));$('season').innerHTML=[tr('Winter','Hiver'),tr('Summer','Été')].map((t,i)=>`<button id="y${i}" data-summer="${i}" aria-pressed="${i===+S.summer}" aria-label="${t}" title="${t}">${phone()?icon(i?'sun':'snow'):t}</button>`).join('');
+  $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?tr('Tap a name to open it.','Touchez un nom pour l’ouvrir.'):S.key?`${num(D.total,1)} km, ${lifts(D.nlifts)}, ${num(D.low)} ${tr('to','à')} ${num(D.high)}\u00a0m`:S.all?tr('Totals and rankings, Alps and Pyrenees','Totaux et classements, Alpes et Pyrénées'):tr(`${Object.keys(ALL.region.pins).length} ski areas, highest first`,`${Object.keys(ALL.region.pins).length} domaines, par altitude`);
   $('back').innerHTML=icon('back');$('back').hidden=!S.key;$('seek').innerHTML=icon('search');$('seek').hidden=!!S.key||S.all;$('theme').innerHTML=icon('theme');$('hunt').placeholder=tr('Name or region','Nom ou région');if(S.key||S.all)hunt(0);
   document.body.className=S.key?'key'+(S.summer?' hike':''):['home','home stats','home map'][+S.all||0];
-  $(S.key?'foot':'under').append($('lang'));$('under').hidden=!!S.key;$(S.key?'head':'under').prepend($('season'));$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=CRED();
+  {const small=phone();$(S.key||small?'foot':'under').append($('lang'));$('under').hidden=!!S.key||small;if(S.key)$('head').prepend($('season'));else if(small)$('seek').before($('season'));else $('under').prepend($('season'));if(S.key&&small)$('foot').append($('theme'));else $('seek').after($('theme'))}$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=CRED();
   const aria={back:tr('All resorts','Toutes les stations'),seek:tr('Search ski areas','Chercher un domaine'),hunt:tr('Search ski areas','Chercher un domaine'),theme:mode==='dark'?tr('Switch to light mode','Passer en mode clair'):tr('Switch to dark mode','Passer en mode sombre'),tabs:tr('Sections','Rubriques'),ccw:tr('Turn the map left','Tourner la carte à gauche'),cw:tr('Turn the map right','Tourner la carte à droite'),zin:tr('Zoom in','Zoomer'),zout:tr('Zoom out','Dézoomer'),info:tr('Map credits','Sources de la carte'),grip:tr('Resize the panel','Redimensionner le panneau'),top:S.key?tr('Relief map of the resort. Use the menus to choose places without the map.','Carte en relief du domaine. Les menus permettent de choisir sans la carte.'):tr('Map of the French Alps and Pyrenees with the resorts. The same resorts are listed in the panel.','Carte des Alpes françaises et des Pyrénées avec les stations. La même liste figure dans le panneau.')};
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
   $('how').textContent=tr('How it works','Comment ça marche');
@@ -575,10 +602,9 @@ function hunt(on){$('hunt').hidden=!on;$('seek').setAttribute('aria-expanded',!!
 /* A resort and the linked area around it */
 const pair=()=>{const k=Object.keys(ALL.resorts).find(k=>ALL.resorts[k].wider&&(k===S.key||ALL.resorts[k].wider===S.key));return k?[ALL.resorts[k].wider,k]:[]};
 /* While a route shows, phones name it over the map */
-function title(){const r=S.q==='route'&&S.key&&!S.summer&&innerWidth<=800&&view.on?.length,h=$('h1');h.textContent=r?tr(`${called('a')} to ${called('b')}`,`${called('a')} à ${called('b')}`):S.key?ALL.resorts[S.key].name:S.all===1?tr('Compare them all','Tout comparer'):tr('Pick a mountain','Choisir une montagne');
+function title(){const r=S.q==='route'&&S.key&&!S.summer&&innerWidth<=800&&view.on?.length,h=$('h1');h.textContent=r?tr(`${called('a')} to ${called('b')}`,`${called('a')} à ${called('b')}`):S.key?ALL.resorts[S.key].name:S.all===1?tr('Compare them all','Tout comparer'):tr('Pick a mountain','Quelle montagne ?');
   /* Long names get smaller letters so they stay on one line, or on two when that would be too small */
-  $('mini').textContent=h.textContent;
-  h.style.setProperty('--fs',Math.min(54,Math.max(36,Math.floor(760/h.textContent.length)))+'px')}
+  h.style.setProperty('--fs',(phone()?Math.min(26,Math.max(18,Math.floor((innerWidth-(S.key?HIKES?160:80:S.all?170:216))*2.35/h.textContent.length))):Math.min(54,Math.max(36,Math.floor(760/h.textContent.length))))+'px')}
 function panel(){
   $('chips').hidden=true;
   const f=document.activeElement?.id;
@@ -692,8 +718,8 @@ function flip(){const to=mode==='dark'?'light':'dark';try{to===(phoneDark.matche
 $('theme').onclick=()=>flip();phoneDark.addEventListener('change',redress);
 
 /* Pull-up panel on phones, at one of three heights. It slides over the map, which keeps its size and is framed in the part left free. */
-const LOW=200,phone=()=>innerWidth<=800,SNAP=()=>[LOW,Math.round(innerHeight*.52),innerHeight-72];let snap=1,hid=0;
-const root=document.documentElement,slide=h=>{const y=Math.max(0,innerHeight-72-h);root.style.setProperty('--y',y+'px');root.classList.toggle('up',y<48);return y};
+const LOW=160,BAR=60,phone=()=>innerWidth<=800,SNAP=()=>[LOW,Math.round(innerHeight*.46),innerHeight-BAR];let snap=1,hid=0;
+const root=document.documentElement,slide=h=>{const y=Math.max(0,innerHeight-BAR-h);root.style.setProperty('--y',y+'px');root.classList.toggle('up',y<48);return y};
 function sheet(h){root.style.setProperty('--rest',slide(h)+'px');
   const was=hid;hid=phone()&&S.key?Math.min(h,SNAP()[1])-LOW:0;root.style.setProperty('--hid',hid+'px');if(hid!==was&&T&&W){if(held)draw();else glide()}}
 const rise=n=>{snap=n;if(phone())sheet(SNAP()[n])};
@@ -709,6 +735,7 @@ const rise=n=>{snap=n;if(phone())sheet(SNAP()[n])};
  panelEl.addEventListener('touchstart',e=>{from=S.key&&phone()&&e.touches.length===1&&!e.target.closest('#grip,.found,input[type=range]')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
  panelEl.addEventListener('touchmove',e=>{const{clientX:x,clientY:y}=e.touches[0];if(from){const dx=Math.abs(x-from[0]),dy=y-from[1];if(!dx&&!dy)return;if(dx<=Math.abs(dy)&&(dy>0?panelEl.scrollTop<=0&&snap>0:snap===0)&&e.cancelable)grab(y);from=null;if(y0==null)return}else if(y0==null)return;if(e.cancelable)e.preventDefault();pull(y)},{passive:false});
  for(const t of['touchend','touchcancel'])panelEl.addEventListener(t,e=>{from=null;if(!e.target.closest('#grip')&&y0!=null){drop();was=0}});
+ matchMedia('(max-width:800px)').addEventListener('change',()=>{words();panel()});
  addEventListener('resize',()=>{if(phone())sheet(SNAP()[snap]);else{hid=0;root.classList.remove('up')}})}
 
 /* Relief: orthographic view of a height grid with rougher ground around it, shaded for each pixel on the graphics card where there is one */
