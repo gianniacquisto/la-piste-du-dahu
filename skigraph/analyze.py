@@ -221,7 +221,8 @@ def steepness(G, z, least=250):
     out = []
     for (name, r), es in by.items():
         L = sum(G.edges[e]["length"] for e in es)
-        part = steepest_part(G, z, es) if L >= least else None
+        # Whole metres per section, as the page has them, so both keep the same runs.
+        part = steepest_part(G, z, es) if sum(round(G.edges[e]["length"]) for e in es) >= least else None
         if part:
             out.append(dict(run=name, level=r, percent=round(100 * sum(G.edges[e]["drop"] for e in es) / L),
                             most=part[0], at=part[1], edges=es))

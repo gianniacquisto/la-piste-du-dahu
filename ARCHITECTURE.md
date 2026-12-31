@@ -89,13 +89,24 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
 
-**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work.
+**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work.
+
+**Welcome page.** `welcome()` shows it to first visitors (see `known()`), over the same map and with the same functions as the app; `WEL` is set while it is open, and `leave()` hands the page back. Its numbers are computed on the spot, so none is written down.
+
+To add a stop to the film, put an entry in the `stops` array of `welcome()`, before the last one (the map of all areas):
+
+- `s`: how many seconds it lasts, 7 to 10. Keep the whole film to about a minute, so shorten, merge or replace another stop.
+- `html()`: a heading and one sentence, in English and French with `tr()`. An element with `data-out="name"` is filled later with `out('name', html)`.
+- `go(f)`: what the map shows as `f` runs from 0 to 1. Set `S.q` and `view` inside `now(key, …)`, which redraws only when `key` changes. Call the app's own functions for answers; do not type in results.
+- `see()`: the points `[x, y, height]` the camera should fit in view.
+
+A few lines go by position and must move along with the stops: `i===6` in `stage()`, `lay()` and `turnTo()`, `at===6` and `at!==6` (the summer stop), `at===3` (today's lifts), and `cams[5]` and `cams[6]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 
 **The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops.
 
-**Kept on the device.** Display settings, language, colours and whether location is on are in `localStorage`. The visitor's position stays in the page. The only outside request the page itself makes is for its fonts, from Google Fonts. There is no service worker, so the app needs a connection.
+**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. The visitor's position stays in the page. The only outside request the page itself makes is for its fonts, from Google Fonts. There is no service worker, so the app needs a connection.
 
 ## Checks
 
@@ -108,6 +119,7 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | To change | Edit |
 |---|---|
 | An area, or add one | `skigraph/resorts.py` |
+| Its country or mountain range, or their names | `skigraph/places.py` |
 | Speeds, walking limits, how the winter graph is joined | the constants at the top of `skigraph/build.py` |
 | A precomputed answer | `skigraph/analyze.py`, `payload()` in `skigraph/export.py`, and `Q` in the template |
 | A live answer | the `Graph` section and `Q` in the template |

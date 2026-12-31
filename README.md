@@ -23,6 +23,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 - `skigraph/analyze.py`: one function per question.
 - `skigraph/trails.py`: footpaths to the summer walking graph.
 - `skigraph/peaks.py`: the summits named on the map.
+- `skigraph/places.py`: the country and mountain range of each area.
 - `skigraph/villages.py`: the towns, villages and hamlets named on the map.
 - `skigraph/amenities.py`: the toilets, restaurants and bars.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
@@ -101,6 +102,8 @@ It opens light or dark to match the device and changes with it. The half-filled 
 
 The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on a search box, the four colours and a tile for each question (`NAME`, `GIST`). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. Tapping a piste or lift on the map shows its details, except while choosing a start and finish. On phones the panel slides over the map and rests at one of three heights (`SNAP`). The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the Aa button opens the display settings: text size, light or dark, piste colours that stay apart with red-green colour blindness (`APART`), and language. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high.
 
+A first visitor at the bare address gets the **welcome page**: a film of about a minute that plays by itself. The camera goes once around one real area while the app answers its own questions there: a route, colours, a closed lift, a day, touring and summer. It skips like stories: tap the right side for the next stop and the left third for the one before, hold to pause, or use the arrow keys. The other controls are pause, language and the way into the app; with reduced motion set on the device, it cuts between still views. It ends on the map of all areas with a search box. Links to an area, anyone who has used the app on that device, saved areas and the installed app skip it. `#welcome` or "Watch the tour of the app" at the end of the home page opens it again. The area, route and touring route are `GUIDE` in the template; to show a new feature, add an entry to `stops`.
+
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
 
 **Save for offline** keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
@@ -112,6 +115,8 @@ Summits are named with their height, which phones show once zoomed in. OpenStree
 Villages are picked the same way, by their distance to a larger one, and more of them show once zoomed in, as do hamlets away from the pistes. The `places` of a resort in `resorts.py` are always named and in larger type; the rest come from OpenStreetMap (`villages.py`), leaving out those that repeat one of `places`.
 
 The map of all areas shows every country with an area whole (`COUNTRIES` in `fetch.py`) and fades out over the 175 km around them, so it has no visible edge. For an area in a new country, add the country there, widen `REGION` to some 200 km around it, delete `data/raw/countries.json` and `borders.json`, and run the download again; a test checks that every area lies in one of the countries.
+
+Two menus narrow that map to a country, a mountain range or both, and move it there; on wide screens the list beside it follows. The choice is in the address, as in `#map-france-alps`. An area on a border counts in both countries. `skigraph/places.py` reads both from the label of the area (`area` in `resorts.py`), so a label in a new country or range needs a line there; the tests check it against the borders.
 
 To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
