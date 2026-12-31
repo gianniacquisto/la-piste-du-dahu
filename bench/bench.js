@@ -73,13 +73,13 @@ const ACTIONS = {
   },
   async hover(o) { return o.touch ? null : gesture(o, i => mouse(o, 'mouseMoved', o.cx + 200 * Math.sin(i / 5), o.cy + 120 * Math.sin(i / 7))) },
   async colour(o) { return action(o, () => press(o, '#lv2'), 'click') },
-  async level(o) { // open "What can I ski at my level?" from the route question, which is on another tab
+  async level(o) { // open "What can I ski at my level?" from another question
     const v = [];
-    for (let i = 0; i < CLICKS; i++) { await press(o, '#g1'); await o.page.waitForTimeout(400); v.push(await once(o, () => press(o, '#g0'))) }
+    for (let i = 0; i < CLICKS; i++) { await press(o, '#q-meet'); await o.page.waitForTimeout(400); v.push(await once(o, () => press(o, '#up'))) }
     return summary(v);
   },
   async hours(o) {
-    await press(o, '#g2'); await o.page.waitForTimeout(150); await press(o, '#q-day'); await o.page.waitForTimeout(300);
+    await press(o, '#q-day'); await o.page.waitForTimeout(300);
     const r = await action(o, i => o.page.locator('#hours').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })) }, [8, 5, 7, 3, 6][i]), 'input');
     await press(o, '#g0'); return r;
   },
@@ -97,12 +97,13 @@ async function shots(browser) {
       await press(o, '#lv2'); await snap('colour'); await press(o, '#lv2'); await press(o, '#lv4');
       if (name === 'desktop') for (const lang of ['en', 'fr']) {
         await o.page.click('#lang-' + lang);
-        for (let g = 0; g < 4; g++) { await o.page.click('#g' + g); for (const q of await o.page.locator('[data-q]').evaluateAll(b => b.map(x => x.id))) {
-          await o.page.click('#' + q); const text = async () => { await o.page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r)))); return o.page.locator('.a').innerText() }, id = `${key} ${lang} ${q}`;
+        await o.page.click('#g0'); for (const q of await o.page.locator('[data-ask]').evaluateAll(b => b.map(x => x.id))) {
+          await o.page.click('#g0'); await o.page.click('#' + q); await o.page.keyboard.press('Escape'); const text = async () => { await o.page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r)))); return o.page.locator('.a').innerText() }, id = `${key} ${lang} ${q}`;
           answers[id] = await text(); if (lang === 'en') await snap(q);
           if (q === 'q-day') for (const h of [1, 2.5, 6, 8]) { await o.page.locator('#hours').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })) }, h); answers[`${id} ${h}h`] = await text() }
-          if (['q-route', 'q-level', 'q-stuck', 'q-day'].includes(q)) for (const lv of [4, 2, 1]) { await o.page.click('#lv' + lv); answers[`${id} without ${lv}`] = await text(); await o.page.click('#lv' + lv) }
-        } }
+          if (['q-route', 'q-stuck', 'q-day'].includes(q)) for (const lv of [4, 2, 1]) { await o.page.click('#lv' + lv); answers[`${id} without ${lv}`] = await text(); await o.page.click('#lv' + lv) }
+        }
+        await o.page.click('#g0');
       }
     }
     await o.ctx.close();
