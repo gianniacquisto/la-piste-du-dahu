@@ -88,6 +88,8 @@ The relief is shaded per pixel with WebGL 2, with a coarser ring of mountains ar
 
 Summits are named with their height, which phones show once zoomed in. OpenStreetMap has several hundred around each resort, so those farthest from any higher summit come first, and a Wikipedia article counts double. Names hidden behind higher ground are left out.
 
+The map of all areas shows every country with an area whole (`COUNTRIES` in `fetch.py`) and fades out over the 175 km around them, so it has no visible edge. For an area in a new country, add the country there, widen `REGION` to some 200 km around it, delete `data/raw/countries.json` and `borders.json`, and run the download again; a test checks that every area lies in one of the countries.
+
 To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
 The home page is one address in both languages. What search engines and link previews read there (`share`, `areas`) is in French, with "plan des pistes" beside the name, since that is what most people type; in English they search for "ski map". Avoid "carte des pistes", which mostly brings up cycle paths.

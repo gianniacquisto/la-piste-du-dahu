@@ -3,7 +3,7 @@ import hashlib, json, math, random, re, shutil, subprocess
 import networkx as nx
 import pytest
 from skigraph.analyze import *
-from skigraph.export import APP, DOCS, PICKS, payload, skyline, stats
+from skigraph.export import APP, DOCS, LEVELS, PICKS, payload, region, skyline, stats
 from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
 from skigraph.terrain import Terrain
@@ -209,3 +209,19 @@ def test_linked_resorts_share_a_start():
     for r in RESORTS.values():
         if "wider" in r:
             assert RESORTS[r["wider"]]["base"] == r["base"]
+
+
+def test_overview_shows_whole_countries():
+    """Every area lies in a country that is drawn whole, and the map has faded out before it ends."""
+    r = region()
+    t = r["off"]
+    lat0, lon0, kx, ky = r["origin"]
+    off = [(LEVELS.index(c) - 16) * 2500 for c in t["z"]]
+    for k, v in RESORTS.items():
+        s, w, n, e = v["bbox"]
+        x, y = ((w + e) / 2 - lon0) * kx, ((s + n) / 2 - lat0) * ky
+        assert off[round((y - t["y"]) / t["step"]) * t["w"] + round((x - t["x"]) / t["step"])] < t["step"], k
+    x0, y0, x1, y1 = r["frame"]
+    end = r["terrain"]
+    assert min(x0 - end["x"], y0 - end["y"], end["x"] + (end["w"] - 1) * end["step"] - x1, end["y"] + (end["h"] - 1) * end["step"] - y1) > 175000
+    assert len(end["z"]) == end["w"] * end["h"] and len(t["z"]) == t["w"] * t["h"]
