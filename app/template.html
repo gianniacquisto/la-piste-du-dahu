@@ -591,16 +591,20 @@ const kindOf=o=>[tr('Toilets','Toilettes'),tr('Restaurant','Restaurant'),tr('Caf
 const eatFrom=()=>{S.s??=D.base;const m=atMe()&&mine();return m?[m.x,m.y]:atMe()?null:S.s<N.length?S.s:spots()[S.s-N.length]};
 /* Seconds to each one: along lifts and pistes to a run or station close by, then on foot. The way itself is worked out once one is picked */
 const FOOT_S=1.3/1.1; /* seconds for a metre in a straight line, with a detour */
+const shareOf=(p,g)=>{const long=q=>q.reduce((a,x,k)=>k?a+gap(q[k-1],x):0,0);return long([...p.slice(0,g[1]),g[3]])/(long(p)||1)}; /* how far down the line p its point g is */
 let reachOf={};
 function doors(){if(reachOf.D===D)return reachOf.l;const box=E.map(e=>{if(e.t!=='run')return null;const x=e.p.map(q=>q[0]),y=e.p.map(q=>q[1]);return[Math.min(...x)-NEAR_M,Math.min(...y)-NEAR_M,Math.max(...x)+NEAR_M,Math.max(...y)+NEAR_M]}),used=N.flatMap((n,i)=>n[4]||OUT[i].length||IN[i].length?[i]:[]);
-  const l=D.amenities.map(o=>{const runs=[],by=[];E.forEach((e,i)=>{const b=box[i];if(!b||o[0]<b[0]||o[1]<b[1]||o[0]>b[2]||o[1]>b[3])return;const g=nearestOn(e.p,o);if(g[0]<=NEAR_M){const cut=[...e.p.slice(0,g[1]),g[3]];let a=0,all=0;for(let k=1;k<cut.length;k++)a+=gap(cut[k-1],cut[k]);for(let k=1;k<e.p.length;k++)all+=gap(e.p[k-1],e.p[k]);runs.push([i,a/(all||1),g[0]])}});
+  const l=D.amenities.map(o=>{const runs=[],by=[];E.forEach((e,i)=>{const b=box[i];if(!b||o[0]<b[0]||o[1]<b[1]||o[0]>b[2]||o[1]>b[3])return;const g=nearestOn(e.p,o);if(g[0]<=NEAR_M)runs.push([i,shareOf(e.p,g),g[0]])});
     for(const i of used){const g=gap(N[i],o);if(g<=1300)by.push([i,g])}return{runs,by}});reachOf={D,l};return l}
 function stopsNear(){
   const from=eatFrom(),here=typeof from==='number'?N[from]:from,rows=D.amenities.map((o,i)=>[o,i,1/0]).filter(r=>groupOf(r[0])===S.group);if(!here)return rows;
-  /* A point starts from the junctions around it */
-  const a=typeof from==='number'?from:where(...from).n,d=times(a,S.lv,S.closed).d,off=gap(N[a],here)*FOOT_S,near=doors();
+  /* A point starts from the junctions around it, or joins the runs beside it partway: [node, seconds to it], and [run, share already passed, seconds to it] */
+  const near=doors(),starts=new Map(),join=[],add=(n,c)=>{if(!(starts.get(n)<=c))starts.set(n,c)};
+  if(typeof from==='number')add(from,0);else{const a=where(...from).n;add(a,gap(N[a],here)*FOOT_S);N.forEach((n,i)=>{const g=gap(n,here);if(g<=NEAR_M&&OUT[i].length)add(i,g*FOOT_S)});
+    E.forEach((e,i)=>{if(e.t!=='run'||!usable(e,S.lv,S.closed))return;const g=nearestOn(e.p,here);if(g[0]<=NEAR_M){const c=shareOf(e.p,g);join.push([i,c,g[0]*FOOT_S]);add(e.v,g[0]*FOOT_S+(1-c)*e.s)}})}
+  const d=new Float64Array(N.length).fill(1/0);for(const[a,c]of[...starts].sort((x,y)=>x[1]-y[1]).slice(0,12))times(a,S.lv,S.closed).d.forEach((v,i)=>{if(v+c<d[i])d[i]=v+c});
   for(const r of rows){const{runs,by}=near[r[1]];let t=gap(here,r[0])<=1300?gap(here,r[0])*FOOT_S:1/0;
-    for(const[i,c,m]of runs)if(usable(E[i],S.lv,S.closed))t=Math.min(t,off+d[E[i].u]+E[i].s*c+m*FOOT_S);for(const[i,m]of by)t=Math.min(t,off+d[i]+m*FOOT_S);r[2]=t}
+    for(const[i,c,m]of runs)if(usable(E[i],S.lv,S.closed)){t=Math.min(t,d[E[i].u]+E[i].s*c+m*FOOT_S);for(const[k,c0,s0]of join)if(k===i&&c>=c0)t=Math.min(t,s0+(c-c0)*E[i].s+m*FOOT_S)}for(const[i,m]of by)t=Math.min(t,d[i]+m*FOOT_S);r[2]=t}
   return rows.sort((x,y)=>x[2]-y[2]||x[1]-y[1])}
 const eatWay=o=>wayTo([o[0],o[1],height(o[0],o[1])],'eat'+S.eat);
 /* Opening hours as OpenStreetMap writes them, with the days and months in words the visitor knows */

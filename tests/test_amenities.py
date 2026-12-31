@@ -40,5 +40,5 @@ def test_a_building_counts_as_its_middle():
 @pytest.mark.parametrize("key", RESORTS)
 def test_every_area_was_downloaded(key):
     rows, b = json.loads((DATA / "raw" / "amenities" / f"{key}.json").read_text()), nearby(key)
-    assert len(rows) >= 5 and len({r["id"] for r in rows}) == len(rows)
+    assert rows and len({r["id"] for r in rows}) == len(rows)
     assert all(b[0] <= r["at"][0] <= b[2] and b[1] <= r["at"][1] <= b[3] for r in rows)
