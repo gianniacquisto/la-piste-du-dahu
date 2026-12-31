@@ -14,7 +14,7 @@ from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import live, pages, peaks, tours, trails, trails_fetch, villages
+from . import live, pages, peaks, places, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -277,7 +277,7 @@ def version(text):
 
 def summary(data, key):
     today = DOCS / "live" / f"{key}.js"
-    return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), slug=pages.slug(data["name"]), ntours=len(data["tours"]), stats=stats(data), crest=skyline(data),
+    return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), slug=pages.slug(data["name"]), ntours=len(data["tours"]), lands=places.lands(key), ranges=places.ranges(key), stats=stats(data), crest=skyline(data),
                 **(dict(live=version(today.read_text())) if today.exists() else {}),
                 size=sum((DOCS / kind / f"{key}.js").stat().st_size for kind in ("winter", "summer")[:1 + bool(data.get("summer"))]),  # bytes, for saving it offline
                 v=version((DOCS / "winter" / f"{key}.js").read_text()))
@@ -306,6 +306,7 @@ if __name__ == "__main__":
     data = {k: read_back(k) for k in RESORTS}
     world["pins"] = {k: flat(*d["at"]) for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
+    world.update(places.names())
     blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
     page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
