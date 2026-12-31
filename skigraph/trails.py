@@ -57,6 +57,8 @@ def mark_kind(t):
         return "hut"
     if t.get("natural") == "saddle" or t.get("mountain_pass"):
         return "pass"
+    if t.get("water") in ("river", "stream", "canal", "wastewater", "basin", "moat", "lock"):
+        return None
     return ("peak" if t.get("natural") == "peak" else "lake" if t.get("natural") == "water" else "fall" if t.get("waterway")
             else "view" if t.get("tourism") else "hamlet" if t.get("place") == "hamlet" else "village" if t.get("place") else None)
 
@@ -122,6 +124,8 @@ def build(key, box, z):
         for i, (n, p) in enumerate(zip(w["nodes"], w["pts"])):
             pos[n] = p
             uses[n] += 1 + (i in (0, len(w["nodes"]) - 1))
+    for w in ways:  # a point edited between two downloads can have two positions
+        w["pts"] = [pos[n] for n in w["nodes"]]
     spots = {m["node"] for m in marks} - {None}
     G = nx.MultiGraph()
     for w in ways:
