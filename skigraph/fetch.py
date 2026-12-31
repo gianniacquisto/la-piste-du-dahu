@@ -65,6 +65,7 @@ def fetch(key, force=False):
         out.write_bytes(raw)
     fetch_tiles(extent(key))
     fetch_tiles([v + d for v, d in zip(around(key), (-.01, -.01, .01, .01))], AROUND_ZOOM)
+    fetch_peaks(key, force)
     print(key, len(json.loads(out.read_text())["elements"]), "elements")
 
 
@@ -78,6 +79,23 @@ def fetch_tiles(bbox, zoom=ZOOM):
             if not p.exists():
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(get(TILES.format(z=zoom, x=x, y=y)))
+
+
+def fetch_peaks(key, force=False):
+    """Named summits, out to where the mountains around the resort end."""
+    out = DATA / "raw" / "peaks" / f"{key}.json"
+    if out.exists() and not force:
+        return
+    q = '[out:json][timeout:60];node["natural"="peak"]["name"]({:.4f},{:.4f},{:.4f},{:.4f});out body;'.format(*around(key))
+    d = json.loads(get(*OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(), tries=30, wait=6))
+    if d.get("remark") or not d["elements"]:
+        raise RuntimeError(f"Overpass returned an incomplete result: {d.get('remark')}")
+    keep = ("name", "name:fr", "ele", "wikipedia")
+    rows = [dict(id=e["id"], at=[round(e["lat"], 5), round(e["lon"], 5)], **{k: e["tags"][k] for k in keep if k in e["tags"]})
+            for e in sorted(d["elements"], key=lambda e: e["id"])]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("[" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "]\n")
+    print(key, len(rows), "summits", flush=True)
 
 
 def fetch_region():

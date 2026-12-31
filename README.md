@@ -7,7 +7,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 **Live app: https://gianniacquisto.github.io/ski-graph/**
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-    .venv/bin/python -m skigraph.fetch     # download pistes, lifts and terrain (cached in data/)
+    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
     .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
     .venv/bin/python -m skigraph.export    # write docs/index.html, and the footpaths in docs/summer/
@@ -17,6 +17,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 - `skigraph/build.py`: OSM ways to `nx.MultiDiGraph`. Nodes are junctions, edges are runs, lifts and short walks.
 - `skigraph/analyze.py`: one function per question.
 - `skigraph/trails.py`: footpaths to the summer walking graph.
+- `skigraph/peaks.py`: the summits named on the map.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
 
 | Question | Method |
@@ -75,6 +76,8 @@ A resort has four tabs (pistes, directions, plan a day, records), each with a ro
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
 
 The relief is shaded per pixel with WebGL 2, with a coarser ring of mountains around each resort (`AROUND` in `fetch.py`) for the skyline. Without WebGL 2 the map is drawn with flat shades and no ring.
+
+Summits are named with their height, which phones show once zoomed in. OpenStreetMap has several hundred around each resort, so those farthest from any higher summit come first, and a Wikipedia article counts double. Names hidden behind higher ground are left out.
 
 To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
