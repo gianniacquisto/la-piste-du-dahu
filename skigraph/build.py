@@ -117,14 +117,16 @@ def load(key):
         else:
             runs.append({**w, "kind": t.get("piste:difficulty") or "link"})
     join_pieces(lifts, runs)
-    # Two same-named stations that belong to no lift: the line itself is missing from OSM, so infer it.
+    # Two same-named stations that belong to no lift: the line itself is missing from OSM, so infer it,
+    # unless a lift of that name is mapped and only its stations are drawn apart from it.
+    named = {w["name"] for w in lifts}
     on_lift = {n for w in lifts for n in w["nodes"]} | {n for e in els if e["type"] == "way" and e["tags"].get("aerialway") for n in e["nodes"]}
     orphans = defaultdict(list)
     for e in els:
         if e["type"] == "node" and e["id"] not in on_lift:
             orphans[e["tags"].get("name")].append(e)
     for name, pair in orphans.items():
-        if name and len(pair) == 2 and all(not clip or inside((n["lat"], n["lon"]), clip) for n in pair):
+        if name and name not in named and len(pair) == 2 and all(not clip or inside((n["lat"], n["lon"]), clip) for n in pair):
             lifts.append({"id": None, "nodes": [n["id"] for n in pair], "pts": [(n["lat"], n["lon"]) for n in pair],
                           "name": name, "kind": "unmapped", "tags": {}})
     return runs, lifts, stations, skipped

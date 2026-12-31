@@ -6,13 +6,15 @@ from skigraph.analyze import *
 from skigraph.export import APP, payload
 from skigraph.resorts import RESORTS
 
-LIFTS = {"piau": 9, "avoriaz": 35, "montgenevre": 24, "portesdusoleil": 153, "vialattea": 87,
+LIFTS = {"piau": 9, "saintlary": 26, "peyragudes": 23, "vallouron": 11, "grandtourmalet": 26, "superbagneres": 14,
+         "luzardiden": 9, "cauterets": 9, "gavarnie": 8, "avoriaz": 35, "montgenevre": 24, "portesdusoleil": 153, "vialattea": 87,
          "troisvallees": 175, "paradiski": 163, "tignesvaldisere": 78, "grandmassif": 65, "alpedhuez": 81, "serrechevalier": 68,
          "les2alpes": 44, "evasionmontblanc": 82, "sybelles": 71, "espacediamant": 82}
-# Cascades, 10 km of the Grand Massif, goes to Sixt and the way back is a bus.
-IN_LOOP = {"grandmassif": .91}
-# Runs whose start the terrain data puts too low: the Glacier run begins at a summit station on a cliff edge.
-BAD_HEIGHT = {("tignesvaldisere", 1589619167)}
+# Runs that end at a bus: Cascades, 10 km of the Grand Massif, down to Sixt; the Vallée Blanche, below Les Agudes at Peyragudes.
+IN_LOOP = {"grandmassif": .91, "peyragudes": .90}
+# Runs the terrain data gets wrong: the Glacier run begins at a summit station on a cliff edge,
+# and L'Oule follows a track cut into the steep shore of its lake.
+BAD_HEIGHT = {("tignesvaldisere", 1589619167), ("saintlary", 114580070)}
 
 
 @pytest.fixture(scope="module", params=RESORTS)
