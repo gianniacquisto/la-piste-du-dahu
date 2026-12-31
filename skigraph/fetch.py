@@ -7,7 +7,7 @@ from .resorts import RESORTS
 DATA = Path(__file__).resolve().parent.parent / "data"
 ZOOM = 13
 AROUND, AROUND_ZOOM = 15, 10  # km of rougher ground shown past each resort, so the map has a horizon
-UA = {"User-Agent": "ski-graph/0.1"}
+UA = {"User-Agent": "la-piste-du-dahu/0.1"}
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")  # tried in turn
 COUNTRIES = ("France", "Spain", "Andorra", "Italy", "Switzerland", "Austria",  # every country with an area is shown whole on the map of all areas
              "Monaco", "San Marino", "Vatican", "Liechtenstein")  # and the small ones between them, which would be holes
