@@ -1,0 +1,6 @@
+[{"id": "n336104561", "at": [60.22017, 9.59894], "amenity": "fast_food", "name": "Alpinstua (M)"},
+{"id": "n336104567", "at": [60.21759, 9.56665], "amenity": "fast_food", "name": "Skistua"},
+{"id": "n5482682872", "at": [60.21814, 9.57366], "amenity": "restaurant", "tourism": "hotel", "name": "NorefjellHytta"},
+{"id": "n10160391594", "at": [60.22672, 9.52056], "amenity": "restaurant", "name": "Restaurant 815"},
+{"id": "n11760909795", "at": [60.22243, 9.56609], "amenity": "restaurant", "name": "Olympique", "website": "https://www.olympique.no"},
+{"id": "w257732564", "at": [60.21145, 9.57265], "tourism": "alpine_hut", "name": "Sandumseter"}]

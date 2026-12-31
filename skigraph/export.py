@@ -14,7 +14,7 @@ from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import live, pages, peaks, tours, trails, trails_fetch, villages
+from . import amenities, live, pages, peaks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -100,6 +100,7 @@ def payload(key):
         steep=steepest(steep), peak=steepest(steep, "most"),
         wider=cfg.get("wider"), places=places, joined=G.graph["joined"],
         tours=tours.payload(key, xy), peaks=peaks.payload(key, xy), villages=villages.payload(key, xy, places, nodes),
+        amenities=amenities.payload(key, xy, [e["p"] for e in edges if e["t"] == "run"], [q for q in nodes if q[4]]),
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
 
