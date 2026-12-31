@@ -5,6 +5,7 @@ from .resorts import RESORTS
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 ZOOM = 13
+AROUND, AROUND_ZOOM = 15, 10  # km of rougher ground shown past each resort, so the map has a horizon
 UA = {"User-Agent": "ski-graph/0.1"}
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")  # tried in turn
 REGION, REGION_ZOOM = (41.9, -2.2, 47.4, 8.6), 6
@@ -40,6 +41,15 @@ def extent(key):
     return min(lat) - .001, min(lon) - .001, max(lat) + .001, max(lon) + .001
 
 
+def around(key):
+    """The mountains past the resort, equally far on every side of its middle."""
+    s, w, n, e = extent(key)
+    lat, lon = (s + n) / 2, (w + e) / 2
+    k = math.cos(math.radians(lat))
+    r = max(n - s, (e - w) * k) / 2 + AROUND / 111.2
+    return lat - r, lon - r / k, lat + r, lon + r / k
+
+
 def fetch(key, force=False):
     s, w, n, e = RESORTS[key]["bbox"]
     out = DATA / "raw" / f"{key}.json"
@@ -54,6 +64,7 @@ def fetch(key, force=False):
             raise RuntimeError(f"Overpass returned an incomplete result: {d.get('remark')}")
         out.write_bytes(raw)
     fetch_tiles(extent(key))
+    fetch_tiles([v + d for v, d in zip(around(key), (-.01, -.01, .01, .01))], AROUND_ZOOM)
     print(key, len(json.loads(out.read_text())["elements"]), "elements")
 
 
