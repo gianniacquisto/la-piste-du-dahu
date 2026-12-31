@@ -1,6 +1,6 @@
 # Ski graph
 
-Turns ski resorts into directed graphs and answers questions about them with networkx. Areas so far: Piau-Engaly, Portes du Soleil (from Avoriaz), Via Lattea (from Montgenèvre), Les 3 Vallées, Paradiski, Tignes – Val d'Isère, Grand Massif, Alpe d'Huez, Serre Chevalier, Les 2 Alpes, Megève – Évasion Mont-Blanc, Les Sybelles and Espace Diamant.
+Turns ski resorts into directed graphs and answers questions about them with networkx. Areas so far, in the Pyrenees: Piau-Engaly, Saint-Lary, Peyragudes, Val Louron, Grand Tourmalet, Luchon-Superbagnères, Luz Ardiden, Cauterets and Gavarnie-Gèdre. In the Alps: Portes du Soleil (from Avoriaz), Via Lattea (from Montgenèvre), Les 3 Vallées, Paradiski, Tignes – Val d'Isère, Grand Massif, Alpe d'Huez, Serre Chevalier, Les 2 Alpes, Megève – Évasion Mont-Blanc, Les Sybelles and Espace Diamant.
 
 Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
@@ -37,7 +37,7 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 The page is in English and French: it follows the browser language, and addresses like `#avoriaz-fr` open one resort in one language. Text sits inline in the template as `tr('English','French')`.
 
-To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from): names, split lifts and missing links differ from place to place.
+To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
 
