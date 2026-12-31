@@ -90,9 +90,15 @@ To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app. `python -m skigraph.export <resort> ...` rebuilds only the areas named, and the page.
 
-The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They feed the page, the link preview, the sitemap and, for a domain of its own, `docs/CNAME`; set up the domain's DNS before merging a change to it. The icons and the preview picture are in `app/static/`. Search engines and browsers without scripts read the plain list of areas that the page starts with (`areas`).
+The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They feed the page, the link preview, the sitemap and, for a domain of its own, `docs/CNAME`; set up the domain's DNS before merging a change to it. The icons and the preview picture are in `app/static/`. Browsers without scripts read the plain list of areas that the page starts with (`areas`), which links to the pages below.
 
 To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, turning and answering in Chromium (needs [Playwright](https://playwright.dev)); add `--shots dir` to save screenshots and every answer, to compare two builds.
+
+## Pages for search engines
+
+The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area and language, from the same data: `docs/fr/cauterets/` and `docs/en/cauterets/`, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and `docs/fr/` and `docs/en/` list everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.
+
+They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks.
 
 ## Licence
 
