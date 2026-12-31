@@ -178,8 +178,42 @@ def farthest_pair(G, base):
     return [(a, b, min(H[a][b], key=lambda k: H[a][b][k]["time"])) for a, b in zip(p, p[1:])]
 
 
-def steepest(G, least=250):
-    """Named runs by average gradient, ignoring very short ones."""
+def steepest_part(G, z, edges, window=100):
+    """The steepest `window` metres in a row along a run: (percent, (lat, lon) of its middle), or None if it is too short.
+
+    Heights come from a grid of about 13 m, blurred further by its sources: over less than 100 m, a run drawn
+    slightly beside its true line picks up cliffs it does not cross.
+    """
+    best, step = None, 5
+    after = {}
+    for e in edges:
+        after.setdefault(e[0], []).append(e)
+
+    def lines(e, room):
+        """The points of e followed by each way on along the run, until `room` metres past its end."""
+        on = [x for x in after.get(e[1], []) if x[1] != e[0]] if room > 0 else []
+        here = G.edges[e]["pts"]
+        return [here + l for x in on for l in lines(x, room - max(G.edges[x]["length"], 1))] or [here]
+
+    for e in edges:
+        for pts in lines(e, window):
+            lat, lon = np.array(pts).T
+            gaps = 111195 * np.hypot(np.diff(lat), np.diff(lon) * np.cos(np.radians(lat[:-1])))
+            at = np.concatenate([[0], np.cumsum(gaps)])
+            if at[-1] < window:
+                continue
+            s = np.arange(0, at[-1] - window + 1e-6, step)
+            h = lambda d: np.array([z(*q) for q in zip(np.interp(d, at, lat), np.interp(d, at, lon))])
+            fall = (h(s) - h(s + window)) / window
+            i = int(fall.argmax())
+            if best is None or fall[i] > best[0]:
+                mid = s[i] + window / 2
+                best = (fall[i], (float(np.interp(mid, at, lat)), float(np.interp(mid, at, lon))))
+    return best and (round(100 * float(best[0])), best[1])
+
+
+def steepness(G, z, least=250):
+    """Named runs, ignoring very short ones, with their average gradient and their steepest 100 m."""
     by = {}
     for e in runs(G):
         if G.edges[e]["name"]:
@@ -187,9 +221,16 @@ def steepest(G, least=250):
     out = []
     for (name, r), es in by.items():
         L = sum(G.edges[e]["length"] for e in es)
-        if L >= least:
-            out.append(dict(run=name, level=r, percent=round(100 * sum(G.edges[e]["drop"] for e in es) / L), edges=es))
-    return sorted(out, key=lambda r: -r["percent"])[:10]
+        part = steepest_part(G, z, es) if L >= least else None
+        if part:
+            out.append(dict(run=name, level=r, percent=round(100 * sum(G.edges[e]["drop"] for e in es) / L),
+                            most=part[0], at=part[1], edges=es))
+    return out
+
+
+def steepest(rows, by="percent"):
+    """The ten steepest runs. By steepest part, only red and black: an easier run that scores high was mapped over a cliff."""
+    return sorted((r for r in rows if by == "percent" or r["level"] > 2), key=lambda r: -r[by])[:10]
 
 
 def recommended_day(G, base, stops, level):
