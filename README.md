@@ -8,6 +8,8 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 
 **Live app: https://gianniacquisto.github.io/ski-graph/**
 
+How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
+
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
     .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
