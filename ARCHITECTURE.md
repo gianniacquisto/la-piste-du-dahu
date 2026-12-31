@@ -89,7 +89,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
 
-**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work.
+**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work.
 
 **Welcome page.** `welcome()` shows it to first visitors (see `known()`), over the same map and with the same functions as the app; `WEL` is set while it is open, and `leave()` hands the page back. Its numbers are computed on the spot, so none is written down.
 
@@ -119,6 +119,7 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | To change | Edit |
 |---|---|
 | An area, or add one | `skigraph/resorts.py` |
+| Its country or mountain range, or their names | `skigraph/places.py` |
 | Speeds, walking limits, how the winter graph is joined | the constants at the top of `skigraph/build.py` |
 | A precomputed answer | `skigraph/analyze.py`, `payload()` in `skigraph/export.py`, and `Q` in the template |
 | A live answer | the `Graph` section and `Q` in the template |

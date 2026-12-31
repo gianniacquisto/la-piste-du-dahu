@@ -23,6 +23,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 - `skigraph/analyze.py`: one function per question.
 - `skigraph/trails.py`: footpaths to the summer walking graph.
 - `skigraph/peaks.py`: the summits named on the map.
+- `skigraph/places.py`: the country and mountain range of each area.
 - `skigraph/villages.py`: the towns, villages and hamlets named on the map.
 - `skigraph/amenities.py`: the toilets, restaurants and bars.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
@@ -114,6 +115,8 @@ Summits are named with their height, which phones show once zoomed in. OpenStree
 Villages are picked the same way, by their distance to a larger one, and more of them show once zoomed in, as do hamlets away from the pistes. The `places` of a resort in `resorts.py` are always named and in larger type; the rest come from OpenStreetMap (`villages.py`), leaving out those that repeat one of `places`.
 
 The map of all areas shows every country with an area whole (`COUNTRIES` in `fetch.py`) and fades out over the 175 km around them, so it has no visible edge. For an area in a new country, add the country there, widen `REGION` to some 200 km around it, delete `data/raw/countries.json` and `borders.json`, and run the download again; a test checks that every area lies in one of the countries.
+
+Two menus narrow that map to a country, a mountain range or both, and move it there; on wide screens the list beside it follows. The choice is in the address, as in `#map-france-alps`. An area on a border counts in both countries. `skigraph/places.py` reads both from the label of the area (`area` in `resorts.py`), so a label in a new country or range needs a line there; the tests check it against the borders.
 
 To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
