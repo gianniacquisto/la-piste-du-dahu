@@ -22,7 +22,8 @@ CELLS = 24000  # terrain samples per map: more looks sharper but turns slower
 FAR_CELLS = 9000  # the same for the mountains around it, which only fill the background
 SUMMER = True  # True puts the summer maps in the page; without them it has no Winter / Summer switch
 CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 4.84), "Marseille": (43.30, 5.37),
-          "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88)}
+          "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88),
+          "Milano": (45.46, 9.19), "Zürich": (47.37, 8.54), "Bern": (46.95, 7.45), "Innsbruck": (47.27, 11.39), "Salzburg": (47.80, 13.04), "Venezia": (45.44, 12.33)}
 
 
 def grid(z, bbox, lat0, lon0, kx, ky, least, smooth=0, cells=CELLS):

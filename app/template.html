@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <title>{{NAME}} : plan des pistes, ski de rando et randonnée</title>
 <!--SHARE-->
-<meta name="claude:search" content="Interactive 3D relief maps of ski resorts as directed graphs. Pick a resort on a map of the French Alps and Pyrenees, then ask questions: fastest route, what each level can ski, where you could get stuck, a day plan, lift closures. White snow relief with green, blue, red and black pistes. In English and French.">
+<meta name="claude:search" content="Interactive 3D relief maps of ski resorts as directed graphs. Pick a resort on a map of the Alps and Pyrenees, then ask questions: fastest route, what each level can ski, where you could get stuck, a day plan, lift closures. White snow relief with green, blue, red and black pistes. In English and French.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" id="skin" content="#ffd200">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -323,7 +323,7 @@ function signs(path){
     const long=x=>x.len>=(x.t==='walk'?WALK_M:x.n?SIGN_M:LINK_M),runs=all.filter(x=>x.t==='run');
     let keep=all.filter(long);const top=Math.max(0,...keep.map(x=>x.r));
     if(keep.some(x=>x.t==='run'))keep=all.filter(x=>long(x)||x.r>top);
-    else{const x=runs.filter(x=>x.n).sort((a,b)=>b.len-a.len)[0];if(x)keep=all.filter(y=>y===x||long(y))}
+    else{const x=runs.filter(x=>x.n).sort((a,b)=>b.len-a.len)[0];if(x)keep=all.filter(y=>y===x||long(y)||y.r>x.r)}
     const follow=[];for(const x of keep)merge(follow,x);
     way=[];if(follow.length){out.push({follow,len:m,s:t,on:sect});t=0}m=0;sect=[]};
   for(const i of path){const e=E[i];
@@ -453,10 +453,10 @@ function follow(path){
 /* Every point of a walk in order: [x, y, height, metres walked] */
 function course(path){const o=[];let m=0;for(const[i,f]of path){const e=E[i],p=f?e.p:[...e.p].reverse(),L=p.reduce((a,q,k)=>k?a+Math.hypot(q[0]-p[k-1][0],q[1]-p[k-1][1]):0,0)||1;let g=0;
   p.forEach((q,k)=>{if(k)g+=Math.hypot(q[0]-p[k-1][0],q[1]-p[k-1][1]);if(k||!o.length)o.push([...q,m+g/L*e.len])});m+=e.len}return o}
-/* A first walk to show: from the village nearest the lifts to a hut, lake or pass about two hours away */
+/* A first walk to show: from the village nearest the lifts to a hut, lake or pass about two hours away, all on paths that the default grade allows */
 function firstWalk(){
   const flat=i=>Math.hypot(N[i][0],N[i][1]);
-  const seen=N.map(()=>0);let main=[];N.forEach((_,i)=>{if(seen[i])return;const st=[i],c=[];seen[i]=1;while(st.length){const u=st.pop();c.push(u);for(const k of ADJ[u]){const w=E[k].u===u?E[k].v:E[k].u;if(!seen[w]){seen[w]=1;st.push(w)}}}if(c.length>main.length)main=c});
+  const seen=N.map(()=>0);let main=[];N.forEach((_,i)=>{if(seen[i])return;const st=[i],c=[];seen[i]=1;while(st.length){const u=st.pop();c.push(u);for(const k of ADJ[u]){if(E[k].r>3)continue;const w=E[k].u===u?E[k].v:E[k].u;if(!seen[w]){seen[w]=1;st.push(w)}}}if(c.length>main.length)main=c});
   const on=new Set(main),of=(...k)=>D.marks.filter(m=>k.includes(m[4])&&on.has(m[5])).map(m=>m[5]),towns=of('village','hamlet').filter(i=>flat(i)<2500),a=(towns.length?towns:main).reduce((b,i)=>flat(i)<flat(b)?i:b);
   const{d}=walk(a,3),goal=(l)=>l.filter(i=>i!==a&&d[i]>2400&&d[i]<1/0).sort((x,y)=>Math.abs(d[x]-7200)-Math.abs(d[y]-7200))[0];
   return[a,goal(of('hut','lake','pass','fall','view','peak'))??goal(main)??a];
@@ -488,7 +488,8 @@ const places=()=>{if(sorted.N!==N||sorted.lang!==lang){if(S.summer){const c=new 
   sorted={N,lang,o:[[tr('Lift stations','Gares des remontées'),az(N.flatMap((n,i)=>n[4]?[[i,nm(n[3]),0]]:[]))],
     [tr('Start of a piste','Départ d’une piste'),az(pistes().map(([n,i])=>[i,`${n}, ${N[i][2]} m`,Math.max(...OUT[i].filter(k=>E[k].n===n&&E[k].t==='run').map(k=>E[k].r))]))]].map(([l,o])=>[l,o.map(x=>[...x,fold(x[1])])])}}return sorted.o};
 /* Search ignores accents, capitals and punctuation; every word typed has to appear */
-const fold=s=>' '+s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+/* For searching: no accents, and German names are found with or without their umlauts, as Sölden, Solden or Soelden */
+const fold=s=>' '+s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/([aou])e/g,'$1').replace(/[^a-z0-9]+/g,' ').trim();
 const matches=q=>{const w=fold(q).trim().split(' ').filter(Boolean),o=S.q==='touring'?[[tr('Villages','Villages'),spots().map((x,i)=>[i+N.length,x[2],0,fold(x[2])])],...places()].filter(x=>x[1].length):places();if(!w.length)return o;
   const rank=t=>t.startsWith(' '+w.join(' '))?0:w.every(x=>t.includes(' '+x))?1:w.every(x=>t.includes(x))?2:3;
   return o.map(([l,o])=>[l,o.map(x=>[x,rank(x.at(-1))]).filter(x=>x[1]<3).sort((a,b)=>a[1]-b[1]).map(x=>x[0])]).filter(x=>x[1].length)};
@@ -727,9 +728,9 @@ function haze(t){const l=TH.ridge,x=t*(l.length-1),i=Math.min(x|0,l.length-2),a=
 let wanted='';
 function peaks(){
   const all=Object.keys(ALL.region.pins).map(k=>({k,w:whole(k),d:ALL.resorts[whole(k)]})).sort((a,b)=>b.d.high-a.d.high),most=Math.max(...all.map(x=>x.d.total)),q=fold(wanted).trim();
-  const l=all.filter(({k,w,d})=>!q||fold([ALL.resorts[k].name,ALL.resorts[w].name,...d.area].join(' ')).includes(q));
+  const l=all.filter(({k,w,d})=>!q||fold([ALL.resorts[k].name,ALL.resorts[w].name,...d.area,/^Alpes du|^Pyrénées$/.test(d.area[1])?'France':''].join(' ')).includes(q));
   return l.map(({k,w,d},i)=>{const[b,c]=haze(all.length<2?0:i/(all.length-1)),{by}=d.stats,n=ALL.resorts[k].name;
-    return`<button class="peak" id="r-${w}" data-key="${w}" style="--b:${b};--i:${c};--k:${TH.back}"><svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${skyline(k)}"/></svg><span class="t"><span>${esc(w===k?n:`${n}, ${d.name}`)}</span><span>${num(d.high)} m</span></span><span class="u">${S.summer?`<span>${hikes(w)}</span>`:`<span class="bar4" style="width:${Math.max(9,d.total/most*78)}%" role="img" aria-label="${LV().map((x,r)=>`${x} ${num(by[r+1]/1000)} km`).join(', ')}">${[1,2,3,4].map(r=>`<i style="flex:${by[r]} 0 0;background:${COL[r]}"></i>`).join('')}</span><span>${num(d.total)} km</span>`}</span></button>`}).join('')||`<p class="none" role="status">${tr('No ski area by that name. Try a region, such as Pyrenees.','Aucun domaine de ce nom. Essayez une région, comme Pyrénées.')}</p>`}
+    return`<button class="peak" id="r-${w}" data-key="${w}" style="--b:${b};--i:${c};--k:${TH.back}"><svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${skyline(k)}"/></svg><span class="t"><span>${esc(w===k?n:`${n}, ${d.name}`)}</span><span>${num(d.high)} m</span></span><span class="u">${S.summer?`<span>${hikes(w)}</span>`:`<span class="bar4" style="width:${Math.max(9,d.total/most*78)}%" role="img" aria-label="${LV().map((x,r)=>`${x} ${num(by[r+1]/1000)} km`).join(', ')}">${[1,2,3,4].map(r=>`<i style="flex:${by[r]} 0 0;background:${COL[r]}"></i>`).join('')}</span><span>${num(d.total)} km</span>`}</span></button>`}).join('')||`<p class="none" role="status">${tr('No ski area by that name. Try a region or country, such as Austria.','Aucun domaine de ce nom. Essayez une région ou un pays, comme Autriche.')}</p>`}
 function hunt(on){$('hunt').hidden=!on;$('seek').setAttribute('aria-expanded',!!on);if(!on)$('hunt').value=wanted=''}
 /* A resort and the linked area around it */
 const pair=()=>{const k=Object.keys(ALL.resorts).find(k=>ALL.resorts[k].wider&&(k===S.key||ALL.resorts[k].wider===S.key));return k?[ALL.resorts[k].wider,k]:[]};
@@ -789,7 +790,7 @@ function gpx(){const h=hike(stopsOf(),S.grade,S.back);if(h)saveGpx(`${nm(N[S.a][
 const tourGpx=()=>{const t=D.tours[S.touring];saveGpx(tourName(t),tourPts(t),[],t.camp&&['Camptocamp contributors','https://creativecommons.org/licenses/by-sa/3.0/'])};
 function saveGpx(name,line,stops,by){const[who,licence]=by||['OpenStreetMap contributors','https://www.openstreetmap.org/copyright'];const kx=111195*Math.cos(D.at[0]*Math.PI/180),ll=([x,y])=>`lat="${(D.at[0]+y/111195).toFixed(6)}" lon="${(D.at[1]+x/kx).toFixed(6)}"`,x=s=>esc(s);
   const t=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ski-graph" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${x(name)}</name><copyright author="${who}"><license>${licence}</license></copyright></metadata>${stops.map(n=>`<wpt ${ll(n)}><ele>${n[2]}</ele><name>${x(n[3])}</name></wpt>`).join('')}<trk><name>${x(name)}</name><trkseg>${line.map(q=>`<trkpt ${ll(q)}><ele>${q[2]}</ele></trkpt>`).join('')}</trkseg></trk></gpx>`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/gpx+xml'}));a.download=fold(name).trim().replace(/ /g,'-')+'.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/gpx+xml'}));a.download=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 /* Search boxes for start and finish */
 const box=t=>t?.classList?.contains('find')?t:null;let low=null;
 const mark=(i,li)=>{for(const x of $(i.id+'-list').querySelectorAll('[aria-selected=true]'))x.removeAttribute('aria-selected');if(li){li.setAttribute('aria-selected','true');i.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}else i.removeAttribute('aria-activedescendant')};

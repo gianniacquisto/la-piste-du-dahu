@@ -229,8 +229,8 @@ def steepness(G, z, least=250):
 
 
 def steepest(rows, by="percent"):
-    """The ten steepest runs. By steepest part, only red and black: an easier run that scores high was mapped over a cliff."""
-    return sorted((r for r in rows if by == "percent" or r["level"] > 2), key=lambda r: -r[by])[:10]
+    """The ten steepest runs. By steepest part, only red and black: an easier run that scores high was mapped over a cliff, and so was any run of 100% or more. In a ski tunnel, the ground above is measured."""
+    return sorted((r for r in rows if by == "percent" or r["level"] > 2 and r["most"] < 100 and "skitunnel" not in r["run"].lower()), key=lambda r: -r[by])[:10]
 
 
 def recommended_day(G, base, stops, level):

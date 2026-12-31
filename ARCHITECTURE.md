@@ -28,7 +28,7 @@ flowchart TD
 
 ## 2. Build and analyse
 
-`resorts.py` is the configuration: one entry per area, with its box on the map, base station, recommended runs and hand-made corrections. There are 62 entries for 60 areas, because Avoriaz and Montgenèvre are also inside a larger linked area (`wider`).
+`resorts.py` is the configuration: one entry per area, with its box on the map, base station, recommended runs and hand-made corrections. There are 120 entries for 118 areas, because Avoriaz and Montgenèvre are also inside a larger linked area (`wider`).
 
 | Graph | Built by | Nodes | Edges |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Touring routes (`tours.py`) and summits (`peaks.py`) are drawn on the map but ar
 
 | Output | Holds | Loaded |
 |---|---|---|
-| `docs/index.html` | the whole app, a summary of every area and the overview map (about 330 KB, 120 KB gzipped) | first |
+| `docs/index.html` | the whole app, a summary of every area and the overview map (about 390 KB, 145 KB gzipped) | first |
 | `docs/winter/<area>.js` | graph, relief, touring routes, summits and precomputed answers (170 KB to 1.1 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |

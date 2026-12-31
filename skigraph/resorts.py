@@ -10,7 +10,7 @@ picks (optional: the page leaves the question out without it): a day built from 
 wider: the linked area this resort belongs to, itself an entry here; the page offers a switch between them.
 places: villages to name on the map. links: pairs of a station and a station or run, joined by a walk
        at their closest points, for example across a village.
-skip: lifts to leave out, because the map shows no way back from them, or only off-piste.
+skip: lifts to leave out, by name or OSM id, because the map shows no way back from them, or only off-piste.
 clip: optional outline (lat, lon) of the resort's own ski area, for resorts joined to
       neighbours. Runs count when their midpoint is inside, lifts when both ends are.
 """
@@ -164,7 +164,7 @@ RESORTS = {
     # Leaves out Châtel to the north and the Swiss side to the east.
     "avoriaz": {"name": "Avoriaz", "wider": "portesdusoleil", "base": "Prodains Express 3S top", "demo": ("Ardent bottom", "Choucas top"),
                 "bbox": (46.155, 6.725, 46.225, 6.825),
-                "view": 0, "area": ("Northern Alps", "Alpes du Nord"),
+                "view": 0, "area": ("Northern French Alps", "Alpes du Nord"),
                 "picks": {
                     "level": 3, "ordered": False,
                     "stops": [("Jean Vuarnet", "Red from the top of Grandes Combes.", "Rouge depuis le sommet des Grandes Combes."),
@@ -185,7 +185,7 @@ RESORTS = {
     # Leaves out Claviere and the rest of the Italian side.
     "montgenevre": {"name": "Montgenèvre", "wider": "vialattea", "base": "Chalvet bottom", "demo": ("Rocher Rouge top", "Observatoire top"),
                     "bbox": (44.895, 6.67, 44.965, 6.78),
-                    "view": 90, "area": ("Southern Alps", "Alpes du Sud"),
+                    "view": 90, "area": ("Southern French Alps", "Alpes du Sud"),
                     "picks": {
                         "level": 3, "ordered": True,
                         "stops": [("Fournéous", "Start on the sunny Chalvet side.", "Commencez côté Chalvet, bien ensoleillé."),
@@ -242,7 +242,7 @@ RESORTS = {
                  "Couvre Montgenèvre, Claviere, Cesana, Sansicario, Sestriere, Pragelato et Sauze d’Oulx. Les pistes italiennes portent souvent un numéro ; alta et bassa signifient haute et basse.")},
     "troisvallees": {
         "name": "Les 3 Vallées", "base": "Saulire 1 bottom", "demo": ("Praz bottom", "Cime Caron top"),
-        "bbox": (45.20, 6.47, 45.46, 6.70), "view": 180, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.20, 6.47, 45.46, 6.70), "view": 180, "area": ("Northern French Alps", "Alpes du Nord"),
         "links": [("Olympe 2 top", "Legends bottom")],
         "places": {"Courchevel": (45.415, 6.634), "La Tania": (45.432, 6.598), "Méribel": (45.397, 6.566), "Mottaret": (45.372, 6.581),
                    "Saint-Martin": (45.378, 6.505), "Les Menuires": (45.324, 6.538), "Val Thorens": (45.298, 6.580), "Orelle": (45.209, 6.546)},
@@ -261,7 +261,7 @@ RESORTS = {
                  "Couvre Courchevel, La Tania, Méribel, Brides-les-Bains, Saint-Martin, Les Menuires, Val Thorens et Orelle. La télécabine de Brides est reliée aux remontées de Méribel par une courte marche.")},
     "paradiski": {
         "name": "Paradiski", "base": "Funiplagne Grande Rochette bottom", "demo": ("Champagny bottom", "Aiguille Rouge top"),
-        "bbox": (45.45, 6.61, 45.62, 6.89), "view": 180, "area": ("Northern Alps", "Alpes du Nord"), "skip": ["Millerette"],
+        "bbox": (45.45, 6.61, 45.62, 6.89), "view": 180, "area": ("Northern French Alps", "Alpes du Nord"), "skip": ["Millerette"],
         "places": {"La Plagne": (45.506, 6.677), "Champagny": (45.456, 6.693), "Montalbert": (45.535, 6.637), "Montchavin": (45.560, 6.738),
                    "Peisey-Vallandry": (45.555, 6.762), "Arc 1800": (45.571, 6.779), "Arc 2000": (45.571, 6.828), "Villaroger": (45.595, 6.864)},
         "picks": {
@@ -279,7 +279,7 @@ RESORTS = {
                  "Couvre La Plagne, Champagny, Montchavin, Peisey-Vallandry, Les Arcs et Villaroger. La remontée débutants Millerette, sous Arc 1600, n’est pas incluse : la carte n’indique aucun retour vers le haut.")},
     "tignesvaldisere": {
         "name": "Tignes – Val d'Isère", "base": "Tovière bottom", "demo": ("Fornet bottom", "Grande Motte top"),
-        "bbox": (45.40, 6.85, 45.515, 7.05), "view": 180, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.40, 6.85, 45.515, 7.05), "view": 180, "area": ("Northern French Alps", "Alpes du Nord"),
         "skip": ["Cascade", "Pays Désert", "Termignon 1", "Termignon 2"],
         "places": {"Tignes": (45.468, 6.906), "Val Claret": (45.455, 6.900), "Les Brévières": (45.507, 6.921), "La Daille": (45.460, 6.965),
                    "Val d'Isère": (45.448, 6.979), "Le Fornet": (45.450, 7.011)},
@@ -300,7 +300,7 @@ RESORTS = {
     # Leaves out the separate lifts at Sixt, which is reached on snow but left by bus.
     "grandmassif": {
         "name": "Grand Massif", "base": "Grandes Platières bottom", "demo": ("Grand Massif Express bottom", "Grandes Platières top"),
-        "bbox": (45.975, 6.61, 46.09, 6.80), "view": 180, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.975, 6.61, 46.09, 6.80), "view": 180, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Flaine": (46.005, 6.690), "Les Carroz": (46.026, 6.643), "Morillon": (46.081, 6.681), "Samoëns": (46.078, 6.722)},
         "picks": {
             "level": 3, "ordered": False,
@@ -319,7 +319,7 @@ RESORTS = {
         "clip": [(45.96, 6.60), (45.96, 6.76), (46.10, 6.76), (46.10, 6.60)]},
     "alpedhuez": {
         "name": "Alpe d'Huez", "base": "Pic Blanc 1 bottom", "demo": ("Vaujany-Alpette bottom", "Pic Blanc 3 top"),
-        "bbox": (45.04, 6.02, 45.17, 6.15), "view": 45, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.04, 6.02, 45.17, 6.15), "view": 45, "area": ("Northern French Alps", "Alpes du Nord"),
         "links": [("Clos du Pré top", "Olmet bottom")],
         "places": {"Alpe d'Huez": (45.092, 6.070), "Auris": (45.056, 6.078), "Villard-Reculas": (45.097, 6.035), "Oz": (45.129, 6.071), "Vaujany": (45.157, 6.079)},
         "picks": {
@@ -336,7 +336,7 @@ RESORTS = {
                  "Couvre l’Alpe d’Huez, Auris, Villard-Reculas, Oz et Vaujany. À Oz, la remontée débutants Clos du Pré est reliée aux autres par une courte marche.")},
     "serrechevalier": {
         "name": "Serre Chevalier", "base": "Casse du Bœuf bottom", "demo": ("Prorel 1 bottom", "Yret top"),
-        "bbox": (44.88, 6.47, 44.98, 6.64), "view": 215, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.88, 6.47, 44.98, 6.64), "view": 215, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"Briançon": (44.898, 6.632), "Chantemerle": (44.934, 6.588), "Villeneuve": (44.944, 6.562), "Monêtier": (44.973, 6.510)},
         "picks": {
             "level": 3, "ordered": False,
@@ -352,7 +352,7 @@ RESORTS = {
         "note": ("Covers Briançon, Chantemerle, Villeneuve and Monêtier.", "Couvre Briançon, Chantemerle, Villeneuve et Monêtier.")},
     "les2alpes": {
         "name": "Les 2 Alpes", "base": "Jandri I bottom", "demo": ("Mont-de-Lans bottom", "Signal top"),
-        "bbox": (44.97, 6.08, 45.06, 6.24), "view": 90, "area": ("Northern Alps", "Alpes du Nord"), "skip": ["Lauze"],
+        "bbox": (44.97, 6.08, 45.06, 6.24), "view": 90, "area": ("Northern French Alps", "Alpes du Nord"), "skip": ["Lauze"],
         "places": {"Les 2 Alpes": (45.010, 6.125), "Mont-de-Lans": (45.034, 6.127)},
         "picks": {
             "level": 3, "ordered": False,
@@ -368,7 +368,7 @@ RESORTS = {
                  "Le téléski de la Lauze, tout en haut du glacier, n’est pas inclus, car la carte n’indique aucun retour. La télécabine de Venosc, non reliée aux remontées sur la carte, et La Grave ne le sont pas non plus.")},
     "evasionmontblanc": {
         "name": "Megève – Évasion Mont-Blanc", "base": "Chamois bottom", "demo": ("Le Valléen bottom", "Mont Joly top"),
-        "bbox": (45.79, 6.48, 45.91, 6.75), "view": 150, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.79, 6.48, 45.91, 6.75), "view": 150, "area": ("Northern French Alps", "Alpes du Nord"),
         "links": [("Jaillet bottom", "Chamois bottom")],
         "places": {"Megève": (45.857, 6.617), "Combloux": (45.893, 6.626), "La Giettaz": (45.866, 6.530), "Saint-Gervais": (45.892, 6.709), "Saint-Nicolas": (45.852, 6.722)},
         "picks": {
@@ -386,7 +386,7 @@ RESORTS = {
                  "Couvre Megève, Saint-Gervais, Saint-Nicolas, Combloux et La Giettaz. Megève se traverse à pied pour rejoindre le Jaillet. Les Contamines, sur le même forfait mais sans liaison sur neige, ne sont pas incluses.")},
     "sybelles": {
         "name": "Les Sybelles", "base": "Sybelles Express bottom", "demo": ("Choseaux bottom", "Grand Truc top"),
-        "bbox": (45.16, 6.14, 45.29, 6.32), "view": 180, "area": ("Northern Alps", "Alpes du Nord"), "skip": ["Roche Noire"],
+        "bbox": (45.16, 6.14, 45.29, 6.32), "view": 180, "area": ("Northern French Alps", "Alpes du Nord"), "skip": ["Roche Noire"],
         "places": {"Le Corbier": (45.241, 6.268), "La Toussuire": (45.256, 6.259), "Les Bottières": (45.282, 6.232),
                    "Saint-Sorlin": (45.219, 6.231), "Saint-Jean-d'Arves": (45.214, 6.268)},
         "picks": {
@@ -404,7 +404,7 @@ RESORTS = {
                  "Couvre Le Corbier, La Toussuire, Les Bottières, Saint-Sorlin et Saint-Jean-d’Arves. Le téléski de Roche Noire n’est pas inclus, car la carte n’indique aucun retour.")},
     "espacediamant": {
         "name": "Espace Diamant", "base": "Légette bottom", "demo": ("Évettes bottom", "Bisanne top"),
-        "bbox": (45.72, 6.47, 45.845, 6.61), "view": 180, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.72, 6.47, 45.845, 6.61), "view": 180, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Les Saisies": (45.757, 6.538), "Crest-Voland": (45.794, 6.505), "Notre-Dame-de-Bellecombe": (45.808, 6.520),
                    "Flumet": (45.822, 6.540), "Praz-sur-Arly": (45.834, 6.570), "Hauteluce": (45.750, 6.583)},
         "picks": {
@@ -422,7 +422,7 @@ RESORTS = {
     # Added in one go, largest areas of each massif first. Those without picks had no guide naming enough of their runs.
     "brevent": {
         "name": "Chamonix – Brévent-Flégère", "base": "Planpraz bottom", "demo": ("Planpraz bottom", "Floria top"),
-        "bbox": (45.92, 6.82, 45.98, 6.895), "view": 315, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.92, 6.82, 45.98, 6.895), "view": 315, "area": ("Northern French Alps", "Alpes du Nord"),
         "links": [("Planpraz top", "Brévent bottom"), ("Brévent top", "Charles Bozon"), ("Planpraz bottom", "Nants")],
         "skip": ["Savoy", "Samaran"],
         "places": {"Chamonix-Mont-Blanc": (45.923, 6.87), "Les Praz de Chamonix": (45.94, 6.887)},
@@ -439,7 +439,7 @@ RESORTS = {
                  "Couvre le Brévent et la Flégère, reliés par leur téléphérique. Les autres domaines de Chamonix ont leur propre carte. Les remontées débutants de la ville ne sont pas incluses.")},
     "grandsmontets": {
         "name": "Chamonix – Grands Montets", "base": "Télécabine de Lognan bottom", "demo": ("Retour Pendant bottom", "Bochard top"),
-        "bbox": (45.94, 6.91, 45.99, 6.98), "view": 150, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.94, 6.91, 45.99, 6.98), "view": 150, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Argentière": (45.984, 6.93)},
         "picks": {
             "level": 3, "ordered": False,
@@ -453,7 +453,7 @@ RESORTS = {
                  "Couvre les remontées au-dessus d’Argentière présentes sur la carte aujourd’hui. Le secteur débutants séparé des Chosalets n’est pas inclus.")},
     "balme": {
         "name": "Chamonix – Balme", "base": "Charamillon bottom", "demo": ("Minivor bottom", "Tête de Balme top"),
-        "bbox": (45.995, 6.92, 46.045, 6.99), "view": 75, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.995, 6.92, 46.045, 6.99), "view": 75, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Le Tour": (46.003, 6.946), "Vallorcine": (46.034, 6.932)},
         "picks": {
             "level": 3, "ordered": False,
@@ -468,7 +468,7 @@ RESORTS = {
                  "Couvre Le Tour et Vallorcine, de part et d’autre du col de Balme.")},
     "contamines": {
         "name": "Les Contamines-Montjoie", "base": "Montjoie (gondola) bottom", "demo": ("Ruelle (gondola) bottom", "Aiguille Croche top"),
-        "bbox": (45.755, 6.65, 45.835, 6.745), "view": 255, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.755, 6.65, 45.835, 6.745), "view": 255, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Les Contamines-Montjoie": (45.821, 6.728)},
         "picks": {
             "level": 3, "ordered": False,
@@ -483,7 +483,7 @@ RESORTS = {
                  "Couvre Les Contamines et le versant de Belleville, au-dessus d’Hauteluce. Pas de liaison sur neige avec Megève ni Saint-Gervais.")},
     "laclusaz": {
         "name": "La Clusaz – Manigod", "base": "Crêt du Merle bottom", "demo": ("Tête de Cabeau bottom", "Col de Balme top"),
-        "bbox": (45.85, 6.36, 45.925, 6.49), "view": 135, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.85, 6.36, 45.925, 6.49), "view": 135, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"La Clusaz": (45.904, 6.424)},
         "picks": {
             "level": 3, "ordered": False,
@@ -498,7 +498,7 @@ RESORTS = {
                  "Couvre Beauregard, Manigod, l’Étale, l’Aiguille et Balme. Le Grand-Bornand, sur le même forfait mais sans liaison sur neige, a sa propre carte.")},
     "grandbornand": {
         "name": "Le Grand-Bornand", "base": "Châtelet bottom", "demo": ("Arces bottom", "Lachat top"),
-        "bbox": (45.935, 6.41, 45.995, 6.5), "view": 135, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.935, 6.41, 45.995, 6.5), "view": 135, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Le Grand-Bornand": (45.942, 6.427), "Le Chinaillon": (45.974, 6.454)},
         "picks": {
             "level": 3, "ordered": False,
@@ -529,7 +529,7 @@ RESORTS = {
                  "Couvre tout l’Espace San Bernardo : La Rosière en France et La Thuile en Italie, reliées par-dessus la frontière.")},
     "saintefoy": {
         "name": "Sainte-Foy-Tarentaise", "base": "Grand Plan bottom", "demo": ("Marquise bottom", "Aiguille top"),
-        "bbox": (45.54, 6.88, 45.6, 6.97), "view": 105, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.54, 6.88, 45.6, 6.97), "view": 105, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Sainte-Foy-Tarentaise": (45.59, 6.885)},
         "picks": {
             "level": 3, "ordered": False,
@@ -545,7 +545,7 @@ RESORTS = {
                  "Couvre toute la station.")},
     "valcenis": {
         "name": "Val Cenis", "base": "Vieux Moulin bottom", "demo": ("Marmottons bottom", "Met top"),
-        "bbox": (45.22, 6.8, 45.3, 6.97), "view": 150, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.22, 6.8, 45.3, 6.97), "view": 150, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Lanslebourg-Mont-Cenis": (45.285, 6.877), "Lanslevillard": (45.289, 6.912), "Termignon": (45.277, 6.817)},
         "picks": {
             "level": 3, "ordered": False,
@@ -562,7 +562,7 @@ RESORTS = {
                  "Couvre Lanslebourg, Lanslevillard et Termignon.")},
     "valloire": {
         "name": "Valloire – Valmeinier", "base": "Sétaz bottom", "demo": ("Moulin Benjamin bottom", "Sandonière top"),
-        "bbox": (45.11, 6.37, 45.21, 6.54), "view": 135, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.11, 6.37, 45.21, 6.54), "view": 135, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Valloire": (45.165, 6.43), "Valmeinier": (45.185, 6.481)},
         "picks": {
             "level": 3, "ordered": False,
@@ -577,73 +577,73 @@ RESORTS = {
                  "Couvre la Sétaz, le Crey du Quart et Valmeinier, le domaine relié Galibier-Thabor.")},
     "areches": {
         "name": "Arêches-Beaufort", "base": "Les Bonnets Rouges bottom", "demo": ("Pauses bottom", "Forclaz top"),
-        "bbox": (45.63, 6.49, 45.7, 6.64), "view": 210, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.63, 6.49, 45.7, 6.64), "view": 210, "area": ("Northern French Alps", "Alpes du Nord"),
         "note": ("Covers Le Grand Mont and Le Planay, which are linked by lift.",
                  "Couvre le Grand Mont et le Planay, reliés par les remontées.")},
     "aussois": {
         "name": "Aussois", "base": "Grand Jeu bottom", "demo": ("Praz Carraz (platter) bottom", "Fournache top"),
-        "bbox": (45.22, 6.7, 45.27, 6.77), "view": 0, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.22, 6.7, 45.27, 6.77), "view": 0, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Aussois": (45.228, 6.741)},
         "note": ("Covers the whole resort.",
                  "Couvre toute la station.")},
     "lanorma": {
         "name": "La Norma", "base": "Mélézet bottom", "demo": ("Mélèzes bottom", "Norma II top"),
-        "bbox": (45.16, 6.67, 45.215, 6.73), "view": 150, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.16, 6.67, 45.215, 6.73), "view": 150, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"La Norma": (45.201, 6.697), "Villarodin-Bourget": (45.214, 6.697)},
         "note": ("Covers the whole resort.",
                  "Couvre toute la station.")},
     "valfrejus": {
         "name": "Valfréjus", "base": "Arrondaz bottom", "demo": ("Charmasson bottom", "Punta Bagna top"),
-        "bbox": (45.11, 6.62, 45.19, 6.69), "view": 135, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.11, 6.62, 45.19, 6.69), "view": 135, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Valfréjus": (45.174, 6.654)},
         "note": ("Covers the whole resort.",
                  "Couvre toute la station.")},
     "chamrousse": {
         "name": "Chamrousse", "base": "Roche Béranger bottom", "demo": ("Totem 1 bottom", "La Croix top"),
-        "bbox": (45.09, 5.85, 45.145, 5.92), "view": 90, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.09, 5.85, 45.145, 5.92), "view": 90, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Chamrousse": (45.111, 5.875)},
         "note": ("Covers Recoin, Roche-Béranger and Casserousse.",
                  "Couvre Recoin, Roche-Béranger et Casserousse.")},
     "septlaux": {
         "name": "Les 7 Laux", "base": "Chamois bottom", "demo": ("Aigle bottom", "Gypaète top"),
-        "bbox": (45.22, 5.94, 45.3, 6.06), "view": 165, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (45.22, 5.94, 45.3, 6.06), "view": 165, "area": ("Northern French Alps", "Alpes du Nord"),
         "places": {"Prapoutel": (45.257, 5.995)},
         "note": ("Covers Prapoutel, Pipay and Le Pleynet, which are linked on snow but about an hour apart by road.",
                  "Couvre Prapoutel, Pipay et Le Pleynet, reliés par les pistes mais à environ une heure de route l’un de l’autre.")},
     "villarddelans": {
         "name": "Villard-de-Lans – Corrençon", "base": "Côte 2000 bottom", "demo": ("Glovettes bottom", "Belvédère top"),
-        "bbox": (44.99, 5.53, 45.08, 5.6), "view": 135, "area": ("Northern Alps", "Alpes du Nord"),
+        "bbox": (44.99, 5.53, 45.08, 5.6), "view": 135, "area": ("Northern French Alps", "Alpes du Nord"),
         "skip": ["Tapis Volant", "Tapis Jardin d'Enfants", "Tapis Magique"],
         "places": {"Villard-de-Lans": (45.071, 5.551), "Corrençon-en-Vercors": (45.032, 5.527)},
         "note": ("Covers Villard-de-Lans and Corrençon-en-Vercors. Three beginner carpets away from the runs are left out.",
                  "Couvre Villard-de-Lans et Corrençon-en-Vercors. Trois tapis débutants à l’écart des pistes ne sont pas inclus.")},
     "risoulvars": {
         "name": "Risoul – Vars", "base": "Mélézet R4 bottom", "demo": ("Pelinche bottom", "Vars Speed Master top"),
-        "bbox": (44.54, 6.61, 44.66, 6.73), "view": 210, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.54, 6.61, 44.66, 6.73), "view": 210, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"Les-Claux": (44.573, 6.682), "Sainte-Marie": (44.594, 6.691)},
         "note": ("Covers the whole Forêt Blanche: Risoul and Vars. The codes after the lift names are those used by OpenStreetMap: R for Risoul, V for Vars.",
                  "Couvre toute la Forêt Blanche : Risoul et Vars. Les codes après les noms des remontées viennent d’OpenStreetMap : R pour Risoul, V pour Vars.")},
     "lesorres": {
         "name": "Les Orres", "base": "Prélongis bottom", "demo": ("Champ Lacas bottom", "Génépi top"),
-        "bbox": (44.46, 6.53, 44.53, 6.6), "view": 135, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.46, 6.53, 44.53, 6.6), "view": 135, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"Les Orres": (44.514, 6.551)},
         "note": ("Covers the whole resort.",
                  "Couvre toute la station.")},
     "orcieres": {
         "name": "Orcières Merlette", "base": "Drouvet 1 bottom", "demo": ("Les Marches bottom", "Gnourou top"),
-        "bbox": (44.67, 6.29, 44.74, 6.37), "view": 330, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.67, 6.29, 44.74, 6.37), "view": 330, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"Orcières": (44.684, 6.325), "Orcières-Merlette": (44.697, 6.324)},
         "note": ("Covers Drouvet, Rocherousse and Les Estaris.",
                  "Couvre le Drouvet, Rocherousse et les Estaris.")},
     "puysaintvincent": {
         "name": "Puy-Saint-Vincent", "base": "Crête des Bans bottom", "demo": ("Exercice 1400 bottom", "Pendine top"),
-        "bbox": (44.79, 6.45, 44.85, 6.51), "view": 225, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.79, 6.45, 44.85, 6.51), "view": 225, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"Puy-Saint-Vincent": (44.828, 6.493), "Vallouise": (44.846, 6.488)},
         "note": ("Covers the whole resort. The run down to Vallouise ends in the village, with no lift back up.",
                  "Couvre toute la station. La piste de Vallouise finit au village, sans remontée pour revenir.")},
     "praloup": {
         "name": "Pra Loup – La Foux d’Allos", "base": "Costebelle bottom", "demo": ("Molanès bottom", "Observatoire top"),
-        "bbox": (44.25, 6.53, 44.39, 6.64), "view": 240, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.25, 6.53, 44.39, 6.64), "view": 240, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"Pra-Loup 1600": (44.37, 6.603), "La Foux d'Allos": (44.29, 6.569)},
         "picks": {
             "level": 3, "ordered": False,
@@ -658,19 +658,19 @@ RESORTS = {
                  "Couvre l’Espace Lumière : Pra Loup et La Foux d’Allos, reliées par le vallon des Agneliers. Le domaine séparé du Seignus n’est pas inclus.")},
     "devoluy": {
         "name": "SuperDévoluy – La Joue du Loup", "base": "Jas bottom", "demo": ("Chaumattes bottom", "Sommarel top"),
-        "bbox": (44.62, 5.84, 44.71, 5.99), "view": 195, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.62, 5.84, 44.71, 5.99), "view": 195, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"SuperDévoluy": (44.677, 5.93), "La Joue du Loup": (44.688, 5.893)},
         "note": ("Covers SuperDévoluy and La Joue du Loup.",
                  "Couvre SuperDévoluy et La Joue du Loup.")},
     "isola": {
         "name": "Isola 2000", "base": "Front de Neige 1 bottom", "demo": ("Méné bottom", "Sistron top"),
-        "bbox": (44.16, 7.11, 44.21, 7.19), "view": 195, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.16, 7.11, 44.21, 7.19), "view": 195, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"Isola 2000": (44.187, 7.158)},
         "note": ("Covers the whole resort. The high point, Cime de Sistron, has a view as far as the Mediterranean on clear days.",
                  "Couvre toute la station. Du point haut, la cime de Sistron, on voit jusqu’à la Méditerranée par temps clair.")},
     "auron": {
         "name": "Auron", "base": "Las Donnas bottom", "demo": ("Pinatelle bottom", "Dôme top"),
-        "bbox": (44.19, 6.88, 44.25, 6.95), "view": 195, "area": ("Southern Alps", "Alpes du Sud"),
+        "bbox": (44.19, 6.88, 44.25, 6.95), "view": 195, "area": ("Southern French Alps", "Alpes du Sud"),
         "places": {"Auron": (44.226, 6.931), "Saint-Étienne-de-Tinée": (44.256, 6.925)},
         "picks": {
             "level": 3, "ordered": False,
@@ -801,4 +801,386 @@ RESORTS = {
         "bbox": (42.53, 1.77, 42.57, 1.85), "view": 240, "area": ("Pyrenees", "Pyrénées"),
         "note": ("Covers the whole resort. The lifts on the pass itself are left out because the map marks them as closed.",
                  "Couvre toute la station. Les remontées du col ne sont pas incluses, car la carte les indique fermées.")},
+    # Switzerland, Italy and Austria, the largest areas of each. None has picks yet.
+    "zermatt": {
+        "name": "Zermatt – Cervinia", "base": "Zermatt - Furi bottom", "demo": ("Patrullarve bottom", "Matterhorn Glacier Ride II top"),
+        "bbox": (45.89, 7.58, 46.03, 7.82), "view": 105, "area": ("Switzerland and Italy", "Suisse et Italie"),
+        "skip": ["Plateau Breithorn", "Breitboden - Rosenritz"],
+        "places": {"Zermatt": (46.021, 7.749), "Breuil-Cervinia": (45.936, 7.63), "Valtournenche": (45.877, 7.623)},
+        "note": ("Covers Zermatt in Switzerland with Breuil-Cervinia and Valtournenche in Italy, linked over the border.",
+                 "Couvre Zermatt en Suisse avec Breuil-Cervinia et Valtournenche en Italie, reliés par-dessus la frontière.")},
+    "laax": {
+        "name": "Flims Laax Falera", "base": "LAAX - Crap Sogn Gion bottom", "demo": ("FlemXpress Startgels - Segnes bottom", "Vorab Gletscher 1 left top"),
+        "bbox": (46.79, 9.15, 46.91, 9.33), "view": 315, "area": ("Grisons, Switzerland", "Grisons, Suisse"),
+        "links": [("Falera - Curnius bottom", "Curnius - Falera"), ("FlemXpress Flims - Foppa top", "Spalegna Lift - Foppa")],
+        "skip": ["Pipe Lift"],
+        "places": {"Laax GR": (46.806, 9.258), "Flims": (46.833, 9.283), "Falera": (46.801, 9.232)},
+        "note": ("Covers Flims, Laax and Falera. Several runs down to the villages end away from the lifts.",
+                 "Couvre Flims, Laax et Falera. Plusieurs pistes vers les villages finissent loin des remontées.")},
+    "arosa": {
+        "name": "Arosa Lenzerheide", "base": "Weisshornbahn 1. Sektion bottom", "demo": ("Crestas bottom", "Rothorn 2 top"),
+        "bbox": (46.7, 9.5, 46.82, 9.72), "view": 270, "area": ("Grisons, Switzerland", "Grisons, Suisse"),
+        "skip": ["Fastatsch", "Rope tow"],
+        "clip": [(46.7, 9.49), (46.803, 9.49), (46.803, 9.575), (46.77, 9.575), (46.77, 9.61), (46.803, 9.634), (46.83, 9.634), (46.83, 9.73), (46.7, 9.73)],
+        "places": {"Arosa": (46.78, 9.678), "Lenzerheide": (46.728, 9.558), "Valbella": (46.746, 9.554), "Churwalden": (46.778, 9.543), "Parpan": (46.76, 9.56)},
+        "note": ("Covers Arosa, Lenzerheide and Churwalden. Brambrüesch and Tschiertschen are left out because no lift joins them.",
+                 "Couvre Arosa, Lenzerheide et Churwalden. Brambrüesch et Tschiertschen ne sont pas inclus, car aucune remontée ne les relie.")},
+    "stmoritz": {
+        "name": "St. Moritz – Corviglia", "base": "St.Moritz-Chantarella bottom", "demo": ("Suvretta bottom", "Corviglia-Piz Nair top"),
+        "bbox": (46.485, 9.76, 46.54, 9.88), "view": 300, "area": ("Grisons, Switzerland", "Grisons, Suisse"),
+        "skip": ["Skilift Survih", 1321449030],
+        "places": {"St. Moritz": (46.498, 9.839), "Celerina": (46.512, 9.859), "Samedan": (46.533, 9.875)},
+        "note": ("Covers Corviglia and Piz Nair above St. Moritz and Celerina. The small lift at Samedan is left out. Corvatsch has a map of its own.",
+                 "Couvre Corviglia et le Piz Nair, au-dessus de Saint-Moritz et Celerina. Le petit téléski de Samedan n’est pas inclus. Le Corvatsch a sa propre carte.")},
+    "gstaad": {
+        "name": "Gstaad – Zweisimmen", "base": "Schönried - Horneggli bottom", "demo": ("Schönried - Horneggli bottom", "Eggweid - Rinderberg top"),
+        "bbox": (46.46, 7.28, 46.57, 7.44), "view": 165, "area": ("Bernese Oberland, Switzerland", "Oberland bernois, Suisse"),
+        "links": [("Oeschseite - Chübeli bottom", "Chübeli - Oeschseite")],
+        "places": {"Schönried": (46.504, 7.287), "Saanenmöser": (46.518, 7.312), "Zweisimmen": (46.553, 7.374)},
+        "note": ("Covers the largest of Gstaad’s areas, from Schönried to Zweisimmen. Eggli and Wasserngrat are separate and left out.",
+                 "Couvre le plus grand des domaines de Gstaad, de Schönried à Zweisimmen. Eggli et Wasserngrat sont séparés et ne sont pas inclus.")},
+    "grimentz": {
+        "name": "Grimentz – Zinal", "base": "Grimentz - Bendolla bottom", "demo": ("Chiesso bottom", "Becs de Bosson top"),
+        "bbox": (46.1, 7.5, 46.21, 7.66), "view": 270, "area": ("Valais, Switzerland", "Valais, Suisse"),
+        "links": [("Chamois", "Grimentz - Bendolla bottom")],
+        "places": {"Grimentz": (46.18, 7.574), "Zinal": (46.136, 7.627)},
+        "note": ("Covers Grimentz and Zinal, linked by cable car.",
+                 "Couvre Grimentz et Zinal, reliés par téléphérique.")},
+    "engelberg": {
+        "name": "Engelberg – Titlis", "base": "TITLIS Xpress (Engelberg-Trübsee-Stand) bottom", "demo": ("Skilift Gerschnialp bottom", "Luftseilbahn Titlis-Rotair top"),
+        "bbox": (46.76, 8.36, 46.83, 8.46), "view": 150, "area": ("Central Switzerland", "Suisse centrale"),
+        "links": [("Sessellift Ice Flyer top", "Luftseilbahn Titlis-Rotair top"), ("Skilift Gerschnialp bottom", "Luftseilbahn Gerschnialp-Trübsee bottom"), ("Standseilbahn Engelberg-Gerschnialp bottom", "6 Talabfahrt Kanonenrohr Trübsee - Engelberg")],
+        "skip": ["Älplerseil (Luftseilbahn Untertrübsee-Trübsee)", "Skilift Untertrübsee", 1507486395],
+        "places": {"Engelberg": (46.822, 8.404)},
+        "note": ("Covers Titlis, Jochpass and Gerschnialp. The lifts at Untertrübsee and the Brunni side are left out.",
+                 "Couvre le Titlis, le Jochpass et Gerschnialp. Les remontées d’Untertrübsee et le côté Brunni ne sont pas inclus.")},
+    "cortina": {
+        "name": "Cortina – Tofana", "base": "Olympia bottom", "demo": ("Fedare - Nuvolao bottom", "Ra Valles - Cima Tofana top"),
+        "bbox": (46.48, 12.0, 46.58, 12.21), "view": 240, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "links": [("Falzarego - Lagazuoi bottom", "Collegamento Falzarego - Col Gallina")],
+        "places": {"Cortina d'Ampezzo": (46.538, 12.137)},
+        "note": ("Covers Tofana, Socrepes, Cinque Torri and Lagazuoi. Faloria and Cristallo, on the other side of the town, are left out because no lift joins them. The run from Lagazuoi to Armentarola ends in Alta Badia.",
+                 "Couvre Tofana, Socrepes, Cinque Torri et Lagazuoi. Faloria et Cristallo, de l’autre côté de la ville, ne sont pas inclus, car aucune remontée ne les relie. La piste du Lagazuoi vers Armentarola finit en Alta Badia.")},
+    "monterosa": {
+        "name": "Monterosa Ski", "base": "Champoluc - Crest bottom", "demo": ("Funicolare Frachey-Alpe Ciarcerio 2 bottom", "Cimalegna-Passo Salati top"),
+        "bbox": (45.8, 7.66, 45.92, 7.98), "view": 30, "area": ("Aosta Valley and Piedmont, Italy", "Vallée d’Aoste et Piémont, Italie"),
+        "links": [("Pianalunga - Cimalegna - Salati top", "Salati 2"), ("Cimalegna-Passo Salati top", "Salati 2")],
+        "skip": ["Funivia Passo dei Salati-Punta Indren"],
+        "places": {"Champoluc": (45.832, 7.726), "Gressoney-La-Trinité": (45.83, 7.824)},
+        "note": ("Covers Champoluc, Gressoney and Alagna. The Punta Indren cable car only serves off-piste runs and is left out, like the small area at Antagnod.",
+                 "Couvre Champoluc, Gressoney et Alagna. Le téléphérique de Punta Indren ne dessert que du hors-piste et n’est pas inclus, comme le petit domaine d’Antagnod.")},
+    "pontedilegno": {
+        "name": "Ponte di Legno – Tonale", "base": "Valbione bottom", "demo": ("La Croce bottom", "Ghiacciaio Presena (upper) top"),
+        "bbox": (46.2, 10.46, 46.31, 10.64), "view": 75, "area": ("Lombardy and Trentino, Italy", "Lombardie et Trentin, Italie"),
+        "links": [("Paradiso bottom", "Colonia Vigili - Tonale top")],
+        "places": {"Ponte di Legno": (46.259, 10.509), "Temù": (46.249, 10.469), "Passo Tonale": (46.259, 10.585)},
+        "note": ("Covers Temù, Ponte di Legno, Passo Tonale and the Presena glacier.",
+                 "Couvre Temù, Ponte di Legno, le Passo Tonale et le glacier de Presena.")},
+    "hochkonig": {
+        "name": "Hochkönig – Mühlbach Dienten Maria Alm", "base": "Karbachalm bottom", "demo": ("Sonnleitenlift bottom", "Fellersbach top"),
+        "bbox": (47.35, 12.93, 47.43, 13.18), "view": 195, "area": ("Salzburg, Austria", "Salzbourg, Autriche"),
+        "links": [("Faschinglift 1 bottom", "Familienabfahrt Hinterthal")],
+        "places": {"Mühlbach am Hochkönig": (47.376, 13.125), "Dienten am Hochkönig": (47.382, 13.002), "Hinterthal": (47.411, 12.979)},
+        "note": ("Covers Mühlbach, Dienten, Hinterthal and Maria Alm.",
+                 "Couvre Mühlbach, Dienten, Hinterthal et Maria Alm.")},
+    "skiwelt": {
+        "name": "SkiWelt Wilder Kaiser – Brixental", "base": "Salvenbahn I bottom", "demo": ("Marcher bottom", "Fleidingbahn top"),
+        "bbox": (47.375, 12.08, 47.55, 12.36), "view": 150, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "links": [("Hausberg bottom", "Ellmau Zentrum")],
+        "skip": ["Kirchbichl"],
+        "places": {"Söll": (47.504, 12.191), "Ellmau": (47.514, 12.302), "Scheffau am Wilden Kaiser": (47.528, 12.251), "Hopfgarten im Brixental": (47.45, 12.156), "Brixen im Thale": (47.449, 12.249), "Westendorf": (47.432, 12.214)},
+        "note": ("Covers Söll, Scheffau, Ellmau, Going, Hopfgarten, Itter, Brixen and Westendorf. Going is joined to Ellmau by a walk through the village.",
+                 "Couvre Söll, Scheffau, Ellmau, Going, Hopfgarten, Itter, Brixen et Westendorf. Going est relié à Ellmau par une marche à travers le village.")},
+    "saalbach": {
+        "name": "Saalbach Hinterglemm Leogang Fieberbrunn", "base": "Kohlmaisbahn I bottom", "demo": ("Übungslift Kraller bottom", "Westgipfelbahn II top"),
+        "bbox": (47.33, 12.5, 47.48, 12.8), "view": 285, "area": ("Salzburg and Tyrol, Austria", "Salzbourg et Tyrol, Autriche"),
+        "skip": [495128437],
+        "clip": [(47.32, 12.49), (47.32, 12.725), (47.372, 12.725), (47.372, 12.81), (47.49, 12.81), (47.49, 12.49)],
+        "places": {"Saalbach": (47.391, 12.636), "Hinterglemm": (47.379, 12.597), "Leogang": (47.439, 12.76), "Fieberbrunn": (47.476, 12.545)},
+        "note": ("Covers the Skicircus: Saalbach, Hinterglemm, Leogang and Fieberbrunn. The run to Viehhofen is a dead end here, because skiers return by bus. Zell am See has a map of its own.",
+                 "Couvre le Skicircus : Saalbach, Hinterglemm, Leogang et Fieberbrunn. La piste vers Viehhofen est ici une impasse, car on revient en bus. Zell am See a sa propre carte.")},
+    "sellaronda": {
+        "name": "Sella Ronda", "base": "Boè bottom", "demo": ("Ortisei - Furnes bottom", "Serauta - Punta Rocca top"),
+        "bbox": (46.42, 11.6, 46.62, 11.98), "view": 180, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "links": [("Santa Cristina - Monte Pana top", "Monte Seura bottom"), ("Campitello - Col Rodella top", "Rodella"), ("Boè top", "Vallon bottom")],
+        "skip": ["Sass Pordoi", "Standseilbahn Raschötz - Funicolare Rasciesa", "Plan da Tieja", 1250591099],
+        "places": {"Corvara": (46.55, 11.874), "Selva di Val Gardena": (46.555, 11.76), "Ortisei": (46.575, 11.672), "Canazei": (46.477, 11.771), "Arabba": (46.497, 11.874), "St. Kassian": (46.571, 11.932)},
+        "note": ("Covers Alta Badia, Val Gardena, Arabba, Marmolada, Canazei and Pozza, all linked around the Sella. Alpe di Siusi, across the town of Ortisei, has a map of its own. The cable car to Sass Pordoi only serves off-piste runs, and Ciampedie is separate, so they are left out.",
+                 "Couvre Alta Badia, Val Gardena, Arabba, la Marmolada, Canazei et Pozza, tous reliés autour du Sella. L’Alpe di Siusi, de l’autre côté d’Ortisei, a sa propre carte. Le téléphérique du Sass Pordoi ne dessert que du hors-piste, et Ciampedie est séparé : ils ne sont pas inclus.")},
+    "seiseralm": {
+        "name": "Alpe di Siusi – Seiser Alm", "base": "Euro bottom", "demo": ("Palmer bottom", "Goldknopf top"),
+        "bbox": (46.495, 11.55, 46.59, 11.685), "view": 210, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "places": {"Ortisei": (46.575, 11.672), "Compatsch": (46.54, 11.618), "Saltria": (46.532, 11.669), "Siusi allo Sciliar": (46.544, 11.563)},
+        "note": ("Covers Alpe di Siusi, with the gondola from Ortisei. The Sella Ronda, on the other side of Ortisei, has a map of its own.",
+                 "Couvre l’Alpe di Siusi, avec la télécabine d’Ortisei. La Sella Ronda, de l’autre côté d’Ortisei, a sa propre carte.")},
+    "aletsch": {
+        "name": "Aletsch Arena", "base": "Fiesch-Fiescheralp bottom", "demo": ("Riederfurka bottom", "Fiescheralp - Eggishorn top"),
+        "bbox": (46.36, 7.98, 46.44, 8.12), "view": 345, "area": ("Valais, Switzerland", "Valais, Suisse"),
+        "skip": ["Mörel-Greich-Riederalp", "Mörel - Ried Mörel", "Ried Mörel - Riederalp"],
+        "places": {"Fiesch": (46.403, 8.134), "Bettmeralp": (46.391, 8.063), "Riederalp": (46.378, 8.033)},
+        "note": ("Covers Riederalp, Bettmeralp and Fiescheralp. The cable cars up from Mörel and Betten are left out because the map does not join them to the runs.",
+                 "Couvre Riederalp, Bettmeralp et Fiescheralp. Les téléphériques depuis Mörel et Betten ne sont pas inclus, car la carte ne les relie pas aux pistes.")},
+    "courmayeur": {
+        "name": "Courmayeur", "base": "Courmayeur bottom", "demo": ("Peindeint bottom", "Arp top"),
+        "bbox": (45.75, 6.87, 45.83, 6.97), "view": 195, "area": ("Aosta Valley, Italy", "Vallée d’Aoste, Italie"),
+        "skip": ["Val Veny", 97469700, 383326394, 383326395],
+        "places": {"Courmayeur": (45.787, 6.973), "Dolonne": (45.79, 6.965)},
+        "note": ("Covers Checrouit and Val Veny. The Skyway cable car and the Val Veny one are left out.",
+                 "Couvre Checrouit et le Val Veny. Le téléphérique Skyway et celui du Val Veny ne sont pas inclus.")},
+    "bormio": {
+        "name": "Bormio", "base": "Bormio - Bormio 2000 bottom", "demo": ("Ciuk - Laghetti bottom", "Valbella - Bormio 3000 top"),
+        "bbox": (46.4, 10.34, 46.48, 10.43), "view": 135, "area": ("Lombardy, Italy", "Lombardie, Italie"),
+        "skip": ["Baby 2000"],
+        "places": {"Bormio": (46.468, 10.377)},
+        "note": ("Covers Bormio up to Cima Bianca. Oga and Santa Caterina are separate and left out.",
+                 "Couvre Bormio jusqu’à Cima Bianca. Oga et Santa Caterina sont séparés et ne sont pas inclus.")},
+    "kitzbuhel": {
+        "name": "KitzSki – Kitzbühel", "base": "Hahnenkammbahn bottom", "demo": ("Ganslern bottom", "Zweitausender top"),
+        "bbox": (47.28, 12.24, 47.47, 12.45), "view": 210, "area": ("Tyrol and Salzburg, Austria", "Tyrol et Salzbourg, Autriche"),
+        "skip": ["Sun Kid Aschau", "Übungslift Aschau"],
+        "places": {"Kitzbühel": (47.446, 12.391), "Kirchberg in Tirol": (47.448, 12.314), "Jochberg": (47.38, 12.418), "Paßthurn": (47.3, 12.418)},
+        "note": ("Covers Hahnenkamm, Pengelstein, Jochberg and Resterhöhe. The Kitzbüheler Horn is separate and left out. Some long ski routes end in villages from which skiers return by bus.",
+                 "Couvre le Hahnenkamm, le Pengelstein, Jochberg et Resterhöhe. Le Kitzbüheler Horn est séparé et n’est pas inclus. Certains longs itinéraires finissent dans des villages d’où l’on revient en bus.")},
+    "trecime": {
+        "name": "3 Zinnen – Tre Cime", "base": "Helmjet Sexten bottom", "demo": ("Rotwand - Croda Rossa bottom", "Hasenköpfl top"),
+        "bbox": (46.62, 12.2, 46.76, 12.47), "view": 120, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "skip": [775818162, 123178974],
+        "places": {"Sexten": (46.702, 12.35), "Moos": (46.69, 12.367), "Versciaco di Sotto": (46.735, 12.336)},
+        "note": ("Covers Helm, Stiergarten, Rotwand and Kreuzbergpass. Haunold, above Innichen, is separate and left out. The Popera runs end in the next valley.",
+                 "Couvre Helm, Stiergarten, Rotwand et le Kreuzbergpass. Haunold, au-dessus d’Innichen, est séparé et n’est pas inclus. Les pistes Popera finissent dans la vallée voisine.")},
+    "zillertalarena": {
+        "name": "Zillertal Arena", "base": "Karspitzbahn I bottom", "demo": ("Handlalmlift bottom", "Kapauns top"),
+        "bbox": (47.17, 11.86, 47.31, 12.16), "view": 120, "area": ("Tyrol and Salzburg, Austria", "Tyrol et Salzbourg, Autriche"),
+        "skip": [1580232626],
+        "places": {"Zell am Ziller": (47.234, 11.882), "Gerlos": (47.226, 12.035), "Königsleiten": (47.249, 12.121), "Krimml": (47.222, 12.175)},
+        "note": ("Covers Zell am Ziller, Gerlos, Königsleiten and Hochkrimml.",
+                 "Couvre Zell am Ziller, Gerlos, Königsleiten et Hochkrimml.")},
+    "snowspace": {
+        "name": "Snow Space Salzburg – Zauchensee", "base": "Grafenbergbahn (lower) bottom", "demo": ("Gernkogelbahn bottom", "Weltcupexpress top"),
+        "bbox": (47.26, 13.17, 47.39, 13.52), "view": 195, "area": ("Salzburg, Austria", "Salzbourg, Autriche"),
+        "links": [("Sunshine Shuttle bottom", "Highliner I bottom")],
+        "skip": ["Tellerlift Kreisten"],
+        "places": {"Flachau": (47.344, 13.392), "Wagrain": (47.334, 13.303), "Kleinarl": (47.278, 13.319), "Flachauwinkl": (47.301, 13.397), "Zauchensee": (47.293, 13.457)},
+        "note": ("Covers St. Johann-Alpendorf, Wagrain, Flachau, Shuttleberg, Flachauwinkl and Zauchensee. The valley at Flachauwinkl is crossed on foot here.",
+                 "Couvre St. Johann-Alpendorf, Wagrain, Flachau, Shuttleberg, Flachauwinkl et Zauchensee. La vallée de Flachauwinkl se traverse ici à pied.")},
+    "damuls": {
+        "name": "Damüls – Mellau", "base": "Mellaubahn bottom", "demo": ("Mellaubahn bottom", "Ragaz top"),
+        "bbox": (47.25, 9.84, 47.37, 9.94), "view": 285, "area": ("Vorarlberg, Austria", "Vorarlberg, Autriche"),
+        "skip": [470203910, 470203911],
+        "places": {"Damüls": (47.28, 9.891), "Mellau": (47.35, 9.881), "Faschina": (47.272, 9.907)},
+        "note": ("Covers Damüls, Mellau and Faschina.",
+                 "Couvre Damüls, Mellau et Faschina.")},
+    "solden": {
+        "name": "Sölden", "base": "Giggijochbahn bottom", "demo": ("Gaislachalm bottom", "Karleskogl top"),
+        "bbox": (46.87, 10.86, 47.0, 11.05), "view": 255, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "skip": ["Seiterjöchl"],
+        "places": {"Sölden": (46.967, 11.007), "Hochsölden": (46.977, 10.984)},
+        "note": ("Covers Giggijoch, Gaislachkogl and the Rettenbach and Tiefenbach glaciers.",
+                 "Couvre le Giggijoch, le Gaislachkogl et les glaciers du Rettenbach et du Tiefenbach.")},
+    "campiglio": {
+        "name": "Madonna di Campiglio – Pinzolo", "base": "Grostè 1 express bottom", "demo": ("Tulot - Malga Cioca bottom", "Grostè top"),
+        "bbox": (46.13, 10.74, 46.33, 10.94), "view": 180, "area": ("Trentino, Italy", "Trentin, Italie"),
+        "links": [("Pancugolo bottom", "Patascoss")],
+        "places": {"Madonna di Campiglio": (46.227, 10.827), "Pinzolo": (46.162, 10.765), "Folgarida": (46.303, 10.866), "Marilleva 1400": (46.302, 10.81)},
+        "note": ("Covers Madonna di Campiglio, Pinzolo, Folgarida and Marilleva.",
+                 "Couvre Madonna di Campiglio, Pinzolo, Folgarida et Marilleva.")},
+    "first": {
+        "name": "Grindelwald – First", "base": "Firstbahn 1 bottom", "demo": ("Firstbahn 1 bottom", "Oberjoch top"),
+        "bbox": (46.625, 8.02, 46.68, 8.12), "view": 0, "area": ("Bernese Oberland, Switzerland", "Oberland bernois, Suisse"),
+        "links": [("Firstbahn bottom", "21 Stählisboden-Kirche")],
+        "places": {"Grindelwald": (46.624, 8.037)},
+        "note": ("Covers First, on the sunny side of Grindelwald. Some valley runs end away from the lifts.",
+                 "Couvre First, sur le versant ensoleillé de Grindelwald. Certaines pistes de retour finissent loin des remontées.")},
+    "verbier": {
+        "name": "4 Vallées – Verbier", "base": "Médran 2 bottom", "demo": ("La Matze bottom", "Mont-Fort top"),
+        "bbox": (46.02, 7.17, 46.21, 7.42), "view": 165, "area": ("Valais, Switzerland", "Valais, Suisse"),
+        "places": {"Verbier": (46.096, 7.229), "Haute Nendaz": (46.184, 7.295), "Veysonnaz": (46.196, 7.336), "La Tzoumaz": (46.144, 7.235), "Le Châble": (46.08, 7.213), "Bruson": (46.066, 7.219)},
+        "note": ("Covers Verbier, Bruson, La Tzoumaz, Nendaz, Veysonnaz and Thyon. The Savoleyres lift is closed and left out.",
+                 "Couvre Verbier, Bruson, La Tzoumaz, Nendaz, Veysonnaz et Thyon. La remontée de Savoleyres, fermée, n’est pas incluse.")},
+    "davos": {
+        "name": "Davos Klosters – Parsenn", "base": "Parsennbahn 1 bottom", "demo": ("Klosters - Gotschnaboden bottom", "Gipfelbahn top"),
+        "bbox": (46.8, 9.77, 46.89, 9.9), "view": 255, "area": ("Grisons, Switzerland", "Grisons, Suisse"),
+        "places": {"Klosters Dorf": (46.883, 9.875), "Davos Wolfgang": (46.834, 9.854), "Serneus": (46.89, 9.839)},
+        "note": ("Covers Parsenn and Gotschna. The long runs to Serneus and Küblis end in villages from which skiers return by train. Jakobshorn has a map of its own.",
+                 "Couvre Parsenn et Gotschna. Les longues descentes vers Serneus et Küblis finissent dans des villages d’où l’on revient en train. Le Jakobshorn a sa propre carte.")},
+    "jakobshorn": {
+        "name": "Davos – Jakobshorn", "base": "Jakobshornbahn Sektion 1 bottom", "demo": ("Carjöl - Carjöler Rank bottom", "Jakobshornbahn Sektion 2 top"),
+        "bbox": (46.735, 9.8, 46.795, 9.9), "view": 120, "area": ("Grisons, Switzerland", "Grisons, Suisse"),
+        "places": {"Davos": (46.796, 9.824), "Clavadel": (46.768, 9.816)},
+        "note": ("Covers the Jakobshorn. Parsenn, on the other side of the valley, has a map of its own.",
+                 "Couvre le Jakobshorn. Parsenn, de l’autre côté de la vallée, a sa propre carte.")},
+    "corvatsch": {
+        "name": "St. Moritz – Corvatsch", "base": "Surlej-Murtèl bottom", "demo": ("Sils-Furtschellas bottom", "Murtèl-Corvatsch top"),
+        "bbox": (46.4, 9.75, 46.47, 9.86), "view": 165, "area": ("Grisons, Switzerland", "Grisons, Suisse"),
+        "places": {"Sils Maria": (46.429, 9.763), "Silvaplana": (46.46, 9.796), "Surlej": (46.458, 9.812)},
+        "note": ("Covers Corvatsch and Furtschellas, across the valley from St. Moritz.",
+                 "Couvre le Corvatsch et Furtschellas, de l’autre côté de la vallée de Saint-Moritz.")},
+    "adelboden": {
+        "name": "Adelboden – Lenk", "base": "Adelboden-Oey bottom", "demo": ("Boden-Chuenisbärgli bottom", "Geils-Lavey top"),
+        "bbox": (46.42, 7.42, 46.51, 7.58), "view": 165, "area": ("Bernese Oberland, Switzerland", "Oberland bernois, Suisse"),
+        "places": {"Adelboden": (46.493, 7.559)},
+        "note": ("Covers the linked area between Adelboden and Lenk. Tschentenalp, Elsigenalp and the Betelberg are separate and left out.",
+                 "Couvre le domaine relié entre Adelboden et Lenk. Tschentenalp, Elsigenalp et le Betelberg sont séparés et ne sont pas inclus.")},
+    "jungfrau": {
+        "name": "Grindelwald – Wengen", "base": "Eiger Express bottom", "demo": ("Bumps bottom", "Lauberhorn top"),
+        "bbox": (46.55, 7.89, 46.65, 8.07), "view": 240, "area": ("Bernese Oberland, Switzerland", "Oberland bernois, Suisse"),
+        "places": {"Grindelwald": (46.624, 8.037), "Wengen": (46.605, 7.922), "Lauterbrunnen": (46.594, 7.908)},
+        "note": ("Covers Kleine Scheidegg and Männlichen. The mountain railway is not on the map as a lift. First and Mürren have maps of their own.",
+                 "Couvre la Kleine Scheidegg et le Männlichen. Le train de montagne ne figure pas comme remontée. First et Mürren ont leur propre carte.")},
+    "murren": {
+        "name": "Mürren – Schilthorn", "base": "Allmendhubelbahn 1 bottom", "demo": ("Winteregg bottom", "Birg - Schilthorn top"),
+        "bbox": (46.53, 7.83, 46.585, 7.91), "view": 270, "area": ("Bernese Oberland, Switzerland", "Oberland bernois, Suisse"),
+        "places": {"Mürren": (46.559, 7.893), "Lauterbrunnen": (46.594, 7.908), "Gimmelwald": (46.547, 7.894)},
+        "note": ("Covers the Schilthorn, Birg and Mürren.",
+                 "Couvre le Schilthorn, Birg et Mürren.")},
+    "cransmontana": {
+        "name": "Crans-Montana", "base": "Crans-Merbé-Cry d'Er bottom", "demo": ("Montana - Arnouvaz bottom", "Funitel Violettes-Plaine Morte top"),
+        "bbox": (46.29, 7.42, 46.36, 7.56), "view": 0, "area": ("Valais, Switzerland", "Valais, Suisse"),
+        "places": {"Crans": (46.307, 7.469), "Montana": (46.313, 7.482), "Aminona": (46.331, 7.532)},
+        "note": ("Covers the whole linked area up to the Plaine Morte glacier. The Petit Mont Bonvin lift is closed and left out.",
+                 "Couvre tout le domaine relié, jusqu’au glacier de la Plaine Morte. La remontée du Petit Mont Bonvin, fermée, n’est pas incluse.")},
+    "saasfee": {
+        "name": "Saas-Fee", "base": "Alpin Express I bottom", "demo": ("Alpin Express I bottom", "Mittelallalin 2 top"),
+        "bbox": (46.05, 7.86, 46.13, 7.95), "view": 180, "area": ("Valais, Switzerland", "Valais, Suisse"),
+        "places": {"Saas-Fee": (46.107, 7.925)},
+        "note": ("Covers Saas-Fee. The Metro Alpin runs underground and is not joined to the runs on the map, and Saas-Grund is separate, so both are left out.",
+                 "Couvre Saas-Fee. Le Metro Alpin, souterrain, n’est pas relié aux pistes sur la carte, et Saas-Grund est séparé : ils ne sont pas inclus.")},
+    "andermatt": {
+        "name": "Andermatt – Sedrun", "base": "Gütsch-Express (Andermatt-Nätschen) bottom", "demo": ("Gütsch-Express (Andermatt-Nätschen) bottom", "Militärbahn Oberalp top"),
+        "bbox": (46.59, 8.58, 46.71, 8.755), "view": 330, "area": ("Central Switzerland", "Suisse centrale"),
+        "places": {"Andermatt": (46.634, 8.595)},
+        "note": ("Covers the linked area from Andermatt to Sedrun. Disentis, reached by train, has a map of its own, and the Gemsstock is separate.",
+                 "Couvre le domaine relié d’Andermatt à Sedrun. Disentis, accessible en train, a sa propre carte, et le Gemsstock est séparé.")},
+    "disentis": {
+        "name": "Disentis", "base": "Disentis-Caischavedra bottom", "demo": ("Strem bottom", "Lai Alv - Péz Ault top"),
+        "bbox": (46.67, 8.76, 46.74, 8.86), "view": 315, "area": ("Grisons, Switzerland", "Grisons, Suisse"),
+        "places": {"Disentis/Mustér": (46.704, 8.855)},
+        "note": ("Covers Disentis and the cable car from Salins, near Sedrun.",
+                 "Couvre Disentis et le téléphérique depuis Salins, près de Sedrun.")},
+    "kronplatz": {
+        "name": "Kronplatz – Plan de Corones", "base": "Kronplatz I - Plan de Corones I bottom", "demo": ("Pedagà bottom", "Belvedere top"),
+        "bbox": (46.7, 11.89, 46.78, 12.02), "view": 225, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "places": {"Percha": (46.794, 11.982), "San Vigilio di Marebbe": (46.698, 11.931), "Reischach": (46.777, 11.95)},
+        "note": ("Covers the whole of Kronplatz.",
+                 "Couvre tout le Plan de Corones.")},
+    "livigno": {
+        "name": "Livigno – Carosello 3000", "base": "Carosello 3000 I (11) bottom", "demo": ("Botarel (29a) bottom", "Alta Vista (16) top"),
+        "bbox": (46.46, 10.04, 46.58, 10.22), "view": 270, "area": ("Lombardy, Italy", "Lombardie, Italie"),
+        "places": {"Livigno": (46.538, 10.136)},
+        "note": ("Covers the Carosello and Costaccia side of Livigno. Mottolino, across the valley, has a map of its own.",
+                 "Couvre le côté Carosello et Costaccia de Livigno. Mottolino, de l’autre côté de la vallée, a sa propre carte.")},
+    "mottolino": {
+        "name": "Livigno – Mottolino", "base": "Mottolino Gondola (3) bottom", "demo": ("Yepi Lift (7) bottom", "Valfin Monte della Neve (4) top"),
+        "bbox": (46.49, 10.12, 46.56, 10.22), "view": 150, "area": ("Lombardy, Italy", "Lombardie, Italie"),
+        "places": {"Livigno": (46.538, 10.136), "Trepalle": (46.527, 10.176)},
+        "note": ("Covers Mottolino and Trepalle. Carosello 3000, across the valley, has a map of its own.",
+                 "Couvre Mottolino et Trepalle. Carosello 3000, de l’autre côté de la vallée, a sa propre carte.")},
+    "civetta": {
+        "name": "Civetta", "base": "Col dei Baldi bottom", "demo": ("Campo Scuola Palma bottom", "Seggiovia Fertazza top"),
+        "bbox": (46.33, 11.98, 46.44, 12.14), "view": 195, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "places": {"Alleghe": (46.407, 12.021), "Pescul": (46.437, 12.071), "Palafavera": (46.403, 12.101)},
+        "note": ("Covers Alleghe, Selva di Cadore and Palafavera.",
+                 "Couvre Alleghe, Selva di Cadore et Palafavera.")},
+    "sanpellegrino": {
+        "name": "San Pellegrino – Falcade", "base": "Falcade - Le Buse bottom", "demo": ("Campigol bottom", "Lago Cavia - Col Margherita top"),
+        "bbox": (46.33, 11.68, 46.42, 11.87), "view": 315, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "places": {"Falcade": (46.358, 11.872)},
+        "note": ("Covers Passo San Pellegrino, Col Margherita and Falcade. Alpe Lusia is separate and left out.",
+                 "Couvre le Passo San Pellegrino, Col Margherita et Falcade. L’Alpe Lusia est séparée et n’est pas incluse.")},
+    "pila": {
+        "name": "Pila", "base": "Pila-Gorraz bottom", "demo": ("Aosta / Aoste - Les Fleurs bottom", "Couis - Platta de Grévon top"),
+        "bbox": (45.65, 7.27, 45.74, 7.36), "view": 180, "area": ("Aosta Valley, Italy", "Vallée d’Aoste, Italie"),
+        "places": {"Pila": (45.687, 7.311)},
+        "note": ("Covers Pila and the gondola from Aosta.",
+                 "Couvre Pila et la télécabine depuis Aoste.")},
+    "arlberg": {
+        "name": "Ski Arlberg – St. Anton", "base": "Galzigbahn bottom", "demo": ("Wannenkopfbahn bottom", "Vallugabahn II top"),
+        "bbox": (47.07, 10.07, 47.27, 10.31), "view": 330, "area": ("Tyrol and Vorarlberg, Austria", "Tyrol et Vorarlberg, Autriche"),
+        "places": {"St. Anton am Arlberg": (47.129, 10.266), "Lech": (47.209, 10.14), "Zürs": (47.171, 10.163), "Stuben": (47.139, 10.16), "Warth": (47.258, 10.183), "Schröcken": (47.258, 10.093)},
+        "note": ("Covers St. Anton, St. Christoph, Stuben, Zürs, Lech, Warth and Schröcken. Sonnenkopf is separate and left out.",
+                 "Couvre St. Anton, St. Christoph, Stuben, Zürs, Lech, Warth et Schröcken. Le Sonnenkopf est séparé et n’est pas inclus.")},
+    "ischgl": {
+        "name": "Ischgl – Samnaun", "base": "Silvrettabahn I bottom", "demo": ("Gampenbahn bottom", "Greitspitzbahn top"),
+        "bbox": (46.91, 10.23, 47.03, 10.41), "view": 120, "area": ("Austria and Switzerland", "Autriche et Suisse"),
+        "places": {"Ischgl": (47.012, 10.291), "Samnaun": (46.944, 10.36), "Compatsch": (46.96, 10.401)},
+        "note": ("Covers the Silvretta Arena: Ischgl in Austria and Samnaun in Switzerland, linked over the border.",
+                 "Couvre la Silvretta Arena : Ischgl en Autriche et Samnaun en Suisse, reliés par-dessus la frontière.")},
+    "zellamsee": {
+        "name": "Zell am See – Schmittenhöhe", "base": "areitXpress bottom", "demo": ("Ebenbergbahn bottom", "Kapellenbahn top"),
+        "bbox": (47.29, 12.7, 47.36, 12.8), "view": 270, "area": ("Salzburg, Austria", "Salzbourg, Autriche"),
+        "places": {"Zell am See": (47.324, 12.796), "Viehhofen": (47.366, 12.736)},
+        "note": ("Covers the Schmittenhöhe, with the gondola from Viehhofen. The Kitzsteinhorn is separate and left out.",
+                 "Couvre la Schmittenhöhe, avec la télécabine de Viehhofen. Le Kitzsteinhorn est séparé et n’est pas inclus.")},
+    "mayrhofen": {
+        "name": "Mayrhofen", "base": "Penkenbahn bottom", "demo": ("6er Ebenwald bottom", "8er Horbergjoch top"),
+        "bbox": (47.11, 11.68, 47.22, 11.9), "view": 255, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Mayrhofen": (47.167, 11.864), "Finkenberg": (47.152, 11.821), "Lanersbach": (47.156, 11.727), "Vorderlanersbach": (47.163, 11.745), "Hippach": (47.205, 11.865)},
+        "note": ("Covers Penken, Ahorn, Finkenberg, Rastkogel and Eggalm. The Hintertux glacier has a map of its own.",
+                 "Couvre le Penken, l’Ahorn, Finkenberg, le Rastkogel et l’Eggalm. Le glacier de Hintertux a sa propre carte.")},
+    "hochzillertal": {
+        "name": "Hochzillertal – Hochfügen", "base": "Hochzillertal I bottom", "demo": ("Hochzillertal I bottom", "Zillertal Shuttle top"),
+        "bbox": (47.23, 11.75, 47.34, 11.88), "view": 225, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Kaltenbach": (47.291, 11.874), "Hochfügen": (47.27, 11.776)},
+        "note": ("Covers Kaltenbach and Hochfügen. The Spieljoch, reached by bus, is left out.",
+                 "Couvre Kaltenbach et Hochfügen. Le Spieljoch, accessible en bus, n’est pas inclus.")},
+    "hintertux": {
+        "name": "Hintertux Glacier", "base": "Gletscherbus 1 bottom", "demo": ("Babylift Hintertux bottom", "Gefrorene Wand 3b top"),
+        "bbox": (47.05, 11.62, 47.16, 11.75), "view": 195, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Hintertux": (47.115, 11.682)},
+        "note": ("Covers the Hintertux glacier. Eggalm and Rastkogel, lower in the valley, are on the Mayrhofen map.",
+                 "Couvre le glacier de Hintertux. L’Eggalm et le Rastkogel, plus bas dans la vallée, sont sur la carte de Mayrhofen.")},
+    "gurgl": {
+        "name": "Obergurgl – Hochgurgl", "base": "Festkoglbahn bottom", "demo": ("Steinmannbahn bottom", "Top Wurmkoglbahn II top"),
+        "bbox": (46.82, 10.97, 46.92, 11.09), "view": 120, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Obergurgl": (46.871, 11.028), "Hochgurgl": (46.9, 11.051)},
+        "note": ("Covers Obergurgl and Hochgurgl, linked by the Top Express. Many runs are only numbered on the map.",
+                 "Couvre Obergurgl et Hochgurgl, reliés par le Top Express. Beaucoup de pistes n’ont qu’un numéro sur la carte.")},
+    "serfaus": {
+        "name": "Serfaus – Fiss – Ladis", "base": "Komperdellbahn bottom", "demo": ("Fidriollift bottom", "Masnerkopfbahn top"),
+        "bbox": (46.98, 10.46, 47.12, 10.7), "view": 270, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Serfaus": (47.038, 10.61), "Fiss": (47.057, 10.617), "Ladis": (47.073, 10.649)},
+        "note": ("Covers Serfaus, Fiss and Ladis. Fendels is separate and left out.",
+                 "Couvre Serfaus, Fiss et Ladis. Fendels est séparé et n’est pas inclus.")},
+    "stubai": {
+        "name": "Stubai Glacier", "base": "Eisgratbahn 1 bottom", "demo": ("Gamsgartenbahn I bottom", "Doppelsesselbahn Wildspitz top"),
+        "bbox": (46.96, 11.08, 47.03, 11.18), "view": 225, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Mutterberg": (47.012, 11.156)},
+        "note": ("Covers the whole Stubai glacier area.",
+                 "Couvre tout le domaine du glacier de Stubai.")},
+    "schladming": {
+        "name": "Schladming – Planai", "base": "Planaibahn I bottom", "demo": ("Preunegg Jet bottom", "Alm 6er top"),
+        "bbox": (47.34, 13.55, 47.42, 13.8), "view": 180, "area": ("Styria, Austria", "Styrie, Autriche"),
+        "places": {"Schladming": (47.394, 13.687), "Haus": (47.41, 13.768), "Rohrmoos": (47.383, 13.668), "Pichl": (47.389, 13.613)},
+        "note": ("Covers the four linked mountains: Hauser Kaibling, Planai, Hochwurzen and Reiteralm.",
+                 "Couvre les quatre montagnes reliées : Hauser Kaibling, Planai, Hochwurzen et Reiteralm.")},
+    "obertauern": {
+        "name": "Obertauern", "base": "Schaidbergbahn bottom", "demo": ("Schrotteralmlift bottom", "Gamsleitenbahn 2 top"),
+        "bbox": (47.22, 13.51, 47.28, 13.6), "view": 0, "area": ("Salzburg, Austria", "Salzbourg, Autriche"),
+        "places": {"Obertauern": (47.249, 13.557)},
+        "note": ("Covers the whole resort.",
+                 "Couvre toute la station.")},
+    "gastein": {
+        "name": "Bad Gastein – Schlossalm", "base": "Schlossalmbahn I bottom", "demo": ("ESL Bellevuealm bottom", "Hohe Scharte top"),
+        "bbox": (47.03, 13.02, 47.18, 13.18), "view": 225, "area": ("Salzburg, Austria", "Salzbourg, Autriche"),
+        "places": {"Bad Gastein": (47.114, 13.135), "Bad Hofgastein": (47.17, 13.106)},
+        "note": ("Covers Schlossalm, Angertal and Stubnerkogel. Dorfgastein and Grossarl have a map of their own. Graukogel and Sportgastein are separate and left out.",
+                 "Couvre Schlossalm, Angertal et Stubnerkogel. Dorfgastein et Grossarl ont leur propre carte. Graukogel et Sportgastein sont séparés et ne sont pas inclus.")},
+    "grossarl": {
+        "name": "Dorfgastein – Grossarl", "base": "6er Panoramabahn Großarltal I bottom", "demo": ("6er Panoramabahn Großarltal I bottom", "Gipfelbahn Fulseck II top"),
+        "bbox": (47.18, 13.08, 47.27, 13.22), "view": 195, "area": ("Salzburg, Austria", "Salzbourg, Autriche"),
+        "places": {"Dorfgastein": (47.242, 13.106), "Großarl": (47.237, 13.201)},
+        "note": ("Covers both sides of the ridge, Dorfgastein and Grossarl.",
+                 "Couvre les deux versants, Dorfgastein et Grossarl.")},
+    "montafon": {
+        "name": "Silvretta Montafon", "base": "Valiserabahn I bottom", "demo": ("Garfrescha I bottom", "Hochalpilabahn top"),
+        "bbox": (46.94, 9.92, 47.09, 10.09), "view": 195, "area": ("Vorarlberg, Austria", "Vorarlberg, Autriche"),
+        "places": {"Schruns": (47.08, 9.92), "St. Gallenkirch": (47.02, 9.974), "Gaschurn": (46.983, 10.033)},
+        "note": ("Covers Hochjoch and Nova, above Schruns, St. Gallenkirch and Gaschurn.",
+                 "Couvre Hochjoch et Nova, au-dessus de Schruns, St. Gallenkirch et Gaschurn.")},
+    "nassfeld": {
+        "name": "Nassfeld", "base": "Millennium-Express Sektion I bottom", "demo": ("Millennium-Express Sektion I bottom", "Trogkofelbahn top"),
+        "bbox": (46.54, 13.18, 46.63, 13.33), "view": 210, "area": ("Carinthia, Austria", "Carinthie, Autriche"),
+        "places": {"Tröpolach": (46.613, 13.278)},
+        "note": ("Covers the whole area, from Tröpolach up to the Italian border.",
+                 "Couvre tout le domaine, de Tröpolach à la frontière italienne.")},
 }
