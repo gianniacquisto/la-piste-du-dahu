@@ -84,6 +84,8 @@ The tabs of a resort are activities: skiing, ski touring where there are routes,
 
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
 
+**Save for offline** keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
+
 The relief is shaded per pixel with WebGL 2, with a coarser ring of mountains around each resort (`AROUND` in `fetch.py`) for the skyline. Without WebGL 2 the map is drawn with flat shades and no ring.
 
 Summits are named with their height, which phones show once zoomed in. OpenStreetMap has several hundred around each resort, so those farthest from any higher summit come first, and a Wikipedia article counts double. Names hidden behind higher ground are left out.

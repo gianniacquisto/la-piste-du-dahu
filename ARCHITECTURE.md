@@ -51,6 +51,7 @@ Touring routes (`tours.py`) and summits (`peaks.py`) are drawn on the map but ar
 | `docs/winter/<area>.js` | graph, relief, touring routes, summits and precomputed answers (170 KB to 1.1 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |
+| `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
 | `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
 
 `index.html` is `app/template.html` with four placeholders filled in: `{{NAME}}`, `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
@@ -110,3 +111,14 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
 | Anything in `docs/` | not by hand: export overwrites it, and `bench/pictures.js` the pictures |
+
+### Saved areas
+
+"Save for offline" puts an area's two data files, the page and its fonts in one browser cache, `dahu-offline`. `app/static/sw.js`, a service worker, answers from it. It is registered with the first saved area and removed with the last, so other visitors never have it.
+
+- **The page fills the cache, the worker only reads it.** The code is under `/* Offline */` in the template.
+- **Page:** the network comes first, and the saved copy after a failure or 4 seconds. An update is therefore never held back.
+- **Data:** the saved copy comes first, as its address has the hash of its contents.
+- **Updates:** each visit with a connection downloads what changed in the saved areas. The newer page is saved only once the data it asks for is, so the two always match.
+
+Saved areas belong to one address: a move to another domain means saving them again. The worker does nothing when the page is opened from a folder. A change to the worker has to keep working with pages saved earlier.
