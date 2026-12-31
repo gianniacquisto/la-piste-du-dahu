@@ -28,10 +28,10 @@ h1{flex:1;margin:0;font-size:39px;line-height:1;font-weight:800}
 .rnd{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:24px;background:var(--ctl)}
 .key #theme{order:3}.key #season{order:2}.key #back{margin-right:auto}
 #under{order:7;flex:1 0 100%;display:flex;justify-content:space-between}
-.lang,.scope{display:flex;padding:3px;border-radius:24px;background:var(--sec)}
-.lang button,.scope button{flex:1;min-height:42px;padding:0 12px;border:0;border-radius:21px;background:none;font-weight:700;line-height:1.15}
-.lang button[aria-pressed=true],.scope button[aria-pressed=true]{background:var(--seg);color:var(--segi)}
-#head .lang,#head .scope{background:var(--ctl)}
+.scope{display:flex;padding:3px;border-radius:24px;background:var(--sec)}
+.scope button{flex:1;min-height:42px;padding:0 12px;border:0;border-radius:21px;background:none;font-weight:700;line-height:1.15}
+.scope button[aria-pressed=true]{background:var(--seg);color:var(--segi)}
+#head .scope{background:var(--ctl)}
 #hunt{order:6;flex:1 0 100%;height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--ctl);font-size:17px}
 #hunt::placeholder,.find::placeholder{color:var(--soft);opacity:1}
 
@@ -87,7 +87,7 @@ ol li span{flex:1}.sign{display:flex;gap:10px;align-items:baseline;padding:2px 0
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0;font-size:15px}.mix{height:16px;margin:12px 0 0}
 input[type=range]{width:100%;height:44px;accent-color:var(--mark);margin:0}
 details{margin:12px 16px 0}.a details{margin:0}summary{min-height:44px;line-height:44px;cursor:pointer}
-#foot .lang{width:112px;margin:8px 16px}
+
 
 /* Every ski area as a ridge, one behind the other */
 body:not(.key):not(.stats) aside{padding:34px 0 0;background:var(--below);--below:#829dba}
@@ -168,7 +168,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 }
 @media(max-width:800px){.key main.moved+#head{background:linear-gradient(var(--sky) 60%,transparent)!important}}
 #here,#swap{color:var(--ink)}
-#head .scope button,#head .lang button{flex:none}
+#head .scope button{flex:none}
 @media(max-width:385px){.big .lv.all button{flex-direction:column;align-items:center;justify-content:center;height:58px;padding:0;line-height:1.15}}
 @media(prefers-reduced-motion:reduce){.key aside,.key #fade{transition:none!important}}
 @media(max-width:800px){.key.hike #head{background:linear-gradient(var(--sky) 60%,transparent)!important}}
@@ -191,7 +191,7 @@ h1{text-wrap:balance}
  #head #season button{display:grid;place-items:center;width:44px;min-width:44px;min-height:44px;padding:0}
  #tabs{padding:2px 6px calc(2px + env(safe-area-inset-bottom))!important}#tabs button{min-height:46px;gap:1px;font-size:12px}
  #crumb{gap:10px;margin-bottom:4px;padding:2px 12px 6px}#crumb h2{font-size:16px}#up{width:44px;height:44px}.where{height:44px;font-size:15px}.a h3{font-size:15px;margin:12px 0 6px}.tile{min-height:66px;padding:9px 12px;font-size:13px}.tile b{font-size:16px}
- aside>.scope{margin:0 12px 6px}.scope button,.lang button{min-height:44px;font-size:14px}
+ aside>.scope{margin:0 12px 6px}.scope button{min-height:44px;font-size:14px}
  .q>h2{padding:0 12px;font-size:16px}.a{padding:0 12px 12px}.a p{margin:4px 0 8px}.note,label.f,.facts dt,.legend,.vs small{font-size:13px}.a p.note{line-height:1.3}
  .a .big{font-size:23px;margin:8px 0 2px}.a .huge{font-size:38px}
  .lv{gap:6px;margin:8px 0}.lv button{height:44px;font-size:14px}.lv.gr button{font-size:13px}
@@ -213,7 +213,7 @@ h1{text-wrap:balance}
 <div id="tip"></div><button id="info" aria-expanded="false" aria-controls="cred">ⓘ</button><p id="cred" hidden></p></main>
 <header id="head"><button id="back" class="rnd"></button><h1 id="h1">Pick a mountain</h1><button id="seek" class="rnd" aria-expanded="false" aria-controls="hunt"></button><button id="theme" class="rnd"></button>
 <input id="hunt" type="search" autocomplete="off" enterkeyhint="search" hidden>
-<div id="under"><div id="season" class="scope" role="group"></div><div id="lang" class="lang" role="group" aria-label="Language / Langue"><button id="lang-en" lang="en" aria-label="English">EN</button><button id="lang-fr" lang="fr" aria-label="Français">FR</button></div></div>
+<div id="under"><div id="season" class="scope" role="group"></div></div>
 <p id="intro"></p></header>
 <div id="fade"></div>
 <nav id="tabs"></nav>
@@ -598,7 +598,7 @@ function compare(){
 const panelEl=$('panel');let view={},playing=0;
 const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreetmap.org/copyright">'+tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')+'</a>. '+tr('Terrain:','Relief :')+' <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. '+tr('Borders:','Frontières :')+' <a href="https://www.naturalearthdata.com/">Natural Earth</a>.';
 function words(){
-  document.documentElement.lang=lang;for(const k of['en','fr'])$('lang-'+k).setAttribute('aria-pressed',k===lang);
+  document.documentElement.lang=lang;
   title();document.title=S.key?`${D.name}, ${S.summer?tr('hiking map','carte de randonnée'):tr('ski resort graph','le domaine en graphe')}`:$('h1').textContent;
   $('season').hidden=!!S.key||S.all===1||!HIKES;$('season').setAttribute('aria-label',tr('Season','Saison'));$('season').innerHTML=[tr('Winter','Hiver'),tr('Summer','Été')].map((t,i)=>`<button id="y${i}" data-summer="${i}" aria-pressed="${i===+S.summer}" aria-label="${t}" title="${t}">${phone()?icon(i?'sun':'snow'):t}</button>`).join('');
   $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?tr('Tap a name to open it.','Touchez un nom pour l’ouvrir.'):S.key?`${num(D.total,1)} km, ${lifts(D.nlifts)}`+(phone()&&textSize>1.1?'':`, ${num(D.low)} ${tr('to','à')} ${num(D.high)}\u00a0m`):S.all?tr('Totals and rankings, Alps and Pyrenees','Totaux et classements, Alpes et Pyrénées'):tr(`${Object.keys(ALL.region.pins).length} ski areas, highest first`,`${Object.keys(ALL.region.pins).length} domaines, par altitude`);
@@ -752,7 +752,7 @@ function look(){const seg=(k,t,l,on)=>`<h3 id="l-${k}">${t}</h3><div class="scop
   +seg('text',tr('Text size','Taille du texte'),[[1,tr('Normal','Normal')],[1.2,tr('Large','Grand'),'font-size:18px'],[1.4,tr('Largest','Très grand'),'font-size:20px']],near)
   +seg('theme',tr('Background','Fond'),[['light',tr('Light','Clair')],['dark',tr('Dark','Sombre')]],+(mode==='dark'))
   +seg('apart',tr('Piste colours','Couleurs des pistes'),[['',tr('Usual','Habituelles')],[1,tr('Easier to tell apart','Plus distinctes')]],+!!chose('apart'))+`<div class="keyc" aria-hidden="true">${[1,2,3,4].map(r=>`<i style="--c:${COL[r]}"></i>`).join('')}</div><p>${tr('The second set helps with red-green colour blindness.','Le second jeu aide en cas de daltonisme rouge-vert.')}</p>`
-  +seg('language',tr('Language','Langue'),[['en','English'],['fr','Français']],+(lang==='fr'))}
+  +seg('language','Language / Langue',[['en','English'],['fr','Français']],+(lang==='fr'))}
 $('theme').onclick=()=>{look();$('look').showModal()};
 $('look').onclick=e=>{const b=e.target.closest('button'),{look:k,v}=b?.dataset||{};if(b?.id==='lookoff'||e.target===$('look')&&!inside($('look'),e))return $('look').close();if(!k)return;
   if(k==='language')speak(v);else if(k==='theme'){if(v!==mode)flip(v)}else{choose1(k,v===''?null:v);redress()}look();$(b.id).focus()};
@@ -1043,7 +1043,6 @@ function open(key,keep,still){stop();if(trip)$('trip').close();next='a';const at
 function go(key){write(key,lang)}
 $('back').onclick=()=>go(null);
 function speak(l){try{localStorage.setItem('lang',l)}catch{}lang=l;words();panel();write(S.key,l,S.all)}
-for(const l of['en','fr'])$('lang-'+l).onclick=()=>speak(l);
 addEventListener('hashchange',()=>{const a=read();const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}const turned=a.summer!==S.summer&&a.all!==1;if(a.key!==S.key||!a.key&&a.all!==S.all||turned)open(a.key,{},turned&&a.key===S.key&&!!T);else if(S.key){const q=a.q||(S.summer?'hike':'level');if(q!==asked()){stepped=0;ask(q,1)}}});
 const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(held)all();else fit()});
 const start=d=>{try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(c){S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x))}}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
