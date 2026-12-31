@@ -5,10 +5,13 @@ from .terrain import Terrain
 
 NEAR, BEYOND = 200, 80  # most summits kept over the ski area itself, and in the mountains around it
 
+SLIP = 450  # metres: a height further than this from the terrain is a typing error in OSM. The coarse terrain cuts sharp needles by up to 440
+
 
 def title(t):
-    """One name where a border summit carries two: 'Pic de Maupas / Pico de Maupás'. French is the one most of these maps are signed in."""
-    n = (t.get("name:fr") or re.split(r" ?/ ?| - ", t["name"])[0]).strip()
+    """One name where a border summit carries two: 'Pic de Maupas / Pico de Maupás'. French is used there, and the local name everywhere else."""
+    both = re.split(r" ?/ ?| - ", t["name"])
+    n = (len(both) > 1 and t.get("name:fr") or both[0]).strip()
     return n[:1].upper() + n[1:]
 
 
@@ -39,7 +42,10 @@ def payload(key, xy):
     ground = Terrain([v + d for v, d in zip(box, (-.01, -.01, .01, .01))], AROUND_ZOOM)
     rows = [{**r, "ele": metres(r.get("ele"))} for r in json.loads((DATA / "raw" / "peaks" / f"{key}.json").read_text())]
     for r in rows:
-        r["z"] = r["ele"] or ground(*r["at"])
+        r["z"] = ground(*r["at"])
+        if r["ele"] and abs(r["ele"] - r["z"]) > SLIP:
+            r["ele"] = None
+        r["z"] = r["ele"] or r["z"]
     rank = standing(rows, box)
     s, w, n, e = extent(key)
     kept, names, room = [], {}, {True: NEAR, False: BEYOND}

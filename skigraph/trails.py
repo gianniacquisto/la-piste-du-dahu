@@ -63,6 +63,11 @@ def mark_kind(t):
             else "view" if t.get("tourism") else "hamlet" if t.get("place") == "hamlet" else "village" if t.get("place") else None)
 
 
+def found(key):
+    """Whether the footpaths of this area have been downloaded; the page says so when they have not."""
+    return (RAW / f"{source(key)}.json.gz").exists()
+
+
 def load(key, box):
     """Pieces of path inside the box, the waymarked routes, and the landmarks."""
     els = json.loads(gzip.decompress((RAW / f"{source(key)}.json.gz").read_bytes()))

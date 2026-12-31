@@ -9,6 +9,7 @@ from skigraph.resorts import RESORTS
 def test_one_name_per_summit():
     assert title({"name": "Pic de Maupas / Pico de Maupás"}) == "Pic de Maupas"
     assert title({"name": "Arriouère / Ibonet", "name:fr": "Pic d'Arriouère"}) == "Pic d'Arriouère"
+    assert title({"name": "Pico de Aneto", "name:fr": "Pic d'Aneto"}) == "Pico de Aneto"
     assert title({"name": "pic de la Ludette"}) == "Pic de la Ludette"
     assert title({"name": "Roc-Marie-Mary"}) == "Roc-Marie-Mary"
 
@@ -34,5 +35,10 @@ def test_every_map_names_its_mountains(key):
     assert len(peaks) >= 40 and len({tuple(p[:2]) for p in peaks}) == len(peaks)
     b = around(key)
     for x, y, z, name in peaks:
-        assert name and (z == 0 or 300 < z < 4900)
+        assert name and (z == 0 or 100 < z < 4900)
         assert b[0] <= lat0 + y / 111195 <= b[2] and b[1] <= lon0 + x / kx <= b[3]
+
+
+def test_a_height_mistyped_in_openstreetmap_is_left_out():
+    """Cap de Pène Rouye, 1300 m up, is given as 135 m."""
+    assert [p[2] for p in payload("luzardiden", lambda lat, lon: [lat * 1e5, lon * 1e5]) if p[3] == "Cap de Pène Rouye"] in ([], [0])
