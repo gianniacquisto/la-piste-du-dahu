@@ -94,3 +94,10 @@ def test_what_is_needed_to_save_an_area_offline():
         for f, v in zip(files, (d["v"], (d["summer"] or {}).get("v"))):
             assert version(f.read_text()) == v and f'"v":"{v}"' in PAGE  # how the page checks that it matches the saved data
     assert (DOCS / "sw.js").exists()
+
+
+def test_the_welcome_page_still_finds_what_it_shows():
+    guide = dict(re.findall(r"(\w+):'([^']+)'", re.search(r"const GUIDE=\{(.+?)\};", PAGE)[1]))
+    d = read(guide["key"])
+    assert {guide["from"], guide["to"]} <= {p[2] for p in d["places"]}
+    assert guide["tour"] in {t["name"] for t in d["tours"]} and (DOCS / "summer" / f"{guide['key']}.js").exists()
