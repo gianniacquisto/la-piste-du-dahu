@@ -11,7 +11,7 @@ from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import peaks, tours, trails, trails_fetch
+from . import pages, peaks, tours, trails, trails_fetch
 
 NAME = "La Piste du Dahu"
 SITE = "https://gianniacquisto.github.io/ski-graph/"  # the public address, with a slash at the end. Change it here only, then export
@@ -115,7 +115,7 @@ def region():
 
 def share(names):
     """What search engines, link previews and home screens read, all before the map data, as Google only reads the first 2 MB of a page."""
-    title = f"{NAME}: 3D ski and hiking maps"
+    title = f"{NAME}: 3D piste maps and hiking maps"
     about = f"Interactive 3D maps of {len(names)} ski areas in the Alps and Pyrenees. Find the way by piste and lift, plan a day at your level, and map hikes in summer."
     app = {"@context": "https://schema.org", "@type": "WebApplication", "name": NAME, "url": SITE, "description": about, "image": SITE + "share.jpg",
            "applicationCategory": "SportsApplication", "operatingSystem": "Any", "inLanguage": ["en", "fr"], "isAccessibleForFree": True}
@@ -132,15 +132,15 @@ def share(names):
 
 def areas(data):
     """The areas as plain links. The page replaces them once its script runs; until then, and for search engines, they are the page."""
-    row = lambda k, d: f'<li><a href="#{k}">{html.escape(d["name"])}</a>, {html.escape(d["area"][0] if isinstance(d["area"], (list, tuple)) else d["area"])}: {d["total"]:.0f} km, {d["stats"]["lifts"]} lifts, {d["low"]} to {d["high"]} m</li>'
+    row = lambda k, d: f'<li><a href="en/{d["slug"]}/">{html.escape(d["name"])}</a> (<a href="fr/{d["slug"]}/" lang="fr">plan des pistes</a>), {html.escape(d["area"][0] if isinstance(d["area"], (list, tuple)) else d["area"])}: {d["total"]:.0f} km, {d["stats"]["lifts"]} lifts, {d["low"]} to {d["high"]} m</li>'
     return ('<div class="a"><p>3D maps of ski areas in the Alps and Pyrenees: find the way by piste and lift, see what you can ski at your level, plan a day, and map hikes in summer.</p>'
             '<p lang="fr">Cartes 3D des domaines skiables des Alpes et des Pyrénées : trouvez votre chemin par les pistes et les remontées, voyez ce que vous pouvez skier à votre niveau, planifiez une journée et tracez vos randonnées en été.</p>'
             '<ul>' + "".join(row(k, d) for k, d in data.items()) + '</ul>'
             '<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Some touring routes © <a href="https://www.camptocamp.org">Camptocamp contributors</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div>')
 
 
-def publish():
-    """The files beside the page. A domain of its own also needs CNAME, which GitHub Pages reads."""
+def publish(urls):
+    """The files beside the page. urls: every address to tell search engines about, from the root of the site. A domain of its own also needs CNAME, which GitHub Pages reads."""
     for f in (APP / "static").iterdir():
         shutil.copyfile(f, DOCS / f.name)
     icon = lambda n, **more: dict(src=f"icon-{n}.png", sizes=f"{n}x{n}", type="image/png", **more)
@@ -148,7 +148,7 @@ def publish():
         name=NAME, short_name="Le Dahu", id="./", start_url="./", scope="./", display="standalone", background_color="#ffffff", theme_color="#ffd200",
         icons=[icon(192), icon(512), icon(512, purpose="maskable")]), indent=1) + "\n")
     (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
-    (DOCS / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}</loc></url></urlset>\n')
+    (DOCS / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     host = urlsplit(SITE).hostname
     (DOCS / "CNAME").unlink(missing_ok=True)
     if not host.endswith(".github.io"):
@@ -210,12 +210,16 @@ def version(text):
 
 
 def summary(data, key):
-    return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), stats=stats(data), crest=skyline(data),
+    return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), slug=pages.slug(data["name"]), ntours=len(data["tours"]), stats=stats(data), crest=skyline(data),
                 v=version((DOCS / "winter" / f"{key}.js").read_text()))
 
 
+def read(key):
+    return json.loads((DOCS / "winter" / f"{key}.js").read_text()[len(f"skiWinter({pack(key)},"):-2])
+
+
 def read_back(key):
-    return summary(json.loads((DOCS / "winter" / f"{key}.js").read_text()[len(f"skiWinter({pack(key)},"):-2]), key)
+    return summary(read(key), key)
 
 
 if __name__ == "__main__":
@@ -236,5 +240,5 @@ if __name__ == "__main__":
     blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
     page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
-    publish()
+    publish(pages.write(DOCS, SITE, NAME, data, read))
     print("docs/index.html", len(page) // 1024, "KB")

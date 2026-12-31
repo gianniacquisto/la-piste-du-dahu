@@ -2,7 +2,8 @@
 import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
-from skigraph.export import SITE
+from skigraph.export import SITE, read
+from skigraph.pages import FOLD, LANGS, TOURING, TOURS, lifts, pistes, slug
 from skigraph.resorts import RESORTS
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
@@ -14,7 +15,7 @@ def test_the_start_of_the_page_stands_on_its_own():
     assert len(START.encode()) < 200_000  # Google stops at 2 MB, and previews much sooner
     assert "<!--" not in START
     for k in RESORTS:
-        assert f'href="#{k}"' in START
+        assert f'href="en/{slug(RESORTS[k]["name"])}/"' in START and f'href="fr/{slug(RESORTS[k]["name"])}/"' in START
     for credit in ("openstreetmap.org/copyright", "camptocamp.org", "by-sa/3.0"):
         assert credit in START
 
@@ -30,3 +31,53 @@ def test_every_address_is_the_public_one_and_every_file_exists():
     assert SITE in (DOCS / "sitemap.xml").read_text() and SITE in (DOCS / "robots.txt").read_text()
     host = urlsplit(SITE).hostname
     assert (DOCS / "CNAME").exists() != host.endswith(".github.io")
+
+
+PAGES = {p.relative_to(DOCS).as_posix()[:-len("index.html")]: p.read_text() for l in LANGS for p in (DOCS / l).rglob("index.html")}
+one = lambda pattern, text: re.findall(pattern, text)[0]
+
+
+def test_every_area_has_a_page_in_both_languages_and_the_sitemap_lists_them_all():
+    ends = {slug(c["name"]) for c in RESORTS.values()}
+    assert len(ends) == len(RESORTS)
+    for l in LANGS:
+        assert {f"{l}/{s}/" for s in ends} <= PAGES.keys()
+    listed = re.findall(r"<loc>([^<]+)</loc>", (DOCS / "sitemap.xml").read_text())
+    assert sorted(listed) == sorted([SITE, *(SITE + p for p in PAGES)])
+
+
+def test_pages_name_themselves_and_their_translation():
+    for p, t in PAGES.items():
+        assert one(r'rel="canonical" href="([^"]+)', t) == SITE + p
+        alt = dict(re.findall(r'hreflang="([^"]+)" href="([^"]+)', t))
+        assert alt[p[:2]] == SITE + p and alt["x-default"] == alt["en"]
+        for l in LANGS:  # each points back, or search engines ignore both
+            assert f'hreflang="{p[:2]}" href="{SITE + p}"' in PAGES[alt[l][len(SITE):]]
+        assert f'<html lang="{p[:2]}">' in t and t.count("<h1>") == 1
+        json.loads(one(r'ld\+json">(.+?)</script>', t))
+    for what in (r"<title>([^<]+)", r'name="description" content="([^"]+)'):
+        assert len({one(what, t) for t in PAGES.values()}) == len(PAGES)
+
+
+def test_no_link_or_picture_on_the_pages_is_broken():
+    for p, t in PAGES.items():
+        for f in re.findall(r'(?:href|src)="([^":#]*)[#"]', t):
+            at = (DOCS / p / f).resolve()
+            assert (at / "index.html" if at.is_dir() else at).exists(), (p, f)
+        for f in re.findall(r'og:image" content="([^"]+)', t):
+            assert (DOCS / f[len(SITE):]).exists()
+
+
+def test_pages_hold_enough_and_agree_with_the_map():
+    for k in RESORTS:
+        d, s = read(k), slug(RESORTS[k]["name"])
+        P, L = pistes(d), lifts(d)
+        named = {e["n"] for e in d["edges"] if e["t"] == "run" and e["n"]}
+        assert {x["name"] for x in P} <= named and len(P) >= 15
+        assert all(0 <= x["fall"] <= d["high"] - d["low"] and x["len"] > 0 for x in P + [dict(l, fall=l["up"]) for l in L])
+        assert sum(x["len"] for x in P) <= sum(e["len"] for e in d["edges"] if e["t"] == "run")
+        for l in LANGS:
+            t = PAGES[f"{l}/{s}/"]
+            assert t.count("<tr>") >= len(P) + len(L) and f'#{k}-{l}"' in t
+            assert ("<details>" in t) == (len(P) > FOLD)
+            assert (f"{l}/{s}/{TOURING[l]}/" in PAGES) == (len(d["tours"]) >= TOURS)
