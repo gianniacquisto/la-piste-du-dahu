@@ -18,6 +18,7 @@ STEP_M = 20       # heights are read this often along a path
 NOISE_M = 6       # rises and falls smaller than this are the terrain grid, not the path
 MARK_M = 60       # a landmark this close to a path is on it, counted from the edge of a lake
 VILLAGE_M = 200
+POND_M = 15       # smaller water, measured from its middle, is a trough or a fountain
 PIECE_M = 3000    # smaller networks cut off from the rest are left out
 ROUTE_M = 1000    # waymarked routes need this much on the map to be listed
 SIMPLE_M = 5      # drawn lines stay this close to the mapped ones
@@ -57,7 +58,7 @@ def mark_kind(t):
     if t.get("natural") == "saddle" or t.get("mountain_pass"):
         return "pass"
     return ("peak" if t.get("natural") == "peak" else "lake" if t.get("natural") == "water" else "fall" if t.get("waterway")
-            else "view" if t.get("tourism") else "village" if t.get("place") else None)
+            else "view" if t.get("tourism") else "hamlet" if t.get("place") == "hamlet" else "village" if t.get("place") else None)
 
 
 def load(key, box):
@@ -96,7 +97,7 @@ def load(key, box):
                     if len(nodes) > 1:
                         ways.append(dict(info, nodes=nodes, pts=pts))
                     nodes, pts = [], []
-        elif "at" in x and within(x["at"]) and mark_kind(t):
+        elif "at" in x and within(x["at"]) and mark_kind(t) and not (mark_kind(t) == "lake" and x["half"] < POND_M):
             marks.append(dict(name=t["name"], kind=mark_kind(t), at=tuple(x["at"]), half=x["half"]))
     seen = {(m["name"], m["kind"], *(round(c, 2) for c in m["at"])): m for m in marks}  # some are mapped twice
     return ways, routes, list(seen.values())
@@ -110,7 +111,7 @@ def snap_marks(ways, marks):
         k = math.cos(math.radians(m["at"][0]))
         d = 111195 * np.hypot(xy[:, 0] - m["at"][0], (xy[:, 1] - m["at"][1]) * k)
         i = int(d.argmin())
-        m["node"] = P[i][1] if d[i] <= (VILLAGE_M if m["kind"] == "village" else MARK_M + m["half"]) else None
+        m["node"] = P[i][1] if d[i] <= (VILLAGE_M if m["kind"] in ("village", "hamlet") else MARK_M + m["half"]) else None
 
 
 def build(key, box, z):
