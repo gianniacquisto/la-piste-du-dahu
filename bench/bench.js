@@ -96,7 +96,7 @@ async function shots(browser) {
       await reset(o); await press(o, '#g0'); await press(o, '#lv4'); await snap('level');
       await press(o, '#lv2'); await snap('colour'); await press(o, '#lv2'); await press(o, '#lv4');
       if (name === 'desktop') for (const lang of ['en', 'fr']) {
-        await o.page.click('#lang-' + lang);
+        await o.page.click('#theme'); await o.page.click('#language' + (lang === 'fr' ? 1 : 0)); await o.page.click('#lookoff');
         await o.page.click('#g0'); for (const q of await o.page.locator('[data-ask]').evaluateAll(b => b.map(x => x.id))) {
           await o.page.click('#g0'); await o.page.click('#' + q); await o.page.keyboard.press('Escape'); const text = async () => { await o.page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r)))); return o.page.locator('.a').innerText() }, id = `${key} ${lang} ${q}`;
           answers[id] = await text(); if (lang === 'en') await snap(q);
