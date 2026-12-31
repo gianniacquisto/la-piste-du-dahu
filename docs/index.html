@@ -41,20 +41,23 @@ h1{flex:1;margin:0;font-size:39px;line-height:1;font-weight:800}
 
 aside{grid-area:3/1;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:12px 0 24px}
 aside>.scope{margin:0 16px 10px}
-.q{border-bottom:1px solid var(--line)}
-.q>button{width:100%;min-height:50px;padding:11px 16px;border:0;background:none;text-align:left;font-weight:600;font-size:17px;line-height:1.25}
-.q>button[aria-expanded=true]{font-weight:700;font-size:20px;padding-bottom:4px}
+#chips{position:sticky;top:0;z-index:2;display:flex;gap:8px;margin-bottom:10px;padding:4px 16px 8px;background:var(--bg);overflow-x:auto;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}#chips.more{padding-right:44px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 52px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 52px),#0000)}
+#chips button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--sec);font-weight:700;white-space:nowrap}#chips button[aria-pressed=true]{background:var(--seg);color:var(--segi)}
+#mini,#fade{display:none}
+.q>h2{margin:0;padding:0 16px;font-size:20px;font-weight:700;line-height:1.25;text-wrap:balance}
+.top{display:flex;align-items:center;gap:10px}.top .big{flex:1}.top .rnd{background:var(--sec)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 16px}.facts div{display:flex;flex-direction:column-reverse}.facts dt{color:var(--soft);font-size:15px}.facts dd{margin:0;font:800 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
 .a{padding:0 16px 18px}.a p{margin:6px 0 10px}.a .big{font-size:30px;font-weight:800;line-height:1.05;margin:10px 0 2px}.a .huge{font-size:58px;line-height:.95}.a .huge+p{margin-top:2px}
 .note{color:var(--soft);font-size:15px}
 .a a,details a,#cred a{color:inherit}
 label.f{display:block;font-size:15px;color:var(--soft);margin-top:8px}
-.find,#by{width:100%;height:48px;border:1px solid var(--edge);border-radius:12px;background:var(--field);padding:0 14px;font-size:17px;font-weight:600;text-overflow:ellipsis;scroll-margin-top:70px}
+.find,#by{width:100%;height:48px;border:1px solid var(--edge);border-radius:12px;background:var(--field);padding:0 14px;font-size:17px;font-weight:600;text-overflow:ellipsis;scroll-margin-top:100px}
 .found{list-style:none;margin:4px 0 0;padding:0;max-height:264px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--edge);border-radius:12px;background:var(--field)}
 .found li{display:flex;gap:10px;align-items:baseline;min-height:44px;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.found li[role=presentation]{min-height:0;padding:8px 12px 4px;cursor:default;color:var(--soft);font-size:15px}
 .found li[aria-selected=true]{background:var(--area)}
 .act{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--acc);color:var(--acci);font-weight:700}
 .act.alt,.act#here{background:var(--sec);color:var(--ink)}
-.from{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:0 8px;align-items:end}.from label,.from .found{grid-column:1/-1}#here{display:grid;place-items:center;height:48px;border:0;border-radius:24px;background:var(--sec)}#loc:empty{display:none}
+.from{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:0 8px;align-items:end}.from label,.from .found{grid-column:1/-1}#here,#swap{display:grid;place-items:center;height:48px;border:0;border-radius:24px;background:var(--sec)}#loc:empty{display:none}
 .act.go{width:100%;min-height:58px;border-radius:29px;font-size:20px;margin:10px 0 4px}
 .lv{display:flex;gap:8px;margin:12px 0}
 .lv button{flex:1;height:46px;padding:0 4px;border:2px solid var(--b,var(--c));border-radius:23px;background:none;color:var(--ink);font-weight:700}
@@ -82,7 +85,6 @@ ol li span{flex:1}.sign{display:flex;gap:10px;align-items:baseline;padding:2px 0
 input[type=range]{width:100%;height:44px;accent-color:var(--mark);margin:0}
 details{margin:12px 16px 0}.a details{margin:0}summary{min-height:44px;line-height:44px;cursor:pointer}
 #foot .lang{width:112px;margin:8px 16px}
-@media(hover:hover){.q>button:hover{background:var(--area)}}
 
 /* Every ski area as a ridge, one behind the other */
 body:not(.key):not(.stats) aside{padding:34px 0 0;background:var(--below);--below:#829dba}
@@ -142,20 +144,28 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  .home.map main{position:fixed;inset:0 0 calc(64px + env(safe-area-inset-bottom))}
  #tabs{position:relative;z-index:3;border:0;border-top:1px solid var(--line);padding:3px 6px calc(4px + env(safe-area-inset-bottom))}
  .key #tabs,.home.map #tabs{position:fixed;inset:auto 0 0}
- .key main{position:fixed;inset:0 0 auto;height:calc(100dvh - var(--sheet,50dvh) + 14px)}
- .key main::after{content:"";position:absolute;inset:auto 0 0;height:64px;background:linear-gradient(transparent,var(--bg) 80%);pointer-events:none}
- .key aside{position:fixed;inset:auto 0 0;height:var(--sheet,50dvh);padding:0 0 calc(76px + env(safe-area-inset-bottom))}
- .key.hike aside{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
- .key #grip{display:block;position:sticky;top:0;z-index:2;width:100%;height:26px;border:0;background:var(--bg);touch-action:none;cursor:grab}
+ /* The map keeps its size and the panel slides over it. --y: how far the panel is down from its highest place, --rest: the same once it has settled */
+ .key main{position:fixed;inset:0 0 auto;height:calc(100dvh - 186px)}
+ .key #fade{display:block;position:fixed;inset:28px 0 auto;height:58px;z-index:1;pointer-events:none;background:linear-gradient(transparent,var(--bg) 80%);transform:translateY(var(--y,40dvh))}
+ .key aside{position:fixed;inset:72px 0 0;z-index:2;padding:0 0 calc(76px + env(safe-area-inset-bottom) + var(--rest,40dvh));transform:translateY(var(--y,40dvh));will-change:transform;opacity:.999} /* not quite opaque: Chromium misplaces the visible part of a WebGL canvas that an opaque layer half covers */
+ .key aside,.key #fade{transition:transform .28s cubic-bezier(.2,.8,.3,1)}.drag .key aside,.drag .key #fade{transition:none}
+ .up .key aside{border-radius:20px 20px 0 0}
+ .key #chips{top:28px}
+ /* Panel all the way up: the name moves between the buttons */
+ .up .key #head{background:var(--sky)!important}.up .key #season{visibility:hidden}
+ .key #mini{display:block;position:absolute;inset:12px 76px auto;height:48px;font:800 26px/48px "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}.up .key #mini{opacity:1}
+ .up .key h1,.up .key #intro{visibility:hidden}
+ .key #grip{display:block;position:sticky;top:0;z-index:2;width:100%;height:28px;border:0;background:var(--bg);touch-action:none;cursor:grab}
  #grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--edge);margin:auto}
  #zin,#zout{display:none}
- .key .tools{top:auto;bottom:62px;right:10px;z-index:1}.home .tools{top:auto;bottom:12px;right:52px}
+ .key .tools{top:auto;bottom:calc(var(--hid,0px) + 76px);right:10px;z-index:1}.home .tools{top:auto;bottom:12px;right:52px}
  .key main:not(.moved) .tools{display:none}
- .key #info{bottom:18px;z-index:1}.key #cred{bottom:22px;z-index:1}
+ .key #info{bottom:calc(var(--hid,0px) + 30px);z-index:1}.key #cred{bottom:calc(var(--hid,0px) + 34px);z-index:1}
 }
 @media(max-width:800px){.key main.moved+#head{background:linear-gradient(var(--sky) 45%,transparent)!important}}
-#here{color:var(--ink)}
+#here,#swap{color:var(--ink)}
 #head .scope button,#head .lang button{flex:none}
+@media(prefers-reduced-motion:reduce){.key aside,.key #fade,.key #mini{transition:none!important}}
 @media(max-width:800px){.key.hike #head{background:linear-gradient(var(--sky) 45%,transparent)!important}}
 @media(max-width:385px){.lv.all button{padding:0 14px;font-size:17px}.lv.all .nice{font-size:27px}#head{padding:12px}#head .scope button{padding:0 10px}}
 h1{text-wrap:balance}
@@ -163,13 +173,15 @@ h1{text-wrap:balance}
 <main><canvas id="land"></canvas><canvas id="top"></canvas>
 <div class="tools"><button id="ccw">↺</button><button id="cw">↻</button><button id="zin">+</button><button id="zout">−</button><button id="reset">Reset</button></div>
 <div id="tip"></div><button id="info" aria-expanded="false" aria-controls="cred">ⓘ</button><p id="cred" hidden></p></main>
-<header id="head"><button id="back" class="rnd"></button><h1 id="h1">Pick a mountain</h1><button id="seek" class="rnd" aria-expanded="false" aria-controls="hunt"></button><button id="theme" class="rnd"></button>
+<header id="head"><button id="back" class="rnd"></button><span id="mini" aria-hidden="true"></span><h1 id="h1">Pick a mountain</h1><button id="seek" class="rnd" aria-expanded="false" aria-controls="hunt"></button><button id="theme" class="rnd"></button>
 <input id="hunt" type="search" autocomplete="off" enterkeyhint="search" hidden>
 <div id="under"><div id="season" class="scope" role="group"></div><div id="lang" class="lang" role="group" aria-label="Language / Langue"><button id="lang-en" lang="en" aria-label="English">EN</button><button id="lang-fr" lang="fr" aria-label="Français">FR</button></div></div>
 <p id="intro"></p></header>
+<div id="fade"></div>
 <nav id="tabs"></nav>
 <aside id="panel"><button id="grip"></button>
 <div id="scope" class="scope" role="group"></div>
+<div id="chips" role="group"></div>
 <div id="qs"></div>
 <div id="foot"><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
 </aside>
@@ -194,7 +206,7 @@ dress();
 const tint=r=>mode==='dark'&&r===4?'#fff':COL[r];
 const ICON={back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',theme:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/>',
 route:'<circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.300 3.300 0 0 0 0-6.500H9a3.300 3.300 0 0 1 0-6.500h6.500"/>',level:'<path d="M3 19.500L10 6l4 7.500 2-3 5 9z"/>',day:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',chart:'<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>',map:'<path d="M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13"/>',sign:'<path d="M12 21V3M12 5h6.500L21 7.500 18.500 10H12M12 12H5.500L3 14.500 5.500 17H12"/>'};
-ICON.lift='<path d="M3 6.500L21 3.500M12 5v5M5.500 10h13v6.500a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3zM5.500 14.500h13M12 10v4.500"/>';ICON.here='<circle cx="12" cy="12" r="6.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>';
+ICON.swap='<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500"/>';ICON.lift='<path d="M3 6.500L21 3.500M12 5v5M5.500 10h13v6.500a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3zM5.500 14.500h13M12 10v4.500"/>';ICON.here='<circle cx="12" cy="12" r="6.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>';
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 let S={key:null,q:'level',lv:4,skip:[],closed:[]};
 
@@ -408,7 +420,13 @@ const care=()=>`<p class="note">${tr('Snow can lie on high paths into July. Chec
 const SUMMER=[[()=>tr('Hike','Randonnée'),['hike'],'route'],[()=>tr('Waymarked','Balisés'),['trail'],'sign'],[()=>tr('In a few hours','Quelques heures'),['reach'],'day']],groups=()=>S.summer?SUMMER:WINTER;
 
 /* Each question returns ctl (controls that must survive while dragging a slider) and html (the answer), plus what to light up */
-const WINTER=[[()=>tr('Get around','Se déplacer'),['route','meet','far'],'route'],[()=>tr('My level','Mon niveau'),['level','stuck','easy'],'level'],[()=>tr('My day','Ma journée'),['best','day','tour','longest','laps','steep'],'day'],[()=>tr('The resort','Le domaine'),['close','busy'],'chart']];
+/* All connected sections of the piste or lift that edge i belongs to, and where it starts */
+function whole1(i){const e=E[i];if(!e.n)return[i];const same=E.flatMap((x,k)=>x.t===e.t&&x.n===e.n?[k]:[]),got=new Set([i]);for(let more=1;more;){more=0;for(const k of same)if(!got.has(k)&&[...got].some(g=>[E[g].u,E[g].v].some(n=>n===E[k].u||n===E[k].v))){got.add(k);more=1}}return[...got].sort((a,b)=>N[E[b].u][2]-N[E[a].u][2])}
+const headOf=on=>E[on[0]].t==='lift'?on.map(i=>E[i].u).reduce((a,b)=>N[b][2]<N[a][2]?b:a):on.map(i=>E[i].u).reduce((a,b)=>N[b][2]>N[a][2]?b:a);
+const WINTER=[[()=>tr('Pistes','Pistes'),['level','easy','stuck','close'],'level'],[()=>tr('Directions','Itinéraire'),['route','meet'],'route'],[()=>tr('Plan a day','Ma journée'),['best','day','tour'],'day'],[()=>tr('Records','Records'),['steep','longest','laps','far','busy'],'chart']];
+/* Short names, for the row of buttons above the answer */
+const CHIP={level:()=>tr('My level','Mon niveau'),easy:()=>tr('Easy way down','Descente facile'),stuck:()=>tr('Dead ends','Culs-de-sac'),close:()=>tr('Closed lifts','Remontées fermées'),route:()=>tr('A to B','De A à B'),meet:()=>tr('Meeting point','Point de rendez-vous'),
+  best:()=>tr('Guides’ picks','Choix des guides'),day:()=>tr('A few hours','Quelques heures'),tour:()=>tr('Every run','Toutes les pistes'),steep:()=>tr('Steepest','Plus raides'),longest:()=>tr('Longest run','Plus longue'),laps:()=>tr('Most vertical','Plus de dénivelé'),far:()=>tr('Farthest apart','Plus éloignés'),busy:()=>tr('Busiest','Plus fréquentés')};
 const Q={
 hike:{t:()=>tr('Map a hike','Tracer une randonnée'),f(){const st=stopsOf(),h=hike(st,S.grade,S.back),still=st.every(x=>x===st[0]);
   const ctl=[...LETTERS].slice(0,S.n).map((k,i)=>`<div class="stop"><div>${finder(k,`${k.toUpperCase()}. `+(i?i===S.n-1?tr('Finish','Arrivée'):tr('Stop','Étape'):tr('Start','Départ')))}</div>${S.n>2?`<button class="drop" style="align-self:end" data-drop="${i}" aria-label="${tr('Remove stop','Retirer l’étape')} ${k.toUpperCase()}">×</button>`:''}</div>`+(i?'':`<button class="act" id="here">${tr('Start from my location','Partir de ma position')}</button><p class="note" id="loc" role="status">${esc(whereabouts())}</p>`)).join('')
@@ -429,15 +447,20 @@ reach:{t:()=>tr('Where can I walk in a few hours?','Où marcher en quelques heur
   return{fill:on,pins:[[S.a,'A']],ctl:finder('a',tr('Start','Départ'))+grades()+`<label class="f" for="hours">${tr('Hours of walking, there and back','Heures de marche, aller-retour')}</label><input type="range" id="hours" min="1" max="10" step="0.5" value="${S.hours}">`,
     html:big(tr(`${l.length} ${l.length===1?'place':'places'} within ${num(S.hours,S.hours%1?1:0)} h`,`${l.length} ${l.length<2?'lieu':'lieux'} à moins de ${num(S.hours,S.hours%1?1:0)} h`))+p(l.length?tr('Tap one to see the hike.','Touchez-en un pour voir la randonnée.'):tr('Try more time, or allow harder paths.','Essayez plus de temps, ou des sentiers plus difficiles.'))
     +l.slice(0,60).map(m=>`<button class="row vs" data-goal="${m[5]}"><span>${esc(m[3])}<small>${ICON[m[4]]}, ${num(m[2])} m</small></span><span>${mins(t[m[5]])}</span></button>`).join('')+(l.length>60?`<p class="note">${tr(`The ${l.length-60} closest are not listed.`,`Les ${l.length-60} plus proches ne sont pas affichés.`)}</p>`:'')+care()}}},
+it:{t:()=>'',f(){const on=whole1(S.it),e=E[S.it],lift=e.t==='lift',z=on.flatMap(i=>[N[E[i].u][2],N[E[i].v][2]]),up=Math.max(...z)-Math.min(...z),len=sum(on,x=>x.len),r=Math.max(...on.map(i=>E[i].r)),shutNow=S.closed.includes(e.n),fact=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  return{on,html:`<div class="top"><p class="big huge2">${esc(e.n?nm(e.n):link())}</p><button class="rnd" id="unpick" aria-label="${tr('Close','Fermer')}">${icon('close')}</button></div>`
+    +p(lift?tr('Lift','Remontée')+(shutNow?tr(', marked as closed',', indiquée comme fermée'):''):`<i class="dot" style="--c:${COL[r]}"></i> ${pisteOf({t:'run',r})}`)
+    +`<dl class="facts">`+fact(tr('Length','Longueur'),metres(len))+fact(lift?tr('Climb','Montée'):tr('Drop','Dénivelé'),num(up)+' m')+(lift?'':fact(tr('Average slope','Pente moyenne'),Math.round(sum(on,x=>x.drop)/(len||1)*100)+tr('%',' %')))+fact(lift?tr('Time, with boarding','Temps, embarquement compris'):tr('Time to ski','Temps de descente'),mins(sum(on,x=>x.s)))+'</dl>'
+    +`<button class="act go" id="goto">${icon('route')}${tr('Take me there','M’y emmener')}</button><div class="acts"><button class="act alt" id="from">${tr('Start from here','Partir d’ici')}</button>${lift?`<button class="act alt" id="stopit">${shutNow?tr('Reopen this lift','Rouvrir cette remontée'):tr('Mark as closed','Indiquer comme fermée')}</button>`:''}</div>`}}},
 route:{t:()=>tr('What is the fastest way from A to B?','Quel est le chemin le plus rapide de A à B ?'),f(){const r=route(S.a,S.b,S.lv,S.closed);
-  return{on:r?.path||[],pins:[[S.a,'A'],[S.b,'B']],ctl:`<div class="from">${finder('a',tr('Start','Départ'))}<button id="here" title="${tr('Start from my location','Partir de ma position')}" aria-label="${tr('Start from my location','Partir de ma position')}">${icon('here')}</button></div><p class="note" id="loc" role="status">${esc(whereabouts())}</p>${finder('b',tr('Finish','Arrivée'))}<p class="note">${tr('Or tap two points on the map.','Ou touchez deux points de la carte.')}</p>${lvs()}`,
+  return{on:r?.path||[],pins:[[S.a,'A'],[S.b,'B']],ctl:`<div class="from">${finder('a',tr('Start','Départ'))}<button id="here" title="${tr('Start from my location','Partir de ma position')}" aria-label="${tr('Start from my location','Partir de ma position')}">${icon('here')}</button></div><p class="note" id="loc" role="status">${esc(whereabouts())}</p><div class="from">${finder('b',tr('Finish','Arrivée'))}<button id="swap" title="${tr('Swap start and finish','Inverser départ et arrivée')}" aria-label="${tr('Swap start and finish','Inverser départ et arrivée')}">${icon('swap')}</button></div><p class="note">${tr('Or tap two points on the map.','Ou touchez deux points de la carte.')}</p>${lvs()}`,
   html:(S.a===S.b?p(tr('Start and finish are the same place. Pick another finish.','Le départ et l’arrivée sont au même endroit. Choisissez une autre arrivée.')):r?`<p class="big huge">${mins(r.time)}</p>`+p(`${km(skied(r.path))} ${tr('of skiing','à ski')}, ${lifts(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}`)+extra(r.path)+climb(r.path)+(signs(r.path).length?`<button class="act go" id="start">${tr('Start','C’est parti')}</button>`:'')+steps(r.path):big(tr('No way there','Aucun itinéraire'))+p(tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.')))+lvnote()+shut()}}},
 meet:{t:()=>tr('Where is the best place to meet?','Quel est le meilleur point de rendez-vous ?'),f(){const m=D.meet[S.meet],w=D.meet.at(-1).minutes;
   return{pins:[[m.node,'★']],html:big(esc(nm(N[m.node][3])))+p(tr(`From anywhere in the resort, it takes ${num(m.minutes)} minutes on average to get here.`,`Depuis n’importe où dans le domaine, il faut en moyenne ${num(m.minutes)} minutes pour y arriver.`))+D.meet.map((x,i)=>row('meet',i,esc(nm(N[x.node][3])),num(x.minutes,1)+' min',x.minutes/w*100)).join('')}}},
 far:{t:()=>tr('Which two places are farthest apart?','Quels sont les deux points les plus éloignés ?'),f(){const a=E[D.far[0]].u,b=E[D.far.at(-1)].v;
   return{on:D.far,pins:[[a,'A'],[b,'B']],html:big(mins(sum(D.far,e=>e.s)))+p(tr(`Even by the fastest way, from ${esc(N[a][3])} to ${esc(N[b][3])}.`,`Même par le chemin le plus rapide, de « ${esc(nm(N[a][3]))} » à « ${esc(nm(N[b][3]))} ».`))+steps(D.far)}}},
 level:{t:()=>tr('What can I ski at my level?','Que puis-je skier à mon niveau ?'),f(){const l=loop(S.lv,S.closed),mine=[...l.on].filter(i=>!avoided(E[i]));
-  return{fill:new Set(mine),ctl:lvall(),html:big(`${km(skied(mine))} ${tr('of','sur')} ${num(D.total,1)} km`)+`<button class="act go" data-ask="route">${icon('route')}${tr('Find the way','Trouver mon chemin')}</button>`+p(tr('Runs you can reach from ','Pistes accessibles depuis ')+esc(nm(N[D.base][3]))+tr(' and get back from, never skiing anything harder than ',' avec retour possible, sans jamais dépasser la difficulté ')+LV()[S.lv-1].toLowerCase()+'.'+(S.skip.length?tr(' Not counted: ',' Non comptées : ')+S.skip.map(r=>LV()[r-1].toLowerCase()).join(', ')+'.':''))+lvnote()+shut()}}},
+  return{fill:new Set(mine),ctl:lvall(),html:big(`${km(skied(mine))} ${tr('of','sur')} ${num(D.total,1)} km`)+`<button class="act go" data-ask="route">${icon('route')}${tr('Find the way','Trouver mon chemin')}</button>`+p(tr('Runs you can reach from ','Pistes accessibles depuis ')+esc(nm(N[D.base][3]))+tr(' and get back from, never skiing anything harder than ',' avec retour possible, sans jamais dépasser la difficulté ')+LV()[S.lv-1].toLowerCase()+'.'+(S.skip.length?tr(' Not counted: ',' Non comptées : ')+S.skip.map(r=>LV()[r-1].toLowerCase()).join(', ')+'.':''))+lvnote()+p(tr('Tap a piste or a lift on the map to see its details.','Touchez une piste ou une remontée sur la carte pour voir ses détails.'))+shut()}}},
 stuck:{t:()=>tr('Where could I get stuck?','Où risque-t-on de rester coincé ?'),f(){const l=loop(S.lv,S.closed),on=[],L=new Set,R=new Set;
   E.forEach((e,i)=>{if(usable(e)&&l.f.has(e.u)&&!l.b.has(e.v)){if(e.t!=='walk')on.push(i);if(l.b.has(e.u)&&e.t!=='walk')(e.t==='lift'?L:R).add(e.n?nm(e.n):link())}});
   const c=L.size+R.size,li=(s,h)=>s.size?`<p><b>${h}</b><br>${esc([...s].sort().join(', '))}</p>`:'';
@@ -532,33 +555,40 @@ const pair=()=>{const k=Object.keys(ALL.resorts).find(k=>ALL.resorts[k].wider&&(
 /* While a route shows, phones name it over the map */
 function title(){const r=S.q==='route'&&S.key&&!S.summer&&innerWidth<=800&&view.on?.length,h=$('h1');h.textContent=r?tr(`${called('a')} to ${called('b')}`,`${called('a')} à ${called('b')}`):S.key?ALL.resorts[S.key].name:S.all===1?tr('Compare them all','Tout comparer'):tr('Pick a mountain','Choisir une montagne');
   /* Long names get smaller letters so they stay on one line, or on two when that would be too small */
+  $('mini').textContent=h.textContent;
   h.style.setProperty('--fs',Math.min(54,Math.max(36,Math.floor(760/h.textContent.length)))+'px')}
 function panel(){
+  $('chips').hidden=true;
   const f=document.activeElement?.id;
   const two=pair();$('scope').hidden=!two.length;$('scope').setAttribute('aria-label',tr('Area shown','Domaine affiché'));$('scope').innerHTML=two.map(k=>`<button id="s-${k}" data-key="${k}" aria-pressed="${k===S.key}">${esc(ALL.resorts[k].wider?tr(`${ALL.resorts[k].name} only`,`${ALL.resorts[k].name} seul`):ALL.resorts[k].name)}</button>`).join('');
   if(!S.key){view={};$('scope').hidden=true;$('tabs').hidden=false;$('tabs').innerHTML=[[0,'level',tr('Mountains','Montagnes')],[2,'map',tr('Map','Carte')],[1,'chart',tr('Compare','Comparer')]].map(([i,k,t])=>`<button id="v${i}" data-all="${i}" aria-pressed="${i===(+S.all||0)}">${icon(k)}${t}</button>`).join('');
     $('qs').innerHTML=S.all===1?compare():peaks();if(f)$(f)?.focus({preventScroll:true});draw();return}
   if(S.summer&&!TRAILS[S.key]){view={};$('tabs').hidden=true;$('qs').innerHTML=`<div class="a" role="status">${S.failed===2?p(tr('This area has no summer map yet.','Ce domaine n’a pas encore de carte d’été.')):S.failed?p(tr('The paths could not be loaded. Check your connection.','Les sentiers n’ont pas pu être chargés. Vérifiez votre connexion.'))+`<button class="act" id="again">${tr('Try again','Réessayer')}</button>`:p(tr('Loading the paths…','Chargement des sentiers…'))}</div>`;draw();return}
-  view=Q[S.q].f();title();const GROUPS=groups(),g=GROUPS.find(g=>g[1].includes(S.q));
+  view=Q[S.q].f();title();const GROUPS=groups(),g=GROUPS.find(g=>g[1].includes(S.q==='it'?S.from:S.q));
   $('tabs').hidden=false;$('tabs').innerHTML=GROUPS.map((x,i)=>`<button id="g${i}" data-g="${i}" aria-pressed="${x===g}">${icon(x[2])}${x[0]()}</button>`).join('');
-  $('qs').innerHTML=g[1].map(k=>`<section class="q"><button id="q-${k}" data-q="${k}" aria-expanded="${k===S.q}">${Q[k].t()}</button>${k===S.q?`<div class="a">${view.ctl||''}<div id="out">${view.html}</div></div>`:''}</section>`).join('');
+  const c=$('chips');c.hidden=g[1].length<2;c.setAttribute('aria-label',g[0]());c.innerHTML=g[1].map(k=>`<button id="q-${k}" data-q="${k}" aria-pressed="${k===S.q}">${CHIP[k]?.()}</button>`).join('');
+  c.classList.remove('more');c.classList.toggle('more',c.scrollWidth>c.clientWidth+1);{const b=$('q-'+S.q);if(b)c.scrollLeft=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2}
+  $('qs').innerHTML=`<section class="q">${Q[S.q].t()?`<h2>${Q[S.q].t()}</h2>`:''}<div class="a">${view.ctl||''}<div id="out">${view.html}</div></div></section>`;
   if(f)$(f)?.focus({preventScroll:true});draw();
 }
 function answer(quick){view=Q[S.q].f();$('out').innerHTML=view.html;const b=$('play');if(b)b.textContent=playing?'Pause':tr('Play the tour','Lancer le parcours');quick?redraw():draw()}
 /* At most one answer per frame while a slider moves */
 let due=0;const soon=()=>{due||=requestAnimationFrame(()=>{due=0;if(S.key&&$('out'))answer(1)})};
 function stop(){clearInterval(playing);playing=0}
-function ask(q){stop();S.q=q;if(q==='tour')S.step=D.tour.length;panel();
-  const b=$('q-'+q),top=b.getBoundingClientRect().top-panelEl.getBoundingClientRect().top;if(top<0||innerWidth<=800)panelEl.scrollTop+=top-(innerWidth<=800?26:0);if(S.summer&&view.on?.length)fit(1)}
+function ask(q){stop();S.q=q;if(q==='tour')S.step=D.tour.length;panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length)fit(1)}
+$('chips').onclick=e=>{const q=e.target.closest('button')?.dataset.q;if(q)ask(q)};
 $('scope').onclick=e=>{const{key:k}=e.target.closest('button')?.dataset||{};if(k&&k!==S.key)go(k)};
 $('season').onclick=e=>{const y=e.target.closest('button')?.dataset.summer;if(y&&+y!==+S.summer)write(S.key,lang,S.all===2?2:0,+y)};
 $('seek').onclick=()=>{const on=$('hunt').hidden;hunt(on);panel();if(on)$('hunt').focus()};
 $('hunt').oninput=()=>{wanted=$('hunt').value;panel();panelEl.scrollTop=0};
 $('tabs').onclick=e=>{const{g,all}=e.target.closest('button')?.dataset||{};if(all)return write(null,lang,+all);if(g)ask(groups()[g][1][0])};
 $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.key)return go(d.key);if(d.ask)return ask(d.ask);if(b.id==='start')return follow1();if(b.id==='again'){S.failed=0;fetchTrails(S.key);return panel()}if(S.summer&&hiking(b,d))return;if(d.where){S.where=+d.where;return panel()}if(d.peak){S.peak=+d.peak;S.steep=0;return panel()}if(d.q)return ask(d.q);
+  if(d.key)return go(d.key);if(d.ask)return ask(d.ask);if(b.id==='start')return follow1();if(b.id==='again'){S.failed=0;fetchTrails(S.key);return panel()}if(S.summer&&hiking(b,d))return;if(d.where){S.where=+d.where;return panel()}if(d.peak){S.peak=+d.peak;S.steep=0;return panel()}
+  if(b.id==='swap'){[S.a,S.b]=[S.b,S.a];S.as={a:S.as?.b,b:S.as?.a};S.loc=null;return panel()}
+  if(b.id==='unpick')return ask(S.from);if(b.id==='stopit'){const n=E[S.it].n;S.closed=S.closed.includes(n)?S.closed.filter(x=>x!==n):[...S.closed,n];return panel()}
+  if(b.id==='goto'||b.id==='from'){const on=whole1(S.it),k=b.id==='from'?'a':'b';S[k]=headOf(on);S.as={...S.as,[k]:E[S.it].t==='run'&&E[S.it].n||null};if(k==='a')S.loc=null;S.keep=k==='b';next=k==='b'?'a':'b';return ask('route')}
   if(b.id==='play'){if(playing)stop();else{if(S.step>=D.tour.length)S.step=0;const n=Math.max(1,Math.round(D.tour.length/450));playing=setInterval(()=>{S.step=Math.min(D.tour.length,S.step+n);if(S.step>=D.tour.length)stop();$('step').value=S.step;answer(playing)},110)}return answer()}
-  if(d.lv){const r=+d.lv,c=[1,2,3,4].filter(x=>wants(x)!==(x===r));if(!c.length)return;S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x))}else if(d.set)S[d.set]=+d.i;else if(d.lift)S.closed=S.closed.includes(d.lift)?S.closed.filter(x=>x!==d.lift):[...S.closed,d.lift];else if(b.id==='open')S.closed=[];else return;
+  if(d.lv){const r=+d.lv,c=[1,2,3,4].filter(x=>wants(x)!==(x===r));if(!c.length)return;S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x));try{localStorage.setItem('ski-colours',c.join(''))}catch{}}else if(d.set)S[d.set]=+d.i;else if(d.lift)S.closed=S.closed.includes(d.lift)?S.closed.filter(x=>x!==d.lift):[...S.closed,d.lift];else if(b.id==='open')S.closed=[];else return;
   /* The answer changes, the menus above it do not: rebuilding thousands of options was most of the wait */
   for(const x of document.querySelectorAll('[data-lv]'))x.setAttribute('aria-pressed',wants(+x.dataset.lv));answer();if(d.set==='trail')fit(1);if(d.set)document.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`)?.focus({preventScroll:true});if(d.lift)[...document.querySelectorAll('[data-lift]')].find(x=>x.dataset.lift===d.lift)?.focus({preventScroll:true})});
 $('qs').addEventListener('change',ev=>{if(ev.target.id==='by'){S.by=ev.target.value;panel()}});
@@ -582,8 +612,8 @@ const mark=(i,li)=>{for(const x of $(i.id+'-list').querySelectorAll('[aria-selec
 function find(i,q){const l=$(i.id+'-list'),o=matches(q);let k=0;
   l.innerHTML=o.map(([t,o])=>`<li role="presentation">${t}</li>`+o.map(([n,name,r])=>`<li role="option" id="${i.id}-o${k++}" data-n="${n}"${r?' data-piste':''}><i class="dot${r||S.summer?'':' lift'}" style="--c:${r?COL[r]:INK}"></i><span>${esc(name)}</span></li>`).join('')).join('')||`<li role="presentation">${S.summer?tr('No place on a path by that name','Aucun lieu de ce nom sur un sentier'):tr('No lift or piste by that name','Aucune remontée ni piste de ce nom')}</li>`;
   l.hidden=false;l.scrollTop=0;i.setAttribute('aria-expanded','true');mark(i,q.trim()?l.querySelector('[role=option]'):null)}
-const unfind=i=>{$(i.id+'-list').hidden=true;i.setAttribute('aria-expanded','false');mark(i);i.value=called(i.id);if(low!=null){snap=low;low=null;sheet(SNAP()[snap])}};
-const browse=i=>{if(i.getAttribute('aria-expanded')==='true')return;if(innerWidth<=800&&snap<2){low=snap;snap=2;sheet(SNAP()[2])}i.select();find(i,'');i.scrollIntoView({block:'start'})};
+const unfind=i=>{$(i.id+'-list').hidden=true;i.setAttribute('aria-expanded','false');mark(i);i.value=called(i.id);if(low!=null){const l=low;low=null;rise(l)}};
+const browse=i=>{if(i.getAttribute('aria-expanded')==='true')return;if(phone()&&snap<2){low=snap;rise(2)}i.select();find(i,'');i.scrollIntoView({block:'start'})};
 const choose=(i,li)=>{S[i.id]=+li.dataset.n;S.as={...S.as,[i.id]:'piste'in li.dataset?li.textContent:null};if(i.id==='a')S.loc=null;next=i.id==='a'?'b':'a';S.taps=2;unfind(i);panel();if(S.summer)seek()};
 $('qs').addEventListener('mousedown',ev=>{if(ev.target.closest('.found'))ev.preventDefault()});
 $('qs').addEventListener('click',ev=>{const i=box(ev.target),li=ev.target.closest('.found [role=option]');if(i)browse(i);else if(li)choose($(li.parentNode.id[0]),li);else if(ev.target.id==='here')locate()});
@@ -636,15 +666,25 @@ function redress(){dress();if(!S.key||T){shades();words();const y=panelEl.scroll
 function flip(){const to=mode==='dark'?'light':'dark';try{to===(phoneDark.matches?'dark':'light')?localStorage.removeItem('ski-theme'):localStorage.setItem('ski-theme',to)}catch{}redress();if(mode!==to){/* storage is blocked: change it for this visit only */mode=to;TH=THEMES[to];({hot:HOT,ink:INK,col:COL}=TH);document.documentElement.dataset.theme=to;shades();words();panel();laid=0;all();if(trip){stepOut();legmap()}}}
 $('theme').onclick=()=>flip();phoneDark.addEventListener('change',redress);
 
-/* Pull-up panel on phones: drag the grip or tap it */
-const SNAP=()=>[190,innerHeight*.52,innerHeight*.88];let snap=1;
-const sheet=h=>{document.documentElement.style.setProperty('--sheet',Math.round(h)+'px')};
-{const g=$('grip');let y0=null,h0,was;
- g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);y0=e.clientY;h0=panelEl.offsetHeight;was=0};
- g.onpointermove=e=>{if(y0==null)return;const d=y0-e.clientY;if(Math.abs(d)>4)was=1;if(was)panelEl.style.height=Math.min(innerHeight*.92,Math.max(130,h0+d))+'px'};
- g.onpointerup=g.onpointercancel=e=>{if(y0==null)return;y0=null;if(was){const h=panelEl.offsetHeight,s=SNAP();snap=s.map((v,i)=>[Math.abs(v-h),i]).sort((a,b)=>a[0]-b[0])[0][1];panelEl.style.height='';sheet(SNAP()[snap])}};
- g.onclick=()=>{if(was){was=0;return}snap=(snap+1)%3;sheet(SNAP()[snap])};
- addEventListener('resize',()=>{if(innerWidth<=800)sheet(SNAP()[snap])})}
+/* Pull-up panel on phones, at one of three heights. It slides over the map, which keeps its size and is framed in the part left free. */
+const LOW=200,phone=()=>innerWidth<=800,SNAP=()=>[LOW,Math.round(innerHeight*.52),innerHeight-72];let snap=1,hid=0;
+const root=document.documentElement,slide=h=>{const y=Math.max(0,innerHeight-72-h);root.style.setProperty('--y',y+'px');root.classList.toggle('up',y<48);return y};
+function sheet(h){root.style.setProperty('--rest',slide(h)+'px');
+  const was=hid;hid=phone()&&S.key?Math.min(h,SNAP()[1])-LOW:0;root.style.setProperty('--hid',hid+'px');if(hid!==was&&T&&W){if(held)draw();else glide()}}
+const rise=n=>{snap=n;if(phone())sheet(SNAP()[n])};
+{const g=$('grip');let y0=null,h0,h,was=0,last,v;
+ const grab=y=>{y0=y;h0=h=SNAP()[snap];was=v=0;last=[y,performance.now()]};
+ const pull=y=>{if(!was&&Math.abs(y-y0)<5)return;was=1;root.classList.add('drag');h=Math.min(SNAP()[2],Math.max(LOW-30,h0+y0-y));slide(h);const t=performance.now();if(t-last[1]>8){v=.6*(last[0]-y)/(t-last[1])+.4*v;last=[y,t]}};
+ /* Lands on the nearest height, or on the next one in the direction of a flick */
+ const drop=()=>{if(y0==null)return;y0=null;if(!was)return;root.classList.remove('drag');if(performance.now()-last[1]>90)v=0;const s=SNAP();let n=s.map((x,i)=>[Math.abs(x-h),i]).sort((a,b)=>a[0]-b[0])[0][1];if(n===snap&&Math.abs(h-h0)>50)v=h>h0?1:-1;if(v>.4)n=Math.max(0,s.findIndex(x=>x>=h));if(v<-.4)n=Math.max(0,s.findLastIndex(x=>x<=h));rise(n)};
+ g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);grab(e.clientY)};g.onpointermove=e=>{if(y0!=null)pull(e.clientY)};g.onpointerup=g.onpointercancel=drop;
+ g.onclick=()=>{if(was){was=0;return}rise(snap===1?2:1)};
+ /* The panel itself can be pulled too: down when its text is at the top, up when it is at its lowest */
+ let from=null;
+ panelEl.addEventListener('touchstart',e=>{from=S.key&&phone()&&e.touches.length===1&&!e.target.closest('#grip,.found,input[type=range]')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+ panelEl.addEventListener('touchmove',e=>{const{clientX:x,clientY:y}=e.touches[0];if(from){const dx=Math.abs(x-from[0]),dy=y-from[1];if(!dx&&!dy)return;if(dx<=Math.abs(dy)&&(dy>0?panelEl.scrollTop<=0&&snap>0:snap===0)&&e.cancelable)grab(y);from=null;if(y0==null)return}else if(y0==null)return;if(e.cancelable)e.preventDefault();pull(y)},{passive:false});
+ for(const t of['touchend','touchcancel'])panelEl.addEventListener(t,e=>{from=null;if(!e.target.closest('#grip')&&y0!=null){drop();was=0}});
+ addEventListener('resize',()=>{if(phone())sheet(SNAP()[snap]);else{hid=0;root.classList.remove('up')}})}
 
 /* Relief: orthographic view of a height grid with rougher ground around it, shaded for each pixel on the graphics card where there is one */
 const land=$('land'),top=$('top'),C=top.getContext('2d');
@@ -769,11 +809,11 @@ function paintQuick(z){
   C.globalAlpha=1;C.setLineDash(SOLID);C.lineCap=C.lineJoin='round'}
 const width=(s,font)=>SIZES[font+s]??=(C.font=font,C.measureText(s).width);
 /* Returns whether there was room for it */
-function text(s,x,y,col,boxes,size=14,wt=600,force){if(!force&&(x<0||x>W||y<TOP||y>H))return;const font=`${wt} ${size}px Barlow,sans-serif`,w=width(s,font),b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<TOP-10||b[3]>H-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.font=font;C.lineWidth=4;C.lineJoin='round';C.strokeStyle=TH.halo;C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y);return 1}
+function text(s,x,y,col,boxes,size=14,wt=600,force){if(!force&&(x<0||x>W||y<TOP||y>H-hid))return;const font=`${wt} ${size}px Barlow,sans-serif`,w=width(s,font),b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<TOP-10||b[3]>H-hid-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.font=font;C.lineWidth=4;C.lineJoin='round';C.strokeStyle=TH.halo;C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y);return 1}
 function disc(p,r,l){C.beginPath();C.arc(...p,r,0,7);C.fillStyle=TH.pin[0];C.fill();C.lineWidth=3;C.strokeStyle=TH.pin[1];C.stroke();if(l){C.fillStyle=TH.pin[2];C.font='700 15px Barlow,sans-serif';C.textAlign='center';C.fillText(l,p[0],p[1]+5)}}
 let TAGS={},TOP=60;
 const pinAt=k=>{const[x,y]=ALL.region.pins[k];return P(x,y,height(x,y))};
-function north(){const x=30,y=H-(innerWidth<=800?48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='700 13px Barlow,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
+function north(){const x=30,y=H-hid-(innerWidth<=800?S.key?62:48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='700 13px Barlow,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
 /* In quick frames, names stay on the places they had and are laid out again in the full one that follows */
 function draw(quick){
   if(!W||!T)return;quick&&=laid;if(!quick)clearTimeout(rest);C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';project();TOP=lid();const boxes=[];north();
@@ -784,7 +824,7 @@ function draw(quick){
     TAGS={};C.font=`700 ${size}px Barlow,sans-serif`;
     for(const[k,q]of ps){const w=C.measureText(ALL.resorts[k].name).width/2;
       spot:for(let far=R+6;far<230;far+=9)for(const t of[-90,90,0,180,-45,45,-135,135,-20,20,160,-160]){const c=Math.cos(t*Math.PI/180),v=Math.sin(t*Math.PI/180),x=q[0]+c*(far+w),y=q[1]+v*(far+size/2)+size*.35,b=[x-w-4,y-size,x+w+4,y+5];
-        if(b[0]<4||b[2]>W-4||b[1]<TOP||b[3]>H-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;
+        if(b[0]<4||b[2]>W-4||b[1]<TOP||b[3]>H-hid-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;
         boxes.push(b);TAGS[k]=b;if(far>R+16){C.beginPath();C.moveTo(...q);C.lineTo(x-c*w,y-size*.35-v*size/2);C.lineWidth=1.3;C.strokeStyle=INK;C.stroke()}break spot}}
     for(const[,q]of ps)disc(q,R);
     for(const[k]of ps)if(TAGS[k]){const b=TAGS[k];text(ALL.resorts[k].name,(b[0]+b[2])/2,b[3]-5,INK,[],size,800,1)}
@@ -815,7 +855,7 @@ function landmarks(name,on){
   const RANK={village:0,hut:1,pass:2,peak:3,lake:3,fall:4,view:4,hamlet:4},near=new Set();for(const i of on){near.add(E[i].u);near.add(E[i].v)}
   const known=new Set(D.places.map(p=>p[2])),l=(D.marks||[]).filter(m=>!known.has(m[3])).map(m=>[m,near.has(m[5])?-1:RANK[m[4]]]).sort((a,b)=>a[1]-b[1]||b[0][2]-a[0][2]);
   let room=Math.max(8,W/45)*Math.max(1,(cam.k/fitk)**2);
-  for(const[[x,y,z,n,k]]of l){if(room<=0)break;const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H)continue;const c=WORDS.length;name(({peak:'▲ ',hut:'⌂ '}[k]||'')+n,x,y,h,-7,k==='lake'||k==='fall'?TH.water:k==='hut'?TH.bare:INK,W<500?12:13,k==='village'||k==='hut'?800:600);if(WORDS.length>c)room--}
+  for(const[[x,y,z,n,k]]of l){if(room<=0)break;const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H-hid)continue;const c=WORDS.length;name(({peak:'▲ ',hut:'⌂ '}[k]||'')+n,x,y,h,-7,k==='lake'||k==='fall'?TH.water:k==='hut'?TH.bare:INK,W<500?12:13,k==='village'||k==='hut'?800:600);if(WORDS.length>c)room--}
 }
 const FAR=.08; /* pixels per metre */
 function paintTrails(on){
@@ -851,30 +891,37 @@ const redraw=()=>{if(!laid)return draw();PAINT=paint(new Set(view.on||[]));GROUP
 /* how: 1 for a button, 2 for a drag, pinch or wheel */
 const move=how=>{moving=how;all();settle()};
 /* Shows the whole resort, or the walk or route in the answer when asked to */
-function fit(walk){held=moving=0;if(!W||!T)return;cam.az=S.key?D.view*Math.PI/180:0;cam.x=cam.y=0;cam.k=1;
+function fit(walk){gliding++;held=moving=0;if(!W||!T)return;cam.az=S.key?D.view*Math.PI/180:0;cam.x=cam.y=0;cam.k=1;
   const r=ALL.region,small=W<700,q=(S.key?(walk===1&&view.on?.length?view.on.flatMap(i=>E[i].p):S.summer?[...frame(),...(view.on||[]).flatMap(i=>E[i].p)]:frame()).map(n=>[n[0],n[1],n[2]]):[...Object.values(r.pins),...(small?[]:r.cities)].map(c=>[c[0],c[1],0])).map(n=>P(...n)),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const up=lid(),foot=small?S.key?64:40:60;
-  fitk=cam.k=Math.min((W-(S.key?small?36:80:small?150:260))/(x1-x0),Math.max(90,H-up-foot-(S.key?30:small?60:100))/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+(up-foot)/2+(S.key?14:8);skylineAt=(H/2+cam.y-up-(small?14:50))/cam.k/Math.sin(TILT)-400*EX/Math.tan(TILT);all()}
+  fitk=cam.k=Math.min((W-(S.key?small?36:80:small?150:260))/(x1-x0),Math.max(90,H-hid-up-foot-(S.key?30:small?60:100))/(y1-y0));cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+(up-hid-foot)/2+(S.key?14:8);skylineAt=(H/2+cam.y-up-(small?14:50))/cam.k/Math.sin(TILT)-400*EX/Math.tan(TILT);all()}
+/* The same, but moving there instead of jumping */
+let gliding=0;function glide(){const a={...cam},b0=skylineAt;fit();const b={...cam},b1=skylineAt;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now(),me=++gliding;
+  const go=()=>{if(me!==gliding||held)return;const t=Math.min(1,(performance.now()-t0)/280),e=1-(1-t)**3;for(const k in b)cam[k]=a[k]+(b[k]-a[k])*e;skylineAt=b0+(b1-b0)*e;if(t<1){move(1);held=0;requestAnimationFrame(go)}else{moving=0;all()}};go()}
 /* After a change in the panel: moves the map only if part of the walk is out of sight */
-function seek(){if(view.on?.some(i=>[E[i].p[0],E[i].p.at(-1)].some(q=>{const[x,y]=P(q[0],q[1],height(q[0],q[1]));return x<0||x>W||y<TOP||y>H-50})))fit(1)}
+function seek(){if(view.on?.some(i=>[E[i].p[0],E[i].p.at(-1)].some(q=>{const[x,y]=P(q[0],q[1],height(q[0],q[1]));return x<0||x>W||y<TOP||y>H-hid-50})))fit(1)}
 function zoom(f,x=W/2,y=H/2,how=2){held=1;const k=Math.min(fitk*10,Math.max(fitk*.4,cam.k*f));f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;move(how)}
 const turn=a=>{held=1;cam.az+=a;move(1)};
-$('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=()=>zoom(1.35,W/2,H/2,1);$('zout').onclick=()=>zoom(1/1.35,W/2,H/2,1);$('reset').onclick=()=>fit();
+$('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=()=>zoom(1.35,W/2,(H-hid)/2,1);$('zout').onclick=()=>zoom(1/1.35,W/2,(H-hid)/2,1);$('reset').onclick=()=>fit();
 top.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 const pt=new Map();let moved=0,next='a';
 const closest=(o,x,y,r)=>{let b=null,d=r;for(const[k,p]of o){const q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;b=k}}return b};
 /* A lift station within reach wins over the junctions around it */
 const nearest=(x,y,r)=>S.key?(o=>closest(o.filter(([i])=>N[i][4]),x,y,r)??closest(o,x,y,r))(N.map((n,i)=>[i,P(n[0],n[1],height(n[0],n[1])+3)])):Object.keys(TAGS).find(k=>{const b=TAGS[k];return x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]})??closest(Object.keys(ALL.region.pins).map(k=>[k,pinAt(k)]),x,y,r);
-top.addEventListener('pointerdown',e=>{top.setPointerCapture(e.pointerId);if(!pt.size)moved=0;top.parentNode.classList.add('moved');pt.set(e.pointerId,[e.offsetX,e.offsetY])});
+top.addEventListener('pointerdown',e=>{top.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.offsetX,e.offsetY])});
 top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
-  if(!o){if(e.pointerType==='touch')return;const n=nearest(e.offsetX,e.offsetY,26),t=$('tip');top.style.cursor=n!=null?'pointer':'';t.style.display=n==null||!S.key?'none':'block';if(n!=null&&S.key){t.textContent=nm(N[n][3]);t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
+  if(!o){if(e.pointerType==='touch')return;const it=S.key&&!S.summer&&S.q!=='route',n=it?edgeAt(e.offsetX,e.offsetY,14):nearest(e.offsetX,e.offsetY,26),t=$('tip');top.style.cursor=n!=null?'pointer':'';t.style.display=n==null||!S.key?'none':'block';if(n!=null&&S.key){t.textContent=it?E[n].n?nm(E[n].n):link():nm(N[n][3]);t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
   const now=[e.offsetX,e.offsetY];moved+=Math.hypot(now[0]-o[0],now[1]-o[1]);
-  if(pt.size===1){if(moved>6){held=1;cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];move(2)}}
-  else{const q=[...pt].find(([k])=>k!==e.pointerId)[1],ang=p=>Math.atan2(p[1]-q[1],p[0]-q[0]);let da=ang(now)-ang(o);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;cam.az-=da;zoom(Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),(now[0]+q[0])/2,(now[1]+q[1])/2)}
+  if(pt.size===1){if(moved>6){top.parentNode.classList.add('moved');held=1;cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];move(2)}}
+  else{top.parentNode.classList.add('moved');const q=[...pt].find(([k])=>k!==e.pointerId)[1],ang=p=>Math.atan2(p[1]-q[1],p[0]-q[0]);let da=ang(now)-ang(o);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;cam.az-=da;zoom(Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),(now[0]+q[0])/2,(now[1]+q[1])/2)}
   pt.set(e.pointerId,now)});
-top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moving)settle();if(moved>6||pt.size)return;const n=nearest(e.offsetX,e.offsetY,e.pointerType==='touch'?36:26);if(n==null)return;if(!S.key)return go(whole(n));
+top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moving)settle();if(moved>6||pt.size)return;
+  if(S.key&&!S.summer&&S.q!=='route'){const i=edgeAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(i!=null){if(S.q!=='it')S.from=S.q;S.it=i;ask('it')}return}
+  const n=nearest(e.offsetX,e.offsetY,e.pointerType==='touch'?36:26);if(n==null)return;if(!S.key)return go(whole(n));
   if(S.summer)return tapStop(n);
-  stop();S.q='route';S.loc=null;S[next]=n;S.as={...S.as,[next]:null};if(next==='a'){S.b=n;S.as=null}next=next==='a'?'b':'a';panel()});
+  stop();S.loc=null;S[next]=n;S.as={...S.as,[next]:null};if(next==='a'&&!S.keep){S.b=n;S.as=null}S.keep=0;next=next==='a'?'b':'a';panel()});
+/* The piste or lift drawn closest to a point on the screen */
+function edgeAt(x,y,r){let b=null;E.forEach((e,i)=>{if(!SEEN[i]||e.t!=='run'&&e.t!=='lift')return;const p=scr[i];for(let k=2;k<p.length;k+=2){const a=p[k-2],c=p[k-1],u=p[k]-a,v=p[k+1]-c,t=Math.max(0,Math.min(1,((x-a)*u+(y-c)*v)/(u*u+v*v||1))),h=Math.hypot(a+t*u-x,c+t*v-y);if(h<r){r=h;b=i}}});return b}
 top.addEventListener('pointercancel',e=>{pt.delete(e.pointerId);if(moving)settle()});top.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
 /* Paths of one area, loaded the first time its summer map opens. A script rather than fetch(), so a copy of the page opened from a folder works too. */
@@ -886,14 +933,14 @@ const write=(key,l,all,summer=S.summer)=>{location.hash=[key||['','stats','map']
 function open(key,keep,still){stop();if(trip)$('trip').close();next='a';const summer=read().summer&&read().all!==1;S={key,summer,q:summer?'hike':'level',grade:S.grade||3,back:S.back??1,n:2,trail:0,lv:S.lv,skip:S.skip,closed:[],meet:0,easy:0,laps:0,steep:0,peak:S.peak,by:S.by||'km',where:S.where,hours:summer?6:4,...keep,all:!key&&read().all};
   if(key&&summer){useTrails(TRAILS[key]||{...ALL.resorts[key],nodes:[],edges:[],marks:[]});if(TRAILS[key]){if(S.a==null)[S.a,S.b]=firstWalk()}else fetchTrails(key)}
   else if(key){use(ALL.resorts[key]);S.a??=D.demo[0];S.b??=D.demo[1];S.step??=D.tour.length}
-  scene();words();panel();panelEl.scrollTop=0;top.parentNode.classList.remove('moved');still&&held?all():fit()}
+  if(key)rise(snap);else{hid=0;root.classList.remove('up')}scene();words();panel();panelEl.scrollTop=0;top.parentNode.classList.remove('moved');still&&held?all():fit()}
 function go(key){write(key,lang)}
 $('back').onclick=()=>go(null);
 for(const l of['en','fr'])$('lang-'+l).onclick=()=>{try{localStorage.setItem('lang',l)}catch{}write(S.key,l,S.all)};
 addEventListener('hashchange',()=>{const a=read();const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}const turned=a.summer!==S.summer&&a.all!==1;if(a.key!==S.key||!a.key&&a.all!==S.all||turned)open(a.key,{},turned&&a.key===S.key&&!!T)});
 const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(held)all();else fit()});
-const start=d=>{let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
-  if(innerWidth<=800)sheet(SNAP()[snap]);open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});ro.observe(top);document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})};
+const start=d=>{try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(c){S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x))}}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
+  open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});ro.observe(top);document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
