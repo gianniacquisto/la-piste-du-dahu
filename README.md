@@ -45,9 +45,9 @@ Directions name the lifts to ride and the pistes to follow, leaving out stretche
 
 ## Ski touring
 
-Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab lists them with length, climb, time up, a height profile and a GPX file. Areas without any have no tab.
+Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab lists them with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).
 
-- `skigraph/tours.py` downloads them (`python -m skigraph.tours`, cached in `data/tours.json`), joins their pieces and measures them. They stay out of the graph, so no route, day plan or total uses them, and the app never makes one up.
+- `skigraph/tours.py` downloads them (`python -m skigraph.tours`, cached in `data/tours*.json`), joins their pieces and measures them. They stay out of the graph, so no route, day plan or total uses them, and the app never makes one up.
 - Stretches on ground of 30° or more are red. That is the steepness of the ground itself, read across 50 m of terrain data, so short steep pitches are missed and slopes above the route are not looked at. The page says that it knows nothing about snow or avalanche risk.
 - Time up is Munter's rule at 4 units an hour, a unit being 1 km or 100 m of climb.
 - Unnamed routes are called after the landmark at their top, or the nearest one.
@@ -84,4 +84,6 @@ To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, t
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
+Routes from Camptocamp (`data/tours_camptocamp.json`, and those built into `docs/`) are © its contributors under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), simplified; each one links to its page.
+
+The code is under the [MIT licence](LICENSE). The rest of the map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.

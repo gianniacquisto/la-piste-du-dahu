@@ -1,10 +1,11 @@
-"""Ski touring routes that OpenStreetMap has drawn around each resort.
+"""Ski touring routes around each resort: those in OpenStreetMap, and from Camptocamp where OpenStreetMap has none.
 
-    python -m skigraph.tours [--force]     # download them, cached in data/tours.json
+    python -m skigraph.tours [--force]     # download them, cached in data/tours.json and data/tours_camptocamp.json
 
-Only routes somebody mapped are shown. None are worked out here: which slope is safe to cross depends on the snow of the day.
+Camptocamp's routes are under CC BY-SA 3.0: each one keeps its link and its credit, and the two sources stay in separate files. Only routes somebody mapped are shown. None are worked out here: which slope is safe to cross depends on the snow of the day.
 """
-import json, math, re, sys, urllib.parse
+import json, math, re, sys, time, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 import networkx as nx
 from .fetch import DATA, OVERPASS, get
 from .resorts import RESORTS
@@ -14,6 +15,10 @@ from .trails_fetch import area, fetch_heights, source
 from .build import dist
 
 RAW = DATA / "tours.json"
+CAMP, CAMP_RAW = "https://api.camptocamp.org", DATA / "tours_camptocamp.json"
+CAMP_AREAS = ["peyragudes", "vallouron", "grandtourmalet", "superbagneres", "luzardiden", "cauterets"]
+CAMP_MOST = 30    # routes per area, best documented first
+CAMP_RATING = "3.3"  # hardest ski rating shown, out of 5.6; unrated ones are left out
 KEEP = {"name", "piste:name", "piste:type", "piste:difficulty", "description", "trailblazed", "oneway", "piste:oneway", "website", "area", "highway"}
 GRADES = ["novice", "easy", "intermediate", "advanced", "expert", "freeride", "extreme"]
 SHORT_M = 500     # shorter ones are scraps of a route that was never finished
@@ -43,10 +48,52 @@ def fetch(force=False):
                 continue
             out.append(o)
         RAW.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    for t in found():
+    fetch_camptocamp(force)
+    every = found() + [t for k in CAMP_AREAS for t in camptocamp(k)]
+    for t in every:
         P = t["pts"]
         fetch_heights((min(p[0] for p in P) - PAD, min(p[1] for p in P) - PAD, max(p[0] for p in P) + PAD, max(p[1] for p in P) + PAD))
-    print(len(found()), "touring routes")
+    print(len(every), "touring routes")
+
+
+def fetch_camptocamp(force=False):
+    """Routes with a drawn track and a ski rating, and only the fields the page needs."""
+    if CAMP_RAW.exists() and not force:
+        return
+    R = 6378137
+    m = lambda lat, lon: (round(R * math.radians(lon)), round(R * math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))))
+    ids = set()
+    for k in CAMP_AREAS:
+        s, w, n, e = area(k)
+        at, total = 0, 1
+        while at < total:
+            d = json.loads(get(f"{CAMP}/routes?act=skitouring&limit=100&offset={at}&bbox=" + ",".join(map(str, m(s, w) + m(n, e)))))
+            ids |= {x["document_id"] for x in d["documents"] if x["geometry"].get("has_geom_detail") and x["quality"] not in ("draft", "empty")
+                    and (x.get("ski_rating") or "9") <= CAMP_RATING}
+            at, total = at + 100, d["total"]
+            time.sleep(.5)
+    with ThreadPoolExecutor(3) as pool:
+        docs = list(pool.map(lambda i: json.loads(get(f"{CAMP}/routes/{i}")), sorted(ids)))
+    out = []
+    for x in docs:
+        g = json.loads(x["geometry"]["geom_detail"])
+        parts = [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]
+        if x["license"]["id"] != "CC-BY-SA-3.0" or len(parts) != 1 or len(parts[0]) < 20:
+            continue
+        t = next((l for l in x["locales"] if l["lang"] == "fr"), x["locales"][0])
+        pts = [[round(math.degrees(2 * math.atan(math.exp(p[1] / R)) - math.pi / 2), 5), round(math.degrees(p[0] / R), 5)] for p in parts[0]]
+        out.append(dict(id=x["document_id"], top=" ".join((t.get("title_prefix") or t["title"]).split()), title=" ".join(t["title"].split()),
+                        rating=x["ski_rating"], quality=x["quality"], pts=[p for p, q in zip(pts, [None] + pts) if p != q]))
+    CAMP_RAW.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+
+
+def camptocamp(key):
+    """Its routes for one area, the best documented and easiest first."""
+    s, w, n, e = area(key)
+    inside = [x for x in json.loads(CAMP_RAW.read_text()) if sum(s < p[0] < n and w < p[1] < e for p in x["pts"]) * 2 >= len(x["pts"])]
+    inside.sort(key=lambda x: (["great", "fine", "medium"].index(x["quality"]), x["rating"], x["id"]))
+    return [dict(name=x["top"] if x["title"] == x["top"] else f"{x['top']}, {x['title']}", short=x["top"], grade=0, rating=x["rating"], marked=False,
+                 web=f"https://www.camptocamp.org/routes/{x['id']}", fork=0, way=1, pts=x["pts"]) for x in inside[:CAMP_MOST]]
 
 
 def lines(ways):
@@ -163,7 +210,11 @@ def measure(t):
         else:
             kept.append(r)
     up, down = climb(h)
-    return dict(t, fine=fine, h=h, slopes=s, runs=kept, up=up, down=down, len=sum(d), steep=sum(sum(d[a:b]) for x, a, b in kept if x), max=max(s))
+    # Munter's rule to the highest point, at an ordinary pace: 1 km or 100 m of climb is a unit, four units an hour.
+    top = h.index(max(h)) or len(d)
+    up_s = 900 * (sum(d[:top]) / 1000 + climb(h[:top + 1])[0] / 100)
+    trip = dist(P[0], P[-1]) < 500 and sum(d) > 1500 and top < len(d) - 5
+    return dict(t, time=up_s, trip=int(trip), fine=fine, h=h, slopes=s, runs=kept, up=up, down=down, len=sum(d), steep=sum(sum(d[a:b]) for x, a, b in kept if x), max=max(s))
 
 
 def payload(key, xy):
@@ -171,7 +222,7 @@ def payload(key, xy):
     s, w, n, e = area(key)
     marks = None
     out = []
-    for t in found():
+    for t in found() + (camptocamp(key) if key in CAMP_AREAS else []):
         if sum(s < p[0] < n and w < p[1] < e for p in t["pts"]) * 2 < len(t["pts"]):
             continue
         t = measure(t)
@@ -187,9 +238,9 @@ def payload(key, xy):
         for steep, a, b in t["runs"]:
             p = simplify([(*xy(*q), round(v)) for q, v in zip(t["fine"][a:b + 1], t["h"][a:b + 1])], SIMPLE_M)
             segs.append([int(steep), [int(c) for c in p[0]] + [int(v - u) for q, r in zip(p, p[1:]) for u, v in zip(q, r)]])
-        out.append(dict(name=name, place=place, grade=t["grade"], marked=int(t["marked"]), web=t["web"], fork=t["fork"], len=round(t["len"]), up=round(t["up"]),
+        out.append(dict(name=name, short=t.get("short", name), rating=t.get("rating", ""), camp=int("rating" in t), time=round(t["time"]), trip=t["trip"], place=place, grade=t["grade"], marked=int(t["marked"]), web=t["web"], fork=t["fork"], len=round(t["len"]), up=round(t["up"]),
                         down=round(t["down"]), steep=round(t["steep"]), max=round(t["max"]), segs=segs))
-    return sorted(out, key=lambda t: (-t["marked"], t["place"] > 0, t["fork"], -t["len"]))
+    return sorted(out, key=lambda t: (-t["marked"], t["rating"], t["place"] > 0, t["fork"], -t["len"]))
 
 
 if __name__ == "__main__":

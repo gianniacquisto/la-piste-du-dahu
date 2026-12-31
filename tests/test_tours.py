@@ -57,3 +57,12 @@ def test_a_way_in_a_route_is_not_listed_twice(every):
 def test_climbs_point_uphill_unless_mapped_otherwise():
     for t in map(tours.measure, tours.found()):
         assert t["way"] or t["h"][-1] >= t["h"][0]
+
+
+def test_camptocamp_routes_keep_their_credit_and_stay_moderate(every):
+    for k in tours.CAMP_AREAS:
+        l = every[k]
+        assert l and len(l) <= tours.CAMP_MOST
+        for t in l:
+            assert t["camp"] and t["web"].startswith("https://www.camptocamp.org/routes/") and "1" <= t["rating"] <= tours.CAMP_RATING
+    assert not any(t["camp"] for k, l in every.items() if k not in tours.CAMP_AREAS for t in l)
