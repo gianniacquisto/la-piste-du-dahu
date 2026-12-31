@@ -9,6 +9,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
     .venv/bin/python -m skigraph.fetch     # download pistes, lifts and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
+    .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
     .venv/bin/python -m skigraph.export    # write docs/index.html, and the footpaths in docs/summer/
     .venv/bin/python -m pytest
 
@@ -42,6 +43,15 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location, which stays on the page.
 
+## Ski touring
+
+Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab lists them with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).
+
+- `skigraph/tours.py` downloads them (`python -m skigraph.tours`, cached in `data/tours*.json`), joins their pieces and measures them. They stay out of the graph, so no route, day plan or total uses them, and the app never makes one up.
+- Stretches on ground of 30° or more are red. That is the steepness of the ground itself, read across 50 m of terrain data, so short steep pitches are missed and slopes above the route are not looked at. The page says that it knows nothing about snow or avalanche risk.
+- Time up is Munter's rule at 4 units an hour, a unit being 1 km or 100 m of climb.
+- Unnamed routes are called after the landmark at their top, or the nearest one.
+
 ## Summer
 
 A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly.
@@ -74,4 +84,6 @@ To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, t
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
+Routes from Camptocamp (`data/tours_camptocamp.json`, and those built into `docs/`) are © its contributors under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), simplified; each one links to its page.
+
+The code is under the [MIT licence](LICENSE). The rest of the map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
