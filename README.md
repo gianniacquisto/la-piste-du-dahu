@@ -1,4 +1,6 @@
-# Ski graph
+# La Piste du Dahu
+
+Interactive 3D maps for skiing and hiking in the Alps and Pyrenees, from the `ski-graph` repository.
 
 Turns ski resorts into directed graphs and answers questions about them with networkx. There are 60 areas so far: the largest of the French Alps and of both sides of the Pyrenees, from Les 3 Vallées, Paradiski and Portes du Soleil to Grandvalira, Baqueira Beret and Formigal. `skigraph/resorts.py` lists them all.
 
@@ -87,6 +89,8 @@ Summits are named with their height, which phones show once zoomed in. OpenStree
 To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app. `python -m skigraph.export <resort> ...` rebuilds only the areas named, and the page.
+
+The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They feed the page, the link preview, the sitemap and, for a domain of its own, `docs/CNAME`; set up the domain's DNS before merging a change to it. The icons and the preview picture are in `app/static/`. Search engines and browsers without scripts read the plain list of areas that the page starts with (`areas`).
 
 To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, turning and answering in Chromium (needs [Playwright](https://playwright.dev)); add `--shots dir` to save screenshots and every answer, to compare two builds.
 

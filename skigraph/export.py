@@ -2,15 +2,19 @@
 
     python -m skigraph.export [resort ...]     # with names, only those are built again; the others are read back from docs/
 """
-import hashlib, json, math, sys
+import hashlib, html, json, math, shutil, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from urllib.parse import urlsplit
 from .analyze import *
 from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
 from . import peaks, tours, trails, trails_fetch
+
+NAME = "La Piste du Dahu"
+SITE = "https://gianniacquisto.github.io/ski-graph/"  # the public address, with a slash at the end. Change it here only, then export
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
@@ -109,6 +113,48 @@ def region():
                 origin=[lat0, lon0, kx, ky])
 
 
+def share(names):
+    """What search engines, link previews and home screens read, all before the map data, as Google only reads the first 2 MB of a page."""
+    title = f"{NAME}: 3D ski and hiking maps"
+    about = f"Interactive 3D maps of {len(names)} ski areas in the Alps and Pyrenees. Find the way by piste and lift, plan a day at your level, and map hikes in summer."
+    app = {"@context": "https://schema.org", "@type": "WebApplication", "name": NAME, "url": SITE, "description": about, "image": SITE + "share.jpg",
+           "applicationCategory": "SportsApplication", "operatingSystem": "Any", "inLanguage": ["en", "fr"], "isAccessibleForFree": True}
+    og = {"type": "website", "site_name": NAME, "title": title, "description": about, "url": SITE, "image": SITE + "share.jpg",
+          "image:width": 1200, "image:height": 630, "image:alt": "A 3D map of a ski area with its pistes in green, blue, red and black", "locale": "en_GB", "locale:alternate": "fr_FR"}
+    return "\n".join([f'<meta name="description" content="{html.escape(about)}">', f'<link rel="canonical" href="{SITE}">',
+                      *(f'<meta property="og:{k}" content="{html.escape(str(v))}">' for k, v in og.items()),
+                      '<meta name="twitter:card" content="summary_large_image">',
+                      '<link rel="icon" href="icon.svg" type="image/svg+xml">', '<link rel="icon" href="icon-192.png" sizes="192x192">',
+                      '<link rel="apple-touch-icon" href="icon-180.png">', '<link rel="manifest" href="site.webmanifest">',
+                      f'<meta name="apple-mobile-web-app-title" content="{NAME}">',
+                      f'<script type="application/ld+json">{pack(app)}</script>'])
+
+
+def areas(data):
+    """The areas as plain links. The page replaces them once its script runs; until then, and for search engines, they are the page."""
+    row = lambda k, d: f'<li><a href="#{k}">{html.escape(d["name"])}</a>, {html.escape(d["area"][0] if isinstance(d["area"], (list, tuple)) else d["area"])}: {d["total"]:.0f} km, {d["stats"]["lifts"]} lifts, {d["low"]} to {d["high"]} m</li>'
+    return ('<div class="a"><p>3D maps of ski areas in the Alps and Pyrenees: find the way by piste and lift, see what you can ski at your level, plan a day, and map hikes in summer.</p>'
+            '<p lang="fr">Cartes 3D des domaines skiables des Alpes et des Pyrénées : trouvez votre chemin par les pistes et les remontées, voyez ce que vous pouvez skier à votre niveau, planifiez une journée et tracez vos randonnées en été.</p>'
+            '<ul>' + "".join(row(k, d) for k, d in data.items()) + '</ul>'
+            '<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Some touring routes © <a href="https://www.camptocamp.org">Camptocamp contributors</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div>')
+
+
+def publish():
+    """The files beside the page. A domain of its own also needs CNAME, which GitHub Pages reads."""
+    for f in (APP / "static").iterdir():
+        shutil.copyfile(f, DOCS / f.name)
+    icon = lambda n, **more: dict(src=f"icon-{n}.png", sizes=f"{n}x{n}", type="image/png", **more)
+    (DOCS / "site.webmanifest").write_text(json.dumps(dict(
+        name=NAME, short_name="Le Dahu", id="./", start_url="./", scope="./", display="standalone", background_color="#ffffff", theme_color="#ffd200",
+        icons=[icon(192), icon(512), icon(512, purpose="maskable")]), indent=1) + "\n")
+    (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
+    (DOCS / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{SITE}</loc></url></urlset>\n')
+    host = urlsplit(SITE).hostname
+    (DOCS / "CNAME").unlink(missing_ok=True)
+    if not host.endswith(".github.io"):
+        (DOCS / "CNAME").write_text(host + "\n")
+
+
 def pack(x):
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
@@ -188,6 +234,7 @@ if __name__ == "__main__":
     world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
     blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
-    html = (APP / "template.html").read_text().replace("/*DATA*/null", blob)
-    (DOCS / "index.html").write_text(html)
-    print("docs/index.html", len(html) // 1024, "KB")
+    page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
+    (DOCS / "index.html").write_text(page)
+    publish()
+    print("docs/index.html", len(page) // 1024, "KB")
