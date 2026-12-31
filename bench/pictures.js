@@ -16,6 +16,8 @@ const keys = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(pa
     await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'body{display:block!important}main{position:fixed!important;inset:0!important;width:auto!important;height:auto!important}header,nav,aside,#fade,.tools,#info,#cred,#hail,#tip{display:none!important}'; document.head.append(s) }));
     await page.goto(pathToFileURL(path.join(DOCS, 'index.html')) + `#${k}-fr`);
     await page.waitForFunction(() => document.body.classList.contains('key') && document.getElementById('busy').hidden);
+    // Every weight the map uses, or a busy computer mixes in the fallback font
+    await page.evaluate(() => Promise.race([Promise.allSettled([600, 700].map(w => document.fonts.load(`${w} 14px Barlow`, 'Aé'))), new Promise(r => setTimeout(r, 8000))]));
     await page.waitForTimeout(1200);
     await page.screenshot({ path: path.join(OUT, `${k}.jpg`), type: 'jpeg', quality: 78 });
     await page.close();
