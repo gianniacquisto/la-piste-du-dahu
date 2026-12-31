@@ -236,7 +236,7 @@ function course(path){const o=[];let m=0;for(const[i,f]of path){const e=E[i],p=f
 function firstWalk(){
   const flat=i=>Math.hypot(N[i][0],N[i][1]);
   const seen=N.map(()=>0);let main=[];N.forEach((_,i)=>{if(seen[i])return;const st=[i],c=[];seen[i]=1;while(st.length){const u=st.pop();c.push(u);for(const k of ADJ[u]){const w=E[k].u===u?E[k].v:E[k].u;if(!seen[w]){seen[w]=1;st.push(w)}}}if(c.length>main.length)main=c});
-  const on=new Set(main),of=(...k)=>D.marks.filter(m=>k.includes(m[4])&&on.has(m[5])).map(m=>m[5]),towns=of('village').filter(i=>flat(i)<2500),a=(towns.length?towns:main).reduce((b,i)=>flat(i)<flat(b)?i:b);
+  const on=new Set(main),of=(...k)=>D.marks.filter(m=>k.includes(m[4])&&on.has(m[5])).map(m=>m[5]),towns=of('village','hamlet').filter(i=>flat(i)<2500),a=(towns.length?towns:main).reduce((b,i)=>flat(i)<flat(b)?i:b);
   const{d}=walk(a,3),goal=(l)=>l.filter(i=>i!==a&&d[i]>2400&&d[i]<1/0).sort((x,y)=>Math.abs(d[x]-7200)-Math.abs(d[y]-7200))[0];
   return[a,goal(of('hut','lake','pass','fall','view','peak'))??goal(main)??a];
 }
@@ -261,7 +261,7 @@ const steps=path=>'<ol class="go">'+signs(path).map(x=>`<li>${x.lift?`<i class="
 let sorted={};
 /* Places to choose from: lift stations and the start of each piste. Other junctions can still be tapped on the map. */
 const places=()=>{if(sorted.N!==N||sorted.lang!==lang){if(S.summer){const c=new Intl.Collator(lang,{numeric:true}),of=(...k)=>D.marks.filter(m=>k.includes(m[4])&&m[5]>=0).map(m=>[m[5],`${m[3]}, ${m[2]} m`,0]).sort((a,b)=>c.compare(a[1],b[1]));
-    sorted={N,lang,o:[[tr('Villages','Villages'),of('village')],[tr('Huts and shelters','Refuges et cabanes'),of('hut')],[tr('Lakes, waterfalls and viewpoints','Lacs, cascades et points de vue'),of('lake','fall','view')],[tr('Passes','Cols'),of('pass')],[tr('Peaks','Sommets'),of('peak')]].filter(x=>x[1].length).map(([l,o])=>[l,o.map(x=>[...x,fold(x[1])])])};return sorted.o}
+    sorted={N,lang,o:[[tr('Villages','Villages'),of('village','hamlet')],[tr('Huts and shelters','Refuges et cabanes'),of('hut')],[tr('Lakes, waterfalls and viewpoints','Lacs, cascades et points de vue'),of('lake','fall','view')],[tr('Passes','Cols'),of('pass')],[tr('Peaks','Sommets'),of('peak')]].filter(x=>x[1].length).map(([l,o])=>[l,o.map(x=>[...x,fold(x[1])])])};return sorted.o}
   const c=new Intl.Collator(lang,{numeric:true}),az=o=>o.sort((a,b)=>c.compare(a[1],b[1]));
   sorted={N,lang,o:[[tr('Lift stations','Gares des remontées'),az(N.flatMap((n,i)=>n[4]?[[i,nm(n[3]),0]]:[]))],
     [tr('Start of a piste','Départ d’une piste'),az(pistes().map(([n,i])=>[i,`${n}, ${N[i][2]} m`,Math.max(...OUT[i].filter(k=>E[k].n===n&&E[k].t==='run').map(k=>E[k].r))]))]].map(([l,o])=>[l,o.map(x=>[...x,fold(x[1])])])}}return sorted.o};
@@ -321,7 +321,7 @@ trail:{t:()=>tr('Which waymarked routes are here?','Quels itinéraires balisés 
   const[name,net,whole]=l[S.trail],hard=Math.max(...on.map(i=>E[i].r)),none=on.reduce((a,i)=>a+(E[i].r?0:E[i].len),0),kind={iwn:tr('International route','Itinéraire international'),nwn:tr('National route','Itinéraire national'),rwn:tr('Regional route','Itinéraire régional'),lwn:tr('Local route','Itinéraire local')}[net];
   return{on,html:big(esc(name))+p([kind,whole?km(sizes[S.trail]):tr(`${km(sizes[S.trail])} on this map, which does not show all of it`,`${km(sizes[S.trail])} sur cette carte, qui ne le montre pas en entier`),tr('hardest part: ','partie la plus difficile : ')+gradeOf(hard).toLowerCase()].filter(Boolean).join('. ').replace(/\. ./g,x=>x.toUpperCase())+'.')+(none>50?`<p class="note">${tr(`${km(none)} has no difficulty on the map.`,`${km(none)} sans difficulté indiquée sur la carte.`)}</p>`:'')
     +l.map((x,i)=>row('trail',i,esc(x[0]),km(sizes[i]))).join('')}}},
-reach:{t:()=>tr('Where can I walk in a few hours?','Où marcher en quelques heures ?'),f(){const{t,on}=reach(S.a,S.grade,S.hours*3600),ICON={hut:tr('hut','refuge'),lake:tr('lake','lac'),pass:tr('pass','col'),peak:tr('peak','sommet'),fall:tr('waterfall','cascade'),view:tr('viewpoint','point de vue'),village:'village'};
+reach:{t:()=>tr('Where can I walk in a few hours?','Où marcher en quelques heures ?'),f(){const{t,on}=reach(S.a,S.grade,S.hours*3600),ICON={hut:tr('hut','refuge'),lake:tr('lake','lac'),pass:tr('pass','col'),peak:tr('peak','sommet'),fall:tr('waterfall','cascade'),view:tr('viewpoint','point de vue'),village:'village',hamlet:tr('hamlet','hameau')};
   const l=D.marks.filter(m=>m[5]>=0&&m[5]!==S.a&&t[m[5]]<=S.hours*3600).sort((a,b)=>t[b[5]]-t[a[5]]);
   return{fill:on,pins:[[S.a,'A']],ctl:finder('a',tr('Start','Départ'))+grades()+`<label class="f" for="hours">${tr('Hours of walking, there and back','Heures de marche, aller-retour')}</label><input type="range" id="hours" min="1" max="10" step="0.5" value="${S.hours}">`,
     html:big(tr(`${l.length} ${l.length===1?'place':'places'} within ${num(S.hours,S.hours%1?1:0)} h`,`${l.length} ${l.length<2?'lieu':'lieux'} à moins de ${num(S.hours,S.hours%1?1:0)} h`))+p(l.length?tr('Tap one to see the hike.','Touchez-en un pour voir la randonnée.'):tr('Try more time, or allow harder paths.','Essayez plus de temps, ou des sentiers plus difficiles.'))
@@ -522,7 +522,7 @@ function scene(){
   if(G)upload();
   /* Runs follow the ground; lifts hang in straight lines */
   const drape=(p,step,up)=>{const o=[];p.forEach((a,i)=>{if(i){const q=p[i-1],n=Math.ceil(Math.hypot(a[0]-q[0],a[1]-q[1])/step);for(let t=1;t<n;t++)o.push([q[0]+(a[0]-q[0])*t/n,q[1]+(a[1]-q[1])*t/n])}o.push(a)});return o.map(p=>[p[0],p[1],height(p[0],p[1])+up])};
-  LINE=wide?ALL.region.borders.map(b=>drape(b,8000,0)):E.map(e=>e.t==='lift'?[e.p[0],e.p.at(-1)].map(q=>[...q,height(...q)+12]):drape(e.p,25,3));
+  LINE=wide?ALL.region.borders.map(b=>drape(b,8000,0)):E.map(e=>e.t==='lift'?[e.p[0],e.p.at(-1)].map(q=>[...q,height(...q)+12]):drape(e.p,S.summer?T.step:25,3));
   LINE=LINE.map(l=>Float64Array.from(l.flat()));scr=LINE.map(l=>new Float64Array(l.length/3*2));moving=laid=0;
 }
 /* Four corners per square, so each keeps one flat shade, then the walls down to the floor on each side */
@@ -575,8 +575,9 @@ function paintAll(z){for(const[i,w,col,a,dash,head]of PAINT)if(head){if(SEEN[i])
 let GROUPED;
 function paintQuick(z){
   if(!GROUPED){GROUPED=new Map();for(const o of PAINT){const w=Math.round(o[1]*4)/4,k=[w,o[2],o[3],o[4],o[5]].join('|');let g=GROUPED.get(k);if(!g)GROUPED.set(k,g=[w,...o.slice(2),[]]);g.at(-1).push(o[0])}}
-  for(const[w,col,a,dash,head,list]of GROUPED.values()){C.beginPath();if(head){for(const i of list)arrow(i,w*z);C.fillStyle=col;C.fill()}else{for(const i of list)if(SEEN[i])trace(scr[i],1.5);pen(w*z,col,a,dash);C.stroke()}}
-  C.globalAlpha=1;C.setLineDash(SOLID)}
+  if(S.summer){C.lineJoin='bevel';C.lineCap='butt'} /* thousands of paths: plain corners draw twice as fast */
+  for(const[w,col,a,dash,head,list]of GROUPED.values()){C.beginPath();if(head){for(const i of list)arrow(i,w*z);C.fillStyle=col;C.fill()}else{for(const i of list)if(SEEN[i])trace(scr[i],S.summer?5:1.5);pen(w*z,col,a,dash);C.stroke()}}
+  C.globalAlpha=1;C.setLineDash(SOLID);C.lineCap=C.lineJoin='round'}
 const width=(s,font)=>SIZES[font+s]??=(C.font=font,C.measureText(s).width);
 /* Returns whether there was room for it */
 function text(s,x,y,col,boxes,size=14,wt=600,force){if(!force&&(x<0||x>W||y<60||y>H))return;const font=`${wt} ${size}px Overpass,sans-serif`,w=width(s,font),b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<60||b[3]>H-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.font=font;C.lineWidth=4;C.lineJoin='round';C.strokeStyle='#ffffffee';C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y);return 1}
@@ -622,16 +623,19 @@ function draw(quick){
 }
 /* Names in summer: those on the walk first, then villages, huts, passes, high peaks and lakes, more of them once zoomed in */
 function landmarks(name,on){
-  const RANK={village:0,hut:1,pass:2,peak:3,lake:3,fall:4,view:4},near=new Set();for(const i of on){near.add(E[i].u);near.add(E[i].v)}
+  const RANK={village:0,hut:1,pass:2,peak:3,lake:3,fall:4,view:4,hamlet:4},near=new Set();for(const i of on){near.add(E[i].u);near.add(E[i].v)}
   const known=new Set(D.places.map(p=>p[2])),l=(D.marks||[]).filter(m=>!known.has(m[3])).map(m=>[m,near.has(m[5])?-1:RANK[m[4]]]).sort((a,b)=>a[1]-b[1]||b[0][2]-a[0][2]);
-  let room=Math.max(8,W/60)*Math.max(1,(cam.k/fitk)**2);
+  let room=Math.max(8,W/45)*Math.max(1,(cam.k/fitk)**2);
   for(const[[x,y,z,n,k]]of l){if(room<=0)break;const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<60||q[1]>H)continue;const c=WORDS.length;name(({peak:'▲ ',hut:'⌂ '}[k]||'')+n,x,y,h,-7,k==='lake'||k==='fall'?COL[2]:k==='hut'?'#8a1c4a':INK,W<500?12:13,k==='village'||k==='hut'?800:600);if(WORDS.length>c)room--}
 }
+const FAR=.08; /* pixels per metre */
 function paintTrails(on){
-  const hi=!!view.on,fill=view.fill,out=[],add=(i,w,col,a=1,dash=SOLID)=>out.push([i,w,col,a,dash,0]),DASH=[6,4];
-  E.forEach((e,i)=>{if(e.t==='lift')add(i,1.3,'#66748a',.55);else if(e.k>=ROAD)add(i,1.2,'#7d7466',.55)});
-  E.forEach((e,i)=>{if(e.t==='path'&&e.k<ROAD&&(!fill||fill.has(i))&&!hi)add(i,4,'#fff',.7)});
-  E.forEach((e,i)=>{if(e.t==='path'&&e.k<ROAD){const lit=!fill||fill.has(i),off=S.q!=='trail'&&e.r>S.grade;add(i,lit?2.2:1.4,e.r?COL[e.r]:BARE,off?.25:lit?hi?.6:1:.35,e.r?SOLID:DASH)}});
+  const hi=!!view.on,fill=view.fill,out=[],add=(i,w,col,a=1,dash=SOLID)=>out.push([i,w,col,a,dash,0]),DASH=[6,4],far=cam.k<FAR;
+  /* From afar, roads and stubs shorter than a few pixels only add clutter, and take most of the drawing time */
+  const small=e=>far&&!e.on?.length&&(e.k>=ROAD||e.len*cam.k<8&&(ADJ[e.u].length===1||ADJ[e.v].length===1));
+  E.forEach((e,i)=>{if(e.t==='lift')add(i,1.3,'#66748a',.55);else if(e.k>=ROAD&&!small(e))add(i,1.2,'#7d7466',.55)});
+  E.forEach((e,i)=>{if(e.t==='path'&&e.k<ROAD&&(!fill||fill.has(i))&&!hi&&!far)add(i,4,'#fff',.7)});
+  E.forEach((e,i)=>{if(e.t==='path'&&e.k<ROAD&&!small(e)){const lit=!fill||fill.has(i),off=S.q!=='trail'&&e.r>S.grade;add(i,lit?2.2:1.4,e.r?COL[e.r]:BARE,off?.25:lit?hi?.6:1:.35,e.r?SOLID:DASH)}});
   if(hi){on.forEach(i=>add(i,10,'#fff'));on.forEach(i=>add(i,6,HOT))}
   return out;
 }
