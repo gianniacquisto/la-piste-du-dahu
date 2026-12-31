@@ -21,6 +21,7 @@ DOCS = APP.parent / "docs"
 CELLS = 24000  # terrain samples per map: more looks sharper but turns slower
 FAR_CELLS = 9000  # the same for the mountains around it, which only fill the background
 SUMMER = True  # True puts the summer maps in the page; without them it has no Winter / Summer switch
+PICKS = False  # True puts the days that guides recommend (`picks` in resorts.py) in the page and in the pages for search engines
 CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 4.84), "Marseille": (43.30, 5.37),
           "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88),
           "Milano": (45.46, 9.19), "Zürich": (47.37, 8.54), "Bern": (46.95, 7.45), "Innsbruck": (47.27, 11.39), "Salzburg": (47.80, 13.04), "Venezia": (45.44, 12.33)}
@@ -67,7 +68,7 @@ def payload(key):
     box = (max(s, min(p[0] for p in P) - .008), max(w, min(p[1] for p in P) - .009), min(n, max(p[0] for p in P) + .005), min(e, max(p[1] for p in P) + .009))
     B = betweenness(G)
     station = lambda label: next(ids[n] for n, d in G.nodes(data=True) if label in d["stations"])
-    pk, picks = cfg.get("picks"), None
+    pk, picks = cfg.get("picks") if PICKS else None, None
     if pk:
         day, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
         picks = dict(path=lst(day), stops=[[*s, i] for s, i in zip(pk["stops"], starts)], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"])
