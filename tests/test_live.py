@@ -6,7 +6,7 @@ from skigraph.live import CACHE, match, payload
 from skigraph.resorts import RESORTS
 
 LIFTS = {"Doron (chair lift)": (1500, 1900, 0), "Doron (magic carpet)": (1480, 1500, 0), "Olympe 2 (lower)": (800, 1100, 0),
-         "Olympe 2 (upper)": (1100, 1400, 0), "Vallonet": (1800, 2000, 0), "Mont Vallon": (1900, 2900, 0)}
+         "Olympe 2 (upper)": (1100, 1400, 0), "Vallonet": (1800, 2000, 0), "Mont Vallon": (1900, 2900, 0), "Corniche II": (1600, 1900, 0)}
 RUNS = {"Marmottes": (1500, 2000, 2), "Lac": (1500, 1600, 1)}
 
 
@@ -19,6 +19,7 @@ def test_lifts_are_told_apart_by_height():
     assert pairs(["TSD DORON", 1510, 1890], ["TAPIS DORON", 1482, 1501])[0] == {"0": ["Doron (chair lift)"], "1": ["Doron (magic carpet)"]}
     assert pairs(["Doron", None, None])[0] == {}  # one of two, and nothing says which
     assert pairs(["12 - TC Olympe 2", 805, 1395])[0] == {"0": ["Olympe 2 (lower)", "Olympe 2 (upper)"]}
+    assert pairs(["Corniche 2", 1600, 1900])[0] == {"0": ["Corniche II"]}
     assert pairs(["Mont Vallon", 300, 900])[0] == {}  # the same name on another mountain
 
 

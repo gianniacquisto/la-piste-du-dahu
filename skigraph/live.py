@@ -26,6 +26,7 @@ SMALL = set("""telesiege telecabine teleski telepherique telemix funiculaire fun
 def words(name):
     s = unicodedata.normalize("NFKD", name.lower().replace("ß", "ss")).encode("ascii", "ignore").decode()
     t = [{"st": "saint", "ste": "sainte"}.get(w, w) for w in re.findall(r"[a-z]+|\d+", s)]
+    t[1:] = t[1:-1] + [{"i": "1", "ii": "2", "iii": "3", "iv": "4"}.get(w, w) for w in t[-1:] if len(t) > 1]
     return " ".join([w for w in t if w not in SMALL] or t)
 
 
