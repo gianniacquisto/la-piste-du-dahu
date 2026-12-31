@@ -40,7 +40,7 @@ def payload(key, xy, known=(), stops=()):
         near = s <= r["at"][0] <= n and w <= r["at"][1] <= e
         name = title(r)
         if not room[near] or any((d := math.hypot(x - a, y - b)) < SAME_M or d < ALIKE_M and alike(name, m) for a, b, m in known) \
-                or any(m == name and math.hypot(x - a, y - b) < 500 for a, b, m, _ in kept):  # some are mapped twice
+                or any(math.hypot(x - a, y - b) < (500 if m == name else 100) for a, b, m, _ in kept):  # some are mapped twice
             continue
         room[near] -= 1
         kept.append([x, y, name, int(big[r["id"]])])
