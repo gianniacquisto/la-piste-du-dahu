@@ -28,12 +28,15 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 | What can I ski in a few hours | greedy: most new skiing per minute, always leaving time to get back |
 | Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` (close to the best on areas where separate loops have to be joined) |
 | Longest run without a lift | `dag_longest_path` |
+| Steepest runs | average gradient, and the steepest 100 m in a row along the run (red and black only) |
 | Most vertical per hour | shortest path back to each lift |
 | Where paths cross | `edge_betweenness_centrality` |
 
 Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`.
 
 Each colour can be switched on or off. Nothing harder than the hardest one chosen is ever used; an easier colour that is off costs eight times its time, so it only serves as a link.
+
+`#stats` compares all the areas: totals, colours, and a ranking by length, lifts, height, steepness and more. A resort inside a linked area is counted once, with that area.
 
 Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location, which stays on the page.
 

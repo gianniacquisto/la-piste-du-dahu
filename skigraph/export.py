@@ -54,17 +54,19 @@ def payload(key):
     pk = cfg["picks"]
     day, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
     ele = [d["ele"] for _, d in G.nodes(data=True)]
+    z = Terrain(extent(key))
+    steep = [{**r, "at": xy(*r["at"]), "edges": lst(r["edges"])} for r in steepness(G, z)]
     data = dict(
         name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
         low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
         nodes=[[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)],
-        edges=edges, terrain=grid(Terrain(extent(key)), box, lat0, lon0, kx, ky, 25),
+        edges=edges, terrain=grid(z, box, lat0, lon0, kx, ky, 25),
         between=[round(B[x], 4) for x in E], longest=lst(longest_descent(G)), tour=lst(grand_tour(G, base)),
         laps=[{**l, "edges": lst(l["edges"])} for l in laps(G)][:10], critical=lift_criticality(G, base),
         easiest=[{**r, "edges": lst(r["edges"])} for r in easiest_down(G)],
         meet=[{**m, "node": ids[m["node"]]} for m in meeting_points(G, base)], far=lst(farthest_pair(G, base)),
         picks=dict(path=lst(day), stops=[[*s, i] for s, i in zip(pk["stops"], starts)], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"]),
-        steep=[{**r, "edges": lst(r["edges"])} for r in steepest(G)],
+        steep=steepest(steep), peak=steepest(steep, "most"),
         wider=cfg.get("wider"), places=[[*xy(*p), n] for n, p in cfg.get("places", {}).items()], joined=G.graph["joined"],
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data

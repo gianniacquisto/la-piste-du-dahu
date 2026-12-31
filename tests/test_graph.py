@@ -1,10 +1,12 @@
 """Checks on every resort's graph, plus parity between the page's JavaScript and networkx."""
-import json, random, re, shutil, subprocess
+import json, math, random, re, shutil, subprocess
 import networkx as nx
 import pytest
 from skigraph.analyze import *
 from skigraph.export import APP, payload
+from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
+from skigraph.terrain import Terrain
 
 LIFTS = {"piau": 9, "saintlary": 26, "peyragudes": 23, "vallouron": 11, "grandtourmalet": 26, "superbagneres": 14,
          "luzardiden": 9, "cauterets": 9, "gavarnie": 8, "avoriaz": 35, "montgenevre": 24, "portesdusoleil": 153, "vialattea": 87,
@@ -100,15 +102,35 @@ S.skip=[1];for(const lv of[2,4]){{const r=plan(lv,[],4*3600),q=r.path.map(i=>E[i
   plans.push(r.time<=4*3600+1&&q.every(e=>e.r<=lv)&&q.every((e,i)=>e.v===q[(i+1)%q.length].u))}}
 const greens=(a,b,s)=>{{S.skip=s;const r=route(a,b,4,[]);return r&&r.path.reduce((m,i)=>m+(E[i].t==='run'&&E[i].r===1?E[i].s:0),0)}};
 const skip={json.dumps(cases[:40])}.map(([a,b])=>[greens(a,b,[]),greens(a,b,[1])]);S.skip=[];
-console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
+console.log(JSON.stringify({{plans,skip,stats:stats(D),got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert all(out["plans"])
+    s = out["stats"]
+    for r, m in enumerate(s["by"]):
+        assert m / 1000 == pytest.approx(km(G, [e for e in runs(G) if G.edges[e]["rank"] == r]), abs=.2)
+    assert s["km"] / 1000 == pytest.approx(data["total"], abs=.3)
+    assert s["long"] / 1000 == pytest.approx(km(G, longest_descent(G)), abs=.05)
+    assert s["tour"] == pytest.approx(sum(G.edges[e]["time"] for e in grand_tour(G, base)), rel=.001)
     # Turning greens off never adds green skiing, and never makes a place unreachable.
     assert all((a is None) == (b is None) and (a is None or b <= a + .01) for a, b in out["skip"])
     assert any(w[0] is None for w in want) and any(w[0] for w in want)
     for g, w in zip(out["got"], want):
         assert g[0] == (None if w[0] is None else pytest.approx(w[0], abs=.01))
         assert g[1] == pytest.approx(w[1], abs=.2)
+
+
+def test_steepest_part(built):
+    """The steepest 100 m is never gentler than the whole run, and lies on it."""
+    G, data = built
+    rows = steepness(G, Terrain(extent(G.graph["key"])))
+    assert all(r["most"] >= r["percent"] - 5 and r["most"] < 100 for r in rows)
+    for r in data["peak"]:
+        # On a line between two mapped points: going by way of the marker is hardly longer.
+        lines = [data["edges"][i]["p"] for i in r["edges"]]
+        assert min(math.dist(a, r["at"]) + math.dist(r["at"], b) - math.dist(a, b) for l in lines for a, b in zip(l, l[1:])) < 5
+    most = {r["run"]: r["most"] for r in data["peak"]}
+    if G.graph["key"] == "portesdusoleil":  # the tourist office gives 76%
+        assert most["Chavanette (Le Mur Suisse)"] == pytest.approx(76, abs=4)
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
