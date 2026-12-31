@@ -44,7 +44,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`.
 
-Each colour can be switched on or off. Nothing harder than the hardest one chosen is ever used; an easier colour that is off costs eight times its time, so it only serves as a link.
+Each colour can be switched on or off. Nothing harder than the hardest one chosen is ever used; an easier colour that is off costs eight times its time, so it only serves as a link. The longest run, the steepest runs and the laps with the most vertical are stricter: they use the chosen colours alone, and say how much of the way has no colour on the map.
 
 `#stats` compares all the areas: totals, colours, and a ranking by length, lifts, height, steepness and more. A resort inside a linked area is counted once, with that area.
 
