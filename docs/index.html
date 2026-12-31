@@ -111,12 +111,12 @@ details{margin:12px 16px 0}.a details{margin:0}summary{min-height:44px;line-heig
 
 .dahu{position:absolute;right:30px;top:-62px;height:46px;color:#101216;pointer-events:none}:root[data-theme=dark] .dahu{color:#191d50}@media(max-width:800px){.dahu{top:-51px;height:40px}}body:not(.key):not(.stats) #qs{position:relative}
 /* Every ski area as a ridge, one behind the other */
-body:not(.key):not(.stats) aside{padding:62px 0 0;background:var(--below);--below:#829dba}
+body:not(.key):not(.stats) aside{padding:calc(62px*var(--z)) 0 0;background:var(--below);--below:#829dba}
 :root[data-theme=dark] body:not(.key):not(.stats) aside{--below:#1c1f52}
 body:not(.key):not(.stats) #qs{background:var(--sky)}
 :root[data-theme=dark] body:not(.key) #head{background:linear-gradient(#232a6b,#9a5f9e)}
-body:not(.key):not(.stats) aside{background:linear-gradient(var(--sky) 88px,var(--below) 0)}
-:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 88px,var(--below) 0)}
+body:not(.key):not(.stats) aside{background:linear-gradient(var(--sky) calc(88px*var(--z)),var(--below) 0)}
+:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 calc(88px*var(--z)),var(--below) 0)}
 :root[data-theme=dark] body:not(.key):not(.stats) #qs{background:none}
 .peak{position:relative;display:flex;flex-direction:column;width:100%;height:94px;padding:0 16px;border:0;background:var(--b);color:var(--i);text-align:left}
 .peak>svg{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:32px;fill:var(--b);pointer-events:none}
@@ -237,7 +237,7 @@ h1{text-wrap:balance}
  input[type=range]{height:44px}details{margin:4px 12px 0}summary{min-height:44px;line-height:44px;font-size:14px}
  #foot{padding:0 12px 10px}#foot details{margin:0}
  .peak{height:70px;padding:0 12px}.peak .t{font-size:22px;line-height:25px}.peak .u{font-size:14px}.peak>svg{height:26px}.bar4{height:15px;padding:2px}.bar4 i{height:11px}
- body:not(.key):not(.stats) aside{padding-top:52px;background:linear-gradient(var(--sky) 76px,var(--below) 0)}:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 76px,var(--below) 0)}
+ body:not(.key):not(.stats) aside{padding-top:calc(52px*var(--z));background:linear-gradient(var(--sky) calc(76px*var(--z)),var(--below) 0)}:root[data-theme=dark] body:not(.key):not(.stats) aside{background:linear-gradient(#9a5f9e,#ffb092 calc(76px*var(--z)),var(--below) 0)}
  .tools button{height:44px;min-width:44px}
  #trip h2{margin-top:0;font-size:min(var(--fs),76px)}#trip .sub{margin-top:8px;font-size:18px}#trip header{padding-top:4px;font-size:16px}#trip footer{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}#trip footer>p{font-size:15px}#trip ul{margin-bottom:10px;font-size:24px}#trip .two button{height:56px;border-radius:28px;font-size:18px}#prev{width:68px}
 }
