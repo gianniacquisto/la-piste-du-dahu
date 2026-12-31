@@ -50,8 +50,8 @@ Touring routes (`tours.py`), summits (`peaks.py`) and villages (`villages.py`) a
 
 | Output | Holds | Loaded |
 |---|---|---|
-| `docs/index.html` | the whole app, a summary of every area and the overview map (about 450 KB, 165 KB gzipped) | first |
-| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages and precomputed answers (170 KB to 1.1 MB) | when the area is opened |
+| `docs/index.html` | the whole app, a summary of every area and the overview map (about 670 KB, 220 KB gzipped) | first |
+| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages and precomputed answers (130 KB to 1.1 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |
@@ -84,8 +84,8 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 | Live | Precomputed |
 |---|---|
-| routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing | ski every run, meeting points, farthest places, busiest crossing |
-| hikes, how far I can walk, the way to a touring route | longest and steepest runs, laps, easiest way down, recommended day, how much each lift matters |
+| routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing, and the longest run, steepest runs and laps once a colour is off or something is closed | ski every run, meeting points, farthest places, busiest crossing |
+| hikes, how far I can walk, the way to a touring route | longest and steepest runs and laps on every colour, easiest way down, recommended day, how much each lift matters |
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
 

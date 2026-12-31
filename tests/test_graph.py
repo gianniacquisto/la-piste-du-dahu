@@ -158,6 +158,34 @@ console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=
         assert g[1] == pytest.approx(w[1], abs=.2)
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_records_keep_to_the_chosen_colours(built, tmp_path):
+    G, data = built
+    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
+    picks, shut = [[1, 2, 3, 4], [2, 3], [1, 2], [3], [4]], data["laps"][0]["lift"]
+    js = tmp_path / "r.js"
+    js.write_text(f"""let S={{lv:4,skip:[],closed:[]}};{src}
+use({json.dumps(data)});
+console.log(JSON.stringify({json.dumps(picks)}.map(c=>{{const lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<lv&&!c.includes(x));
+  return[longest(lv,[]),laps(lv,[]),laps(lv,[{json.dumps(shut)}]),steepest(lv)]}})))""")
+    E = data["edges"]
+    out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    for c, (long, lap, less, steep) in zip(picks, out):
+        H = nx.MultiDiGraph(**G.graph)
+        H.add_nodes_from(G.nodes(data=True))
+        H.add_edges_from((u, v, k, d) for u, v, k, d in G.edges(keys=True, data=True) if d["type"] != "run" or d["rank"] in (0, *c))
+        assert all(E[a]["v"] == E[b]["u"] for a, b in zip(long, long[1:]))
+        assert all(E[i]["t"] == "run" and E[i]["r"] in (0, *c) for i in long)
+        assert sum(E[i]["len"] for i in long) / 1000 == pytest.approx(km(H, longest_descent(H)), abs=.05)
+        assert [x["per_hour"] for x in lap] == pytest.approx([x["per_hour"] for x in laps(H)[:10]], abs=2)
+        assert all(E[i]["t"] != "run" or E[i]["r"] in (0, *c) for x in lap for i in x["edges"])
+        assert shut not in [x["lift"] for x in less]
+        assert all(x["level"] in (0, *c) for x in steep)
+    # With every colour on, the page finds the same steepest runs as the build.
+    top = lambda rows: sorted(x["percent"] for x in rows)
+    assert top(out[0][3]) == pytest.approx(top(data["steep"]), abs=1)
+
+
 def test_steepest_part(built):
     """The steepest 100 m is never gentler than the whole run, and lies on it."""
     G, data = built
