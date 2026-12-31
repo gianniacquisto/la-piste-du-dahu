@@ -2,7 +2,7 @@
 import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
-from skigraph.export import SITE, read
+from skigraph.export import SITE, read, version
 from skigraph.pages import FOLD, LANGS, TOURING, TOURS, lifts, pistes, slug
 from skigraph.resorts import RESORTS
 
@@ -81,3 +81,13 @@ def test_pages_hold_enough_and_agree_with_the_map():
             assert t.count("<tr>") >= len(P) + len(L) and f'#{k}-{l}"' in t
             assert ("<details>" in t) == (len(P) > FOLD)
             assert (f"{l}/{s}/{TOURING[l]}/" in PAGES) == (len(d["tours"]) >= TOURS)
+
+
+def test_what_is_needed_to_save_an_area_offline():
+    data = json.loads(PAGE[PAGE.index("const ALL=") + 10:PAGE.index(";\nconst $=")])["resorts"]
+    for k, d in data.items():
+        files = [DOCS / "winter" / f"{k}.js"] + ([DOCS / "summer" / f"{k}.js"] if d["summer"] else [])
+        assert d["size"] == sum(f.stat().st_size for f in files)
+        for f, v in zip(files, (d["v"], (d["summer"] or {}).get("v"))):
+            assert version(f.read_text()) == v and f'"v":"{v}"' in PAGE  # how the page checks that it matches the saved data
+    assert (DOCS / "sw.js").exists()

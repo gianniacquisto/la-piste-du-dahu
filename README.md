@@ -1,12 +1,12 @@
 # La Piste du Dahu
 
-Interactive 3D maps for skiing and hiking in the Alps and Pyrenees, from the `ski-graph` repository.
+Interactive 3D maps for skiing and hiking in the Alps and Pyrenees, from the `la-piste-du-dahu` repository.
 
 Turns ski resorts into directed graphs and answers questions about them with networkx. There are 118 areas so far: the largest of the French, Swiss, Italian and Austrian Alps and of both sides of the Pyrenees, from Les 3 Vallées and Grandvalira to Zermatt, the Sella Ronda and Ski Arlberg. `skigraph/resorts.py` lists them all.
 
 Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
-**Live app: https://gianniacquisto.github.io/ski-graph/**
+**Live app: https://lapistedudahu.eu/**
 
 How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -95,6 +95,8 @@ It opens light or dark to match the device and changes with it. The half-filled 
 The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on a search box, the four colours and a tile for each question (`NAME`, `GIST`). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. Tapping a piste or lift on the map shows its details, except while choosing a start and finish. On phones the panel slides over the map and rests at one of three heights (`SNAP`). The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the Aa button opens the display settings: text size, light or dark, piste colours that stay apart with red-green colour blindness (`APART`), and language. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high.
 
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
+
+**Save for offline** keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
 
 The relief is shaded per pixel with WebGL 2, with a coarser ring of mountains around each resort (`AROUND` in `fetch.py`) for the skyline. Without WebGL 2 the map is drawn with flat shades and no ring.
 

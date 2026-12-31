@@ -17,7 +17,7 @@ from .terrain import Terrain
 from . import live, pages, peaks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
-SITE = "https://gianniacquisto.github.io/ski-graph/"  # the public address, with a slash at the end. Change it here only, then export
+SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
@@ -251,6 +251,7 @@ def summary(data, key):
     today = DOCS / "live" / f"{key}.js"
     return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), slug=pages.slug(data["name"]), ntours=len(data["tours"]), stats=stats(data), crest=skyline(data),
                 **(dict(live=version(today.read_text())) if today.exists() else {}),
+                size=sum((DOCS / kind / f"{key}.js").stat().st_size for kind in ("winter", "summer")[:1 + bool(data.get("summer"))]),  # bytes, for saving it offline
                 v=version((DOCS / "winter" / f"{key}.js").read_text()))
 
 

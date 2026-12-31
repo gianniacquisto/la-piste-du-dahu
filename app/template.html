@@ -83,6 +83,9 @@ ol li span{flex:1}.sign{display:flex;gap:10px;align-items:baseline;padding:2px 0
 .vs small{display:block;color:var(--soft);font-weight:500;font-size:15px;line-height:1.25}.vs em{height:10px}.vs>span{font-weight:600}
 .stop{display:flex;gap:6px}.stop>:first-child{flex:1}.drop{flex:none;width:48px;height:48px;border:0;border-radius:12px;background:var(--sec)}
 .lv.gr button{font-size:15px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.keep{margin:14px 0}.keep .act{width:100%}.keep p{margin:6px 0 0}.keep p:first-child{margin:0 0 6px}.keep .has{display:flex;align-items:center;gap:10px;min-height:48px;margin:0!important;padding-left:16px;border-radius:24px;background:var(--sec)}.has strong{flex:1}.has button{min-height:48px;padding:0 16px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+.saved{display:flex;flex-wrap:wrap;gap:8px;margin-top:-22px;padding:0 16px 42px}:root[data-theme=dark] .saved{margin-top:-34px;padding-top:12px;background:linear-gradient(#9a5f9e calc(100% - 50px),#ffb092)}.saved p{display:flex;align-items:center;gap:8px;flex:1 0 100%;margin:0;font-weight:700}.saved button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
+@media(max-width:800px){.saved{margin-top:-18px;padding:0 12px 34px}:root[data-theme=dark] .saved{margin-top:-26px;padding-top:8px}}
 .prof{display:block;width:100%;height:auto;margin:10px 0}
 .warn{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--sec)}.warn p{margin:4px 0 6px}.warn a{display:inline-block;padding:12px 0;font-weight:700}.a h3{margin:20px 0 4px;font-size:18px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0;font-size:15px}.mix{height:16px;margin:12px 0 0}
@@ -272,6 +275,7 @@ dress();
 const tint=r=>mode==='dark'&&r===4?'#fff':COL[r];
 const ICON={back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',theme:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/>',
 route:'<circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.300 3.300 0 0 0 0-6.500H9a3.300 3.300 0 0 1 0-6.500h6.500"/>',level:'<path d="M3 19.500L10 6l4 7.500 2-3 5 9z"/>',day:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',chart:'<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>',map:'<path d="M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13"/>',sign:'<path d="M12 21V3M12 5h6.500L21 7.500 18.500 10H12M12 12H5.500L3 14.500 5.500 17H12"/>'};
+ICON.save='<path d="M12 3.500v11M7.500 10.500L12 15l4.500-4.500M4 19.500h16"/>';ICON.check='<path d="M4.500 12.500l5 5 10-11"/>';
 ICON.skin='<path d="M3 20.500h18M4.500 16.500L18 4.500M18 4.500h-5M18 4.500v5"/>';
 ICON.snow='<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800M9.500 4L12 6.500 14.500 4M9.500 20l2.500-2.500 2.500 2.500"/>';ICON.sun='<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.700M12 18.800v2.700M2.500 12h2.700M18.800 12h2.700M5.300 5.300l1.900 1.900M16.800 16.800l1.900 1.900M18.700 5.300l-1.900 1.900M7.200 16.800l-1.900 1.900"/>';ICON.swap='<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500"/>';ICON.lift='<path d="M3 6.500L21 3.500M12 5v5M5.500 10h13v6.500a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3zM5.500 14.500h13M12 10v4.500"/>';ICON.here='<circle cx="12" cy="12" r="6.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>';
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -479,7 +483,7 @@ function today(from,files,now=Date.now()){
   return{state,at,by:[...by],early,none,steer:!early&&!none};
 }
 /* What routes and plans must not use: lifts closed by hand and, unless that is turned off, all that is reported closed */
-let heed=1,shutBy={};const LIVE={},now1=()=>{const l=LIVE[S.key];if(!l?.files||S.summer)return null;const m=Math.floor(Date.now()/6e4);if(l.minute!==m){l.minute=m;const d=dayOf(Date.now());if(l.day!==d){l.day=d;l.now=today(l.from,l.files)}}return l.now};
+let heed=1,shutBy={};const LIVE={},now1=()=>{const l=LIVE[S.key];if(!l?.files||S.summer)return null;const m=Math.floor(Date.now()/6e4);if(l.minute!==m){l.minute=m;const d=dayOf(Date.now());if(l.day!==d){l.day=d;l.now=today(l.from||[],l.files)}}return l.now};
 function closed(){const t=now1();if(!heed||!t?.steer)return S.closed;const b=shutBy;if(b.t===t&&b.c===S.closed&&b.o===S.reopened)return b.set;
   const set=new Set(S.closed.map(n=>'lift|'+n));for(const[k,s]of t.state)if(s==='closed'&&!S.reopened?.includes(k))set.add(k);shutBy={t,c:S.closed,o:S.reopened,set};return set}
 
@@ -643,11 +647,11 @@ hike:{t:()=>'',f(){const st=stopsOf(),h=hike(st,S.grade,S.back),still=st.every(x
   const ctl=tiles('trail','reach')+h3(tr('Map a hike','Tracer une randonnée'))+[...LETTERS].slice(0,S.n).map((k,i)=>`<div class="stop"><div>${finder(k,`${k.toUpperCase()}. `+(i?i===S.n-1?tr('Finish','Arrivée'):tr('Stop','Étape'):tr('Start','Départ')))}</div>${S.n>2?`<button class="drop" style="align-self:end" data-drop="${i}" aria-label="${tr('Remove stop','Retirer l’étape')} ${k.toUpperCase()}">×</button>`:''}</div>`+(i?'':`<button class="act" id="here">${tr('Start from my location','Partir de ma position')}</button><p class="note" id="loc" role="status">${esc(whereabouts())}</p>`)).join('')
     +`<div class="acts">${S.n<LETTERS.length?`<button class="act alt" id="more">${tr('Add a stop','Ajouter une étape')}</button>`:''}<button class="act alt" id="fresh">${tr('Start a new hike','Nouvelle randonnée')}</button></div><p class="note" id="taps">${S.taps===0?tr('Tap the map where the hike starts.','Touchez le départ sur la carte.'):tr('Or tap the map: the first tap sets the start, and each one after adds a stop.','Ou touchez la carte : le premier point fixe le départ, chaque suivant ajoute une étape.')}</p>`
     +segs('back',tr('Way back','Retour'),S.back,[tr('One way','Aller simple'),tr('There and back','Aller-retour'),tr('Loop','Boucle')])+grades();
-  return{on:h?h.path.map(x=>x[0]):[],pins:still?[[st[0],'A']]:st.map((n,i)=>[n,LETTERS[i].toUpperCase()]),ctl,html:still?p(tr('Pick where to go next.','Choisissez où aller ensuite.')):!h?big(tr('No way there','Aucun itinéraire'))+p(tr('Allow harder paths, or pick places on the same network of paths.','Acceptez des sentiers plus difficiles, ou choisissez des lieux sur le même réseau.')):
+  return{on:h?h.path.map(x=>x[0]):[],pins:still?[[st[0],'A']]:st.map((n,i)=>[n,LETTERS[i].toUpperCase()]),ctl,html:(still?p(tr('Pick where to go next.','Choisissez où aller ensuite.')):!h?big(tr('No way there','Aucun itinéraire'))+p(tr('Allow harder paths, or pick places on the same network of paths.','Acceptez des sentiers plus difficiles, ou choisissez des lieux sur le même réseau.')):
     big(`${mins(h.time)}, ${km(h.len)}`)+p(`${num(h.up)} ${tr('m up','m de montée')}, ${num(h.down)} ${tr('m down','m de descente')}. ${tr('Hardest part:','Partie la plus difficile :')} ${gradeOf(h.hard).toLowerCase()}.`)
     +(h.none>50?`<p class="note">${tr(`${km(h.none)} of this has no difficulty on the map, so it could be harder than you chose.`,`${km(h.none)} n’ont pas de difficulté sur la carte et peuvent donc dépasser votre choix.`)}</p>`:'')
     +(S.back===2&&h.shared>100?`<p class="note">${tr(`The way back repeats ${km(h.shared)} of the way out, for lack of a reasonable other path.`,`Le retour reprend ${km(h.shared)} de l’aller, faute d’autre sentier raisonnable.`)}</p>`:'')
-    +profile(h)+`<div class="acts"><button class="act" id="gpx">${tr('Download GPX','Télécharger le GPX')}</button></div>`+paths(h)+care()}}},
+    +profile(h)+`<div class="acts"><button class="act" id="gpx">${tr('Download GPX','Télécharger le GPX')}</button></div>`+paths(h)+care())+keep()}}},
 trail:{t:()=>tr('Which waymarked routes are here?','Quels itinéraires balisés passent ici ?'),f(){const l=D.routes;if(!l.length)return{html:p(tr('OpenStreetMap has no waymarked walking route here.','OpenStreetMap ne connaît aucun itinéraire balisé ici.'))};
   const of=i=>E.flatMap((e,k)=>e.on?.includes(i)?[k]:[]),on=of(S.trail),sizes=l.map(()=>0);for(const e of E)for(const i of e.on||[])sizes[i]+=e.len;
   const[name,net,whole]=l[S.trail],hard=Math.max(...on.map(i=>E[i].r)),none=on.reduce((a,i)=>a+(E[i].r?0:E[i].len),0),kind={iwn:tr('International route','Itinéraire international'),nwn:tr('National route','Itinéraire national'),rwn:tr('Regional route','Itinéraire régional'),lwn:tr('Local route','Itinéraire local')}[net];
@@ -684,7 +688,7 @@ far:{t:()=>tr('Which two places are farthest apart?','Quels sont les deux points
   return{on:D.far,pins:[[a,'A'],[b,'B']],html:big(mins(sum(D.far,e=>e.s)))+p(tr(`Even by the fastest way, from ${esc(N[a][3])} to ${esc(N[b][3])}.`,`Même par le chemin le plus rapide, de « ${esc(nm(N[a][3]))} » à « ${esc(nm(N[b][3]))} ».`))+steps(D.far)}}},
 level:{t:()=>tr('What can I ski at my level?','Que puis-je skier à mon niveau ?'),f(){const l=loop(S.lv,closed()),mine=[...l.on].filter(i=>!avoided(E[i]));
   return{fill:new Set(mine),ctl:`<button class="where" id="q-route" data-ask="route">${icon('search')}${tr('Where do you want to go?','Où voulez-vous aller ?')}</button>`+lvall(),
-  html:big(`${km(Math.min(skied(mine),D.total*1000))} ${tr('of','sur')} ${num(D.total,1)} km`)+openToday()+h3(tr('Plan','Organiser'))+tiles(...D.picks?['best']:[],'day','tour','meet')+h3(tr('Good to know','Bon à savoir'))+tiles('easy','stuck','close','busy')+h3('Records')+tiles('steep','longest','laps','far')
+  html:big(`${km(Math.min(skied(mine),D.total*1000))} ${tr('of','sur')} ${num(D.total,1)} km`)+openToday()+h3(tr('Plan','Organiser'))+tiles(...D.picks?['best']:[],'day','tour','meet')+keep()+h3(tr('Good to know','Bon à savoir'))+tiles('easy','stuck','close','busy')+h3('Records')+tiles('steep','longest','laps','far')
   +`<p class="note">${tr('The distance counts runs you can reach from ','La distance compte les pistes accessibles depuis ')+esc(nm(N[D.base][3]))+tr(' and get back from, never skiing anything harder than ',' avec retour possible, sans jamais dépasser la difficulté ')+LV()[S.lv-1].toLowerCase()+'.'+(S.skip.length?tr(' Not counted: ',' Non comptées : ')+S.skip.map(r=>LV()[r-1].toLowerCase()).join(', ')+'.':'')}</p>`+lvnote()+`<p class="note">${tr('Tap a piste or a lift on the map to see its details.','Touchez une piste ou une remontée sur la carte pour voir ses détails.')}</p>`+shut()}}},
 stuck:{t:()=>tr('Where could I get stuck?','Où risque-t-on de rester coincé ?'),f(){const l=loop(S.lv,closed()),on=[],L=new Set,R=new Set;
   E.forEach((e,i)=>{if(usable(e)&&l.f.has(e.u)&&!l.b.has(e.v)){if(e.t!=='walk')on.push(i);if(l.b.has(e.u)&&e.t!=='walk')(e.t==='lift'?L:R).add(e.n?nm(e.n):link())}});
@@ -771,8 +775,9 @@ let wanted='';
 function peaks(){
   const all=Object.keys(ALL.region.pins).map(k=>({k,w:whole(k),d:ALL.resorts[whole(k)]})).sort((a,b)=>b.d.high-a.d.high),most=Math.max(...all.map(x=>x.d.total)),q=fold(wanted).trim();
   const l=all.filter(({k,w,d})=>!q||fold([ALL.resorts[k].name,ALL.resorts[w].name,...d.area,/^Alpes du|^Pyrénées$/.test(d.area[1])?'France':''].join(' ')).includes(q));
-  return l.map(({k,w,d},i)=>{const[b,c]=haze(all.length<2?0:i/(all.length-1)),{by}=d.stats,n=ALL.resorts[k].name;
-    return`<button class="peak" id="r-${w}" data-key="${w}" style="--b:${b};--i:${c};--k:${TH.back}"><svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${skyline(k)}"/></svg><span class="t"><span>${esc(w===k?n:`${n}, ${d.name}`)}</span><span>${num(d.high)} m</span></span><span class="u">${S.summer?`<span>${hikes(w)}</span>`:`<span class="bar4" style="width:${Math.max(9,d.total/most*78)}%" role="img" aria-label="${LV().map((x,r)=>`${x} ${num(by[r+1]/1000)} km`).join(', ')}">${[1,2,3,4].map(r=>`<i style="flex:${by[r]} 0 0;background:${COL[r]}"></i>`).join('')}</span><span>${num(d.total)} km</span>`}</span></button>`}).join('')||`<p class="none" role="status">${tr('No ski area by that name. Try a region or country, such as Austria.','Aucun domaine de ce nom. Essayez une région ou un pays, comme Autriche.')}</p>`}
+  const here=q?[]:[...SAVED].sort((a,b)=>ALL.resorts[b].high-ALL.resorts[a].high);
+  return(here.length?`<div class="saved"><p>${icon('check')}${tr('Saved offline','Prêts hors connexion')}</p>${here.map(k=>`<button id="o-${k}" data-key="${k}">${esc(ALL.resorts[k].name)}</button>`).join('')}</div>`:'')+(l.map(({k,w,d},i)=>{const[b,c]=haze(all.length<2?0:i/(all.length-1)),{by}=d.stats,n=ALL.resorts[k].name;
+    return`<button class="peak" id="r-${w}" data-key="${w}" style="--b:${b};--i:${c};--k:${TH.back}"><svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${skyline(k)}"/></svg><span class="t"><span>${esc(w===k?n:`${n}, ${d.name}`)}</span><span>${num(d.high)} m</span></span><span class="u">${S.summer?`<span>${hikes(w)}</span>`:`<span class="bar4" style="width:${Math.max(9,d.total/most*78)}%" role="img" aria-label="${LV().map((x,r)=>`${x} ${num(by[r+1]/1000)} km`).join(', ')}">${[1,2,3,4].map(r=>`<i style="flex:${by[r]} 0 0;background:${COL[r]}"></i>`).join('')}</span><span>${num(d.total)} km</span>`}</span></button>`}).join('')||`<p class="none" role="status">${tr('No ski area by that name. Try a region or country, such as Austria.','Aucun domaine de ce nom. Essayez une région ou un pays, comme Autriche.')}</p>`)}
 function hunt(on){$('hunt').hidden=!on;$('seek').setAttribute('aria-expanded',!!on);if(!on)$('hunt').value=wanted=''}
 /* A resort and the linked area around it */
 const pair=()=>{const k=Object.keys(ALL.resorts).find(k=>ALL.resorts[k].wider&&(k===S.key||ALL.resorts[k].wider===S.key));return k?[ALL.resorts[k].wider,k]:[]};
@@ -806,7 +811,7 @@ $('seek').onclick=()=>{const on=$('hunt').hidden;hunt(on);panel();if(on)$('hunt'
 $('hunt').oninput=()=>{wanted=$('hunt').value;panel();panelEl.scrollTop=0};
 $('tabs').onclick=e=>{const{act,all}=e.target.closest('button')?.dataset||{};if(all)return write(null,lang,+all);if(!act)return;const summer=act==='hike';if(summer!==!!S.summer)write(S.key,lang,0,summer,act);else ask(act)};
 $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.key)return go(d.key);if(d.ask){ask(d.ask);if(b.id==='q-route'){$('b').focus();browse($('b'))}return}if(b.id==='start')return follow1();if(b.id==='again'){S.failed=0;fetchTrails(S.key);return panel()}if(S.summer&&hiking(b,d))return;if(d.where){S.where=+d.where;return panel()}if(d.peak){S.peak=+d.peak;S.steep=0;return panel()}
+  if(d.key)return go(d.key);if(b.id==='save')return void save(S.key);if(b.id==='unsave')return void unsave(S.key);if(b.id==='reload')return location.reload();if(d.ask){ask(d.ask);if(b.id==='q-route'){$('b').focus();browse($('b'))}return}if(b.id==='start')return follow1();if(b.id==='again'){S.failed=0;fetchTrails(S.key);return panel()}if(S.summer&&hiking(b,d))return;if(d.where){S.where=+d.where;return panel()}if(d.peak){S.peak=+d.peak;S.steep=0;return panel()}
   if(b.id==='from-me')return startFromMe();
   if(b.id==='tourgpx')return tourGpx();
   if(b.id==='swap'){[S.a,S.b]=[S.b,S.a];S.as={a:S.as?.b,b:S.as?.a};S.loc=null;S.own=1;return panel()}
@@ -1263,18 +1268,55 @@ top.addEventListener('pointercancel',e=>{pt.delete(e.pointerId);if(moving)settle
    Until it is there the page stays where it was, with a line saying what is loading. */
 const SLOPES={};self.skiWinter=(k,d)=>{SLOPES[k]=d};let awaited=null;
 const script=(src,then)=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=()=>{s.remove();then()};document.head.append(s)};
-function busy(key,failed){awaited=failed?null:key;const b=$('busy'),n=key&&esc(ALL.resorts[key].name);b.hidden=!key;b.innerHTML=!key?'':failed?tr(`${n} could not be loaded. Check your connection.`,`Impossible de charger ${n}. Vérifiez votre connexion.`)+`<button id="retry">${tr('Try again','Réessayer')}</button>`:tr(`Loading ${n}…`,`Chargement de ${n}…`);
+function busy(key,failed){awaited=failed?null:key;const b=$('busy'),n=key&&esc(ALL.resorts[key].name);b.hidden=!key;b.innerHTML=!key?'':failed?tr(`${n} could not be loaded. Check your connection.`,`Impossible de charger ${n}. Vérifiez votre connexion.`)+(SAVED.size?tr(' Saved areas still open.',' Les domaines enregistrés s’ouvrent toujours.'):'')+`<button id="retry">${tr('Try again','Réessayer')}</button>`:tr(`Loading ${n}…`,`Chargement de ${n}…`);
   if(failed)$('retry').onclick=()=>fetchWinter(key,{})}
-function fetchWinter(key,keep){busy(key);script(`winter/${key}.js?${ALL.resorts[key].v}`,()=>{if(awaited!==key)return;if(SLOPES[key]){busy(null);open(key,keep)}else{if(!T)open(null,{});busy(key,1)}})}
+function fetchWinter(key,keep){busy(key);script(`winter/${key}.js?${ALL.resorts[key].v}`,()=>{if(awaited!==key)return;if(SLOPES[key]){busy(null);open(key,keep)}else found.then(()=>{if(awaited!==key)return;if(!T)open(null,{});busy(key,1)})})}
 /* What is open today, asked of LiftRadar itself each time an area opens and at most once an hour after that. Which of its lifts is which of ours comes from live/ (skigraph/live.py). */
 const AGAIN=36e5,RETRY=6e4;self.skiLive=(k,from)=>{(LIVE[k]??={}).from=from};
-function askLive(){const k=S.key,v=ALL.resorts[k]?.live,l=v&&!S.summer&&(LIVE[k]??={});if(!l||l.busy||Date.now()-l.asked<(l.files?.every(Boolean)?AGAIN:RETRY))return;l.busy=1;l.asked=Date.now();
+function askLive(){const k=S.key,v=ALL.resorts[k]?.live,l=v&&!S.summer&&(LIVE[k]??={});if(!l||l.busy||Date.now()-l.asked<(l.files?.length&&l.files.every(Boolean)?AGAIN:RETRY))return;l.busy=1;l.asked=Date.now();
   const end=files=>{l.busy=0;l.done=1;l.files=files.map((f,i)=>f||l.files?.[i]||null);l.day=l.minute=null;if(S.key===k&&!S.summer&&!playing&&S.q!=='touring')answer()},get=()=>l.from?Promise.all(l.from.map(([f])=>fetch('https://liftradar.eu/'+f,{signal:AbortSignal.timeout(1e4),credentials:'omit',referrerPolicy:'origin'}).then(r=>r.ok?r.json():null).catch(()=>null))).then(end):end([]);
   l.from?get():script(`live/${k}.js?${v}`,get)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.key)askLive()});addEventListener('online',()=>{if(S.key)askLive()});
 /* Paths of one area, loaded the first time its summer map opens */
 const TRAILS={};self.skiTrails=(k,d)=>{const w=SLOPES[k],lifts=w.edges.filter(e=>e.t==='lift'&&e.drop<0).map(e=>({...e,u:-1,v:-1}));d=unpack(d,w);d.edges.push(...lifts);TRAILS[k]=d};
 function fetchTrails(k){if(!ALL.resorts[k].summer){S.failed=2;return}script(`summer/${k}.js?${ALL.resorts[k].summer.v}`,()=>{if(S.key!==k||!S.summer)return;if(TRAILS[k])open(k,{},1);else{S.failed=1;panel()}})}
+/* Offline: a saved area opens without a connection. Its data files, this page and the fonts go in a cache that sw.js answers from; neither exists until something is saved.
+   The saved page and the saved data always belong together: a newer page is only kept once the data it asks for is. */
+const CACHE='dahu-offline',ROOT=new URL('./',location.origin+location.pathname).href,CAN=self.isSecureContext&&/^http/.test(location.protocol)&&'serviceWorker'in navigator&&'caches'in self&&!self.claude;
+const SAVED=new Set,KEEP={}; /* KEEP: per area, the percentage saved so far, or why it failed */
+const dataFiles=k=>{const r=ALL.resorts[k];return[r.summer&&`summer/${k}.js?${r.summer.v}`,`winter/${k}.js?${r.v}`].filter(Boolean).map(f=>ROOT+f)},areaOf=u=>u.startsWith(ROOT)&&u.slice(ROOT.length).match(/^(?:winter|summer)\/([^.]+)\.js/)?.[1];
+const load=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw Error(r.status);return r};
+/* Keeps the page as it is online now, unless it wants other data than what is saved */
+async function keepPage(c,keys){const t=await(await load(ROOT,{cache:'no-cache'})).text();if(!keys.flatMap(dataFiles).every(u=>t.includes(`"v":"${u.split('?')[1]}"`)))return 0;await c.put(ROOT,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}));return 1}
+async function keepFonts(c){try{const u=document.querySelector('link[href^="https://fonts.googleapis.com/"]').href;if(await c.match(u,{ignoreVary:true}))return;const r=await load(u),t=await r.clone().text();await Promise.all([...new Set(t.match(/https:\/\/fonts\.gstatic\.com[^)"']+/g))].map(async f=>c.put(f,await load(f))));await c.put(u,r)}catch{}}
+async function forget(){await caches.delete(CACHE);const r=await navigator.serviceWorker.getRegistration(ROOT);if(r?.scope===ROOT)await r.unregister()}
+async function save(k){if(typeof KEEP[k]==='number')return;KEEP[k]=0;kept();
+  try{await navigator.serviceWorker.register('sw.js');
+    let got=0;const all=await Promise.all(dataFiles(k).map(async u=>{const r=(await load(u)).body.getReader(),b=[];for(;;){const{done,value}=await r.read();if(done)return[u,new Blob(b)];b.push(value);got+=value.length;const v=Math.min(99,Math.floor(got/ALL.resorts[k].size*100));if(v>KEEP[k]){KEEP[k]=v;kept()}}}));
+    const c=await caches.open(CACHE);if(!await keepPage(c,[...SAVED,k]))throw Error('new');
+    for(const[u,b]of all)await c.put(u,new Response(b,{headers:{'content-type':'text/javascript; charset=utf-8'}}));
+    await keepFonts(c);await navigator.serviceWorker.ready;SAVED.add(k);delete KEEP[k];navigator.storage?.persist?.().catch(()=>{})
+  }catch(e){KEEP[k]=e.message==='new'?'new':e.name==='QuotaExceededError'?'full':'net';if(!SAVED.size)await forget().catch(()=>{})}
+  kept()}
+async function unsave(k){SAVED.delete(k);const c=await caches.open(CACHE);for(const r of await c.keys())if(areaOf(r.url)===k)await c.delete(r);if(!SAVED.size)await forget();kept()}
+/* On every visit: finds what is saved and, with a connection, brings it up to date */
+let found; /* settles once SAVED is filled */
+async function sync(listed){if(!CAN||!await caches.has(CACHE))return;const c=await caches.open(CACHE),old=(await c.keys()).map(r=>r.url),keys=[...new Set(old.map(areaOf))].filter(k=>k in ALL.resorts&&old.some(u=>u.startsWith(`${ROOT}winter/${k}.js`)));
+  keys.forEach(k=>SAVED.add(k));listed();if(!keys.length)return;S.key?kept():S.all||panel();
+  const want=keys.flatMap(dataFiles),need=want.filter(u=>!old.includes(u));if(need.length&&navigator.connection?.saveData)return;
+  for(const u of need)await c.put(u,await load(u));
+  if(await keepPage(c,keys))for(const u of old)if(keys.includes(areaOf(u))&&!want.includes(u))await c.delete(u);
+  await keepFonts(c)}
+const APPLE=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,INSTALLED=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+function keeping(){const k=S.key,v=KEEP[k],size=num(ALL.resorts[k].size/1e6,1)+tr(' MB',' Mo');
+  if(SAVED.has(k))return`<p class="has">${icon('check')}<strong>${tr('Saved, works offline','Prêt hors connexion')}</strong>${navigator.onLine?`<button id="unsave">${tr('Remove','Supprimer')}</button>`:''}</p>`;
+  if(typeof v==='number')return`<button class="act alt" id="save" aria-disabled="true">${icon('save')}<span>${tr('Saving…','Enregistrement…')} <span aria-hidden="true">${v}${tr('%',' %')}</span></span></button>`;
+  return(v?p({new:tr('The app has just been updated. Reload the page, then save again.','L’application vient d’être mise à jour. Rechargez la page, puis réessayez.'),full:tr('There is not enough free space on this device.','Il n’y a pas assez de place sur cet appareil.'),net:tr('It could not be saved. Check your connection.','Enregistrement impossible. Vérifiez votre connexion.')}[v]):'')
+    +(v==='new'?`<button class="act alt" id="reload">${tr('Reload','Recharger')}</button>`:`<button class="act alt" id="save">${icon('save')}${v?tr('Try again','Réessayer'):tr(`Save for offline, ${size}`,`Enregistrer hors connexion, ${size}`)}</button>`)
+    +(v?'':`<p class="note">${tr('For days without signal: the map, routes, touring and hikes of this area.','Pour skier sans réseau : la carte, les trajets, le ski de rando et les randonnées du domaine.')}${APPLE&&!INSTALLED?' '+tr('On iPhone and iPad, first add the app to your home screen and save from there: Safari can delete saved areas after a week without a visit.','Sur iPhone et iPad, ajoutez d’abord l’application à l’écran d’accueil et enregistrez depuis celle-ci : Safari peut effacer les domaines enregistrés après une semaine sans visite.'):''}</p>`)}
+const keep=()=>CAN?`<div class="keep" role="status">${keeping()}</div>`:'';
+function kept(){const e=document.querySelector('.keep');if(!e||!S.key)return;const f=e.contains(document.activeElement);e.innerHTML=keeping();if(f)e.querySelector('button')?.focus({preventScroll:true})}
+if(CAN)for(const e of['online','offline'])addEventListener(e,kept);
 /* Address: #avoriaz, #fr or #avoriaz-fr; -summer shows the paths; #stats or #stats-fr compares all resorts, #map shows them on a map */
 /* An old link to a guides' day opens the area itself when that day is hidden */
 function read(){const w=location.hash.slice(1).split('-'),key=w.find(x=>x in ALL.resorts)||null;return{q:w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks)),lang:w.find(x=>x==='en'||x==='fr'),key,all:w.includes('stats')?1:w.includes('map')?2:0,summer:HIKES&&w.includes('summer')}}
@@ -1291,7 +1333,7 @@ function speak(l){try{localStorage.setItem('lang',l)}catch{}lang=l;words();panel
 addEventListener('hashchange',()=>{const a=read();const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}const turned=a.summer!==S.summer&&a.all!==1;if(a.key!==S.key||!a.key&&a.all!==S.all||turned||awaited)open(a.key,{},turned&&a.key===S.key&&!!T);else if(S.key){const q=a.q||(S.summer?'hike':'level');if(q!==asked()){stepped=0;ask(q,1)}}});
 const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(held)all();else fit()});
 const start=d=>{try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(c){S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x))}}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
-  open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});ro.observe(top);if(chose('gps')&&navigator.geolocation)watch();document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})};
+  found=new Promise(r=>sync(r).catch(()=>{}).then(r));open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});ro.observe(top);if(chose('gps')&&navigator.geolocation)watch();document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>

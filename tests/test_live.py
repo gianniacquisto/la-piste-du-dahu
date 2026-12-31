@@ -72,7 +72,7 @@ use({nodes:n,base:0,edges:[edge('lift','L2',0,1,1),edge('lift','L1',0,1,5),edge(
 const time=()=>[route(0,1,4,closed())?.time,route(1,0,4,closed())?.time];
 out.before=time();const real=Date.now;Date.now=()=>now;LIVE.x={from,files:[file(),null]};out.avoid=time();
 S.reopened=['lift|L2'];out.reopened=time();S.reopened=[];S.closed=['L1'];out.both=time();S.closed=[];heed=0;out.ignored=time();heed=1;S.summer=1;out.summer=time();S.summer=0;
-Date.now=()=>now+864e5;out.nextDay=time();console.log(JSON.stringify(out))""")
+Date.now=()=>now+864e5;out.nextDay=time();LIVE.x={files:[]};out.offline=time();console.log(JSON.stringify(out))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert out["ok"]["state"] == {"lift|L1": "open", "lift|L2": "closed", "run|R9": "closed"}  # no L3, no L4
     assert out["ok"]["steer"]
@@ -80,5 +80,5 @@ Date.now=()=>now+864e5;out.nextDay=time();console.log(JSON.stringify(out))""")
         assert out[k] is None, k
     assert not out["early"]["steer"] and not out["shut"]["steer"]
     assert out["mixed"]["state"]["lift|L1"] == "mixed" and out["agree"]["state"]["lift|L1"] == "open"
-    assert out["before"] == out["ignored"] == out["summer"] == out["nextDay"] == [1, 1]
+    assert out["before"] == out["ignored"] == out["summer"] == out["nextDay"] == out["offline"] == [1, 1]
     assert out["avoid"] == [5, 5] and out["reopened"] == [1, 5] and out["both"] == [None, 5]
