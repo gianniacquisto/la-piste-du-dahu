@@ -29,6 +29,8 @@ WALK = .8
 DRAG = {"platter", "t-bar", "j-bar", "drag_lift", "rope_tow"}
 RANK = {"link": 0, "novice": 1, "easy": 2, "intermediate": 3, "advanced": 4, "expert": 4, "extreme": 4}
 
+TYPO = {"wasy": "easy"}  # difficulties mistyped in OSM
+
 
 def dist(a, b):
     k = math.cos(math.radians((a[0] + b[0]) / 2))
@@ -94,7 +96,7 @@ def load(key):
         t = e["tags"]
         kind = t.get("aerialway") or t.get("railway")
         w = {"id": e["id"], "nodes": list(e["nodes"]), "pts": [(g["lat"], g["lon"]) for g in e["geometry"]],
-             "name": t.get("piste:name") or t.get("name"), "tags": t}
+             "name": t.get("piste:name") or t.get("name") or t.get("piste:ref") or (None if t.get("highway") or t.get("aerialway") else t.get("ref")), "tags": t}  # many runs only have the number on their signs
         if kind and w["name"]:
             w["name"] = re.sub(r"^(?:TMX|TSC?|TCB?|TQ|CT|Telesilla|Telesquí|T(?:CD|SD|SF|KD|KE|K|C) ?\d*) (?:- )?(?:(?:de la|du|des|de) )?", "", w["name"])  # lift type codes, not names
             w["name"] = re.sub(r"\s*\([^)]*=[^)]*$", "", w["name"])  # half a tag typed into the name
@@ -102,9 +104,9 @@ def load(key):
             p = w["pts"]
             if not (inside(p[0], clip) and inside(p[-1], clip) if kind else inside(p[len(p) // 2], clip)):
                 continue
-        if any(t.get(k) == "yes" for k in ("abandoned", "disused", "razed")) or re.search(r"\((fermé|in disuso)\)", w["name"] or ""):
+        if any(t.get(k) == "yes" for k in ("abandoned", "disused", "razed")) or re.search(r"\((fermé|in disuso|abandonné|stillgelegt|dismess[ao]|inoffiziell)\)", w["name"] or ""):
             skipped.append((w["name"], kind, "closed"))
-        elif kind and w["name"] in RESORTS[key].get("skip", []):
+        elif kind and {w["name"], w["id"]} & set(RESORTS[key].get("skip", [])):
             skipped.append((w["name"], kind, "no way back"))
         elif kind:
             if kind in LIFT:
@@ -116,7 +118,7 @@ def load(key):
         elif t.get("piste:difficulty") == "freeride":
             skipped.append((w["name"], "freeride", "off-piste"))
         else:
-            runs.append({**w, "kind": t.get("piste:difficulty") or "link"})
+            runs.append({**w, "kind": TYPO.get(t.get("piste:difficulty"), t.get("piste:difficulty")) or "link"})
     join_pieces(lifts, runs)
     # Two same-named stations that belong to no lift: the line itself is missing from OSM, so infer it,
     # unless a lift of that name is mapped and only its stations are drawn apart from it.

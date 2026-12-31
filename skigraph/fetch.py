@@ -1,6 +1,7 @@
 """Download OSM ways (Overpass) and terrain tiles (AWS Terrarium), cached in data/."""
-import json, math, sys, time, urllib.parse, urllib.request
+import io, json, math, sys, time, urllib.parse, urllib.request
 from pathlib import Path
+from PIL import Image
 from .resorts import RESORTS
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -8,7 +9,7 @@ ZOOM = 13
 AROUND, AROUND_ZOOM = 15, 10  # km of rougher ground shown past each resort, so the map has a horizon
 UA = {"User-Agent": "ski-graph/0.1"}
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")  # tried in turn
-REGION, REGION_ZOOM = (41.9, -2.2, 47.4, 8.6), 6
+REGION, REGION_ZOOM = (41.9, -2.2, 48.3, 14.6), 6
 BORDERS = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_boundary_lines_land.geojson"
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
@@ -78,7 +79,8 @@ def fetch_tiles(bbox, zoom=ZOOM):
             p = DATA / "tiles" / f"{zoom}_{x}_{y}.png"
             if not p.exists():
                 p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_bytes(get(TILES.format(z=zoom, x=x, y=y)))
+                r, g, b = Image.open(io.BytesIO(get(TILES.format(z=zoom, x=x, y=y)))).convert("RGB").split()
+                Image.merge("RGB", (r, g, b.point(lambda v: v & 0xC0 | 0x20))).save(p, optimize=True)  # to a quarter of a metre: half the size
 
 
 def fetch_peaks(key, force=False):
