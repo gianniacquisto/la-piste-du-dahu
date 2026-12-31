@@ -13,7 +13,7 @@ APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
 CELLS = 24000  # terrain samples per map: more looks sharper but turns slower
 FAR_CELLS = 9000  # the same for the mountains around it, which only fill the background
-SUMMER = False  # True puts the summer maps in the page; without them it has no Winter / Summer switch
+SUMMER = True  # True puts the summer maps in the page; without them it has no Winter / Summer switch
 CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 4.84), "Marseille": (43.30, 5.37),
           "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88)}
 
