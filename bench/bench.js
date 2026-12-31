@@ -23,7 +23,7 @@ async function open(browser, name, key) {
   if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   const box = await page.locator('#top').boundingBox();
   const o = { ctx, page, cdp, box, touch: !!opts.hasTouch, cx: box.x + box.width / 2, cy: box.y + box.height / 2 };
-  if (o.touch) { o.cy = box.y + box.height * .7; await fingers(o, 'touchStart', [o.cx, o.cy]); for (const d of [8, 16, 0]) await fingers(o, 'touchMove', [o.cx + d, o.cy]); await fingers(o, 'touchEnd'); await page.waitForTimeout(300) } // phones show the map buttons once the map is touched
+  if (o.touch) { o.cy = box.y + box.height * .45; await fingers(o, 'touchStart', [o.cx, o.cy]); for (const d of [8, 16, 0]) await fingers(o, 'touchMove', [o.cx + d, o.cy]); await fingers(o, 'touchEnd'); await page.waitForTimeout(300) } // phones show the map buttons once the map is touched
   return o;
 }
 const busy = async cdp => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value * 1000;
@@ -75,7 +75,7 @@ const ACTIONS = {
   async colour(o) { return action(o, () => press(o, '#lv2'), 'click') },
   async level(o) { // open "What can I ski at my level?" from the route question, which is on another tab
     const v = [];
-    for (let i = 0; i < CLICKS; i++) { await press(o, '#g0'); await o.page.waitForTimeout(400); v.push(await once(o, () => press(o, '#g1'))) }
+    for (let i = 0; i < CLICKS; i++) { await press(o, '#g1'); await o.page.waitForTimeout(400); v.push(await once(o, () => press(o, '#g0'))) }
     return summary(v);
   },
   async hours(o) {
@@ -93,7 +93,7 @@ async function shots(browser) {
     if (o.touch) { await fingers(o, 'touchStart', [o.cx - 30, o.cy], [o.cx + 30, o.cy]); await fingers(o, 'touchMove', [o.cx - 60, o.cy], [o.cx + 60, o.cy]); await fingers(o, 'touchEnd') } else for (let i = 0; i < 3; i++) await press(o, '#zin');
     await snap('zoomed');
     if (key) {
-      await reset(o); await press(o, '#g1'); await press(o, '#lv4'); await snap('level');
+      await reset(o); await press(o, '#g0'); await press(o, '#lv4'); await snap('level');
       await press(o, '#lv2'); await snap('colour'); await press(o, '#lv2'); await press(o, '#lv4');
       if (name === 'desktop') for (const lang of ['en', 'fr']) {
         await o.page.click('#lang-' + lang);
