@@ -11,7 +11,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages and terrain (cached in data/)
+    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages, toilets, restaurants, bars and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
     .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
     .venv/bin/python -m skigraph.live      # download the names LiftRadar uses for lifts and pistes (also cached)
@@ -25,6 +25,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 - `skigraph/peaks.py`: the summits named on the map.
 - `skigraph/places.py`: the country and mountain range of each area.
 - `skigraph/villages.py`: the towns, villages and hamlets named on the map.
+- `skigraph/amenities.py`: the toilets, restaurants and bars.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
 
 | Question | Method |
@@ -63,6 +64,12 @@ The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and 
 - Run `python -m skigraph.live` and then the export at the start of a season, or when many lifts of an area show as unknown. `data/live.json` holds names, ids and heights only, never a state. The heights come from OpenSkiData (© OpenStreetMap contributors, ODbL).
 - The files read are marked experimental by LiftRadar and may change without notice; everything then shows as unknown.
 
+## Toilets, restaurants and bars
+
+**Toilets, food and bars** (`#avoriaz-eat`) shows one of the three on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, or bar) takes the phone's location and opens the first of the list. Picking one gives the way there (`approach()`, as for ski touring), its opening hours, phone and website where OpenStreetMap has them. Elsewhere, those by the pistes show once the map is zoomed in.
+
+`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
+
 ## Ski touring
 
 Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab draws them all on the map, to pick there or from a list, with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).
@@ -94,6 +101,8 @@ The page is in English and French: it follows the browser language, and addresse
 It opens light or dark to match the device and changes with it. The half-filled circle picks the other look, which is kept in the browser until the device's own look is picked again. Colours used by the page are the CSS variables at the top of the template; colours drawn on the map are in `THEMES`.
 
 The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on a search box, the four colours and a tile for each question (`NAME`, `GIST`). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. Tapping a piste or lift on the map shows its details, except while choosing a start and finish. On phones the panel slides over the map and rests at one of three heights (`SNAP`). The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the Aa button opens the display settings: text size, light or dark, piste colours that stay apart with red-green colour blindness (`APART`), and language. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high.
+
+A first visitor at the bare address gets the **welcome page**: a film of about a minute that plays by itself. The camera goes once around one real area while the app answers its own questions there: a route, colours, a closed lift, a day, touring and summer. It skips like stories: tap the right side for the next stop and the left third for the one before, hold to pause, or use the arrow keys. The other controls are pause, language and the way into the app; with reduced motion set on the device, it cuts between still views. It ends on the map of all areas with a search box. Links to an area, anyone who has used the app on that device, saved areas and the installed app skip it. `#welcome` or "Watch the tour of the app" at the end of the home page opens it again. The area, route and touring route are `GUIDE` in the template; to show a new feature, add an entry to `stops`.
 
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
 
