@@ -1098,30 +1098,34 @@ function draw(quick){
   const longest=i=>{const e=E[i];if(e.t==='run'&&e.n&&(!best[e.n]||E[best[e.n]].len<e.len))best[e.n]=i},order=()=>Object.keys(best).sort((a,b)=>E[best[b]].len-E[best[a]].len);
   const follow=new Set(on.size?signs([...on]).flatMap(x=>x.follow||[]).map(f=>f.n):[]);
   on.forEach(longest);on.forEach(lift);const mine=order().filter(n=>follow.has(n));mine.forEach(run);
-  /* The best-known summits come before the lifts and pistes, the others take the room left */
-  summits(name,.4);E.forEach((e,i)=>lift(i));
+  /* The best-known summits and villages come before the lifts and pistes, the others take the room left */
+  summits(name,.4);villages(name,.5);E.forEach((e,i)=>lift(i));
   if(!on.size||cam.k>fitk*1.8){E.forEach((e,i)=>{if(!follow.has(e.n))longest(i)});order().filter(n=>!follow.has(n)).forEach(run)}
-  summits(name,1);
+  villages(name,1);summits(name,1);
 }
 /* Names in summer: those on the walk first, then the best-known summits, villages, huts, passes and lakes, more of them once zoomed in */
 function landmarks(name,on){
-  const RANK={village:0,hut:1,pass:2,lake:3,fall:4,view:4,hamlet:4},near=new Set();for(const i of on){near.add(E[i].u);near.add(E[i].v)}
-  const known=new Set(D.places.map(p=>p[2])),l=(D.marks||[]).filter(m=>!known.has(m[3])&&(m[4]!=='peak'||near.has(m[5]))).map(m=>[m,near.has(m[5])?-1:RANK[m[4]]]).sort((a,b)=>a[1]-b[1]||b[0][2]-a[0][2]);
+  const RANK={hut:1,pass:2,lake:3,fall:4,view:4},near=new Set();for(const i of on){near.add(E[i].u);near.add(E[i].v)}
+  const known=new Set(D.places.map(p=>p[2])),l=(D.marks||[]).filter(m=>!known.has(m[3])&&(m[4]in RANK||near.has(m[5]))).map(m=>[m,near.has(m[5])?-1:RANK[m[4]]]).sort((a,b)=>a[1]-b[1]||b[0][2]-a[0][2]);
   let room=Math.max(8,W/45)*Math.max(1,(cam.k/fitk)**2);
-  let told=0;for(const[[x,y,z,n,k],rank]of l){if(rank>=0&&!told++)summits(name,.5);if(room<=0)break;const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H-hid)continue;const c=WORDS.length;name(({peak:'▲ ',hut:'⌂ '}[k]||'')+n,x,y,h,-7,k==='lake'||k==='fall'?TH.water:k==='hut'?TH.bare:INK,W<500?12:13,k==='village'||k==='hut'?800:600);if(WORDS.length>c)room--}
-  summits(name,1);
+  let told=0;for(const[[x,y,z,n,k],rank]of l){if(rank>=0&&!told++){summits(name,.5);villages(name,.6)}if(room<=0)break;const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H-hid)continue;const c=WORDS.length;name(({peak:'▲ ',hut:'⌂ '}[k]||'')+n,x,y,h,-7,k==='lake'||k==='fall'?TH.water:k==='hut'?TH.bare:INK,W<500?12:13,k==='village'||k==='hut'?800:600);if(WORDS.length>c)room--}
+  villages(name,1);summits(name,1);
 }
-/* Mountains, the ones that stand out most first, more of them once zoomed in. share: how much of their room to use.
+/* Mountains and villages, the ones that stand out most first, more of them once zoomed in. share: how much of their room to use.
    Skips those the view hides: faded out around the edge, past the skyline, or behind higher ground. */
-function summits(name,share){
-  const s=Math.sin(cam.az),c=Math.cos(cam.az),rise=Math.tan(TILT)/EX,far=G?edge()*.95:1e9,zoomed=cam.k/fitk,size=W<500?12:13,tall=W>=700||zoomed>1.8,done=new Set(WORDS.filter(w=>w[0]==='▲').map(w=>w[1]+','+w[2]));
+function summits(name,share){const size=W<500?12:13,tall=W>=700||cam.k/fitk>1.8;
+  dotted(name,D.peaks,'▲',Math.max(8,W/60)*share,([,,z,n])=>[n+(tall&&z?` ${num(z)} m`:''),TH.peak,size,700])}
+/* Hamlets away from the pistes wait until the map is zoomed in */
+function villages(name,share){const size=W<500?12:14;dotted(name,cam.k>fitk*1.8?D.villages:D.villages.filter(v=>v[3]),'●',Math.max(6,W/90)*share,([,,n,big])=>[n,TH.town,big?size:size-1,big?700:600])}
+function dotted(name,list,mark,room,label){
+  const s=Math.sin(cam.az),c=Math.cos(cam.az),rise=Math.tan(TILT)/EX,far=G?edge()*.95:1e9,done=new Set(WORDS.filter(w=>w[0]===mark).map(w=>w[1]+','+w[2]));
   const foot=W<500?90:0,inside=(x,y)=>x>T.x&&y>T.y&&x<T.x+(T.w-1)*T.step&&y<T.y+(T.h-1)*T.step;
   const hidden=(x,y,h)=>{for(let t=150;t<2500;t+=100)if(height(x-s*t,y-c*t)>h+t*rise+15)return 1};
-  let room=Math.max(8,W/60)*Math.max(1,zoomed**2)*share-done.size;
-  for(const[x,y,z,n]of D.peaks){if(room<=0)break;const dx=x-X0,dy=y-Y0;
+  room=room*Math.max(1,(cam.k/fitk)**2)-done.size;
+  for(const o of list){if(room<=0)break;const[x,y]=o,dx=x-X0,dy=y-Y0;
     if(done.has(x+','+y)||!inside(x,y)&&(!G||Math.hypot(dx,dy)>RAD*.85)||dx*s+dy*c>far)continue;
     const h=height(x,y),q=P(x,y,h);if(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H-hid-foot||hidden(x,y,h))continue;
-    const k=WORDS.length;name(n+(tall&&z?` ${num(z)} m`:''),x,y,h,-8,TH.peak,size,700);if(WORDS.length>k){room--;name('▲',x,y,h,3,TH.peak,8,600,1)}}
+    const k=WORDS.length,[n,col,size,wt]=label(o);name(n,x,y,h,-8,col,size,wt);if(WORDS.length>k){room--;name(mark,x,y,h,3,col,8,600,1)}}
 }
 const FAR=.08; /* pixels per metre */
 function paintTrails(on){
