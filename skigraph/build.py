@@ -127,7 +127,7 @@ def load(key):
             orphans[e["tags"].get("name")].append(e)
     for name, pair in orphans.items():
         if name and name not in named and len(pair) == 2 and all(not clip or inside((n["lat"], n["lon"]), clip) for n in pair):
-            lifts.append({"id": None, "nodes": [n["id"] for n in pair], "pts": [(n["lat"], n["lon"]) for n in pair],
+            lifts.append({"id": -pair[0]["id"], "nodes": [n["id"] for n in pair], "pts": [(n["lat"], n["lon"]) for n in pair],
                           "name": name, "kind": "unmapped", "tags": {}})
     return runs, lifts, stations, skipped
 
