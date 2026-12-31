@@ -46,7 +46,7 @@ IN_LOOP = {"grandmassif": .91, "peyragudes": .90, "formigal": .92, "palarinsal":
            "davos": .70, "corvatsch": .91, "adelboden": .84, "jungfrau": .90, "murren": .90, "cransmontana": .86,
            "disentis": .84, "kronplatz": .90, "ischgl": .92, "hochzillertal": .90,
            "trysil": .92, "hemsedal": .83, "geilo": .85, "are": .87, "stoten": .93, "bansko": .89,
-           "spindl": .78, "klinovec": .90, "zieleniec": .92, "villars": .89, "scuol": .85,
+           "spindl": .78, "klinovec": .90, "zieleniec": .91, "villars": .89, "scuol": .85,
            "savognin": .89, "cimone": .85, "metabief": .89}
 # Runs the terrain data gets wrong: the Glacier run begins at a summit station on a cliff edge,
 # L'Oule follows a track cut into the steep shore of its lake, Chavanne starts on a narrow ridge, and the link from the

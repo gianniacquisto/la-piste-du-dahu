@@ -14,6 +14,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
     .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
     .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
+    .venv/bin/python -m skigraph.live      # download the names LiftRadar uses for lifts and pistes (also cached)
     .venv/bin/python -m skigraph.export    # write docs/: the page, and the runs and footpaths of each area
     .venv/bin/python -m pytest
 
@@ -50,6 +51,16 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location.
 
 **Where am I?** on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits (the Aa button turns it off) and is used on the page only, never sent anywhere. Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
+
+## Open today
+
+The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and pistes the resorts report open, and routes, day plans and distances avoid what is closed. The browser asks it directly, when an area opens and at most once an hour after that, so there is no server and no scheduled job. LiftRadar reads the resorts at about 08:20, 09:40 and 13:40, so a lift that closes later still shows as open; the page always gives the time of the report.
+
+- **Never open by mistake.** A lift or piste is open or closed only when a report read today says so, by an id and name known here. A report from another day, one the resort itself dated earlier, two that disagree or none at all make it unknown. Unknown ones stay in routes and are listed under them (`today` in the template).
+- Nothing is avoided when the report was read before 09:30 (`EARLY`), as lifts that have not started yet read as closed, or when no lift at all is open. One tap includes what is closed.
+- `skigraph/live.py` works out ahead of time which of LiftRadar's lifts is which of ours, by name, then by the height of both ends or, for pistes, height and colour. What cannot be told apart is left out. It writes `docs/live/<area>.js`; areas without one say that openings are not known.
+- Run `python -m skigraph.live` and then the export at the start of a season, or when many lifts of an area show as unknown. `data/live.json` holds names, ids and heights only, never a state. The heights come from OpenSkiData (© OpenStreetMap contributors, ODbL).
+- The files read are marked experimental by LiftRadar and may change without notice; everything then shows as unknown.
 
 ## Ski touring
 
