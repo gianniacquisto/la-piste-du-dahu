@@ -882,7 +882,7 @@ function fetchTrails(k){if(!ALL.resorts[k].summer){S.failed=2;return}const s=doc
 /* Address: #avoriaz, #fr or #avoriaz-fr; -summer shows the paths; #stats or #stats-fr compares all resorts, #map shows them on a map */
 function read(){const w=location.hash.slice(1).split('-');return{lang:w.find(x=>x==='en'||x==='fr'),key:w.find(x=>x in ALL.resorts)||null,all:w.includes('stats')?1:w.includes('map')?2:0,summer:w.includes('summer')}}
 const write=(key,l,all,summer=S.summer)=>{location.hash=[key||['','stats','map'][+all||0],summer&&all!==1?'summer':'',l].filter(Boolean).join('-')};
-function open(key,keep,still){stop();next='a';const summer=read().summer&&read().all!==1;S={key,summer,q:summer?'hike':'level',grade:S.grade||3,back:S.back??1,n:2,trail:0,lv:S.lv,skip:S.skip,closed:[],meet:0,easy:0,laps:0,steep:0,peak:S.peak,by:S.by||'km',where:S.where,hours:summer?6:4,...keep,all:!key&&read().all};
+function open(key,keep,still){stop();if(trip)$('trip').close();next='a';const summer=read().summer&&read().all!==1;S={key,summer,q:summer?'hike':'level',grade:S.grade||3,back:S.back??1,n:2,trail:0,lv:S.lv,skip:S.skip,closed:[],meet:0,easy:0,laps:0,steep:0,peak:S.peak,by:S.by||'km',where:S.where,hours:summer?6:4,...keep,all:!key&&read().all};
   if(key&&summer){useTrails(TRAILS[key]||{...ALL.resorts[key],nodes:[],edges:[],marks:[]});if(TRAILS[key]){if(S.a==null)[S.a,S.b]=firstWalk()}else fetchTrails(key)}
   else if(key){use(ALL.resorts[key]);S.a??=D.demo[0];S.b??=D.demo[1];S.step??=D.tour.length}
   scene();words();panel();panelEl.scrollTop=0;top.parentNode.classList.remove('moved');still&&held?all():fit()}
