@@ -65,7 +65,7 @@ The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and 
 
 ## Toilets, restaurants and bars
 
-**Toilets, food and bars** (`#avoriaz-eat`) shows one of the three on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. Picking one gives the way there (`approach()`, as for ski touring), its opening hours, phone and website where OpenStreetMap has them. Elsewhere, those by the pistes show once the map is zoomed in.
+**Toilets, food and bars** (`#avoriaz-eat`) shows one of the three on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, or bar) takes the phone's location and opens the first of the list. Picking one gives the way there (`approach()`, as for ski touring), its opening hours, phone and website where OpenStreetMap has them. Elsewhere, those by the pistes show once the map is zoomed in.
 
 `skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
 
