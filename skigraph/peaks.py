@@ -1,6 +1,7 @@
 """Named summits for the map, the ones that stand out first."""
 import json, math, re
 from .fetch import AROUND_ZOOM, DATA, around, extent
+from .latin import latin
 from .terrain import Terrain
 
 NEAR, BEYOND = 200, 80  # most summits kept over the ski area itself, and in the mountains around it
@@ -40,7 +41,7 @@ def payload(key, xy):
     """[x, y, height or 0, name], the ones that stand out most first."""
     box = around(key)
     ground = Terrain([v + d for v, d in zip(box, (-.01, -.01, .01, .01))], AROUND_ZOOM)
-    rows = [{**r, "ele": metres(r.get("ele"))} for r in json.loads((DATA / "raw" / "peaks" / f"{key}.json").read_text())]
+    rows = [{**latin(r, r["at"][1]), "ele": metres(r.get("ele"))} for r in json.loads((DATA / "raw" / "peaks" / f"{key}.json").read_text())]
     for r in rows:
         r["z"] = ground(*r["at"])
         if r["ele"] and abs(r["ele"] - r["z"]) > SLIP:

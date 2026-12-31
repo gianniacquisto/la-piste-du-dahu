@@ -23,12 +23,17 @@ APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
 CELLS = 24000  # terrain samples per map: more looks sharper but turns slower
 FAR_CELLS = 9000  # the same for the mountains around it, which only fill the background
-REGION_STEP = 6500  # metres between terrain samples on the map of all areas
+REGION_STEP = 8500  # metres between terrain samples on the map of all areas
+CONE, MIDDLE = (42, 62), (50, 12)  # its projection: the latitudes shown at true scale, and the middle
+FADE = 180000  # metres past the countries over which it fades out
 SUMMER = True  # True puts the summer maps in the page; without them it has no Winter / Summer switch
 PICKS = False  # True puts the days that guides recommend (`picks` in resorts.py) in the page and in the pages for search engines
 CITIES = {"Toulouse": (43.60, 1.44), "Bordeaux": (44.84, -.58), "Lyon": (45.76, 4.84), "Marseille": (43.30, 5.37),
           "Grenoble": (45.19, 5.72), "Genève": (46.20, 6.14), "Torino": (45.07, 7.69), "Montpellier": (43.61, 3.88),
           "Milano": (45.46, 9.19), "Zürich": (47.37, 8.54), "Bern": (46.95, 7.45), "Innsbruck": (47.27, 11.39), "Salzburg": (47.80, 13.04), "Venezia": (45.44, 12.33),
+          "London": (51.51, -.13), "Edinburgh": (55.95, -3.19), "Berlin": (52.52, 13.40), "München": (48.14, 11.58), "Hamburg": (53.55, 9.99), "Praha": (50.08, 14.43),
+          "Warszawa": (52.23, 21.01), "Kraków": (50.06, 19.94), "Budapest": (47.50, 19.04), "Ljubljana": (46.06, 14.51), "Beograd": (44.79, 20.45), "Sarajevo": (43.86, 18.41),
+          "Sofia": (42.70, 23.32), "București": (44.43, 26.10), "Athina": (37.98, 23.73), "Oslo": (59.91, 10.75), "Stockholm": (59.33, 18.07), "Helsinki": (60.17, 24.94), "København": (55.68, 12.57),
           "Paris": (48.86, 2.35), "Wien": (48.21, 16.37), "Madrid": (40.42, -3.70), "Barcelona": (41.39, 2.17), "Roma": (41.90, 12.50), "Napoli": (40.85, 14.27)}
 
 
@@ -123,32 +128,55 @@ def outside(t, shapes):
     return (distance_transform_edt(~a) - distance_transform_edt(a)) * t["step"]
 
 
+def cone():
+    """Lambert's conic projection, true to scale at two latitudes: a flat grid of degrees would draw the far north twice as wide as it is."""
+    a, b = (math.radians(v) for v in CONE)
+    k = lambda v: math.tan(math.pi / 4 + v / 2)
+    n = math.log(math.cos(a) / math.cos(b)) / math.log(k(b) / k(a))
+    f = 6371000 * math.cos(a) * k(a) ** n / n
+    top = f / k(math.radians(MIDDLE[0])) ** n
+
+    def flat(lat, lon):
+        r, t = f / k(math.radians(lat)) ** n, n * math.radians(lon - MIDDLE[1])
+        return [round(r * math.sin(t)), round(top - r * math.cos(t))]
+
+    def unflat(x, y):
+        r = math.hypot(x, top - y)
+        return math.degrees(2 * math.atan((f / r) ** (1 / n)) - math.pi / 2), MIDDLE[1] + math.degrees(math.atan2(x, top - y) / n)
+    return flat, unflat
+
+
+flat, unflat = cone()
+
+
 def region():
     """The map of all areas: whole countries. Heights are written as half the square of their level, so low ground keeps the finest steps, and level 0 is sea.
     off: how far each point is from the countries, in steps of 2.5 km from 40 km inside."""
-    s, w, n, e = REGION
-    lat0, lon0 = (s + n) / 2, (w + e) / 2
-    kx, ky = 111195 * math.cos(math.radians(lat0)), 111195
-    xy = lambda lat, lon: [round((lon - lon0) * kx), round((lat - lat0) * ky)]
-    t = grid(Terrain(REGION, REGION_ZOOM), (s + .1, w + .1, n - .1, e - .1), lat0, lon0, kx, ky, REGION_STEP, smooth=.35, cells=1e9)
-    shapes = [[xy(*p) for p in r] for c in json.loads((DATA / "raw" / "countries.json").read_text()).values() for r in c]
+    shapes = [[flat(*p) for p in r] for c in json.loads((DATA / "raw" / "countries.json").read_text()).values() for r in c]
+    X, Y = zip(*(p for r in shapes for p in r))
+    ground, step = Terrain(REGION, REGION_ZOOM), REGION_STEP
+    x0, y0 = min(X) - FADE, min(Y) - FADE
+    nx_, ny_ = int((max(X) + FADE - x0) // step) + 1, int((max(Y) + FADE - y0) // step) + 1
+    near = [(a * .35, b * .35) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+    at = lambda i, j: round(max(0, sum(ground(*unflat(x0 + (i + a) * step, y0 + (j + b) * step)) for a, b in near) / 9))
+    t = dict(x=round(x0), y=round(y0), step=step, w=nx_, h=ny_, z=[0] * (nx_ * ny_))
     off = outside(t, shapes)
+    seen = off < FADE + step  # further out nothing is drawn
+    t["z"] = [at(i, j) if seen[j, i] else 0 for j in range(ny_) for i in range(nx_)]
     sea = lambda z, d: z <= 1 and d > -t["step"]  # low ground well inside a country, as in the Po delta, is not sea
     every = 4
-    X, Y = zip(*(p for r in shapes for p in r))
     return dict(terrain=dict(t, z="".join(LEVELS[0 if sea(z, d) else min(max(round(math.sqrt(2 * z)), 2), 89)] for z, d in zip(t["z"], off.flat))),
                 off=dict(x=t["x"], y=t["y"], step=t["step"] * every, w=len(off[0, ::every]), h=len(off[::every]),
                          z="".join(LEVELS[round(min(max(d / 2500 + 16, 0), 89))] for d in off[::every, ::every].flat)),
                 frame=[min(X), min(Y), max(X), max(Y)],
-                borders=[[xy(*p) for p in l] for l in json.loads((DATA / "raw" / "borders.json").read_text())],
-                cities=[[*xy(*p), c] for c, p in CITIES.items()],
-                origin=[lat0, lon0, kx, ky])
+                borders=[[flat(*p) for p in l] for l in json.loads((DATA / "raw" / "borders.json").read_text())],
+                cities=[[*flat(*p), c] for c, p in CITIES.items()])
 
 
 def share(names):
     """What search engines, link previews and home screens read, all before the map data, as Google only reads the first 2 MB of a page."""
     title = f"{NAME} : plan des pistes, ski de rando et randonnée"  # in French, as most visitors search; docs/en/ is the start in English
-    about = f"Le plan des pistes en 3D de {len(names)} domaines des Alpes et des Pyrénées. Itinéraires sur les pistes, journées à votre niveau, ski de rando et randonnée. Also in English."
+    about = f"Le plan des pistes en 3D de {len(names)} domaines des Alpes, des Pyrénées et du reste de l’Europe. Itinéraires sur les pistes, journées à votre niveau, ski de rando et randonnée. Also in English."
     app = {"@context": "https://schema.org", "@type": "WebApplication", "name": NAME, "url": SITE, "description": about, "image": SITE + "share.jpg",
            "applicationCategory": "SportsApplication", "operatingSystem": "Any", "inLanguage": ["fr", "en"], "isAccessibleForFree": True}
     og = {"type": "website", "site_name": NAME, "title": title, "description": about, "url": SITE, "image": SITE + "share.jpg",
@@ -165,8 +193,8 @@ def share(names):
 def areas(data):
     """The areas as plain links. The page replaces them once its script runs; until then, and for search engines, they are the page."""
     row = lambda k, d: f'<li><a href="fr/{d["slug"]}/">Plan des pistes {html.escape(d["name"])}</a> (<a href="en/{d["slug"]}/" lang="en">ski map</a>), {html.escape(d["area"][1])} : {d["total"]:.0f} km, {d["stats"]["lifts"]} remontées, de {d["low"]} à {d["high"]} m</li>'
-    return ('<div class="a"><p>Le plan des pistes en 3D des domaines skiables des Alpes et des Pyrénées : trouvez votre chemin par les pistes et les remontées, voyez ce que vous pouvez skier à votre niveau, préparez une sortie de ski de rando et tracez vos randonnées en été.</p>'
-            '<p lang="en">3D ski maps of areas in the Alps and Pyrenees: find the way by piste and lift, see what you can ski at your level, and plan ski touring and summer hikes.</p>'
+    return ('<div class="a"><p>Le plan des pistes en 3D des domaines skiables des Alpes, des Pyrénées et du reste de l’Europe : trouvez votre chemin par les pistes et les remontées, voyez ce que vous pouvez skier à votre niveau, préparez une sortie de ski de rando et tracez vos randonnées en été.</p>'
+            '<p lang="en">3D ski maps of areas in the Alps, the Pyrenees and the rest of Europe: find the way by piste and lift, see what you can ski at your level, and plan ski touring and summer hikes.</p>'
             '<ul>' + "".join(row(k, d) for k, d in data.items()) + '</ul>'
             '<p>Données © <a href="https://www.openstreetmap.org/copyright">les contributeurs d’OpenStreetMap</a>. Certains itinéraires de ski de rando © <a href="https://www.camptocamp.org">les contributeurs de Camptocamp</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div>')
 
@@ -277,8 +305,7 @@ if __name__ == "__main__":
         list(pool.map(write_live, RESORTS))
         world = world.result()
     data = {k: read_back(k) for k in RESORTS}
-    lat0, lon0, kx, ky = world.pop("origin")
-    world["pins"] = {k: [round((d["at"][1] - lon0) * kx), round((d["at"][0] - lat0) * ky)] for k, d in data.items()
+    world["pins"] = {k: flat(*d["at"]) for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
     blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
     page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)

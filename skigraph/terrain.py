@@ -1,12 +1,12 @@
 """Elevation lookups from cached Terrarium tiles."""
 import numpy as np
 from PIL import Image
-from .fetch import DATA, ZOOM, tile_xy
+from .fetch import DATA, tile_xy, zoom_at
 
 
 class Terrain:
-    def __init__(self, bbox, zoom=ZOOM):
-        self.zoom = zoom
+    def __init__(self, bbox, zoom=None):
+        self.zoom = zoom = zoom or zoom_at(bbox)
         s, w, n, e = bbox
         (x0, y0), (x1, y1) = tile_xy(n, w, zoom), tile_xy(s, e, zoom)
         self.ox, self.oy = int(x0), int(y0)

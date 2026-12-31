@@ -27,6 +27,10 @@ def test_private_closed_and_double_ones_are_left_out(tmp_path, monkeypatch):
     assert rows[0][5] == dict(fee=1, own=1)
 
 
+def test_names_in_latin_letters(tmp_path, monkeypatch):
+    assert [r[3] for r in place(tmp_path, monkeypatch, dict(at=[1, 23], amenity="restaurant", name="Механа"))] == ["Mehana"]
+
+
 def test_only_links_and_numbers_that_work():
     assert [A.web({"website": u}) for u in ("https://a.fr/x", "www.a.fr", "javascript:alert(1)", 'https://a.fr/"onclick')] == ["https://a.fr/x", "https://www.a.fr", "", ""]
     assert [A.phone({"phone": n}) for n in ("+33 4 79 00 00 00; +33 6", "04 79 00 00 00")] == ["+33 4 79 00 00 00", ""]

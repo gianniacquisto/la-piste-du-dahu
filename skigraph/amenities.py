@@ -1,6 +1,7 @@
 """Toilets, restaurants and bars, by the pistes and in the villages at the foot of the lifts."""
 import json, math, re
 from .fetch import DATA
+from .latin import latin
 
 TOILETS, RESTAURANT, CAFE, FAST_FOOD, HUT, BAR = range(6)  # the template knows them by these numbers
 KIND = {"toilets": TOILETS, "restaurant": RESTAURANT, "cafe": CAFE, "fast_food": FAST_FOOD, "bar": BAR, "pub": BAR, "biergarten": BAR}
@@ -46,6 +47,7 @@ def payload(key, xy, runs, stops):
     lines = [((min(q[0] for q in p), min(q[1] for q in p), max(q[0] for q in p), max(q[1] for q in p)), p) for p in runs if len(p) > 1]
     kept = []
     for t in rows:
+        t = latin(t, t["at"][1])
         kind = HUT if t.get("tourism") == "alpine_hut" else KIND.get(t.get("amenity"))
         name = re.sub(r"\s+", " ", t.get("name", "")).strip()
         if kind is None or t.get("access") in SHUT or hours(t) in ("off", "closed"):
