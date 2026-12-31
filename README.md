@@ -60,7 +60,7 @@ The page is in English and French: it follows the browser language, and addresse
 
 It opens light or dark to match the device and changes with it. The half-filled circle picks the other look, which is kept in the browser until the device's own look is picked again. Colours used by the page are the CSS variables at the top of the template; colours drawn on the map are in `THEMES`.
 
-A resort has four tabs (pistes, directions, plan a day, records), each with a row of buttons for its questions. Tapping a piste or lift on the map shows its details, except while choosing a start and finish. On phones the panel slides over the map and rests at one of three heights (`SNAP`).
+A resort has four tabs (pistes, directions, plan a day, records), each with a row of buttons for its questions. Tapping a piste or lift on the map shows its details, except while choosing a start and finish. On phones the panel slides over the map and rests at one of three heights (`SNAP`). The top bar is 60 px high there (`BAR`), the seasons are icons, and language and light or dark sit at the end of the panel.
 
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
 
