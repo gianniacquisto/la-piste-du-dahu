@@ -33,7 +33,11 @@ h1{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:
 ol li .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--hot);color:#fff;font-weight:800;text-align:center;line-height:25px}.a details{margin:0}.a a{color:inherit}
 .note{color:var(--soft);font-size:14px}
 label.f{display:block;font-size:14px;color:var(--soft);margin-top:8px}
-select{width:100%;height:44px;border:1px solid #9fb0c5;border-radius:6px;background:#fff;padding:0 8px;font-size:16px}
+.find{width:100%;height:44px;border:1px solid #9fb0c5;border-radius:6px;background:#fff;padding:0 12px;font-size:16px;scroll-margin-top:110px;text-overflow:ellipsis}
+.found{list-style:none;margin:4px 0 0;padding:0;max-height:264px;overflow-y:auto;overscroll-behavior:contain;border:1px solid #9fb0c5;border-radius:6px}
+.found li{display:flex;gap:10px;align-items:baseline;min-height:44px;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.found li[role=presentation]{min-height:0;padding:8px 12px 4px;cursor:default;color:var(--soft);font-size:14px}
+.found li[aria-selected=true]{background:#e4ecf5}
+#here{width:100%;margin-top:8px;border:1px solid #9fb0c5;background:#fff;color:var(--ink)}
 .lv{display:flex;gap:6px;margin:12px 0}
 .lv button{flex:1;height:44px;padding:0;border:2px solid var(--c);border-radius:22px;background:#fff;color:var(--c);font-weight:600}
 .lv button[aria-pressed=true]{background:var(--c);color:#fff}
@@ -41,7 +45,7 @@ select{width:100%;height:44px;border:1px solid #9fb0c5;border-radius:6px;backgro
 ol{list-style:none;margin:8px 0 0;padding:0}
 ol li{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)}
 .dot{flex:none;display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c)}.dot.lift{border-radius:0;height:4px;align-self:center}
-ol li span{flex:1}ol li b{font-weight:400;color:var(--soft);font-size:14px;white-space:nowrap}
+ol li span{flex:1}.sign{display:flex;gap:10px;align-items:baseline;padding:2px 0}.go li{padding:7px 0}ol li b{font-weight:400;color:var(--soft);font-size:14px;white-space:nowrap}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:44px;padding:6px 0;border:0;background:none;text-align:left}
 .row em{grid-column:1/-1;height:6px;background:#e4ecf5}
 .row em::before{content:"";display:block;height:100%;width:var(--w);background:var(--c,var(--ink))}
@@ -124,6 +128,44 @@ function plan(lv,cl,limit){
     for(const i of go){path.push(i);t+=E[i].s;if(todo.delete(i))fresh+=E[i].len}
     if(best<0)return{path,time:t,fresh};n=E[best].v}
 }
+/* Directions as a skier follows them: lifts, and between two lifts the pistes to follow, by name.
+   Stretches too short to look for are left out, unless they are harder than the rest of that descent. */
+const SIGN_M=60,LINK_M=200,WALK_M=100;
+function signs(path){
+  const out=[];let way=[],t=0,m=0;
+  const same=(l,e)=>l&&l.t===e.t&&l.n===e.n;
+  const merge=(list,e)=>{const l=list.at(-1);if(same(l,e)){if(e.r>l.r)l.r=e.r;l.len+=e.len}else list.push({t:e.t,n:e.n,r:e.r,len:e.len})};
+  const flush=()=>{const all=[];for(const e of way)merge(all,e);
+    const long=x=>x.len>=(x.t==='walk'?WALK_M:x.n?SIGN_M:LINK_M),runs=all.filter(x=>x.t==='run');
+    let keep=all.filter(long);const top=Math.max(0,...keep.map(x=>x.r));
+    if(keep.some(x=>x.t==='run'))keep=all.filter(x=>long(x)||x.r>top);
+    else{const x=runs.filter(x=>x.n).sort((a,b)=>b.len-a.len)[0];if(x)keep=all.filter(y=>y===x||long(y))}
+    const follow=[];for(const x of keep)merge(follow,x);
+    way=[];if(follow.length){out.push({follow,len:m,s:t});t=0}m=0};
+  for(const i of path){const e=E[i];
+    if(e.t!=='lift'){way.push(e);t+=e.s;m+=e.len;continue}
+    flush();const l=out.at(-1);
+    /* t still holds the few steps between two lifts, when there was nothing to follow */
+    if(l&&l.lift===e.n&&!t){l.len+=e.len;l.s+=e.s}else out.push({lift:e.n,len:e.len,s:e.s+t});t=0}
+  flush();if(t&&out.length)out.at(-1).s+=t;
+  return out;
+}
+/* Where each piste starts: [name, node]. Pistes that share a name but lie apart are listed separately. */
+function pistes(){
+  const by=new Map(),out=[];for(const e of E)if(e.t==='run'&&e.n){if(!by.has(e.n))by.set(e.n,new Set());by.get(e.n).add(e.u).add(e.v)}
+  const near=(a,b)=>Math.hypot(N[a][0]-N[b][0],N[a][1]-N[b][1])<300,next=(n,a,b)=>near(a,b)||OUT[a].some(i=>E[i].n===n&&E[i].v===b)||IN[a].some(i=>E[i].n===n&&E[i].u===b);
+  for(const[n,left]of by)while(left.size){const st=[[...left][0]],part=[];left.delete(st[0]);while(st.length){const a=st.pop();part.push(a);for(const b of left)if(next(n,a,b)){left.delete(b);st.push(b)}}
+    const starts=part.filter(a=>OUT[a].some(i=>E[i].t==='run'&&E[i].n===n));out.push([n,starts.reduce((a,b)=>N[b][2]>N[a][2]?b:a)])}
+  return out;
+}
+/* The place to start from for someone standing at x,y (metres from the base): a junction close by,
+   else the next one along the run they are on, else the nearest. */
+function where(x,y){
+  let n=0,d=1/0;N.forEach((q,i)=>{const h=Math.hypot(q[0]-x,q[1]-y);if(h<d){d=h;n=i}});
+  if(d<=40)return{n,d};
+  let run=null,m=100;for(const e of E)if(e.t==='run')for(let k=1;k<e.p.length;k++){const[a,b]=e.p[k-1],u=e.p[k][0]-a,v=e.p[k][1]-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1))),h=Math.hypot(a+t*u-x,b+t*v-y);if(h<m){m=h;run=e}}
+  return run?{n:run.v,d:m,run}:{n,d};
+}
 /* Questions */
 
 /* Words */
@@ -137,11 +179,28 @@ const mins=s=>{const m=Math.round(s/60);return m<60?`${Math.max(m,1)} min`:`${Ma
 const lifts=c=>c+tr(c===1?' lift':' lifts',c<2?' remontée':' remontées'),rides=c=>c+tr(c===1?' lift ride':' lift rides',c<2?' montée':' montées');
 const sum=(p,f)=>p.reduce((a,i)=>a+f(E[i]),0),skied=p=>sum(p,e=>e.t==='run'?e.len:0),ridden=p=>p.filter(i=>E[i].t==='lift').length;
 const link=()=>tr('an unnamed link','une liaison sans nom');
-const steps=path=>{const out=[];for(const i of path){const e=E[i],l=out.at(-1);if(l&&l.t===e.t&&l.n===e.n&&(e.t!=='run'||l.r===e.r)){l.len+=e.len;l.s+=e.s}else out.push({...e})}
+const every=path=>{const out=[];for(const i of path){const e=E[i],l=out.at(-1);if(l&&l.t===e.t&&l.n===e.n&&(e.t!=='run'||l.r===e.r)){l.len+=e.len;l.s+=e.s}else out.push({...e})}
   return'<ol>'+out.map(e=>`<li style="--c:${e.t==='run'?COL[e.r]:e.t==='lift'?INK:'#9aa7b8'}"><i class="dot ${e.t}"></i><span>${e.t==='lift'?tr('Ride ','Prendre ')+esc(nm(e.n)):e.t==='walk'?tr('Walk or skate','Marcher ou pousser'):tr('Ski ','Descendre ')+esc(e.n||link())}</span><b>${e.len<950?e.len+' m':km(e.len)}, ${mins(e.s)}</b></li>`).join('')+'</ol>'};
+/* The pistes to follow, then every section for whoever wants it */
+const steps=path=>'<ol class="go">'+signs(path).map(x=>`<li>${x.lift?`<i class="dot lift" style="--c:${INK}"></i><span>${tr('Ride ','Prendre ')+esc(nm(x.lift))}</span>`:`<span>${x.follow.map(f=>`<span class="sign">${f.t==='walk'?`<i class="dot" style="--c:#9aa7b8"></i>${tr('Walk','Marcher')} ${f.len} m`:`<i class="dot" style="--c:${COL[f.r]}"></i><strong>${esc(f.n||link())}</strong>`}</span>`).join('')}</span>`}<b>${x.len<950?x.len+' m':km(x.len)}, ${mins(x.s)}</b></li>`).join('')+'</ol>'
+  +`<details class="in" data-every${S.every?' open':''}><summary>${tr('Every section in detail','Chaque tronçon en détail')}</summary>${every(path)}</details>`;
 let sorted={};
-const byName=()=>{if(sorted.N!==N||sorted.lang!==lang){const c=new Intl.Collator(lang),t=N.map(n=>nm(n[3]));sorted={N,lang,o:N.map((n,i)=>i).sort((a,b)=>c.compare(t[a],t[b]))}}return sorted.o};
-const opts=v=>{const o=byName();return[[tr('Lift stations','Gares des remontées'),1],[tr('Junctions','Jonctions'),0]].map(([l,k])=>`<optgroup label="${l}">`+o.filter(i=>N[i][4]===k).map(i=>`<option value="${i}"${i===v?' selected':''}>${esc(nm(N[i][3]))}</option>`).join('')+'</optgroup>').join('')};
+/* Places to choose from: lift stations and the start of each piste. Other junctions can still be tapped on the map. */
+const places=()=>{if(sorted.N!==N||sorted.lang!==lang){const c=new Intl.Collator(lang,{numeric:true}),az=o=>o.sort((a,b)=>c.compare(a[1],b[1]));
+  sorted={N,lang,o:[[tr('Lift stations','Gares des remontées'),az(N.flatMap((n,i)=>n[4]?[[i,nm(n[3]),0]]:[]))],
+    [tr('Start of a piste','Départ d’une piste'),az(pistes().map(([n,i])=>[i,`${n}, ${N[i][2]} m`,Math.max(...OUT[i].filter(k=>E[k].n===n&&E[k].t==='run').map(k=>E[k].r))]))]].map(([l,o])=>[l,o.map(x=>[...x,fold(x[1])])])}}return sorted.o};
+/* Search ignores accents, capitals and punctuation; every word typed has to appear */
+const fold=s=>' '+s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const matches=q=>{const w=fold(q).trim().split(' ').filter(Boolean),o=places();if(!w.length)return o;
+  const rank=t=>t.startsWith(' '+w.join(' '))?0:w.every(x=>t.includes(' '+x))?1:w.every(x=>t.includes(x))?2:3;
+  return o.map(([l,o])=>[l,o.map(x=>[x,rank(x.at(-1))]).filter(x=>x[1]<3).sort((a,b)=>a[1]-b[1]).map(x=>x[0])]).filter(x=>x[1].length)};
+/* What the search box says: the piste that was picked, or the name of the place */
+const called=id=>S.as?.[id]||nm(N[S[id]][3]);
+const finder=(id,label)=>`<label class="f" for="${id}">${label}</label><input class="find" id="${id}" type="text" role="combobox" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" placeholder="${tr('Search a lift or piste','Chercher une remontée ou une piste')}" value="${esc(called(id))}"><ul class="found" id="${id}-list" role="listbox" aria-label="${label}" hidden></ul>`;
+const whereabouts=()=>({wait:()=>tr('Finding your location…','Recherche de votre position…'),denied:()=>tr('Your location is blocked. Allow it for this page in your browser settings.','Votre position est bloquée. Autorisez-la pour cette page dans les réglages du navigateur.'),
+  none:()=>tr('Your location could not be found. Search for a place instead.','Position introuvable. Cherchez plutôt un lieu.'),far:()=>tr(`You are too far from ${D.name} to start from here.`,`Vous êtes trop loin de ce domaine (${D.name}) pour partir d’ici.`),
+  run:()=>tr(`You seem to be on ${S.loc[1]||'an unnamed link'}. The route starts at the next junction below you.`,`Vous semblez être sur ${S.loc[1]||'une liaison sans nom'}. L’itinéraire part de la prochaine jonction en aval.`),
+  near:()=>tr(`Starting from the nearest place on the map, about ${S.loc[1]} m away.`,`Départ du lieu le plus proche sur la carte, à ${S.loc[1]} m environ.`)})[S.loc?.[0]]?.()||'';
 const wants=r=>r<=S.lv&&!S.skip.includes(r);
 /* Skiing on colours that were turned off, needed to link up */
 const extra=path=>{const m=sum(path.filter(i=>avoided(E[i])),e=>e.len);return m?`<p class="note">${tr(`Includes ${m<950?m+' m':km(m)} on colours you turned off, because nothing else connects well.`,`Dont ${m<950?m+' m':km(m)} sur des couleurs désactivées, faute d’autre liaison pratique.`)}</p>`:''};
@@ -156,7 +215,7 @@ const colour=(r,s)=>`<i class="dot" style="--c:${COL[r]}"></i> ${s}`;
 const GROUPS=[[()=>tr('Get around','Se déplacer'),['route','meet','far']],[()=>tr('My level','Mon niveau'),['level','stuck','easy']],[()=>tr('My day','Ma journée'),['best','day','tour','longest','laps','steep']],[()=>tr('The resort','Le domaine'),['close','busy']]];
 const Q={
 route:{t:()=>tr('What is the fastest way from A to B?','Quel est le chemin le plus rapide de A à B ?'),f(){const r=route(S.a,S.b,S.lv,S.closed);
-  return{on:r?.path||[],pins:[[S.a,'A'],[S.b,'B']],ctl:`<label class="f" for="a">${tr('Start','Départ')}</label><select id="a">${opts(S.a)}</select><label class="f" for="b">${tr('Finish','Arrivée')}</label><select id="b">${opts(S.b)}</select>${lvs()}<p class="note">${tr('Or tap two points on the map.','Ou touchez deux points de la carte.')}</p>`,
+  return{on:r?.path||[],pins:[[S.a,'A'],[S.b,'B']],ctl:`${finder('a',tr('Start','Départ'))}<button class="act" id="here">${tr('Start from my location','Partir de ma position')}</button><p class="note" id="loc" role="status">${esc(whereabouts())}</p>${finder('b',tr('Finish','Arrivée'))}${lvs()}<p class="note">${tr('Or tap two points on the map.','Ou touchez deux points de la carte.')}</p>`,
   html:(S.a===S.b?p(tr('Start and finish are the same place. Pick another finish.','Le départ et l’arrivée sont au même endroit. Choisissez une autre arrivée.')):r?big(mins(r.time))+p(`${km(skied(r.path))} ${tr('of skiing','à ski')}, ${lifts(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}`)+extra(r.path)+steps(r.path):big(tr('No way there','Aucun itinéraire'))+p(tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.')))+shut()}}},
 meet:{t:()=>tr('Where is the best place to meet?','Quel est le meilleur point de rendez-vous ?'),f(){const m=D.meet[S.meet],w=D.meet.at(-1).minutes;
   return{pins:[[m.node,'★']],html:big(esc(nm(N[m.node][3])))+p(tr(`From anywhere in the resort, it takes ${num(m.minutes)} minutes on average to get here.`,`Depuis n’importe où dans le domaine, il faut en moyenne ${num(m.minutes)} minutes pour y arriver.`))+D.meet.map((x,i)=>row('meet',i,esc(nm(N[x.node][3])),num(x.minutes,1)+' min',x.minutes/w*100)).join('')}}},
@@ -231,8 +290,30 @@ $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)
   if(d.lv){const r=+d.lv,c=[1,2,3,4].filter(x=>wants(x)!==(x===r));if(!c.length)return;S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x))}else if(d.set)S[d.set]=+d.i;else if(d.lift)S.closed=S.closed.includes(d.lift)?S.closed.filter(x=>x!==d.lift):[...S.closed,d.lift];else if(b.id==='open')S.closed=[];else return;
   /* The answer changes, the menus above it do not: rebuilding thousands of options was most of the wait */
   for(const x of document.querySelectorAll('[data-lv]'))x.setAttribute('aria-pressed',wants(+x.dataset.lv));answer();if(d.set)document.querySelector(`[data-set="${d.set}"][data-i="${d.i}"]`)?.focus({preventScroll:true});if(d.lift)[...document.querySelectorAll('[data-lift]')].find(x=>x.dataset.lift===d.lift)?.focus({preventScroll:true})});
-$('qs').addEventListener('change',ev=>{const i=ev.target.id;if(i==='a'||i==='b'){S[i]=+ev.target.value;answer()}});
+/* Search boxes for start and finish */
+const box=t=>t?.classList?.contains('find')?t:null;let low=null;
+const mark=(i,li)=>{for(const x of $(i.id+'-list').querySelectorAll('[aria-selected=true]'))x.removeAttribute('aria-selected');if(li){li.setAttribute('aria-selected','true');i.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}else i.removeAttribute('aria-activedescendant')};
+function find(i,q){const l=$(i.id+'-list'),o=matches(q);let k=0;
+  l.innerHTML=o.map(([t,o])=>`<li role="presentation">${t}</li>`+o.map(([n,name,r])=>`<li role="option" id="${i.id}-o${k++}" data-n="${n}"${r?' data-piste':''}><i class="dot${r?'':' lift'}" style="--c:${r?COL[r]:INK}"></i><span>${esc(name)}</span></li>`).join('')).join('')||`<li role="presentation">${tr('No lift or piste by that name','Aucune remontée ni piste de ce nom')}</li>`;
+  l.hidden=false;l.scrollTop=0;i.setAttribute('aria-expanded','true');mark(i,q.trim()?l.querySelector('[role=option]'):null)}
+const unfind=i=>{$(i.id+'-list').hidden=true;i.setAttribute('aria-expanded','false');mark(i);i.value=called(i.id);if(low!=null){snap=low;low=null;sheet(SNAP()[snap])}};
+const browse=i=>{if(i.getAttribute('aria-expanded')==='true')return;if(innerWidth<=800&&snap<2){low=snap;snap=2;sheet(SNAP()[2])}i.select();find(i,'');i.scrollIntoView({block:'start'})};
+const choose=(i,li)=>{S[i.id]=+li.dataset.n;S.as={...S.as,[i.id]:'piste'in li.dataset?li.textContent:null};if(i.id==='a')S.loc=null;next=i.id==='a'?'b':'a';unfind(i);panel()};
+$('qs').addEventListener('mousedown',ev=>{if(ev.target.closest('.found'))ev.preventDefault()});
+$('qs').addEventListener('click',ev=>{const i=box(ev.target),li=ev.target.closest('.found [role=option]');if(i)browse(i);else if(li)choose($(li.parentNode.id[0]),li);else if(ev.target.id==='here')locate()});
+$('qs').addEventListener('input',ev=>{const i=box(ev.target);if(i){const q=i.value;if(i.getAttribute('aria-expanded')!=='true'){browse(i);i.setSelectionRange(q.length,q.length)}find(i,q)}});
+$('qs').addEventListener('focusout',ev=>{const i=box(ev.target);if(i&&i.isConnected&&i.getAttribute('aria-expanded')==='true')unfind(i)});
+$('qs').addEventListener('keydown',ev=>{const i=box(ev.target);if(!i)return;const open=i.getAttribute('aria-expanded')==='true',o=[...$(i.id+'-list').querySelectorAll('[role=option]')],k=o.findIndex(x=>x.getAttribute('aria-selected')==='true');
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();if(!open)return browse(i);mark(i,o[ev.key==='ArrowDown'?Math.min(k+1,o.length-1):Math.max(k-1,0)])}
+  else if(ev.key==='Enter'&&open&&k>=0){ev.preventDefault();choose(i,o[k])}else if(ev.key==='Escape'&&open){ev.preventDefault();unfind(i)}});
+/* The position is used on the page only; it is not sent anywhere */
+function locate(){const key=S.key,say=(...m)=>{if(S.key!==key)return;S.loc=m;if($('loc'))$('loc').textContent=whereabouts()};
+  if(!navigator.geolocation)return say('none');say('wait');
+  navigator.geolocation.getCurrentPosition(({coords:c})=>{if(S.key!==key)return;const w=where((c.longitude-D.at[1])*111195*Math.cos(D.at[0]*Math.PI/180),(c.latitude-D.at[0])*111195);
+    if(w.d>2000)return say('far');S.a=w.n;S.as={...S.as,a:null};next='b';say(...w.run?['run',w.run.n]:['near',Math.round(w.d/10)*10]);if(S.q==='route')panel()},
+    e=>say(e.code===1?'denied':'none'),{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
 $('qs').addEventListener('input',ev=>{const i=ev.target.id;if(i==='step')stop();if(i==='step'||i==='hours'){S[i]=+ev.target.value;soon()}});
+$('qs').addEventListener('toggle',ev=>{if('every'in ev.target.dataset)S.every=ev.target.open},true);
 $('info').onclick=()=>{const c=$('cred');c.hidden=!c.hidden;$('info').setAttribute('aria-expanded',!c.hidden)};
 
 /* Pull-up panel on phones: drag the grip or tap it */
@@ -360,9 +441,14 @@ function draw(quick){
   if(quick){spot();for(const[s,x,y,h,dy,col,size,wt]of WORDS){const q=P(x,y,h);if(q[0]>-150&&q[0]<W+150&&q[1]>-20&&q[1]<H+30)text(s,q[0],q[1]+dy,col,[],size,wt,1)}return}
   for(const[x,y,n]of D.places){const h=height(x,y);name(n,x,y,h,P(x,y,h)[1]<80?24:-6,HOT,W<500?15:18,800)}
   spot();
-  const seen={};E.forEach((e,i)=>{if(e.t==='lift'&&!seen[e.n]){seen[e.n]=1;const p=scr[i],l=LINE[i];if(Math.hypot(p[0]-p[2],p[1]-p[3])>45)name(e.n.replace(/ \(.*/,''),(l[0]+l[3])/2,(l[1]+l[4])/2,(l[2]+l[5])/2,-6,INK,W<500?13:15,800)}});
-  const best={};E.forEach((e,i)=>{if(e.t==='run'&&e.n&&(!best[e.n]||E[best[e.n]].len<e.len))best[e.n]=i});
-  Object.entries(best).sort((a,b)=>on.has(b[1])-on.has(a[1])||E[b[1]].len-E[a[1]].len).forEach(([n,i])=>{const l=LINE[i],m=(l.length/3>>1)*3;if(SEEN[i]&&E[i].len*cam.k>32)name(n,l[m],l[m+1],l[m+2],-7,COL[E[i].r],13,600)});
+  /* On a route, the names to follow come first; other pistes are named once zoomed in */
+  const seen={},lift=i=>{const e=E[i];if(e.t==='lift'&&!seen[e.n]){seen[e.n]=1;const p=scr[i],l=LINE[i];if(Math.hypot(p[0]-p[2],p[1]-p[3])>45)name(e.n.replace(/ \(.*/,''),(l[0]+l[3])/2,(l[1]+l[4])/2,(l[2]+l[5])/2,-6,INK,W<500?13:15,800)}};
+  const best={},run=n=>{const i=best[n],l=LINE[i],m=(l.length/3>>1)*3;if(SEEN[i]&&(on.has(i)||E[i].len*cam.k>32))name(n,l[m],l[m+1],l[m+2],-7,COL[E[i].r],13,600)};
+  const longest=i=>{const e=E[i];if(e.t==='run'&&e.n&&(!best[e.n]||E[best[e.n]].len<e.len))best[e.n]=i},order=()=>Object.keys(best).sort((a,b)=>E[best[b]].len-E[best[a]].len);
+  const follow=new Set(on.size?signs([...on]).flatMap(x=>x.follow||[]).map(f=>f.n):[]);
+  on.forEach(longest);on.forEach(lift);const mine=order().filter(n=>follow.has(n));mine.forEach(run);
+  E.forEach((e,i)=>lift(i));
+  if(!on.size||cam.k>fitk*1.8){E.forEach((e,i)=>{if(!follow.has(e.n))longest(i)});order().filter(n=>!follow.has(n)).forEach(run)}
 }
 function paint(on){
   const hi=!!view.on,fill=view.fill,out=[],add=(i,w,col,a=1,dash=SOLID)=>out.push([i,w,col,a,dash,0]),head=(i,w,col)=>out.push([i,w,col,1,SOLID,1]);
@@ -394,7 +480,8 @@ $('ccw').onclick=()=>turn(.35);$('cw').onclick=()=>turn(-.35);$('zin').onclick=(
 top.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 const pt=new Map();let moved=0,next='a';
 const closest=(o,x,y,r)=>{let b=null,d=r;for(const[k,p]of o){const q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;b=k}}return b};
-const nearest=(x,y,r)=>S.key?closest(N.map((n,i)=>[i,P(n[0],n[1],height(n[0],n[1])+3)]),x,y,r):Object.keys(TAGS).find(k=>{const b=TAGS[k];return x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]})??closest(Object.keys(ALL.region.pins).map(k=>[k,pinAt(k)]),x,y,r);
+/* A lift station within reach wins over the junctions around it */
+const nearest=(x,y,r)=>S.key?(o=>closest(o.filter(([i])=>N[i][4]),x,y,r)??closest(o,x,y,r))(N.map((n,i)=>[i,P(n[0],n[1],height(n[0],n[1])+3)])):Object.keys(TAGS).find(k=>{const b=TAGS[k];return x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]})??closest(Object.keys(ALL.region.pins).map(k=>[k,pinAt(k)]),x,y,r);
 top.addEventListener('pointerdown',e=>{top.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.offsetX,e.offsetY])});
 top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
   if(!o){if(e.pointerType==='touch')return;const n=nearest(e.offsetX,e.offsetY,26),t=$('tip');top.style.cursor=n!=null?'pointer':'';t.style.display=n==null||!S.key?'none':'block';if(n!=null&&S.key){t.textContent=nm(N[n][3]);t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
@@ -403,7 +490,7 @@ top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
   else{const q=[...pt].find(([k])=>k!==e.pointerId)[1],ang=p=>Math.atan2(p[1]-q[1],p[0]-q[0]);let da=ang(now)-ang(o);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;cam.az-=da;zoom(Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),(now[0]+q[0])/2,(now[1]+q[1])/2)}
   pt.set(e.pointerId,now)});
 top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moving)settle();if(moved>6||pt.size)return;const n=nearest(e.offsetX,e.offsetY,e.pointerType==='touch'?36:26);if(n==null)return;if(!S.key)return go(whole(n));
-  stop();S.q='route';S[next]=n;if(next==='a')S.b=n;next=next==='a'?'b':'a';panel()});
+  stop();S.q='route';S.loc=null;S[next]=n;S.as={...S.as,[next]:null};if(next==='a'){S.b=n;S.as=null}next=next==='a'?'b':'a';panel()});
 top.addEventListener('pointercancel',e=>{pt.delete(e.pointerId);if(moving)settle()});top.addEventListener('pointerleave',()=>$('tip').style.display='none');
 
 /* Address: #avoriaz, #fr or #avoriaz-fr */
