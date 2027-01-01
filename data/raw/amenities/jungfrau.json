@@ -64,6 +64,7 @@
 {"id": "n3557707574", "at": [46.62504, 8.04633], "amenity": "toilets", "wheelchair": "no"},
 {"id": "n3669869644", "at": [46.62332, 7.88805], "amenity": "restaurant", "name": "Sulwald-Stübli", "opening_hours": "2026 Dec 19-2027 Apr 04 Mo-Fr 09:00-17:00,Sa-Su 09:00-18:00,Fr,Sa,Su,Mo 17:00-22:00; 2026 Dec 24-25,2027 Apr 05-2027 May 05,2027 Nov 01-2027 Dec 25 off; 2027 May 06-2027 Oct 31 09:00-18:00; 2027 May 06-2027 Jun 30,2027 Oct 01-2027 Oct 31 We off", "phone": "+41 33 855 12 51", "website": "https://www.sulwaldstuebli.ch/", "cuisine": "regional", "outdoor_seating": "yes"},
 {"id": "n3719048601", "at": [46.57462, 7.97525], "amenity": "toilets", "access": "yes", "fee": "no", "wheelchair": "yes"},
+{"id": "n4029981939", "at": [46.56139, 7.89428], "amenity": "school", "name": "Ski- und Snowboardschule Mürren"},
 {"id": "n4049055531", "at": [46.56179, 7.8955], "name": "Intersport", "phone": "+41 33 855 23 55", "shop": "sports", "sport": "skiing", "brand": "Intersport"},
 {"id": "n4123484290", "at": [46.58513, 7.96221], "shop": "convenience"},
 {"id": "n4123484489", "at": [46.5852, 7.96218], "amenity": "restaurant", "name": "Bellevue des Alpes", "website": "https://www.scheidegg-hotels.ch/"},

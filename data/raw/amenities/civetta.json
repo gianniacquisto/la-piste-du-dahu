@@ -77,6 +77,7 @@
 {"id": "n12058814769", "at": [46.39373, 12.10271], "amenity": "pharmacy"},
 {"id": "n12139737632", "at": [46.35399, 12.14428], "name": "Al Batol", "shop": "pastry"},
 {"id": "n12178965718", "at": [46.39803, 12.01333], "amenity": "restaurant", "name": "Restaurant Bar - Terrasse"},
+{"id": "n12621324375", "at": [46.40202, 12.09975], "amenity": "ski_school", "name": "Scuola Sci Palafavera"},
 {"id": "n12621324376", "at": [46.40227, 12.10237], "name": "Noleggio Sci Palafavera", "website": "https://www.noleggioscipalafavera.it/", "shop": "rental", "rental": "ski"},
 {"id": "n12995952029", "at": [46.43439, 11.97778], "amenity": "cafe", "name": "Bar Gelateria Althea"},
 {"id": "n13036835875", "at": [46.41492, 12.06821], "amenity": "toilets"},

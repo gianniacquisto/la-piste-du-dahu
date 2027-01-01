@@ -44,6 +44,7 @@
 {"id": "n11576998610", "at": [42.56323, 2.06591], "amenity": "toilets", "access": "yes", "fee": "no", "wheelchair": "yes"},
 {"id": "n11576998611", "at": [42.56327, 2.06549], "amenity": "restaurant", "name": "La Louve", "wheelchair": "yes", "outdoor_seating": "yes", "internet_access": "no"},
 {"id": "n11579198078", "at": [42.53451, 2.04213], "amenity": "restaurant", "name": "Chalet du Col de Pam Font Romeu", "outdoor_seating": "yes", "internet_access": "wlan", "toilets": "yes"},
+{"id": "n11634288169", "at": [42.53003, 2.02068], "amenity": "school", "name": "ESF"},
 {"id": "n12465691664", "at": [42.57831, 2.07257], "name": "Papilles", "shop": "deli"},
 {"id": "n13342604823", "at": [42.57748, 2.07299], "name": "Saveurs catalanes", "shop": "farm"},
 {"id": "n14522695484", "at": [42.57902, 2.07388], "amenity": "restaurant", "name": "I Fradelli", "cuisine": "pizza;burger"},

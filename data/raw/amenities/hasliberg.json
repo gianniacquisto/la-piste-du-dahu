@@ -47,6 +47,7 @@
 {"id": "n7777978597", "at": [46.73745, 8.21253], "amenity": "toilets", "fee": "no", "wheelchair": "no"},
 {"id": "n7867556185", "at": [46.72853, 8.18821], "amenity": "restaurant", "name": "Alpbach", "wheelchair": "limited"},
 {"id": "n7920295883", "at": [46.72769, 8.18462], "amenity": "restaurant", "name": "Bahnhöfli", "outdoor_seating": "yes"},
+{"id": "n7997161590", "at": [46.74458, 8.21918], "amenity": "ski_school", "name": "Skischule Halsliberg"},
 {"id": "n7997161591", "at": [46.74429, 8.2194], "name": "Glatthard Sport", "opening_hours": "Dec-Apr 08:30-16:30", "shop": "sports", "rental": "ski"},
 {"id": "n9062094800", "at": [46.73303, 8.20907], "amenity": "toilets", "fee": "no", "wheelchair": "yes", "changing_table": "yes", "level": "1"},
 {"id": "n9142801353", "at": [46.7279, 8.18522], "amenity": "restaurant", "name": "Ilufa", "opening_hours": "Mo-Fr 11:00-14:00, Mo-Su 17:00-21:00", "cuisine": "asian"},

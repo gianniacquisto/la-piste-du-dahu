@@ -15,6 +15,7 @@
 {"id": "n3366586961", "at": [46.70613, 8.85655], "name": "Mazlaria Sechentaria", "shop": "butcher"},
 {"id": "n3366586962", "at": [46.70547, 8.85436], "amenity": "restaurant", "name": "Pizzeria Surselva", "opening_hours": "Mo-Su 16:00-18:00+", "website": "https://www.pizzeriasurselva.ch/", "cuisine": "italian", "outdoor_seating": "yes"},
 {"id": "n3366587161", "at": [46.70593, 8.85642], "amenity": "restaurant", "name": "Stiva Grischuna", "opening_hours": "We-Su 09:00-22:00", "website": "http://www.buendnerstube-disentis.ch", "cuisine": "regional", "outdoor_seating": "yes"},
+{"id": "n3366631139", "at": [46.69801, 8.84245], "tourism": "information", "name": "Skischule"},
 {"id": "n3532168120", "at": [46.70199, 8.85174], "name": "Spar", "opening_hours": "Mo-Fr 07:00-19:00; Sa 07:00-17:00", "phone": "+41 81 947 48 10", "website": "https://www.spar.ch/standorte/detail/sm-disentis-muster", "shop": "supermarket", "brand": "Spar"},
 {"id": "n3726517440", "at": [46.71136, 8.8739], "amenity": "restaurant", "name": "Ustria Fravia"},
 {"id": "n4571423919", "at": [46.70505, 8.8537], "name": "Menzli Sport", "opening_hours": "Mo-Fr 08:30-12:00,13:00-18:00; Sa 08:30-12:00,13:00-17:00; Su 08:30-12:00,14:00-17:00", "shop": "sports"},

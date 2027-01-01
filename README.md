@@ -75,11 +75,11 @@ The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and
 
 ## Navigate: directions, toilets, restaurants, bars and shops
 
-**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search for the way from A to B, and the closest place of each kind. The kinds are toilets, restaurants, bars, ski rental, groceries, bakeries and pharmacies (`GROUP`).
+**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search for the way from A to B, and the closest place of each kind. The kinds are toilets, restaurants, bars, ski rental, ski schools, groceries, bakeries and pharmacies (`GROUP`).
 
 Picking a kind (`#avoriaz-eat`) shows those on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, and so on) takes the phone's location and opens the first of the list. A place shows what OpenStreetMap knows of it (food, terrace, hours, phone, website, menu), the piste and lift beside it, the way there (`approach()`, as for ski touring) and the other places around it. The map then shows every kind around it, the chosen kind filled in. **Photos and reviews** opens a Google Maps search for its name and village. Outside Navigate, toilets, restaurants and bars by the pistes show once the map is zoomed in.
 
-`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. A sports shop counts as ski rental if the map says so or its name is that of a rental chain (`RENTS`); the others are listed with a line that says to ask first. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
+`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. A sports shop counts as ski rental if the map says so or its name is that of a rental chain (`RENTS`); the others are listed with a line that says to ask first. Ski schools are found by tag or by name (`SCHOOL_NAME`), as many are mapped as a plain building or office. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
 
 ## Ski touring
 

@@ -11,6 +11,7 @@
 {"id": "n7553693366", "at": [45.59167, 25.55567], "amenity": "toilets", "level": "1"},
 {"id": "n9007538719", "at": [45.59707, 25.55397], "amenity": "pharmacy", "name": "Farmina", "opening_hours": "Mo-Su 10:00-18:00"},
 {"id": "n9007538720", "at": [45.59687, 25.55427], "amenity": "restaurant", "name": "Roxy's Garden"},
+{"id": "n10294872591", "at": [45.59645, 25.55494], "amenity": "ski_school", "name": "R&J Ski school"},
 {"id": "n11056808002", "at": [45.59206, 25.55021], "amenity": "restaurant", "name": "Miorița", "website": "https://brasov.imparatulromanilor.ro/restaurant-miorita/"},
 {"id": "n11056808003", "at": [45.59351, 25.55346], "amenity": "restaurant", "name": "Grill & Steak House"},
 {"id": "n11056808004", "at": [45.59376, 25.55353], "amenity": "pub", "name": "Capra Neagra"},

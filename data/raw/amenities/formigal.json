@@ -20,6 +20,7 @@
 {"id": "n365585386", "at": [42.75841, -0.40222], "amenity": "bar", "name": "El Iglú"},
 {"id": "n365586777", "at": [42.77518, -0.37151], "name": "Alquiler Sextas", "shop": "rental"},
 {"id": "n454456195", "at": [42.77492, -0.36233], "amenity": "pharmacy"},
+{"id": "n454456196", "at": [42.77355, -0.3605], "tourism": "information", "name": "Información Escuela de Esquí"},
 {"id": "n454535617", "at": [42.77359, -0.36753], "amenity": "restaurant"},
 {"id": "n1140896221", "at": [42.76449, -0.39429], "amenity": "fast_food", "name": "Kebab", "cuisine": "kebab"},
 {"id": "n1154388979", "at": [42.77455, -0.36127], "amenity": "pub", "name": "Garmo Negro", "outdoor_seating": "yes"},
