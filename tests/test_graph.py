@@ -1,6 +1,7 @@
 """Checks on every resort's graph, plus parity between the page's JavaScript and networkx."""
 import hashlib, json, math, random, re, shutil, subprocess
 import networkx as nx
+import numpy as np
 import pytest
 from skigraph.analyze import *
 from skigraph.export import APP, DOCS, LEVELS, PICKS, flat, hub, payload, region, skyline, stats
@@ -265,6 +266,27 @@ def test_overview_shows_whole_countries():
     end = r["terrain"]
     assert min(x0 - end["x"], y0 - end["y"], end["x"] + (end["w"] - 1) * end["step"] - x1, end["y"] + (end["h"] - 1) * end["step"] - y1) > 175000
     assert len(end["z"]) == end["w"] * end["h"] and len(t["z"]) == t["w"] * t["h"]
+
+
+def test_graph_lab(built):
+    """The random skier solves the equations of a Markov chain, the sectors share out the places, and the near but far pair is as near and as far as said."""
+    G, data = built
+    H = home_loop(G, base_of(G))
+    names, L = sorted(H), data["lab"]
+    share, wait = random_skier(H, names)
+    at = {n: i for i, n in enumerate(names)}
+    assert sum(share.values()) == pytest.approx(1)
+    for n in names[:: max(1, len(names) // 8)]:  # the wait from a place is one step, then the wait from wherever that leads
+        ways = [(at[v], d["time"]) for _, v, d in H.out_edges(n, data=True) if v != n]
+        goal = np.arange(len(names)) != at[n]
+        assert wait[at[n]][goal] == pytest.approx(np.mean([t + np.where(np.arange(len(names)) == v, 0, wait[v]) for v, t in ways], axis=0)[goal], rel=1e-4)
+    assert sum(L["stray"]) == pytest.approx(1, abs=.05) and L["lost"] > L["best"] > 0
+    assert {i for i in L["of"] if i >= 0} == set(range(len(L["sect"]))) and 0 <= L["q"] <= 1
+    way = [data["edges"][i] for i in L["near"]]
+    assert all(a["v"] == b["u"] for a, b in zip(way, way[1:])) and 50 <= L["apart"] <= 200
+    a, b = (list(G)[i] for i in (way[0]["u"], way[-1]["v"]))
+    there, back = (nx.shortest_path_length(H, *x, weight="time") for x in ((a, b), (b, a)))
+    assert sum(e["s"] for e in way) == pytest.approx(there, abs=len(way)) and L["back"] == pytest.approx(back, abs=1) and there <= back
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
