@@ -29,6 +29,7 @@ h1{flex:1;margin:0;font-size:39px;line-height:1;font-weight:800}
 .key #theme{order:3}.key #fav{order:2}.key #season{order:2}.key #back{margin-right:auto}
 #under{order:7;flex:1 0 100%;display:flex;justify-content:space-between}
 .scope{display:flex;padding:3px;border-radius:24px;background:var(--sec)}
+.pick{position:relative;display:block}.pick select{appearance:none;width:100%;height:48px;padding:0 38px 0 18px;border:0;border-radius:24px;background:var(--ctl);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pick option{background:var(--bg);color:var(--ink);font-weight:500}.pick svg{position:absolute;right:14px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none}
 .scope button{flex:1;min-height:42px;padding:0 12px;border:0;border-radius:21px;background:none;font-weight:700;line-height:1.15}
 .scope button[aria-pressed=true]{background:var(--seg);color:var(--segi)}
 #head .scope{background:var(--ctl)}
@@ -271,8 +272,8 @@ h1{text-wrap:balance}
 #wel .find{margin-top:16px;-webkit-user-select:text;user-select:text}#wel .hits{list-style:none;margin:6px 0 0;padding:0}
 #wel .hits button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:700}#wel .hits span+span{font-weight:500;color:var(--soft);white-space:nowrap}
 #welbar{position:fixed;z-index:4;left:0;right:0;top:0;display:flex;justify-content:flex-end;gap:8px;padding:24px 16px 0;pointer-events:none;zoom:var(--z)}
-#welbar button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
-#welbar .act{background:var(--seg);color:var(--segi)}#welbar .rnd{width:44px;padding:0;display:grid;place-items:center}
+#welbar button,#welbar select{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
+#welbar select{height:44px;padding-right:34px;box-shadow:0 1px 6px #0003}#welbar .act{background:var(--seg);color:var(--segi)}#welbar .rnd{width:44px;padding:0;display:grid;place-items:center}
 #welbar .reel{position:absolute;left:16px;right:16px;top:10px;display:flex;gap:4px;height:4px}#welbar .reel i{flex:1;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--ink) 22%,transparent)}
 #foot .tip{margin:8px 0 4px}#foot .thanks{margin:12px 0 0}#look .thanks{margin-top:18px}@media(min-width:801px){#foot>:is(#coffee,#listing,#privacy,.again){margin-left:16px}#coffee{margin-right:16px}}#look .tip{width:100%;margin-top:8px}.tip{text-decoration:none}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
@@ -647,14 +648,19 @@ function forecast({hourly:h},t=Date.now()){
 
 /* Words */
 let lang='en';
-const tr=(en,fr)=>lang==='fr'?fr.replace(/ ([;:?!%])/g,'\u00a0$1'):en,num=(v,d=0)=>v.toLocaleString(lang==='fr'?'fr-FR':'en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* The other languages (skigraph/langs.py): each one's name and version, and, once its file is loaded, its texts. The export adds the last two arguments of tr(): the id of a text, and its values */
+const TONGUES=/*TONGUES*/{},SPOKEN={};self.skiLang=(l,d)=>{SPOKEN[l]=d};
+const LOCAL=()=>lang==='fr'?'fr-FR':lang==='en'?'en-GB':lang;
+const lookUp=(en,id,values)=>{const d=SPOKEN[lang],t=id?d?.ids[id]:d?.texts[en];if(t==null)return en;const v=values?.();
+  return(v?t.replace(/\{(\d+)(?:([|?])([^}]*))?\}/g,(m,i,k,f)=>{const x=v[i];if(!k)return x;f=f.split('|');if(k==='?')return f[x?0:1]||'';const n=typeof x==='number'?x:+x,c=d.cats.indexOf(new Intl.PluralRules(lang).select(n));return f[c]??f.at(-1)}):t).replace(/ %/g,'\u00a0%')};
+const tr=(en,fr,id,values)=>lang==='fr'?fr.replace(/ ([;:?!%])/g,'\u00a0$1'):lang==='en'?en:lookUp(en,id,values),num=(v,d=0)=>v.toLocaleString(LOCAL(),{minimumFractionDigits:d,maximumFractionDigits:d});
 /* Lift and place names arrive in English from the build; only the generic words change */
 const KIND={'chair lift':'télésiège','rope tow':'fil neige','drag lift':'téléski',platter:'téléski','magic carpet':'tapis',lower:'inférieur',upper:'supérieur'};
-const nm=s=>lang!=='fr'||!s?s:s.replace(/^Magic carpet/,'Tapis roulant').replace(/\(([a-z ]+)\)/g,(m,k)=>`(${KIND[k]||k})`).replace(/ bottom\b/g,' (départ)').replace(/ top\b/g,' (arrivée)').replace(/\) \(/g,', ').replace(/^(.*) junction,/,(m,a)=>`Jonction ${a.replace(/ and /g,' et ')},`).replace(/^Junction,/,'Jonction,');
+const nm=s=>lang==='en'||!s?s:lang!=='fr'?s.replace(/^Magic carpet/,m=>lookUp(m)).replace(/\(([a-z ]+)\)/g,(m,k)=>`(${lookUp(k)})`).replace(/ (bottom|top)\b/g,(m,k)=>` (${lookUp(k)})`).replace(/\) \(/g,', ').replace(/^(.*) junction,/,(m,a)=>`${lookUp('Junction')}: ${a.replace(/ and /g,' / ')},`).replace(/^Junction,/,()=>lookUp('Junction')+','):s.replace(/^Magic carpet/,'Tapis roulant').replace(/\(([a-z ]+)\)/g,(m,k)=>`(${KIND[k]||k})`).replace(/ bottom\b/g,' (départ)').replace(/ top\b/g,' (arrivée)').replace(/\) \(/g,', ').replace(/^(.*) junction,/,(m,a)=>`Jonction ${a.replace(/ and /g,' et ')},`).replace(/^Junction,/,'Jonction,');
 const said=r=>r?` <small>${LV()[r-1].toLowerCase()}</small>`:''; /* the colour of a piste in words, where the map knows it */
 const LV=()=>tr('Green,Blue,Red,Black','Verte,Bleue,Rouge,Noire').split(',');
 const mins=s=>{const m=Math.round(s/60);return m<60?`${Math.max(m,1)} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`+tr(' min','')},km=m=>num(m/1000,1)+' km';
-const lifts=c=>c+tr(c===1?' lift':' lifts',c<2?' remontée':' remontées'),rides=c=>c+tr(c===1?' lift ride':' lift rides',c<2?' montée':' montées');
+const lifts=c=>tr(`${c} ${c===1?'lift':'lifts'}`,`${c} ${c<2?'remontée':'remontées'}`),rides=c=>tr(`${c} ${c===1?'lift ride':'lift rides'}`,`${c} ${c<2?'montée':'montées'}`);
 const sum=(p,f)=>p.reduce((a,i)=>a+f(E[i]),0),skied=p=>sum(p,e=>e.t==='run'?e.len:0),sum1=l=>l.reduce((a,b)=>a+b,0),ridden=p=>p.filter(i=>E[i].t==='lift').length;
 const link=()=>tr('an unnamed link','une liaison sans nom');
 const every=path=>{const out=[];for(const i of path){const e=E[i],l=out.at(-1);if(l&&l.t===e.t&&l.n===e.n&&(e.t!=='run'||l.r===e.r)){l.len+=e.len;l.s+=e.s}else out.push({...e})}
@@ -986,7 +992,7 @@ weather:{t:()=>tr('Weather','Météo'),f(){const at=heights(SLOPES[S.key]),one=a
   const ctl=one?'':segs('wat',tr('Height','Altitude'),i,[tr('Top','Sommet'),tr('Base','Bas')].map((t,k)=>`${t}, ${num(at[k][2])} m`));
   const by=`<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>`;
   if(!x)return{ctl,html:skyWait===S.key?p(tr('Loading the weather…','Chargement de la météo…')):p(tr('The weather could not be loaded. Check your connection.','La météo n’a pas pu être chargée. Vérifiez votre connexion.'))+`<button class="act" id="resky">${tr('Try again','Réessayer')}</button>`};
-  const s=skyOf(x.code,x.hour),day=d=>new Date(d+'T12:00Z').toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{weekday:'long',timeZone:'UTC'}),old=Date.now()-w.t>2*FRESH;
+  const s=skyOf(x.code,x.hour),day=d=>new Date(d+'T12:00Z').toLocaleDateString(LOCAL(),{weekday:'long',timeZone:'UTC'}),old=Date.now()-w.t>2*FRESH;
   return{ctl,html:`<div class="wx">${s.svg}<p class="big huge">${deg(x.temp)}</p><p><strong>${s.t}</strong><br>${tr('Feels like','Ressenti')} ${deg(x.feels)}<br>${tr('Gusts','Rafales')} ${kmh(x.gust)}</p></div>`
     +(old?`<p class="warn">${tr(`No newer forecast could be loaded. This one is from ${new Date(w.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}.`,`Aucune prévision plus récente n’a pu être chargée. Celle-ci date de ${new Date(w.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}.`)}</p>`:'')
     +'<dl class="facts">'+fact(tr('Snow, last 3 days','Neige, 3 derniers jours'),cm(x.past))+fact(tr('Snow, next 24 h','Neige, 24 h à venir'),cm(x.day))+fact(tr('Snow, next 3 days','Neige, 3 jours à venir'),cm(x.three))+(x.zero==null?'':fact(tr('Freezing level','Isotherme 0°'),num(Math.round(x.zero/50)*50)+' m'))+'</dl>'
@@ -1086,7 +1092,7 @@ function words(){
   document.documentElement.lang=lang;
   title();document.title=S.key?`${D.name}, ${S.summer?tr('hiking map','carte de randonnée'):tr('3D ski map','plan des pistes en 3D')}`:tr('{{NAME}}: 3D ski maps, plan des pistes and hiking','{{NAME}} : plan des pistes, ski de rando et randonnée');
   $('season').hidden=!!S.key||S.all===1||!HIKES;$('season').setAttribute('aria-label',tr('Season','Saison'));$('season').innerHTML=[tr('Winter','Hiver'),tr('Summer','Été')].map((t,i)=>`<button id="y${i}" data-summer="${i}" aria-pressed="${i===+S.summer}" aria-label="${t}" title="${t}">${phone()?icon(i?'sun':'snow'):t}</button>`).join('');
-  $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?S.land||S.range?(n=>tr(n===1?'1 ski area':`${n} ski areas`,n===1?'1 domaine':`${n} domaines`))(shown().length):tr('Zoom in for more names.','Zoomez pour plus de noms.'):S.key?`${num(D.total,1)} km, ${lifts(D.nlifts)}`+(phone()&&textSize>1.1?'':`, ${num(D.low)} ${tr('to','à')} ${num(D.high)}\u00a0m`):S.all?tr('Totals and rankings, all over Europe','Totaux et classements dans toute l’Europe'):(n=>n===1?S.summer?tr('1 hiking map','1 carte de rando'):tr('1 ski map','1 plan des pistes'):S.summer?tr(`${n} hiking maps, highest first`,`${n} cartes de rando`+(phone()?'':'nnée, par altitude')):tr(`${n} ski maps, highest first`,`${n} plans des pistes`+(phone()?'':', par altitude')))(shown().length);sieve();
+  $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?S.land||S.range?(n=>tr(`${n} ${n===1?'ski area':'ski areas'}`,`${n} ${n===1?'domaine':'domaines'}`))(shown().length):tr('Zoom in for more names.','Zoomez pour plus de noms.'):S.key?`${num(D.total,1)} km, ${lifts(D.nlifts)}`+(phone()&&textSize>1.1?'':`, ${num(D.low)} ${tr('to','à')} ${num(D.high)}\u00a0m`):S.all?tr('Totals and rankings, all over Europe','Totaux et classements dans toute l’Europe'):(n=>n===1?S.summer?tr('1 hiking map','1 carte de rando'):tr('1 ski map','1 plan des pistes'):S.summer?tr(`${n} hiking maps, highest first`,`${n} cartes de rando`+(phone()?'':'nnée, par altitude')):tr(`${n} ski maps, highest first`,`${n} plans des pistes`+(phone()?'':', par altitude')))(shown().length);sieve();
   $('back').innerHTML=icon('back');$('back').hidden=!S.key;$('seek').innerHTML=icon('search');$('seek').hidden=!!S.key||S.all;$('theme').innerHTML='<span id="aa" aria-hidden="true">Aa</span>';$('hunt').placeholder=tr('Name or region','Nom ou région');if(S.key||S.all)hunt(0);
   document.body.className=S.key?'key'+(S.summer?' hike':''):['home','home stats','home map'][+S.all||0];
   {const small=phone();$('under').hidden=!!S.key||small;if(small)$('seek').before($('season'));else $('under').prepend($('season'))}$('me').hidden=!S.key;$('nav').hidden=!S.key||!!S.summer;$('nav').innerHTML=icon('route')+tr('Navigate','Navigation');$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=sources();
@@ -1094,7 +1100,7 @@ function words(){
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
   starred();$('coffee').innerHTML=coffee();
   $('privacy').href=noteAt();$('privacy').textContent=noteName();
-  $('listing').href=lang+'/'+(S.key?ALL.resorts[S.key].slug+'/':'');$('listing').textContent=S.key?tr('List of all pistes and lifts','Liste des pistes et remontées'):tr('Ski maps, area by area','Plans des pistes, domaine par domaine');
+  $('listing').href=(lang==='fr'?'fr':'en')+'/'+(S.key?ALL.resorts[S.key].slug+'/':'');$('listing').textContent=S.key?tr('List of all pistes and lifts','Liste des pistes et remontées'):tr('Ski maps, area by area','Plans des pistes, domaine par domaine');
   const wx=S.key?p(tr('The weather comes from Open-Meteo, asked for when you open an area. It receives the area’s position and, like any site, your internet address, but never where you are on the map.','La météo vient d’Open-Meteo, interrogé à l’ouverture d’un domaine. Il reçoit la position du domaine et, comme tout site, votre adresse internet, mais jamais votre position sur la carte.')):'';
   $('again1').textContent=tr('Watch the tour of the app','Voir la visite de l’application');$('again1').hidden=!!S.key;$('how').textContent=tr('How it works','Comment ça marche');
   if(S.summer)$('howtext').innerHTML=p(tr('Paths, tracks, waymarked routes, huts and lakes come from OpenStreetMap, and heights from public terrain data (AWS Terrain Tiles, Copernicus DEM). A path can be missing, closed or overgrown.','Sentiers, chemins, itinéraires balisés, refuges et lacs viennent d’OpenStreetMap, et les altitudes de données publiques (AWS Terrain Tiles, Copernicus DEM). Un sentier peut manquer, être fermé ou envahi par la végétation.'))+p(tr('Times follow the rule used on many Alpine signposts (DIN 33466): 4 km an hour on the flat, 300 m an hour up and 500 m an hour down, without breaks.','Les temps suivent la règle de nombreux panneaux alpins (DIN 33466) : 4 km/h à plat, 300 m de montée et 500 m de descente par heure, sans les pauses.'))+p(tr('Difficulty is the SAC scale: easy is T1, mountain T2, demanding T3, alpine T4 and above, where you need your hands and a head for heights. Brown dashed paths have no grade on the map. Tracks and roads count as easy.','La difficulté suit l’échelle CAS : facile T1, montagne T2, exigeant T3, alpin T4 et plus, où il faut les mains et ne pas craindre le vide. Les sentiers bruns en tirets n’ont pas de difficulté sur la carte. Chemins et routes comptent comme faciles.'))+p(tr('Lifts are drawn in grey as landmarks only: which ones run in summer is not in the data.','Les remontées sont en gris, comme repères : les données n’indiquent pas lesquelles tournent en été.'))+wx+p(CRED());
@@ -1106,14 +1112,14 @@ const whole=k=>ALL.resorts[k].wider||k;
 const pins=()=>Object.keys(ALL.region.pins),within=(l,r)=>pins().filter(k=>{const d=ALL.resorts[whole(k)];return(!l||d.lands.includes(l))&&(!r||d.ranges.includes(r))});
 const sifted=()=>sifts(S.key,S.all)&&!!(S.land||S.range),shown=()=>sifted()?within(S.land,S.range):pins();
 /* The two menus. Each choice says how many areas it leaves; a country without the chosen range drops the range */
-function sieve(){if(S.key)return;const{lands,ranges}=ALL.region,name=v=>v[+(lang==='fr')];$('sift').setAttribute('aria-label',tr('Show on the map','Afficher sur la carte'));
+function sieve(){if(S.key)return;const{lands,ranges}=ALL.region,name=v=>tr(...v);$('sift').setAttribute('aria-label',tr('Show on the map','Afficher sur la carte'));
   const fill=(id,label,every,names,count,v)=>{const e=$(id);e.setAttribute('aria-label',label);e.innerHTML=`<option value="">${every}</option>`+Object.keys(names).map(k=>[k,name(names[k]),count(k)]).filter(o=>o[2]).sort((a,b)=>a[1].localeCompare(b[1],lang)).map(([k,t,n])=>`<option value="${k}">${esc(t)} (${n})</option>`).join('');
     e.value=v||'';e.parentNode.classList.toggle('on',!!v);if(!e.nextSibling)e.insertAdjacentHTML('afterend',icon('down'))};
   fill('land-in',tr('Country','Pays'),tr('All countries','Tous les pays'),lands,l=>within(l,S.range).length||within(l).length,S.land);
   fill('range-in',tr('Mountain range','Massif'),tr('All mountains','Tous les massifs'),ranges,r=>within(S.land,r).length,S.range)}
 function sift(l,r){S.land=l||null;S.range=r&&within(l,r).length?r:null;words();panel();panelEl.scrollTop=0;glide()}
 const HIKES=Object.values(ALL.resorts).some(d=>d.summer);
-const hikes=k=>{const{km:d,routes:n}=ALL.resorts[k].summer||{};return d==null?tr('No summer map yet','Pas encore de carte d’été'):`${num(d)} km ${tr('of paths','de sentiers')}, ${n} ${tr(n===1?'waymarked route':'waymarked routes',n<2?'itinéraire balisé':'itinéraires balisés')}`};
+const hikes=k=>{const{km:d,routes:n}=ALL.resorts[k].summer||{};return d==null?tr('No summer map yet','Pas encore de carte d’été'):`${num(d)} km ${tr('of paths','de sentiers')}, ${tr(`${n} ${n===1?'waymarked route':'waymarked routes'}`,`${n} ${n<2?'itinéraire balisé':'itinéraires balisés'}`)}`};
 /* The skyline of an area as its pistes face the viewer: 65 heights, already in a 32 px strip */
 const skyline=k=>`M0 32L${ALL.resorts[k].crest.map((v,i)=>`${i} ${v}`).join('L')}L64 32Z`;
 const hexes=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -1123,7 +1129,7 @@ function haze(t,n){const l=TH.ridge;if(mode==='light')return[l[n%l.length],INK];
 let wanted='';
 function peaks(){
   const q=fold(wanted).trim(),all=(q?pins():shown()).map(k=>({k,w:whole(k),d:ALL.resorts[whole(k)]})).sort((a,b)=>b.d.high-a.d.high),most=Math.max(...pins().map(k=>ALL.resorts[whole(k)].total)); /* a search looks everywhere */
-  const text=({k,w,d})=>fold([ALL.resorts[k].name,ALL.resorts[w].name,...d.area,...d.lands.flatMap(l=>ALL.region.lands[l]),...d.ranges.flatMap(r=>ALL.region.ranges[r])].join(' ')),part=x=>+!(text(x)+' ').includes(` ${q} `);
+  const text=({k,w,d})=>fold([ALL.resorts[k].name,ALL.resorts[w].name,...d.area,tr(...d.area),...d.lands.flatMap(l=>[...ALL.region.lands[l],tr(...ALL.region.lands[l])]),...d.ranges.flatMap(r=>[...ALL.region.ranges[r],tr(...ALL.region.ranges[r])])].join(' ')),part=x=>+!(text(x)+' ').includes(` ${q} `);
   const l=q?all.filter(x=>text(x).includes(q)).sort((a,b)=>part(a)-part(b)):all; /* whole words first: Åre before Zillertal Arena */
   const here=q?[]:[...SAVED].sort((a,b)=>ALL.resorts[b].high-ALL.resorts[a].high);
   const mine1=q?'':favList(),off=here.map(k=>`<button id="o-${k}" data-key="${k}">${esc(ALL.resorts[k].name)}</button>`).join('');
@@ -1334,16 +1340,19 @@ function flip(to=mode==='dark'?'light':'dark'){choose1('theme',to===(phoneDark.m
 /* Text size, light or dark, piste colours and language, in one place */
 /* Each set of piste colours is shown on its own button, to compare before picking */
 const dots=c=>`<span class="keyc" aria-hidden="true">${c.slice(1).map(x=>`<i style="--c:${x}"></i>`).join('')}</span>`;
-function look(){const seg=(k,t,l,on)=>`<h3 id="l-${k}">${t}</h3><div class="scope" role="group" aria-labelledby="l-${k}">${l.map(([v,x,st],i)=>`<button id="${k}${i}" data-look="${k}" data-v="${v}" aria-pressed="${on===i}"${st?` style="${st}"`:''}${k==='language'?` lang="${v}"`:''}>${x}</button>`).join('')}</div>`,near=SIZES3.reduce((b,x,i)=>Math.abs(x-textSize)<Math.abs(SIZES3[b]-textSize)?i:b,0);
+/* Each language in its own words, which is how people look for theirs */
+const tongues=id=>`<span class="pick"><select id="${id}" aria-label="Language">${[['en','English'],['fr','Français'],...Object.entries(TONGUES).map(([k,v])=>[k,v[0]])].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,t])=>`<option value="${k}" lang="${k}"${k===lang?' selected':''}>${t}</option>`).join('')}</select>${icon('down')}</span>`;
+function look(){const seg=(k,t,l,on)=>`<h3 id="l-${k}">${t}</h3><div class="scope" role="group" aria-labelledby="l-${k}">${l.map(([v,x,st],i)=>`<button id="${k}${i}" data-look="${k}" data-v="${v}" aria-pressed="${on===i}"${st?` style="${st}"`:''}>${x}</button>`).join('')}</div>`,near=SIZES3.reduce((b,x,i)=>Math.abs(x-textSize)<Math.abs(SIZES3[b]-textSize)?i:b,0);
   $('look').innerHTML=`<header><h2 id="looktitle">${tr('Display','Affichage')}</h2><button class="rnd" id="lookoff" aria-label="${tr('Close','Fermer')}">${icon('close')}</button></header>`
   +seg('text',tr('Text size','Taille du texte'),[[1,tr('Normal','Normal')],[1.2,tr('Large','Grand'),'font-size:18px'],[1.4,tr('Largest','Très grand'),'font-size:20px']],near)
   +seg('theme',tr('Background','Fond'),[['light',tr('Light','Clair')],['dark',tr('Dark','Sombre')]],+(mode==='dark'))
   +seg('apart',tr('Piste colours','Couleurs des pistes'),[['',tr('Usual','Habituelles')+dots(THEMES[mode].col)],[1,tr('Easier to tell apart','Plus distinctes')+dots(APART[mode])]],+!!chose('apart'))+`<p>${tr('The second set helps with red-green colour blindness.','Le second jeu aide en cas de daltonisme rouge-vert.')}</p>`
   +seg('gps',tr('My location','Ma position'),[[1,tr('Show','Afficher')],['',tr('Off','Désactivée')]],chose('gps')?0:1)+`<p>${GPS.why?whereabouts([GPS.why]):tr('It is used on this page only and not sent anywhere.','Elle ne sert que sur cette page et n’est envoyée nulle part.')}</p>`
-  +seg('language','Language / Langue',[['en','English'],['fr','Français']],+(lang==='fr'))+coffee()}
+  +`<h3><label for="tongue">${lang==='en'?'':'Language / '}${tr('Language','Langue')}</label></h3>${tongues('tongue')}`+coffee()}
 $('theme').onclick=()=>{look();$('look').showModal()};
 $('look').onclick=e=>{const b=e.target.closest('button'),{look:k,v}=b?.dataset||{};if(b?.id==='lookoff'||e.target===$('look')&&!inside($('look'),e))return $('look').close();if(!k)return;
-  if(k==='language')speak(v);else if(k==='theme'){if(v!==mode)flip(v)}else if(k==='gps'){GPS.why='';if(v)track(()=>{if($('look').open)look()});else untrack()}else{choose1(k,v===''?null:v);redress()}look();$(b.id).focus()};
+  if(k==='theme'){if(v!==mode)flip(v)}else if(k==='gps'){GPS.why='';if(v)track(()=>{if($('look').open)look()});else untrack()}else{choose1(k,v===''?null:v);redress()}look();$(b.id).focus()};
+$('look').onchange=e=>{if(e.target.id==='tongue')speak(e.target.value)};
 const inside=(d,e)=>{const r=d.getBoundingClientRect(),z=e.clientX;return z>=r.left&&z<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
 phoneDark.addEventListener('change',redress);
 
@@ -1738,7 +1747,9 @@ const SAVED=new Set,KEEP={}; /* KEEP: per area, the percentage saved so far, or 
 const dataFiles=k=>{const r=ALL.resorts[k];return[r.summer&&`summer/${k}.js?${r.summer.v}`,`winter/${k}.js?${r.v}`].filter(Boolean).map(f=>ROOT+f)},areaOf=u=>u.startsWith(ROOT)&&u.slice(ROOT.length).match(/^(?:winter|summer)\/([^.]+)\.js/)?.[1];
 const load=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw Error(r.status);return r};
 /* Keeps the page as it is online now, unless it wants other data than what is saved */
-async function keepPage(c,keys){const t=await(await load(ROOT,{cache:'no-cache'})).text();if(!keys.flatMap(dataFiles).every(u=>t.includes(`"v":"${u.split('?')[1]}"`)))return 0;await c.put(ROOT,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}));return 1}
+async function keepPage(c,keys){const t=await(await load(ROOT,{cache:'no-cache'})).text();if(!keys.flatMap(dataFiles).every(u=>t.includes(`"v":"${u.split('?')[1]}"`)))return 0;await c.put(ROOT,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}));await keepTongue(c);return 1}
+/* The texts of the language in use. Without them a saved page would open in English */
+async function keepTongue(c){const f=tongueFile(lang);if(!f||await c.match(ROOT+f))return;try{const r=await load(ROOT+f);for(const k of await c.keys())if(k.url.startsWith(`${ROOT}lang/${lang}.js`))await c.delete(k);await c.put(ROOT+f,r)}catch{}}
 async function keepFonts(c){try{const u=ROOT+'fonts/fonts.css';if(await c.match(u))return;const r=await load(u),t=await r.clone().text();await Promise.all([...new Set(t.match(/[\w-]+\.woff2/g))].map(async f=>c.put(ROOT+'fonts/'+f,await load(ROOT+'fonts/'+f))));await c.put(u,r)}catch{}}
 async function forget(){await caches.delete(CACHE);const r=await navigator.serviceWorker.getRegistration(ROOT);if(r?.scope===ROOT)await r.unregister()}
 async function save(k){if(typeof KEEP[k]==='number')return;KEEP[k]=0;kept();
@@ -1828,7 +1839,7 @@ function welcome(){
   function words1(){document.documentElement.lang=lang;document.title=tr('{{NAME}}: 3D ski maps, plan des pistes and hiking','{{NAME}} : plan des pistes, ski de rando et randonnée');$('sky').innerHTML='{{NAME}}'.replace(/^(.*) (\S+ \S+)$/,'<span><i>$1</i> <i>$2</i></span>');
     $('cred').innerHTML=sources();$('info').setAttribute('aria-label',tr('© OpenStreetMap, all map credits','© OpenStreetMap, toutes les sources'));
     box.setAttribute('aria-label',tr('About the app','Présentation de l’application'));box.innerHTML=stops.map((s,i)=>`<div class="card${s.hero?' hero':''}${i===at?'':' off'}">${ready||s.hero||s.lands?s.html():''}</div>`).join('');
-    bar.innerHTML=`<div class="reel" aria-hidden="true">${stops.slice(0,-1).map(()=>'<i></i>').join('')}</div><button class="rnd hop" id="wback" aria-label="${tr('Previous','Précédent')}">${icon('back')}</button><button class="rnd" id="wpause"></button><button class="rnd hop" id="wfwd" aria-label="${tr('Next','Suivant')}">${icon('fwd')}</button><button id="wlang" lang="${lang==='fr'?'en':'fr'}">${lang==='fr'?'English':'Français'}</button><button class="act" id="wskip">${tr('Open the app','Ouvrir l’appli')}</button>`;knob()}
+    bar.innerHTML=`<div class="reel" aria-hidden="true">${stops.slice(0,-1).map(()=>'<i></i>').join('')}</div><button class="rnd hop" id="wback" aria-label="${tr('Previous','Précédent')}">${icon('back')}</button><button class="rnd" id="wpause"></button><button class="rnd hop" id="wfwd" aria-label="${tr('Next','Suivant')}">${icon('fwd')}</button>${tongues('wlang')}<button class="act" id="wskip">${tr('Open the app','Ouvrir l’appli')}</button>`;knob()}
   function knob(){const b=$('wpause');if(!b)return;b.innerHTML=icon(done?'replay':paused?'play':'pause');b.setAttribute('aria-label',done?tr('Watch again','Revoir'):paused?tr('Play','Lecture'):tr('Pause','Pause'))}
   /* Winter or summer of the guide's area, or the map of all of them */
   function stage(i){const want=stops[i].lands?'lands':i===7&&TRAILS[key]?'summer':'winter';if(want===where)return;where=want;S={...S,key:want==='lands'?null:key,summer:want==='summer',closed:[],all:0};
@@ -1876,7 +1887,8 @@ function welcome(){
   box.oninput=e=>{if(e.target.id==='wq')out('hits',found1())};
   bar.onclick=e=>{const id=e.target.closest('button')?.id;if(id==='wskip')home1();if(id==='wback')skip(-1);if(id==='wfwd')skip(1);
     if(id==='wpause'){if(done){done=paused=time=0;turnTo(0)}else paused=!paused;knob();later()}
-    if(id==='wlang'){lang=lang==='fr'?'en':'fr';try{localStorage.setItem('lang',lang)}catch{}words1();step='';laid=0;later();$('wlang').focus()}};
+  };
+  $('welbar').onchange=e=>{if(e.target.id==='wlang')talk(e.target.value,()=>{if(!WEL)return;try{localStorage.setItem('lang',lang)}catch{}words1();step='';laid=0;later();$('wlang').focus()})};
   const begin=()=>{if(!WEL)return;if(!SLOPES[key])return home1(); /* no connection: the list of areas is in the page already */
     use(SLOPES[key]);S.key=key;T=D.terrain;const a=near(GUIDE.from),b=near(GUIDE.to),r=route(a,b,4,[]);ends={a,b,r};tours=Math.max(0,D.tours.findIndex(t=>t.name===GUIDE.tour));
     /* The lift of the way whose closing costs the most time, while another way is left */
@@ -1888,7 +1900,7 @@ function welcome(){
 /* An old link to a guides' day opens the area itself when that day is hidden */
 /* Pages that show no such choice leave it out of the address and keep the one made before */
 const sifts=(key,all)=>!key&&(all===2||!all&&!phone());
-function read(){const w=location.hash.slice(1).split('-'),key=w.find(x=>x in ALL.resorts)||null,all=w.includes('stats')?1:w.includes('map')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;return{land,range:range&&within(land,range).length?range:null,welcome:w.includes('welcome'),q:w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks)),lang:w.find(x=>x==='en'||x==='fr'),key,all,summer:HIKES&&w.includes('summer')}}
+function read(){const w=location.hash.slice(1).split('-'),key=w.find(x=>x in ALL.resorts)||null,all=w.includes('stats')?1:w.includes('map')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;return{land,range:range&&within(land,range).length?range:null,welcome:w.includes('welcome'),q:w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks)),lang:w.find(spoken),key,all,summer:HIKES&&w.includes('summer')}}
 const write=(key,l,all,summer=S.summer,q=key===S.key?asked():'')=>{location.hash=[key||['','stats','map'][+all||0],summer&&all!==1?'summer':'',...(sifts(key,+all||0)?[S.land,S.range]:[]),key&&q!=='level'&&q!=='hike'?q:'',l].filter(Boolean).join('-')};
 function open(key,keep,still){if(WEL)leave();choose1('met',1);if(key&&!SLOPES[key])return fetchWinter(key,keep);busy(null);stop();if(trip)$('trip').close();next='a';const at=read(),summer=at.summer&&at.all!==1,q=at.q&&(at.q==='weather'||(home(at.q)==='hike')===!!summer)&&(at.q!=='touring'||SLOPES[key]?.tours?.length)?at.q:summer?'hike':'level';stepped=0;S={key,summer,q,grade:S.grade||3,back:S.back??1,n:2,trail:null,touring:SLOPES[key]?.tours?.length===1?0:null,also:[],eat:null,group:S.group||0,lv:S.lv,skip:S.skip,closed:[],reopened:[],meet:0,easy:0,laps:0,steep:0,peak:S.peak,by:S.by||'km',where:S.where,land:at.land,range:at.range,hours:summer?6:4,...keep,all:!key&&read().all};
   if(key&&summer){useTrails(TRAILS[key]||{...SLOPES[key],nodes:[],edges:[],marks:[]});if(TRAILS[key]){if(S.a==null)[S.a,S.b]=firstWalk()}else fetchTrails(key)}
@@ -1898,13 +1910,19 @@ function open(key,keep,still){if(WEL)leave();choose1('met',1);if(key&&!SLOPES[ke
 /* A page that failed to load is already in the address, so asking for it again has to load it directly */
 function go(key){key&&key===read().key&&key!==S.key?fetchWinter(key,{}):write(key,lang)}
 $('back').onclick=()=>go(null);
-function speak(l){try{localStorage.setItem('lang',l)}catch{}lang=l;words();panel();write(S.key,l,S.all)}
+const spoken=l=>l==='en'||l==='fr'||Object.hasOwn(TONGUES,l);
+const tongueFile=l=>TONGUES[l]&&`lang/${l}.js?${TONGUES[l][1]}`;
+/* Switches language once its texts are here. Without them the page stays in the one it has */
+function talk(l,then){if(!TONGUES[l]||SPOKEN[l])return lang=l,then();script(tongueFile(l),()=>{if(SPOKEN[l])lang=l;then()})}
+function speak(l){talk(l,()=>{const open=$('look').open;if(lang===l)try{localStorage.setItem('lang',l)}catch{}words();panel();write(S.key,lang,S.all);if(open){look();$('tongue')?.focus()}})}
 addEventListener('keydown',e=>WEL?.key(e));$('again1').onclick=()=>{location.hash='welcome-'+lang};
-addEventListener('hashchange',()=>{const a=read();if(a.welcome)return WEL||welcome();if(WEL)return leave(),a.lang&&(lang=a.lang),open(a.key,{});const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}const turned=a.summer!==S.summer&&a.all!==1;if(a.key!==S.key||!a.key&&a.all!==S.all||turned||awaited)open(a.key,{},turned&&a.key===S.key&&!!T);else if(S.key){const q=a.q||(S.summer?'hike':'level');if(q!==asked()){stepped=0;ask(q,1)}}else if(a.land!==S.land||a.range!==S.range)sift(a.land,a.range)});
+addEventListener('hashchange',()=>{const a=read();if(a.welcome)return WEL||welcome();if(a.lang&&TONGUES[a.lang]&&!SPOKEN[a.lang])return talk(a.lang,()=>{if(lang===a.lang)arrive(read());else write(a.key,lang,a.all)});arrive(a)});
+function arrive(a){if(WEL)return leave(),a.lang&&(lang=a.lang),open(a.key,{});const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}const turned=a.summer!==S.summer&&a.all!==1;if(a.key!==S.key||!a.key&&a.all!==S.all||turned||awaited)open(a.key,{},turned&&a.key===S.key&&!!T);else if(S.key){const q=a.q||(S.summer?'hike':'level');if(q!==asked()){stepped=0;ask(q,1)}}else if(a.land!==S.land||a.range!==S.range)sift(a.land,a.range)}
 const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(WEL)WEL.size();else if(held)all();else fit()});
-const start=d=>{try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(c){S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x))}}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
+const start=d=>{try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(c){S.lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<S.lv&&!c.includes(x))}}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read(),wish=[saved,...(navigator.languages||[navigator.language||'']).map(l=>({nb:'no',nn:'no',sr:'hr',bs:'hr'}[l.slice(0,2)]||l.slice(0,2)))];talk(a.lang||wish.find(spoken)||'en',()=>begin(d,a))};
+function begin(d,a){
   found=new Promise(r=>sync(r).catch(()=>{}).then(r));const app=()=>open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});
-  if(a.welcome)welcome();else if(a.key||a.all||a.summer||a.q||a.land||a.range||d?.key||INSTALLED||known())app();else if(CAN)found.then(()=>{if(S.key||T||read().key)return;SAVED.size?app():welcome()});else welcome();ro.observe(top);if(chose('gps')&&navigator.geolocation)watch();document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})};
+  if(a.welcome)welcome();else if(a.key||a.all||a.summer||a.q||a.land||a.range||d?.key||INSTALLED||known())app();else if(CAN)found.then(()=>{if(S.key||T||read().key)return;SAVED.size?app():welcome()});else welcome();ro.observe(top);if(chose('gps')&&navigator.geolocation)watch();document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
