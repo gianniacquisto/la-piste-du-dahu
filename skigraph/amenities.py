@@ -1,18 +1,52 @@
-"""Toilets, restaurants and bars, by the pistes and in the villages at the foot of the lifts."""
+"""Toilets, restaurants, bars and the shops skiers need, by the pistes and in the villages at the foot of the lifts."""
 import json, math, re
 from .fetch import DATA
 from .latin import latin
 
-TOILETS, RESTAURANT, CAFE, FAST_FOOD, HUT, BAR = range(6)  # the template knows them by these numbers
-KIND = {"toilets": TOILETS, "restaurant": RESTAURANT, "cafe": CAFE, "fast_food": FAST_FOOD, "bar": BAR, "pub": BAR, "biergarten": BAR}
+TOILETS, RESTAURANT, CAFE, FAST_FOOD, HUT, BAR, RENTAL, SPORTS, GROCERY, FOOD, BAKERY, PHARMACY = range(12)  # the template knows them by these numbers
+KIND = {"toilets": TOILETS, "restaurant": RESTAURANT, "cafe": CAFE, "fast_food": FAST_FOOD, "bar": BAR, "pub": BAR, "biergarten": BAR, "pharmacy": PHARMACY, "ski_rental": RENTAL}
+SHOP = {"ski_rental": RENTAL, "ski": SPORTS, "sports": SPORTS, "supermarket": GROCERY, "convenience": GROCERY, "grocery": GROCERY, "general": GROCERY, "greengrocer": FOOD, "deli": FOOD,
+        "cheese": FOOD, "butcher": FOOD, "farm": FOOD, "dairy": FOOD, "bakery": BAKERY, "pastry": BAKERY}
+# Sports shops in resorts mostly rent skis, and few say so on the map. These chains all do
+RENTS = re.compile(r"skiset|intersport|sport ?2000|ski ?republic|skimium|netski|pr[eé]cision ski|rent|location|verleih|noleggi|alquiler|lloguer", re.I)
+# What a place cooks, as OpenStreetMap writes it. The template has the words for each
+CUISINES = set("""regional local french italian swiss austrian german bavarian spanish international mediterranean asian chinese japanese thai indian mexican american turkish greek pizza pasta burger
+    sandwich savoyard savoyarde alpine fondue raclette cheese crepe steak_house grill barbecue kebab coffee_shop cake pastry ice_cream tapas seafood fish sushi bistro breakfast friture sausage soup
+    salad fine_dining gourmet""".split())
 PISTE_M = 120  # this close to a piste or a lift station counts as by the pistes
 WALK_M = 1000  # farther than this from any piste or station it is of no use on a ski day
 SAME_M = 80  # the same name twice within this distance is one place mapped as a point and as a building
 SHUT = {"no", "private", "permit", "employees", "residents"}
 
 
-def web(t):
-    u = (t.get("website") or t.get("contact:website") or "").split(";")[0].strip()
+def kind_of(t):
+    """The number of its kind, or None if it is of no use here."""
+    if t.get("tourism") == "alpine_hut":
+        return HUT
+    if t.get("amenity") in KIND:
+        return KIND[t["amenity"]]
+    said = ";".join(t.get(k, "") for k in ("rental", "ski_rental", "ski:rental", "service:ski:rental"))
+    if t.get("shop") in ("ski", "ski_rental", "rental", "sports", "outdoor"):
+        skis = re.search(r"\bski", t.get("rental", "")) or any(t.get(k) in ("yes", "only") for k in ("ski_rental", "ski:rental", "service:ski:rental"))
+        if skis or "no" not in said.split(";") and t["shop"] in ("ski", "sports") and ("yes" in said.split(";") or RENTS.search(t.get("name", "") + " " + t.get("brand", ""))):
+            return RENTAL
+    return SHOP.get(t.get("shop"))
+
+
+def perks(t, kind):
+    """What else is worth knowing of a place, by the short names the template has words for."""
+    yes, eats = lambda *k: any(t.get(x) in ("yes", "only") for x in k), kind in (RESTAURANT, CAFE, FAST_FOOD, HUT, BAR)
+    cards = [t[k] for k in ("payment:cards", "payment:credit_cards") if k in t]
+    return [k for k, v in dict(
+        fee=kind == TOILETS and yes("fee"), free=kind == TOILETS and t.get("fee") == "no", own=t.get("access") == "customers",
+        out=eats and t.get("outdoor_seating", "no") != "no", veg=eats and yes("diet:vegetarian"), vgn=eats and yes("diet:vegan"), gf=eats and yes("diet:gluten_free"), away=eats and yes("takeaway"),
+        brew=eats and yes("microbrewery"), live=eats and yes("live_music"), must=eats and t.get("reservation") == "required", book=eats and t.get("reservation") in ("yes", "recommended"),
+        fix=kind in (RENTAL, SPORTS) and yes("ski:repair", "service:ski:repair"), loo=kind != TOILETS and yes("toilets"), baby=yes("changing_table"), wc=yes("wheelchair"),
+        card="yes" in cards, cash=bool(cards) and set(cards) == {"no"}, wifi=eats and t.get("internet_access") in ("wlan", "yes")).items() if v]
+
+
+def web(t, *keys):
+    u = next((t[k] for k in keys or ("website", "contact:website") if t.get(k)), "").split(";")[0].strip()
     u = u if re.match(r"https?://", u) else "https://" + u if re.fullmatch(r"[\w.-]+\.[a-z]{2,}(/\S*)?", u) else ""
     return u if not re.search(r"[\s\"'<>]", u) else ""
 
@@ -42,14 +76,14 @@ def off_piste(x, y, lines, stops):
 
 def payload(key, xy, runs, stops):
     """[x, y, kind, name, 1 by the pistes or 0, more], where more holds what the map knows of h: hours, p: phone, w: website,
-    wc: step-free, fee: to pay, own: for customers only. runs: the pistes as lists of [x, y]. stops: the lift stations as [x, y, ...]."""
+    m: menu, c: what it cooks, f: what else is worth knowing (perks). runs: the pistes as lists of [x, y]. stops: the lift stations as [x, y, ...]."""
     rows = json.loads((DATA / "raw" / "amenities" / f"{key}.json").read_text())
     lines = [((min(q[0] for q in p), min(q[1] for q in p), max(q[0] for q in p), max(q[1] for q in p)), p) for p in runs if len(p) > 1]
     kept = []
     for t in rows:
         t = latin(t, t["at"][1])
-        kind = HUT if t.get("tourism") == "alpine_hut" else KIND.get(t.get("amenity"))
-        name = re.sub(r"\s+", " ", t.get("name", "")).strip()
+        kind = kind_of(t)
+        name = re.sub(r"\s+", " ", t.get("name") or t.get("brand", "")).strip()
         if kind is None or t.get("access") in SHUT or hours(t) in ("off", "closed"):
             continue
         name = "" if kind == TOILETS else name  # theirs only say toilets, in some language
@@ -57,6 +91,7 @@ def payload(key, xy, runs, stops):
         far = off_piste(x, y, lines, stops)
         if far > WALK_M or any(math.hypot(x - q[0], y - q[1]) < (SAME_M if name else 15) and name == q[3] and (name or kind == q[2]) for q in kept):
             continue
-        more = dict(h=hours(t), p=phone(t), w=web(t), wc=int(t.get("wheelchair") == "yes"), fee=int(kind == TOILETS and t.get("fee") == "yes"), own=int(t.get("access") == "customers"))
+        cooks = [c for c in dict.fromkeys(re.split(r"\s*[;,]\s*", t.get("cuisine", "").lower())) if c in CUISINES][:4]
+        more = dict(h=hours(t), p=phone(t), w=web(t), m=web(t, "website:menu"), c=cooks, f=perks(t, kind))
         kept.append([x, y, kind, name, int(far <= PISTE_M), {k: v for k, v in more.items() if v}])
     return sorted(kept, key=lambda r: (-r[4], r[2], r[3], r[0], r[1]))

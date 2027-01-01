@@ -26,7 +26,7 @@ flowchart TD
 
 ## 1. Download
 
-`fetch.py` gets pistes, lifts, summits, villages, toilets, restaurants, bars, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes; `live.py` gets the names LiftRadar uses for lifts and pistes. `copernicus.py` then writes over the terrain of six areas in Sweden and Finland, where the usual source is 17 to 35 m off; run it again after fetching those. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
+`fetch.py` gets pistes, lifts, summits, villages, toilets, restaurants, bars, shops, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes; `live.py` gets the names LiftRadar uses for lifts and pistes. `copernicus.py` then writes over the terrain of six areas in Sweden and Finland, where the usual source is 17 to 35 m off; run it again after fetching those. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
 
 `data/` is committed, so the site can be rebuilt offline and a change in OpenStreetMap never reaches the app by surprise.
 
@@ -41,7 +41,7 @@ flowchart TD
 
 Most of `build.py` repairs the map data: joining runs that nearly touch, turning runs that point uphill, merging lifts split in pieces, and dropping what is cut off from the rest.
 
-Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants and bars (`amenities.py`) are drawn on the map but are in neither graph.
+Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants, bars and shops (`amenities.py`) are drawn on the map but are in neither graph.
 
 `analyze.py` holds one function per precomputed question. `terrain.py` looks up heights in the cached tiles. `latin.py` writes Bulgarian and Serbian names (and Greek) in Latin letters.
 
@@ -52,7 +52,7 @@ Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and 
 | Output | Holds | Loaded |
 |---|---|---|
 | `docs/index.html` | the whole app, a summary of every area and the overview map (about 670 KB, 220 KB gzipped) | first |
-| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars and precomputed answers (130 KB to 1.1 MB) | when the area is opened |
+| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars, shops and precomputed answers (130 KB to 1.1 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |
@@ -86,7 +86,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 | Live | Precomputed |
 |---|---|
 | routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing, and the longest run, steepest runs and laps once a colour is off or something is closed | ski every run, meeting points, farthest places, busiest crossing |
-| hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants and bars | longest and steepest runs and laps on every colour, easiest way down, recommended day, how much each lift matters |
+| hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants, bars and shops | longest and steepest runs and laps on every colour, easiest way down, recommended day, how much each lift matters |
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
 
@@ -101,7 +101,7 @@ To add a stop to the film, put an entry in the `stops` array of `welcome()`, bef
 - `go(f)`: what the map shows as `f` runs from 0 to 1. Set `S.q` and `view` inside `now(key, …)`, which redraws only when `key` changes. Call the app's own functions for answers; do not type in results.
 - `see()`: the points `[x, y, height]` the camera should fit in view.
 
-A few lines go by position and must move along with the stops: `i===6` in `stage()`, `lay()` and `turnTo()`, `at===6` and `at!==6` (the summer stop), `at===3` (today's lifts and weather), and `cams[5]` and `cams[6]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
+A few lines go by position and must move along with the stops: `i===7` in `stage()`, `lay()` and `turnTo()`, `at===7` and `at!==7` (the summer stop), `at===3` (today's lifts and weather), and `cams[6]` and `cams[7]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 
