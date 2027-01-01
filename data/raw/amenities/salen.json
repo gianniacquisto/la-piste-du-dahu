@@ -1,5 +1,6 @@
 [{"id": "n544840011", "at": [61.1724, 13.12919], "amenity": "toilets", "fee": "no"},
 {"id": "n1639042245", "at": [61.15319, 13.17564], "amenity": "restaurant", "name": "Snögubben"},
+{"id": "n1670060556", "at": [61.15847, 13.18997], "amenity": "ski_school"},
 {"id": "n1670719834", "at": [61.15852, 13.19019], "amenity": "toilets", "fee": "no"},
 {"id": "n1671586128", "at": [61.16125, 13.18638], "amenity": "restaurant", "name": "Våffelstugan", "phone": "+4628021270", "cuisine": "waffle"},
 {"id": "n2902812401", "at": [61.15634, 13.12211], "amenity": "toilets"},

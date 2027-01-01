@@ -129,6 +129,7 @@
 {"id": "n13876739845", "at": [45.56925, 2.80204], "amenity": "toilets"},
 {"id": "w63132275", "at": [45.49554, 2.84903], "amenity": "restaurant", "name": "Auberge des Pèlerins", "opening_hours": "Tu-Su 09:00-18:00", "cuisine": "crepe", "outdoor_seating": "yes", "description": "Attention : ouverture partielle hors saison."},
 {"id": "w63134384", "at": [45.50842, 2.85274], "amenity": "restaurant", "name": "La Bergerie", "cuisine": "regional", "outdoor_seating": "yes"},
+{"id": "w63139861", "at": [45.51122, 2.85349], "amenity": "ski_school", "tourism": "information", "name": "École du Ski Français"},
 {"id": "w111975182", "at": [45.55565, 2.86981], "amenity": "restaurant", "name": "Auberge de Moneaux", "opening_hours": "\"tous les jours midi et soir sauf dimanche soir et lundi toute la journée\"", "cuisine": "regional;french", "outdoor_seating": "yes", "diet:vegetarian": "yes"},
 {"id": "w111975657", "at": [45.56015, 2.85322], "tourism": "alpine_hut", "name": "Le Buron de la Croix Saint-Robert", "phone": "+33 9 82 124 214", "website": "https://buron-st-robert.com/", "capacity": "10", "description": "2014-12 : Fermeture du 10 novembre au 20 décembre. Pour les périodes de gardiennage (sur réservation éventuellement suivant la période), voir le site du buron. Pas de local d'hiver."},
 {"id": "w144546085", "at": [45.57378, 2.80915], "amenity": "pub", "name": "Shelby", "microbrewery": "no"},

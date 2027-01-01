@@ -16,6 +16,7 @@
 {"id": "n3384708478", "at": [46.59742, 9.5971], "name": "Kiosk Drogaria Surses", "wheelchair": "yes", "opening_hours": "Mo-Fr 07:30-12:00,14:00-18:30; Sa 07:30-12:00,13:30-17:00; Su 09:00-12:00,15:00-17:00", "shop": "convenience"},
 {"id": "n3384720255", "at": [46.59866, 9.596], "name": "Surses", "wheelchair": "yes", "opening_hours": "Mo-Fr 08:00-12:00,14:00-18:30; Sa 08:00-17:00", "shop": "butcher"},
 {"id": "n4724407434", "at": [46.56102, 9.55324], "amenity": "restaurant", "name": "Berghuus Radons", "wheelchair": "yes", "phone": "+41 81 659 10 10", "website": "https://www.berghuus.ch/", "cuisine": "regional", "outdoor_seating": "terrace"},
+{"id": "n4728008659", "at": [46.59539, 9.59517], "name": "Schweizer Schneesportschule Savognin", "website": "https://www.schneesportschule-savognin.ch/", "office": "educational_institution"},
 {"id": "n4728501500", "at": [46.59614, 9.58559], "amenity": "bar", "name": "James Beach Bar", "outdoor_seating": "yes"},
 {"id": "n4728540351", "at": [46.56034, 9.55054], "amenity": "toilets"},
 {"id": "n4728540352", "at": [46.56616, 9.53578], "amenity": "toilets"},

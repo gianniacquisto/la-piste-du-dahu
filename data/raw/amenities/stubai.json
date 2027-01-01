@@ -13,6 +13,7 @@
 {"id": "n1716931870", "at": [46.99644, 11.11975], "name": "Intersport", "shop": "sports", "brand": "Intersport"},
 {"id": "n1716931872", "at": [47.01097, 11.15504], "name": "Intersport", "phone": "+43 5226 8141158", "website": "https://www.intersport-okay.at/standorte/stubaier-gletscher/comfort-center-talstation-gamsgartenbahn/", "shop": "sports", "brand": "Intersport"},
 {"id": "n1716931874", "at": [46.9871, 11.11545], "name": "Intersport", "opening_hours": "Mo-Su 08:30-16:15", "phone": "+43 52268141-329", "website": "https://www.intersportrent.at/skiverleih-neustift-im-stubaital/intersport-stubaier-gletscher_12570.html", "shop": "sports", "brand": "Intersport"},
+{"id": "n1717706133", "at": [46.99643, 11.12034], "amenity": "ski_school", "name": "Schischule Neustift", "website": "https://www.schischule-neustift.com/", "contact:website": "http://schischule-neustift.com/kontakt_de.php"},
 {"id": "n1836565176", "at": [47.01061, 11.15443], "amenity": "pub", "name": "Gasthaus Wilde Grube"},
 {"id": "n2074549070", "at": [46.97176, 11.00924], "amenity": "bar", "name": "Almrausch", "wheelchair": "yes"},
 {"id": "n2074549074", "at": [46.96583, 11.00756], "amenity": "bar", "name": "Black & Orange Rockbar", "wheelchair": "no", "opening_hours": "Mo-Su 16:00+", "phone": "+43 664 3412006", "website": "http://www.blackandorange.at/rockbar.html"},
@@ -60,6 +61,7 @@
 {"id": "n4784337623", "at": [46.99012, 11.13139], "amenity": "pub", "name": "Bödele Hütte", "phone": "+43 5226 8141 308", "website": "https://www.stubaier-gletscher.com/skigebiet/restaurants/#c53164"},
 {"id": "n4784383523", "at": [46.99708, 11.14021], "amenity": "bar", "name": "Eiswürfel Bar", "wheelchair": "no", "opening_hours": "Mo-Su 10:00-15:00"},
 {"id": "n4784428327", "at": [47.0133, 11.16241], "name": "Intersport", "level": "0", "shop": "sports", "brand": "Intersport"},
+{"id": "n4811445626", "at": [46.99641, 11.11949], "amenity": "school", "name": "Schischule Neustift Büro"},
 {"id": "n5084126928", "at": [46.96733, 11.00749], "amenity": "pub", "name": "Rider's Bar"},
 {"id": "n5348881867", "at": [46.97128, 11.00879], "amenity": "restaurant", "name": "Schnalser Stub‘n", "opening_hours": "Mo-Su 18:30-21:00", "phone": "+43 5254 22 03-0", "website": "http://hotel-liebe-sonne-schnalser-stube-soelden.smarto.net/"},
 {"id": "n5348954361", "at": [46.96945, 11.00966], "name": "Ötztal Bäck", "shop": "bakery"},
@@ -70,6 +72,7 @@
 {"id": "n5357779480", "at": [46.96595, 11.00718], "name": "Speck Stube Handl Tyrol", "shop": "butcher"},
 {"id": "n5497288673", "at": [46.99646, 11.11971], "amenity": "toilets", "access": "yes"},
 {"id": "n5879562853", "at": [46.96474, 11.00742], "amenity": "pub", "name": "Chris & Co", "website": "https://www.chrisuco.at/kontakt/"},
+{"id": "n5879562854", "at": [46.96976, 11.0098], "amenity": "ski_school", "name": "Skischule Sölden"},
 {"id": "n5879562855", "at": [46.97107, 11.0098], "amenity": "restaurant", "name": "Corso", "opening_hours": "Mo-Su 12:00-23:00", "phone": "+43 5254 2498", "website": "https://www.oetztalarena.at/corso-restaurant-uebersicht/kulinarik/", "cuisine": "italian;pizza", "outdoor_seating": "yes", "diet:vegan": "yes", "diet:gluten_free": "yes", "internet_access": "wlan", "toilets": "yes", "microbrewery": "no"},
 {"id": "n5879562862", "at": [46.97027, 11.0086], "amenity": "cafe", "name": "Café s'Rimele"},
 {"id": "n6219439003", "at": [46.96348, 11.00435], "amenity": "bar", "name": "s'Finale", "opening_hours": "Dec-Apr 09:30+", "phone": "+43 664 4500680", "website": "https://www.sfinale.at"},
@@ -128,4 +131,5 @@
 {"id": "w207457906", "at": [46.9676, 11.00804], "name": "Intersport", "shop": "sports", "brand": "Intersport"},
 {"id": "w479955739", "at": [46.9689, 11.00809], "amenity": "fast_food", "name": "Marco's Grill", "wheelchair": "yes", "opening_hours": "Mo-Su,PH 11:00-23:30", "website": "https://www.marcos-treff.at/", "outdoor_seating": "yes"},
 {"id": "w572154998", "at": [46.99624, 11.11932], "amenity": "bar", "name": "Eissee Schirmbar"},
-{"id": "w628549549", "at": [46.96012, 11.00878], "amenity": "bar", "name": "Halli Valli Apres Ski", "opening_hours": "Mo-Su 15:00-18:00"}]
+{"id": "w628549549", "at": [46.96012, 11.00878], "amenity": "bar", "name": "Halli Valli Apres Ski", "opening_hours": "Mo-Su 15:00-18:00"},
+{"id": "w754506977", "at": [46.99575, 11.1193], "amenity": "school", "name": "Alpin Schischule Neustift Büro", "opening_hours": "Mo-Su 09:00-15:00", "phone": "+43 676 3297890", "website": "https://alpin-schischule.com", "description": "Büro Alpin Schischule Neustift"}]

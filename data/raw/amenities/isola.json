@@ -1,4 +1,5 @@
 [{"id": "n249172778", "at": [44.18952, 7.14991], "amenity": "toilets"},
+{"id": "n249172780", "at": [44.18472, 7.15979], "amenity": "ski_school"},
 {"id": "n349913404", "at": [44.19042, 7.16345], "amenity": "cafe", "name": "Solarium"},
 {"id": "n3172289835", "at": [44.18606, 7.15829], "name": "Intersport", "opening_hours": "Mo-Su 08:00-19:00", "website": "https://www.intersport.fr/Alpes-Maritimes-06/SAINTSAUVEURSURTINEE-06420/INTERSPORTMONTAGNE-SAINTSAUVEURSURTINEE/00372_000/", "shop": "sports", "rental": "ski", "brand": "Intersport"},
 {"id": "n4041721019", "at": [44.18454, 7.15953], "amenity": "restaurant", "name": "La guérite", "cuisine": "pizza", "outdoor_seating": "yes", "description": "Restaurant bar pizzéria"},
