@@ -15,7 +15,7 @@ from .build import DRAG, build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import amenities, langs, live, pages, parts, peaks, places, prints, ranks, tours, trails, trails_fetch, villages
+from . import amenities, ground, langs, live, pages, parts, peaks, places, prints, ranks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -180,6 +180,26 @@ def region():
                 frame=[min(X), min(Y), max(X), max(Y)], top=TOP,
                 borders=[[flat(*p) for p in l] for l in json.loads((DATA / "raw" / "borders.json").read_text())],
                 cities=[[*flat(*p), c] for c, p in CITIES.items()])
+
+
+def write_ground(args):
+    """One tile of finer ground. Two characters for each height, from 25 m below the sea."""
+    t, tiles, coarse, off = args
+    z = ground.tile(*t, tiles, coarse, off, unflat) + 25
+    n = len(LEVELS)
+    (DOCS / "ground" / f"{t[0]}_{t[1]}.js").write_text(f"skiGround({pack('_'.join(map(str, t)))},{pack(''.join(LEVELS[v // n] + LEVELS[v % n] for v in z.flat))})\n")
+
+
+def write_grounds(pool, world):
+    """docs/ground/, and what the page has to know of it. The coarse heights are read the way the page reads them, so that both meet."""
+    levels = lambda t: np.array([LEVELS.index(c) for c in t["z"]], float).reshape(t["h"], t["w"])
+    z = levels(world["terrain"])
+    coarse, off = dict(world["terrain"], grid=np.where(z > 0, z * z / 2, -25)), dict(world["off"], grid=(levels(world["off"]) - 16) * 2500)
+    tiles = ground.cover(ground.middles(flat))
+    shutil.rmtree(DOCS / "ground", ignore_errors=True)
+    (DOCS / "ground").mkdir()
+    list(pool.map(write_ground, [(t, set(tiles), coarse, off) for t in tiles], chunksize=4))
+    return dict(size=ground.SIZE, n=ground.CELLS + 3, at=[f"{i}_{j}" for i, j in tiles], v=version("".join((DOCS / "ground" / f"{i}_{j}.js").read_text() for i, j in tiles)))
 
 
 def share(names):
@@ -348,6 +368,7 @@ if __name__ == "__main__":
         list(pool.map(write, only))
         list(pool.map(write_live, RESORTS))
         world = world.result()
+        world["ground"] = write_grounds(pool, world)
     data = {k: read_back(k) for k in RESORTS}
     world["pins"] = {k: flat(*d["at"]) for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}

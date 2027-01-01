@@ -202,8 +202,17 @@ def fetch_region():
         p.write_text(json.dumps(lines))
 
 
+def fetch_ground():
+    """Terrain between the two, for the tiles of finer ground around every area on that map (ground.py)."""
+    from . import ground
+    from .export import flat, unflat
+    for t in ground.cover(ground.middles(flat)):
+        fetch_tiles(ground.box(*t, unflat), ground.ZOOM)
+
+
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--force"]
     fetch_region()
     for k in args or RESORTS:
         fetch(k, "--force" in sys.argv)
+    fetch_ground()
