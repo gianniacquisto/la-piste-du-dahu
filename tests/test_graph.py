@@ -300,7 +300,9 @@ use({json.dumps(data)});
 console.log(JSON.stringify({{hubs:hubs(),meets:meets().map(([n,m])=>[n,m.size]),run:used('run'),lift:used('lift')}}))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     E, names, n = data["edges"], list(G), len(G)
-    assert hub(data) == (data["nodes"][out["hubs"][0][0]][3], pytest.approx(out["hubs"][0][1], abs=.001))
+    on, share = hub(data)
+    assert share == pytest.approx(out["hubs"][0][1], abs=.001)
+    assert on in [data["nodes"][i][3] for i, x in out["hubs"] if x > share - .002]  # two can tie, as in Åre
     for t in ("run", "lift"):
         assert out[t][0][1] == max(b for e, b in zip(E, data["between"]) if e["t"] == t and e["n"])
     met = lambda i: len({(e["t"], e["n"]) for e in E if i in (e["u"], e["v"]) and e["n"] and e["t"] != "walk"})
