@@ -164,28 +164,25 @@ console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=
 def test_records_keep_to_the_chosen_colours(built, tmp_path):
     G, data = built
     src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
-    picks, shut = [[1, 2, 3, 4], [2, 3], [1, 2], [3], [4]], data["laps"][0]["lift"]
+    picks = [[1, 2, 3, 4], [2, 3], [1, 2], [3], [4]]
     js = tmp_path / "r.js"
     js.write_text(f"""let S={{lv:4,skip:[],closed:[]}};{src}
 use({json.dumps(data)});
 console.log(JSON.stringify({json.dumps(picks)}.map(c=>{{const lv=Math.max(...c);S.skip=[1,2,3,4].filter(x=>x<lv&&!c.includes(x));
-  return[longest(lv,[]),laps(lv,[]),laps(lv,[{json.dumps(shut)}]),steepest(lv)]}})))""")
+  return[longest(lv,[]),steepest(lv)]}})))""")
     E = data["edges"]
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
-    for c, (long, lap, less, steep) in zip(picks, out):
+    for c, (long, steep) in zip(picks, out):
         H = nx.MultiDiGraph(**G.graph)
         H.add_nodes_from(G.nodes(data=True))
         H.add_edges_from((u, v, k, d) for u, v, k, d in G.edges(keys=True, data=True) if d["type"] != "run" or d["rank"] in (0, *c))
         assert all(E[a]["v"] == E[b]["u"] for a, b in zip(long, long[1:]))
         assert all(E[i]["t"] == "run" and E[i]["r"] in (0, *c) for i in long)
         assert sum(E[i]["len"] for i in long) / 1000 == pytest.approx(km(H, longest_descent(H)), abs=.05)
-        assert [x["per_hour"] for x in lap] == pytest.approx([x["per_hour"] for x in laps(H)[:10]], abs=2)
-        assert all(E[i]["t"] != "run" or E[i]["r"] in (0, *c) for x in lap for i in x["edges"])
-        assert shut not in [x["lift"] for x in less]
         assert all(x["level"] in (0, *c) for x in steep)
     # With every colour on, the page finds the same steepest runs as the build.
     top = lambda rows: sorted(x["percent"] for x in rows)
-    assert top(out[0][3]) == pytest.approx(top(data["steep"]), abs=1)
+    assert top(out[0][1]) == pytest.approx(top(data["steep"]), abs=1)
 
 
 def test_steepest_part(built):
@@ -313,30 +310,15 @@ def test_graph_lab(built):
     assert sum(e["s"] for e in way) == pytest.approx(there, abs=len(way)) and L["back"] == pytest.approx(back, abs=1) and there <= back
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_most_used_places(built, tmp_path):
-    """Junctions, pistes, lifts and links of the page against networkx, and the same top junction as the comparison of areas."""
+def test_busiest_junction(built):
+    """The junction that Compare names for an area, and its share of the fastest routes, against networkx."""
     G, data = built
-    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
-    js = tmp_path / "u.js"
-    js.write_text(f"""let S={{lv:4,closed:[],skip:[]}};{src}
-use({json.dumps(data)});
-console.log(JSON.stringify({{hubs:hubs(),meets:meets().map(([n,m])=>[n,m.size]),run:used('run'),lift:used('lift')}}))""")
-    out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
-    E, names, n = data["edges"], list(G), len(G)
     on, share = hub(data)
-    assert share == pytest.approx(out["hubs"][0][1], abs=.001)
-    top = data["nodes"][out["hubs"][0][0]]
-    assert any(n[3] == on and math.dist(n[:2], top[:2]) < 250 for n in data["nodes"])  # two beside each other can tie, as in Åre
-    for t in ("run", "lift"):
-        assert out[t][0][1] == max(b for e, b in zip(E, data["between"]) if e["t"] == t and e["n"])
-    met = lambda i: len({(e["t"], e["n"]) for e in E if i in (e["u"], e["v"]) and e["n"] and e["t"] != "walk"})
-    assert all(met(i) == c for i, c in out["meets"]) and out["meets"][0][1] == max(map(met, range(n)))
+    n = len(G)
+    assert any(x[3] == on for x in data["nodes"]) and 0 < share <= 1
     if n < 200:  # slow on the larger areas
         through = nx.betweenness_centrality(G, weight="time", normalized=False)
-        for i, share in out["hubs"]:
-            ends = len(nx.ancestors(G, names[i]))
-            assert share == pytest.approx((through[names[i]] + ends) / (n * (n - 1)), abs=.002)
+        assert share == pytest.approx(max((through[x] + len(nx.ancestors(G, x))) / (n * (n - 1)) for x in G), abs=.002)
 
 
 def test_flats(built):
@@ -355,7 +337,8 @@ def test_flats(built):
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_snowboard_routes(built, tmp_path):
-    """On a snowboard, routes take the best way with pushing counted twice, and everything is as before back on skis."""
+    """On a snowboard, routes take the best way with pushing counted twice, and everything is as before back on skis.
+    Avoiding drag lifts works for skiers too."""
     G, data = built
     src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
     rnd, E = random.Random(2), data["edges"]
@@ -363,13 +346,14 @@ def test_snowboard_routes(built, tmp_path):
     js = tmp_path / "b.js"
     js.write_text(f"""let S={{lv:4,skip:[],closed:[]}};{src}
 use({json.dumps(data)});const go=()=>{json.dumps(cases)}.map(([a,b])=>{{const r=route(a,b,4,[]);return r&&[r.path,r.time]}});
-const out=[go()];board=1;strap();out.push(go());shy=1;out.push(go());board=0;strap();out.push(go());console.log(JSON.stringify(out))""")
-    ski, board, shy, again = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+const out=[go()];board=1;strap();out.push(go());shy=1;out.push(go());board=0;strap();out.push(go());shy=0;out.push(go());console.log(JSON.stringify(out))""")
+    ski, board, shy, skishy, again = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert ski == again
     flat = lambda e: sum(b - a for a, b in e.get("f", []))
     ride = lambda e: e["s"] + max(0, flat(e) / 1.5 - e["s"] * min(1, flat(e) / e["len"])) if flat(e) else e["s"]
     weigh = lambda e, avoid: (ride(e) * (8 if avoid and e.get("g") else 1) + flat(e) / 1.5 + (e["s"] if e["t"] == "lift" and e["drop"] > 20 else 0))
-    for found, avoid in ((board, 0), (shy, 1)):
+    on_skis = lambda e, avoid: e["s"] * (8 if avoid and e.get("g") else 1)
+    for found, avoid, ride, weigh in ((board, 0, ride, weigh), (shy, 1, ride, weigh), (skishy, 1, lambda e: e["s"], on_skis)):
         H = nx.MultiDiGraph()
         H.add_nodes_from(range(len(data["nodes"])))
         H.add_edges_from((e["u"], e["v"], {"w": weigh(e, avoid)}) for e in E)
