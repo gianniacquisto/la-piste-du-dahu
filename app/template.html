@@ -1080,7 +1080,7 @@ const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreet
   +(S.summer||S.key&&!D.tours.some(t=>t.camp)?'':' '+tr('Some touring routes:','Certains itinéraires de ski de rando :')+' <a href="https://www.camptocamp.org">'+tr('Camptocamp contributors','les contributeurs de Camptocamp')+'</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.')
   +' '+source();
 /* The code's page and its licence */
-const source=()=>'<a href="https://github.com/gianniacquisto/ski-graph">'+tr('Source code','Code source')+'</a> (<a href="https://github.com/gianniacquisto/ski-graph/blob/main/LICENSE">AGPL-3.0</a>).';
+const source=()=>'<a href="https://github.com/gianniacquisto/la-piste-du-dahu">'+tr('Source code','Code source')+'</a> (<a href="https://github.com/gianniacquisto/la-piste-du-dahu/blob/main/LICENSE">AGPL-3.0</a>).';
 /* The privacy note is a plain page for each language (PRIVACY in skigraph/pages.py) */
 const noteAt=()=>tr('en/privacy/','fr/confidentialite/'),noteName=()=>tr('Privacy','Confidentialité'),sources=()=>`${CRED()} <a href="${noteAt()}">${noteName()}</a>`;
 /* A plain link to the author's page, so nothing is loaded from there before a tap. Nothing at all while COFFEE in skigraph/export.py is empty */
