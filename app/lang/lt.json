@@ -916,5 +916,7 @@
  "from you": "nuo jūsų",
  "from {0}": "nuo: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Žemėlapyje {0} atkarpai nėra tako. Ieškokite gatvės ar nuvalyto praėjimo, neikite per atvirą sniegą.",
- "Directions in Google Maps": "Maršrutas „Google Maps“"
+ "Directions in Google Maps": "Maršrutas „Google Maps“",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Kažko trūksta ar yra klaida? Žemėlapis paimtas iš OpenStreetMap, kur jį gali pataisyti kiekvienas. Pataisymai čia atsiras po kito mūsų žemėlapio atnaujinimo.",
+ "Tell OpenStreetMap": "Pranešti OpenStreetMap"
 }

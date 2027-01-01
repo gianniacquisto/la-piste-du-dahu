@@ -916,5 +916,7 @@
  "from you": "des d’on sou",
  "from {0}": "des de: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "El mapa no té cap camí per a {0} d’aquest trajecte. Busqueu un carrer o un pas net de neu en lloc de travessar la neu.",
- "Directions in Google Maps": "Indicacions a Google Maps"
+ "Directions in Google Maps": "Indicacions a Google Maps",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Falta alguna cosa o hi ha un error? El mapa ve d’OpenStreetMap, on tothom el pot corregir. Les correccions apareixen aquí després de la nostra pròxima actualització del mapa.",
+ "Tell OpenStreetMap": "Avisa OpenStreetMap"
 }

@@ -916,5 +916,7 @@
  "from you": "sijainnistasi",
  "from {0}": "lähtöpaikka: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kartalla ei ole polkua {0} matkalla. Etsi katu tai aurattu kulkutie äläkä oikaise avoimen lumen yli.",
- "Directions in Google Maps": "Reittiohjeet Google Mapsissa"
+ "Directions in Google Maps": "Reittiohjeet Google Mapsissa",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Puuttuuko jotain tai onko jokin väärin? Kartta on peräisin OpenStreetMapista, jossa kuka tahansa voi korjata sitä. Korjaukset näkyvät täällä seuraavan karttapäivityksemme jälkeen.",
+ "Tell OpenStreetMap": "Ilmoita OpenStreetMapille"
 }

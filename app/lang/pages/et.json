@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} rohelisi ja siniseid nõlvu, {y} kõigist. Tõstukid, kust saab alla ainult rohelisi ja siniseid mööda: {n} / {m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} rohelisi ja siniseid nõlvu, {y} siinsetest.",
  "{x} of paths": "{x} radu",
- "{x} up": "{x} üles"
+ "{x} up": "{x} üles",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Midagi on puudu või valesti? Kaart pärineb OpenStreetMapist, kus igaüks saab seda parandada. Parandused jõuavad siia meie järgmise kaardiuuendusega.",
+ "Tell OpenStreetMap": "Teata OpenStreetMapile"
 }

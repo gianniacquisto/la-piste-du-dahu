@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} зелени и сини писти, {y} от всички. Лифтове, от които може да се слезе само по зелени и сини: {n} от {m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} зелени и сини писти, {y} от всичко тук.",
  "{x} of paths": "{x} пътеки",
- "{x} up": "{x} нагоре"
+ "{x} up": "{x} нагоре",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Нещо липсва или е грешно? Картата идва от OpenStreetMap, където всеки може да я поправи. Поправките се появяват тук след следващото обновяване на картата.",
+ "Tell OpenStreetMap": "Съобщете на OpenStreetMap"
 }

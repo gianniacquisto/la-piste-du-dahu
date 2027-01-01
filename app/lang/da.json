@@ -916,5 +916,7 @@
  "from you": "fra dig",
  "from {0}": "fra {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kortet har ingen sti på {0} af ruten. Find en gade eller en ryddet vej i stedet for at krydse åben sne.",
- "Directions in Google Maps": "Rutevejledning i Google Maps"
+ "Directions in Google Maps": "Rutevejledning i Google Maps",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Mangler der noget, eller er noget forkert? Kortet kommer fra OpenStreetMap, hvor alle kan rette det. Rettelser vises her efter vores næste opdatering af kortet.",
+ "Tell OpenStreetMap": "Sig det til OpenStreetMap"
 }

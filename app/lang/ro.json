@@ -916,5 +916,7 @@
  "from you": "de la tine",
  "from {0}": "de la: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Harta nu are potecă pentru {0} din traseu. Caută o stradă sau o trecere curățată, în loc să traversezi zăpada.",
- "Directions in Google Maps": "Indicații în Google Maps"
+ "Directions in Google Maps": "Indicații în Google Maps",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Lipsește ceva sau e greșit? Harta vine de la OpenStreetMap, unde oricine o poate corecta. Corecturile apar aici după următoarea noastră actualizare a hărții.",
+ "Tell OpenStreetMap": "Anunță OpenStreetMap"
 }

@@ -67,7 +67,7 @@ aside>.scope{margin:0 16px 10px}
 .top{display:flex;align-items:center;gap:10px}.top .big{flex:1}.top .rnd{background:var(--sec)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 16px}.facts div{display:flex;flex-direction:column-reverse}.facts dt{color:var(--soft);font-size:15px}.facts dd{margin:0;font:800 30px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
 .a{padding:0 16px 18px}.a p{margin:6px 0 10px}.a .big{font-size:30px;font-weight:800;line-height:1.05;margin:10px 0 2px}.a .huge{font-size:58px;line-height:.95}.a .huge+p{margin-top:2px}
-.note{color:var(--soft);font-size:15px}.now{margin:12px 0;padding:12px 16px;border-radius:16px;background:var(--sec)}.now .facts{grid-template-columns:repeat(3,1fr);margin:8px 0}.now p{margin:6px 0}.now h3{margin:0!important}.now .act.alt{background:var(--ctl);margin:4px 0}.state{margin:4px 0 0}
+.note{color:var(--soft);font-size:15px}#fix a{color:inherit}.now{margin:12px 0;padding:12px 16px;border-radius:16px;background:var(--sec)}.now .facts{grid-template-columns:repeat(3,1fr);margin:8px 0}.now p{margin:6px 0}.now h3{margin:0!important}.now .act.alt{background:var(--ctl);margin:4px 0}.state{margin:4px 0 0}
 .a a,details a,#cred a{color:inherit}
 label.f{display:block;font-size:15px;color:var(--soft);margin-top:8px}
 .find,#by{width:100%;height:48px;border:1px solid var(--edge);border-radius:12px;background:var(--field);padding:0 14px;font-size:17px;font-weight:600;text-overflow:ellipsis;scroll-margin-top:100px}
@@ -295,7 +295,7 @@ h1{text-wrap:balance}
 #welbar button,#welbar select{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
 #welbar select{height:44px;padding-right:34px;box-shadow:0 1px 6px #0003}#welbar .act{background:var(--seg);color:var(--segi)}#welbar .rnd{width:44px;padding:0;display:grid;place-items:center}
 #welbar .reel{position:absolute;left:16px;right:16px;top:10px;display:flex;gap:4px;height:4px}#welbar .reel i{flex:1;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--ink) 22%,transparent)}
-#foot .tip{margin:8px 0 4px}#foot .thanks{margin:12px 0 0}#look .thanks{margin-top:18px}@media(min-width:801px){#foot>:is(#coffee,#listing,#privacy,.again){margin-left:16px}#coffee{margin-right:16px}}#look .tip{width:100%;margin-top:8px}.tip{text-decoration:none}
+#foot .tip{margin:8px 0 4px}#foot .thanks{margin:12px 0 0}#look .thanks{margin-top:18px}@media(min-width:801px){#foot>:is(#fix,#coffee,#listing,#privacy,.again){margin-left:16px}#fix,#coffee{margin-right:16px}}#look .tip{width:100%;margin-top:8px}.tip{text-decoration:none}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
 @media(max-width:800px){
  .welcome #sky{font-size:min(27vw,12.5dvh/var(--z))}.welcome #sky i{display:block}
@@ -325,7 +325,7 @@ h1{text-wrap:balance}
 <div id="scope" class="scope" role="group"></div>
 <div id="crumb" hidden></div>
 <div id="qs"><!--AREAS--></div>
-<div id="foot"><div id="coffee"></div><a id="listing"></a><a id="privacy"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
+<div id="foot"><p id="fix" class="note"></p><div id="coffee"></div><a id="listing"></a><a id="privacy"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
 </aside>
 <button id="side" aria-controls="panel"></button>
 <dialog id="look" aria-labelledby="looktitle"></dialog>
@@ -1266,6 +1266,8 @@ function words(){
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
   starred();tab();$('coffee').innerHTML=coffee();
   $('privacy').href=noteAt();$('privacy').textContent=noteName();
+  /* The map is OpenStreetMap's, so a mistake is put right there: on an open area the note starts on its part of the map */
+  $('fix').innerHTML=tr('Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.','Une erreur ou un manque ? La carte vient d’OpenStreetMap, que chacun peut corriger. Les corrections apparaissent ici après notre prochaine mise à jour de la carte.')+` <a href="https://www.openstreetmap.org/${S.key?`note/new#map=15/${D.at[0].toFixed(5)}/${D.at[1].toFixed(5)}`:'fixthemap'}" target="_blank" rel="noopener">${tr('Tell OpenStreetMap','Signaler à OpenStreetMap')}</a>`;
   $('listing').href=lang+'/'+(S.key?ALL.resorts[S.key].slug+'/':'');$('listing').textContent=S.key?tr('List of all pistes and lifts','Liste des pistes et remontées'):tr('Ski maps, area by area','Plans des pistes, domaine par domaine');
   const wx=S.key?p(tr('The weather comes from Open-Meteo, asked for when you open an area. It receives the area’s position and, like any site, your internet address, but never where you are on the map.','La météo vient d’Open-Meteo, interrogé à l’ouverture d’un domaine. Il reçoit la position du domaine et, comme tout site, votre adresse internet, mais jamais votre position sur la carte.')):'';
   $('again1').textContent=tr('Watch the tour of the app','Voir la visite de l’application');$('again1').hidden=!!S.key;$('how').textContent=tr('How it works','Comment ça marche');

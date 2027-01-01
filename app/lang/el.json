@@ -916,5 +916,7 @@
  "from you": "από εσάς",
  "from {0}": "από: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Ο χάρτης δεν έχει μονοπάτι για {0} της διαδρομής. Βρείτε δρόμο ή καθαρισμένο πέρασμα αντί να διασχίσετε το χιόνι.",
- "Directions in Google Maps": "Οδηγίες στο Google Maps"
+ "Directions in Google Maps": "Οδηγίες στο Google Maps",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Λείπει κάτι ή είναι λάθος; Ο χάρτης προέρχεται από το OpenStreetMap, όπου ο καθένας μπορεί να τον διορθώσει. Οι διορθώσεις εμφανίζονται εδώ μετά την επόμενη ενημέρωση του χάρτη μας.",
+ "Tell OpenStreetMap": "Ενημερώστε το OpenStreetMap"
 }

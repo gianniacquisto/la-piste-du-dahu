@@ -916,5 +916,7 @@
  "from you": "sinu asukohast",
  "from {0}": "algus: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kaardil pole rada {0} ulatuses. Otsi tänav või puhastatud käik, ära mine üle lahtise lume.",
- "Directions in Google Maps": "Juhised Google Mapsis"
+ "Directions in Google Maps": "Juhised Google Mapsis",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Midagi on puudu või valesti? Kaart pärineb OpenStreetMapist, kus igaüks saab seda parandada. Parandused jõuavad siia meie järgmise kaardiuuendusega.",
+ "Tell OpenStreetMap": "Teata OpenStreetMapile"
 }

@@ -916,5 +916,7 @@
  "from you": "od vas",
  "from {0}": "od: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Zemljevid nima poti za {0} te trase. Poiščite ulico ali očiščen prehod, namesto da prečkate odprt sneg.",
- "Directions in Google Maps": "Pot v Google Zemljevidih"
+ "Directions in Google Maps": "Pot v Google Zemljevidih",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Kaj manjka ali je narobe? Zemljevid je iz OpenStreetMap, kjer ga lahko popravi vsak. Popravki se tu pokažejo po naši naslednji posodobitvi zemljevida.",
+ "Tell OpenStreetMap": "Sporoči OpenStreetMap"
 }
