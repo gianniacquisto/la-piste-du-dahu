@@ -1,9 +1,10 @@
 """Checks on every resort's graph, plus parity between the page's JavaScript and networkx."""
 import hashlib, json, math, random, re, shutil, subprocess
 import networkx as nx
+import numpy as np
 import pytest
 from skigraph.analyze import *
-from skigraph.export import APP, DOCS, LEVELS, PICKS, flat, payload, region, skyline, stats
+from skigraph.export import APP, DOCS, LEVELS, PICKS, flat, hub, payload, region, skyline, stats
 from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
 from skigraph.terrain import Terrain
@@ -265,3 +266,50 @@ def test_overview_shows_whole_countries():
     end = r["terrain"]
     assert min(x0 - end["x"], y0 - end["y"], end["x"] + (end["w"] - 1) * end["step"] - x1, end["y"] + (end["h"] - 1) * end["step"] - y1) > 175000
     assert len(end["z"]) == end["w"] * end["h"] and len(t["z"]) == t["w"] * t["h"]
+
+
+def test_graph_lab(built):
+    """The random skier solves the equations of a Markov chain, the sectors share out the places, and the near but far pair is as near and as far as said."""
+    G, data = built
+    H = home_loop(G, base_of(G))
+    names, L = sorted(H), data["lab"]
+    share, wait = random_skier(H, names)
+    at = {n: i for i, n in enumerate(names)}
+    assert sum(share.values()) == pytest.approx(1)
+    for n in names[:: max(1, len(names) // 8)]:  # the wait from a place is one step, then the wait from wherever that leads
+        ways = [(at[v], d["time"]) for _, v, d in H.out_edges(n, data=True) if v != n]
+        goal = np.arange(len(names)) != at[n]
+        assert wait[at[n]][goal] == pytest.approx(np.mean([t + np.where(np.arange(len(names)) == v, 0, wait[v]) for v, t in ways], axis=0)[goal], rel=1e-4)
+    assert sum(L["stray"]) == pytest.approx(1, abs=.05) and L["lost"] > L["best"] > 0
+    assert {i for i in L["of"] if i >= 0} == set(range(len(L["sect"]))) and 0 <= L["q"] <= 1
+    way = [data["edges"][i] for i in L["near"]]
+    assert all(a["v"] == b["u"] for a, b in zip(way, way[1:])) and 50 <= L["apart"] <= 200
+    a, b = (list(G)[i] for i in (way[0]["u"], way[-1]["v"]))
+    there, back = (nx.shortest_path_length(H, *x, weight="time") for x in ((a, b), (b, a)))
+    assert sum(e["s"] for e in way) == pytest.approx(there, abs=len(way)) and L["back"] == pytest.approx(back, abs=1) and there <= back
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_most_used_places(built, tmp_path):
+    """Junctions, pistes, lifts and links of the page against networkx, and the same top junction as the comparison of areas."""
+    G, data = built
+    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
+    js = tmp_path / "u.js"
+    js.write_text(f"""let S={{lv:4,closed:[],skip:[]}};{src}
+use({json.dumps(data)});
+console.log(JSON.stringify({{hubs:hubs(),meets:meets().map(([n,m])=>[n,m.size]),run:used('run'),lift:used('lift')}}))""")
+    out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    E, names, n = data["edges"], list(G), len(G)
+    on, share = hub(data)
+    assert share == pytest.approx(out["hubs"][0][1], abs=.001)
+    top = data["nodes"][out["hubs"][0][0]]
+    assert any(n[3] == on and math.dist(n[:2], top[:2]) < 250 for n in data["nodes"])  # two beside each other can tie, as in Åre
+    for t in ("run", "lift"):
+        assert out[t][0][1] == max(b for e, b in zip(E, data["between"]) if e["t"] == t and e["n"])
+    met = lambda i: len({(e["t"], e["n"]) for e in E if i in (e["u"], e["v"]) and e["n"] and e["t"] != "walk"})
+    assert all(met(i) == c for i, c in out["meets"]) and out["meets"][0][1] == max(map(met, range(n)))
+    if n < 200:  # slow on the larger areas
+        through = nx.betweenness_centrality(G, weight="time", normalized=False)
+        for i, share in out["hubs"]:
+            ends = len(nx.ancestors(G, names[i]))
+            assert share == pytest.approx((through[names[i]] + ends) / (n * (n - 1)), abs=.002)
