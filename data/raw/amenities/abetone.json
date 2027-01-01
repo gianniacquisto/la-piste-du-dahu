@@ -13,6 +13,7 @@
 {"id": "n3102356609", "at": [44.14547, 10.66479], "amenity": "restaurant"},
 {"id": "n3102366558", "at": [44.1453, 10.66441], "amenity": "restaurant", "name": "Il Grillo", "cuisine": "italian"},
 {"id": "n3102369537", "at": [44.14529, 10.66412], "amenity": "restaurant", "name": "La Capannina", "cuisine": "italian"},
+{"id": "n3102380524", "at": [44.14492, 10.66369], "amenity": "atm"},
 {"id": "n3102380729", "at": [44.14472, 10.66367], "amenity": "restaurant", "name": "Melograno", "cuisine": "italian"},
 {"id": "n3102383640", "at": [44.14462, 10.66355], "name": "Loli", "shop": "convenience"},
 {"id": "n3102403140", "at": [44.14518, 10.66488], "shop": "sports"},

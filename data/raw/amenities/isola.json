@@ -2,6 +2,7 @@
 {"id": "n249172780", "at": [44.18472, 7.15979], "amenity": "ski_school"},
 {"id": "n349913404", "at": [44.19042, 7.16345], "amenity": "cafe", "name": "Solarium"},
 {"id": "n3172289835", "at": [44.18606, 7.15829], "name": "Intersport", "opening_hours": "Mo-Su 08:00-19:00", "website": "https://www.intersport.fr/Alpes-Maritimes-06/SAINTSAUVEURSURTINEE-06420/INTERSPORTMONTAGNE-SAINTSAUVEURSURTINEE/00372_000/", "shop": "sports", "rental": "ski", "brand": "Intersport"},
+{"id": "n4041721018", "at": [44.18498, 7.15966], "amenity": "bank", "name": "Crédit Agricole", "opening_hours": "Tu,Fr 09:00-12:30,13:30-18:00", "phone": "+33 4 89 77 10 39", "website": "https://www.credit-agricole.fr/particulier/agence/provence-cote-d-azur/isola-7657.html", "brand": "Crédit Agricole", "operator": "Crédit agricole", "atm": "yes"},
 {"id": "n4041721019", "at": [44.18454, 7.15953], "amenity": "restaurant", "name": "La guérite", "cuisine": "pizza", "outdoor_seating": "yes", "description": "Restaurant bar pizzéria"},
 {"id": "n4041721020", "at": [44.1849, 7.15944], "amenity": "restaurant", "name": "La marmotte", "outdoor_seating": "yes"},
 {"id": "n4041721021", "at": [44.18459, 7.1595], "amenity": "restaurant", "name": "Le Yéti"},
@@ -16,6 +17,7 @@
 {"id": "n4041721031", "at": [44.18467, 7.16035], "amenity": "pub", "name": "The hunter - Irish pub"},
 {"id": "n4041721033", "at": [44.18453, 7.16069], "shop": "bakery"},
 {"id": "n4041721035", "at": [44.1849, 7.16024], "amenity": "pharmacy", "phone": "+33493231125"},
+{"id": "n4041721039", "at": [44.1851, 7.15979], "name": "Forfait Isola2000", "description": "Vente de forfaits de remontées mécaniques", "shop": "ticket"},
 {"id": "n6075995954", "at": [44.18503, 7.15958], "name": "Sport 2000 - Quartz Sport", "opening_hours": "Mo 08:00-19:00; Tu-Sa 08:30-19:30", "phone": "+33 4 93 23 14 99", "website": "https://www.sport2000.fr/magasins/fiche/067125-sport-2000-isola-2000-quartz-sport", "shop": "sports", "brand": "Sport 2000"},
 {"id": "n8209794148", "at": [44.18425, 7.1609], "name": "Intersport", "opening_hours": "Mo-Su 08:30-19:00", "website": "https://www.intersport.fr/Alpes-Maritimes-06/ISOLA2000-06420/INTERSPORTMONTAGNE-ISOLA2000STSAUVEURSURTINEE/00372_001/", "shop": "sports", "brand": "Intersport"},
 {"id": "n8209947468", "at": [44.18492, 7.1596], "name": "Intersport", "opening_hours": "Mo-Su 08:30-19:00", "website": "https://www.intersport.fr/Alpes-Maritimes-06/ISOLA2000-06420/INTERSPORTMONTAGNE-ISOLA2000STSAUVEURSURTINEE/00372_002/", "shop": "sports", "brand": "Intersport"},
@@ -29,5 +31,7 @@
 {"id": "n13665785142", "at": [44.18319, 7.16125], "amenity": "restaurant", "name": "Cow Club", "cuisine": "coffee_shop", "outdoor_seating": "yes", "toilets": "yes"},
 {"id": "n14014504301", "at": [44.18079, 7.17093], "amenity": "fast_food", "name": "Chez Mam's", "opening_hours": "Jun 15-Sep 15: Mo-Su 10:00-18:00", "cuisine": "coffee_shop;french;ice_cream"},
 {"id": "n14073626467", "at": [44.20232, 7.1497], "amenity": "fast_food", "name": "Snack l'Isolien"},
+{"id": "w142375362", "at": [44.18994, 7.15016], "name": "Skipass", "shop": "ticket"},
+{"id": "w142375584", "at": [44.18565, 7.15722], "name": "caisses p2", "description": "Vente de forfaits de remontées mécaniques", "shop": "ticket"},
 {"id": "w190238024", "at": [44.20399, 7.14558], "tourism": "alpine_hut", "name": "Rifugio Bucaneve"},
 {"id": "w1201059875", "at": [44.18228, 7.13859], "amenity": "restaurant", "name": "La Valette"}]

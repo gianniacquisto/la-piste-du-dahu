@@ -49,7 +49,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 | So near, yet so far | all-pairs `dijkstra`, over places 50 to 200 m apart |
 | Graph lab, under *Compare* | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas |
 
-Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`.
+Default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`. Ski speeds come from the [GPS tracks of 1,259 skiers at La Plagne](https://arxiv.org/abs/2011.11976), stops on the piste included: one for each colour, where black is slower than blue and red. "Your level" in the settings (beginner, intermediate or advanced) makes every ski time longer or shorter.
 
 Each colour can be switched on or off. Nothing harder than the hardest one chosen is ever used; an easier colour that is off costs eight times its time, so it only serves as a link. The longest run, the steepest runs and the laps with the most vertical are stricter: they use the chosen colours alone, and say how much of the way has no colour on the map.
 
@@ -57,7 +57,7 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 `#stats` compares all the areas: totals, colours, and a ranking by length, lifts, height, steepness and more. A resort inside a linked area is counted once, with that area.
 
-Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location.
+Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. **Start** shows one step at a time in large type, with a sketch of it. Every way has it: from A to B, to a toilet, restaurant or shop, to the start of a touring route, a mapped hike, a waymarked route (a step to each landmark) and the day plan. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location.
 
 **Where am I?** on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits (the settings turn it off) and is used on the page only, never sent anywhere. Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
 
@@ -79,11 +79,11 @@ The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and
 
 ## Navigate: directions, toilets, restaurants, bars and shops
 
-**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search for the way from A to B, and the closest place of each kind. The kinds are toilets, restaurants, bars, ski rental, ski schools, groceries, bakeries and pharmacies (`GROUP`).
+**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search for the way from A to B, and the closest place of each kind. The kinds are toilets, restaurants, bars, places to buy a ski pass, ski rental, ski schools, groceries, bakeries, pharmacies and cash machines (`GROUP`).
 
 Picking a kind (`#avoriaz-eat`) shows those on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, and so on) takes the phone's location and opens the first of the list. A place shows what OpenStreetMap knows of it (food, terrace, hours, phone, website, menu), the piste and lift beside it, how long it takes, the way there (`approach()`, as for ski touring, but keeping to streets and paths where there are some, and searching up to 3 km around when none is near) and the other places around it. The map then shows every kind around it, the chosen kind filled in. **Photos and reviews** opens a Google Maps search for its name and village. Outside Navigate, toilets, restaurants and bars by the pistes show once the map is zoomed in.
 
-`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. A sports shop counts as ski rental if the map says so or its name is that of a rental chain (`RENTS`); the others are listed with a line that says to ask first. Ski schools are found by tag or by name (`SCHOOL_NAME`), as many are mapped as a plain building or office. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
+`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. A sports shop counts as ski rental if the map says so or its name is that of a rental chain (`RENTS`); the others are listed with a line that says to ask first. Ski schools are found by tag or by name (`SCHOOL_NAME`), as many are mapped as a plain building or office. Most ticket counters do not say on the map what they sell: one counts as selling ski passes by its name or the lift company, or, when it has no telling name, within 150 m of a lift (`sells_passes()`). Opening hours are shown as mapped and are not used to hide anything, since few places have them.
 
 ## Ski touring
 
@@ -98,7 +98,7 @@ Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resor
 
 ## Summer
 
-A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly.
+A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly. From May to October the app opens on summer, and the rest of the year on winter, by the device's date (`WARM`). An address that names a season (`#piau-winter`) or a question about pistes opens that one whatever the date.
 
 - **Map a hike**: up to eight stops, one way, there and back, or as a loop that avoids the way out (paths already used cost three times their time). It gives distance, climb, time, difficulty, a height profile, directions and a GPX file.
 - **Waymarked routes**: the signed walking routes in OpenStreetMap that cross the map, drawn in the colour of their difficulty and picked there or from a list. Where several share a path, a tap opens the shortest and lists the others. The open route shows its length, climb, descent, walking time, difficulty, height profile, kinds of path, the landmarks along it with the time to each, a link to drive to its start and a GPX file, and can be turned round. OpenStreetMap gives its paths in no order, so `tread()` works out how to walk them: branches and variants stay on the map but out of the figures, and gaps are named.

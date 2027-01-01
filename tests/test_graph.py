@@ -4,6 +4,7 @@ import networkx as nx
 import numpy as np
 import pytest
 from skigraph.analyze import *
+from skigraph.build import SKI, build
 from skigraph.export import APP, DOCS, LEVELS, PICKS, flat, hub, payload, region, skyline, stats
 from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
@@ -266,6 +267,29 @@ def test_overview_shows_whole_countries():
     end = r["terrain"]
     assert min(x0 - end["x"], y0 - end["y"], end["x"] + (end["w"] - 1) * end["step"] - x1, end["y"] + (end["h"] - 1) * end["step"] - y1) > 175000
     assert len(end["z"]) == end["w"] * end["h"] and len(t["z"]) == t["w"] * t["h"]
+
+
+def test_black_runs_are_the_slow_ones():
+    G = build("piau")
+    piau = [d for *_, d in G.edges(data=True) if d["type"] == "run" and d["name"] == "Piau"]
+    assert 150 < sum(d["time"] for d in piau) < 180  # a black of 389 m
+    assert SKI["advanced"] < SKI["easy"] < SKI["intermediate"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_level_changes_every_ski_time(tmp_path):
+    """A level scales the runs and nothing else, also on a snowboard, and choosing intermediate again brings back the first times."""
+    data = payload("piau")[1]
+    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
+    js = tmp_path / "l.js"
+    js.write_text(f"""let S={{lv:4,skip:[],closed:[]}};{src}
+use({json.dumps(data)});const out=[],go=(p,b)=>{{skill=p;board=b;strap();out.push(E.map(e=>e.s))}};go(1,0);for(const p of PACES)go(p,0);go(PACES[0],1);go(1,0);
+console.log(JSON.stringify([PACES,out]))""")
+    paces, (first, *levels, board, again) = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    assert paces[0] < paces[1] == 1 < paces[2] and first == again == [e["s"] for e in data["edges"]]
+    for p, got in zip(paces, levels):
+        assert got == pytest.approx([e["s"] / p if e["t"] == "run" else e["s"] for e in data["edges"]])
+    assert all(b >= a for a, b in zip(levels[0], board))
 
 
 def test_graph_lab(built):

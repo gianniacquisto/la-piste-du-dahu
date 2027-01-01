@@ -3,7 +3,7 @@ import json, math, re
 from .fetch import DATA, SCHOOL_NAME
 from .latin import latin
 
-TOILETS, RESTAURANT, CAFE, FAST_FOOD, HUT, BAR, RENTAL, SPORTS, GROCERY, FOOD, BAKERY, PHARMACY, SCHOOL = range(13)  # the template knows them by these numbers
+TOILETS, RESTAURANT, CAFE, FAST_FOOD, HUT, BAR, RENTAL, SPORTS, GROCERY, FOOD, BAKERY, PHARMACY, SCHOOL, PASS, PASS_MACHINE, CASH = range(16)  # the template knows them by these numbers
 KIND = {"toilets": TOILETS, "restaurant": RESTAURANT, "cafe": CAFE, "fast_food": FAST_FOOD, "bar": BAR, "pub": BAR, "biergarten": BAR, "pharmacy": PHARMACY, "ski_rental": RENTAL, "ski_school": SCHOOL}
 SHOP = {"ski_rental": RENTAL, "ski": SPORTS, "sports": SPORTS, "supermarket": GROCERY, "convenience": GROCERY, "grocery": GROCERY, "general": GROCERY, "greengrocer": FOOD, "deli": FOOD,
         "cheese": FOOD, "butcher": FOOD, "farm": FOOD, "dairy": FOOD, "bakery": BAKERY, "pastry": BAKERY}
@@ -11,6 +11,11 @@ SHOP = {"ski_rental": RENTAL, "ski": SPORTS, "sports": SPORTS, "supermarket": GR
 RENTS = re.compile(r"skiset|intersport|sport ?2000|ski ?republic|skimium|netski|pr[eé]cision ski|rent|location|verleih|noleggi|alquiler|lloguer", re.I)
 TEACHES = re.compile(SCHOOL_NAME, re.I)
 NO_SCHOOL = re.compile(r"^(dae|aed)\b|haltestelle|\bensa\b", re.I)  # a defibrillator, a bus stop and the training centre for guides, by their names
+# Ski passes. Few counters say what they sell, so the name or the lift company tells, and an unnamed one counts when it stands at a lift
+SELLS = re.compile(r"ski ?-?pass|lift ?-?pass|forfait|forfet|r[ée]mont[ée]e|bergbahn|seilbahn|lift|funivi|cabinovi|t[ée]l[ée](cab|si|ph)|gondel|superski|skip[äa]ss|ski ?-?(tickets?|kart|kort|kasa|gebiet|are[áa]l|amad)|heiskort|skidkort|hissiliput|laskettelu|kolej linowa|narciarsk|almbahn|[a-z]-bahnen|domaine skiable|gopass|(trois|3) vall[ée]es|portes du soleil|silvretta|via lattea|labellemontagne", re.I)
+COUNTER = re.compile(r"^(caisses?|guichets?|cassa|biglietteria)\b|^((caisse|kass[ae]?|cassa|biglietteria|taquill?a|billetterie|ticket|tickets|guichet|accueil|automat|kasa|biletowa|bill?eterie|ticket ?shop|ticket office|office)\b ?)+$|(express|bahn|jet)$", re.I)
+OTHER = re.compile(r"[öo]bb|sncf|sbb|cff|trenitalia|bahnhof|gare\b|\bbus|parking|parkplatz|luge|rodel|piscine|schwimm|park\b|nautique|m[uú]se[eou]|cinema|cin[ée]ma|horse|aventure|dragoz|nordi[cq]|langlauf", re.I)
+AT_LIFT_M = 150
 # What a place cooks, as OpenStreetMap writes it. The template has the words for each
 CUISINES = set("""regional local french italian swiss austrian german bavarian spanish international mediterranean asian chinese japanese thai indian mexican american turkish greek pizza pasta burger
     sandwich savoyard savoyarde alpine fondue raclette cheese crepe steak_house grill barbecue kebab coffee_shop cake pastry ice_cream tapas seafood fish sushi bistro breakfast friture sausage soup
@@ -21,12 +26,31 @@ SAME_M = 80  # the same name twice within this distance is one place mapped as a
 SHUT = {"no", "private", "permit", "employees", "residents"}
 
 
-def kind_of(t):
-    """The number of its kind, or None if it is of no use here."""
+def sells_passes(t, lift):
+    """Whether tickets sold here are ski passes. lift: metres to the nearest lift station."""
+    name, who, what = t.get("name", ""), t.get("operator", ""), t.get("vending", "")
+    if re.search(r"ski_?pass|lift", what):
+        return True
+    if OTHER.search(name + " " + who) and not re.search("alpin", name):
+        return False
+    if SELLS.search(name) or SELLS.search(who):
+        return True
+    return lift <= AT_LIFT_M and ("admission" in what or t.get("shop") == "ticket") and (not name or bool(COUNTER.search(name)))
+
+
+def kind_of(t, lift=math.inf):
+    """The number of its kind, or None if it is of no use here. lift: metres to the nearest lift station."""
     if t.get("tourism") == "alpine_hut":
         return HUT
     if t.get("amenity") in KIND:
         return KIND[t["amenity"]]
+    if t.get("amenity") == "atm" or t.get("amenity") == "bank" and t.get("atm") == "yes":
+        return CASH
+    machine = t.get("amenity") == "vending_machine"
+    if (machine or t.get("shop") == "ticket") and not TEACHES.search(t.get("name", "")):
+        return (PASS_MACHINE if machine or re.search(r"automat", t.get("name", ""), re.I) else PASS) if sells_passes(t, lift) else None
+    if not {"amenity", "shop"} & set(t) and re.search(r"ski ?-?pass|lift ?-?pass|forfait|forfet", t.get("name", ""), re.I) and t.get("information") not in ("map", "board"):
+        return PASS
     if "ski_school" in (t.get("leisure"), t.get("education"), t.get("shop"), t.get("office")) or TEACHES.search(t.get("name", "")) and not NO_SCHOOL.search(t["name"]):
         return SCHOOL
     said = ";".join(t.get(k, "") for k in ("rental", "ski_rental", "ski:rental", "service:ski:rental"))
@@ -87,16 +111,16 @@ def payload(key, xy, runs, stops):
     kept = []
     for t in rows:
         t = latin(t, t["at"][1])
-        kind = kind_of(t)
-        name = re.sub(r"\s+", " ", t.get("name") or t.get("brand", "")).strip()
+        x, y = xy(*t["at"])
+        kind = kind_of(t, min((math.hypot(x - q[0], y - q[1]) for q in stops), default=math.inf))
+        name = re.sub(r"\s+", " ", (t.get("operator") or t.get("brand") or t.get("network") or t.get("name", "")) if kind == CASH else t.get("name") or t.get("brand", "")).strip()
         if kind is None or t.get("access") in SHUT or hours(t) in ("off", "closed"):
             continue
         name = "" if kind == TOILETS else name  # theirs only say toilets, in some language
-        x, y = xy(*t["at"])
         far = off_piste(x, y, lines, stops)
         if far > WALK_M or any(math.hypot(x - q[0], y - q[1]) < (SAME_M if name else 15) and name == q[3] and (name or kind == q[2]) for q in kept):
             continue
         cooks = [c for c in dict.fromkeys(re.split(r"\s*[;,]\s*", t.get("cuisine", "").lower())) if c in CUISINES][:4]
-        more = dict(h=hours(t), p=phone(t), w=web(t), m=web(t, "website:menu"), c=cooks, f=perks(t, kind))
+        more = dict(h="" if kind == CASH else hours(t), p=phone(t), w=web(t), m=web(t, "website:menu"), c=cooks, f=perks(t, kind))
         kept.append([x, y, kind, name, int(far <= PISTE_M), {k: v for k, v in more.items() if v}])
     return sorted(kept, key=lambda r: (-r[4], r[2], r[3], r[0], r[1]))
