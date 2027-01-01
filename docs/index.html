@@ -1362,7 +1362,7 @@ $('trip').onclick=e=>{const id=e.target.closest('button')?.id;if(id==='quit')$('
 $('trip').onclose=()=>{trip=null;if(GPS.follow&&here())centre();else place();$('start')?.focus({preventScroll:true})};
 addEventListener('resize',()=>legmap());
 /* Light and dark: follows the phone until the visitor picks the other one, and follows it again once they pick the phone's own */
-function redress(){dress();units1();room();if(WEL)return WEL.dress();if(!S.key||T){shades();words();const y=panelEl.scrollTop;panel();panelEl.scrollTop=y;laid=0;if(S.key&&phone())rise(snap);held?all():fit()}if(trip){$('trip').classList.remove('on');stepOut();legmap()}}
+function redress(){dress();units1();room();if(WEL)return WEL.dress();if(!S.key||T){shades();words();const y=panelEl.scrollTop;panel();panelEl.scrollTop=y;laid=0;if(S.key&&phone())rise(snap);held?all():TURN?spin(TURN.walk,TURN.on):fit()}if(trip){$('trip').classList.remove('on');stepOut();legmap()}}
 function flip(to=mode==='dark'?'light':'dark'){choose1('theme',to===(phoneDark.matches?'dark':'light')?null:to);redress()}
 /* Add to home screen. Chrome, Edge and Samsung Internet hand the page their own install window (OFFER), good for one use.
    iPhones and iPads never do, nor do some Android browsers, so there the button says where the browser keeps it. Other browsers get no button. */
@@ -1410,7 +1410,7 @@ phoneDark.addEventListener('change',redress);
 let LOW=0,BAR=0;const room=()=>{LOW=Math.round(160*textSize);BAR=Math.round(60*textSize)};room();const phone=()=>innerWidth<=800,SNAP=()=>[LOW,Math.round(innerHeight*(.46+(BAR/60-1)*.2)),innerHeight-BAR];let snap=1,hid=0;
 const root=document.documentElement,slide=h=>{const y=Math.max(0,innerHeight-BAR-h);root.style.setProperty('--y',y+'px');root.classList.toggle('up',y<48);return y};
 function sheet(h){root.style.setProperty('--rest',slide(h)+'px');
-  const was=hid;hid=phone()&&S.key?Math.min(h,SNAP()[1])-LOW:0;root.style.setProperty('--hid',hid+'px');if(hid!==was&&T&&W){if(GPS.follow&&here())centre();else if(held)draw();else glide()}}
+  const was=hid;hid=phone()&&S.key?Math.min(h,SNAP()[1])-LOW:0;root.style.setProperty('--hid',hid+'px');if(hid!==was&&T&&W){if(GPS.follow&&here())centre();else if(held)draw();else if(TURN)spin(TURN.walk,TURN.on);else glide()}}
 const rise=n=>{snap=n;if(phone())sheet(SNAP()[n])};
 {const g=$('grip');let y0=null,h0,h,was=0,last,v;
  const grab=y=>{y0=y;h0=h=SNAP()[snap];was=v=0;last=[y,performance.now()]};
@@ -1615,7 +1615,8 @@ function draw(quick){
   if(WEL){C.globalAlpha=WEL.names;if(WEL.flying&&!WEL.names){C.globalAlpha=1;return spot()}}
   if(WEL?.flying)quick=1;
   if(!quick)badges(boxes);
-  if(quick){{const a=C.globalAlpha;C.globalAlpha=1;spot();C.globalAlpha=a}BADGES.forEach(badge);for(const[s,x,y,h,dy,col,size,wt]of WORDS){const q=P(x,y,h);if(q[0]>-150&&q[0]<W+150&&q[1]>-20&&q[1]<H+30)text(s,q[0],q[1]+dy,col,[],size,wt,1)}return}
+  if(quick){{const a=C.globalAlpha;C.globalAlpha=1;spot();C.globalAlpha=a}BADGES.forEach(badge);const a=C.globalAlpha,f=FADE?Math.min(1,(performance.now()-FADE.t0)/600):1,words=(l,o)=>{for(const w of l){const[s,x,y,h,dy,col,size,wt]=w,q=P(x,y,h);C.globalAlpha=a*o(w);if(q[0]>-150&&q[0]<W+150&&q[1]>-20&&q[1]<H+30)text(s,q[0],q[1]+dy,col,[],size,wt,1)}};
+    if(f===1)FADE=null;else words(FADE.gone,()=>1-f);words(WORDS,w=>FADE?.fresh.has(w)?f:1);C.globalAlpha=a;return}
   if(S.summer)WORDS.length=0;
   for(const[x,y,n]of D.places){const h=height(x,y);name(n,x,y,h,P(x,y,h)[1]<TOP+20?24:-6,TH.town,W<500?15:18,800)}
   {const a=C.globalAlpha;C.globalAlpha=1;spot();C.globalAlpha=a}[...BADGES].reverse().forEach(badge);
@@ -1721,17 +1722,35 @@ const move=how=>{moving=how;all();settle()};
    trim: the share of points on each side that may fall outside, so that a few far ends do not make the rest small */
 /* widek: the size at which all the countries fit. AIR: metres kept around the areas of a chosen country or range */
 let widek=.2;const AIR=7e4;
-function fit(walk){halt();GPS.follow=0;held=moving=0;if(!W||!T)return;cam.az=S.key?D.view*Math.PI/180:0;cam.x=cam.y=0;cam.k=1;
+function fit(walk,az){halt();GPS.follow=0;held=moving=0;if(!W||!T)return;cam.az=az??(S.key?D.view*Math.PI/180:0);cam.x=cam.y=0;cam.k=1;
   const r=ALL.region,small=W<700,q=(S.key?(view.see&&(view.wide||walk===1)?view.see:walk===1&&view.on?.length?view.on.flatMap(i=>E[i].p):S.summer?[...frame(),...(view.on||[]).flatMap(i=>E[i].p)]:frame()).map(n=>[n[0],n[1],n[2]??height(n[0],n[1])]):sifted()?shown().flatMap(k=>{const[x,y]=r.pins[k];return[[x-AIR,y-AIR,0],[x+AIR,y+AIR,0]]}):[[r.frame[0],r.frame[1],0],[r.frame[2],r.frame[3],0]]).map(n=>P(...n)),order=(a,b)=>a-b,xs=q.map(p=>p[0]).sort(order),ys=q.map(p=>p[1]).sort(order),cut=view.trim?xs.length*view.trim|0:0,x0=xs[cut],x1=xs.at(-1-cut),y0=ys[cut],y1=ys.at(-1-cut);
   const up=lid(),foot=small?S.key?walk===1&&S.q==='route'?140:64:40:60; /* a route stays clear of the buttons */
   const fill=(w,h)=>Math.min((W-(S.key?small?36:80:small?12:60))/w,Math.max(90,H-hid-up-foot-(S.key?30:small?60:100))/h);if(!S.key){const[a,b]=[P(r.frame[0],r.frame[1],0),P(r.frame[2],r.frame[3],0)];widek=fill(b[0]-a[0],a[1]-b[1])} /* measured while cam.k is still 1 */
   fitk=cam.k=fill(x1-x0,y1-y0);cam.x=(W/2-(x0+x1)/2)*cam.k;cam.y=(H/2-(y0+y1)/2)*cam.k+(up-hid-foot)/2+(S.key?14:8);skylineAt=(H/2+cam.y-up-(small?14:50))/cam.k/Math.sin(TILT)-400*EX/Math.tan(TILT);all()}
 /* Every move the page makes by itself goes through sail(): from where the map is to b, or to what b() says while the goal itself moves. A finger on the map stops it. aim: where it is heading */
-let gliding=0,aim=null;const halt=()=>{gliding++;aim=null};
-function sail(b,ms,sky=skylineAt){const to=typeof b==='function'?b:()=>b,a={...cam},b0=skylineAt,me=++gliding,t0=performance.now(),da=to().az-a.az,az=a.az+Math.atan2(Math.sin(da),Math.cos(da));if(calm())ms=0;
+let gliding=0,aim=null;const halt=()=>{gliding++;aim=TURN=null};
+function sail(b,ms,sky=skylineAt){const to=typeof b==='function'?b:()=>b,a={...cam},b0=skylineAt,me=++gliding,t0=performance.now(),da=to().az-a.az,az=a.az+Math.atan2(Math.sin(da),Math.cos(da));TURN=null;if(calm())ms=0;
   const go=()=>{if(me!==gliding)return;const g=aim=to(),t=ms?Math.min(1,(performance.now()-t0)/ms):1,e=1-(1-t)**3;for(const i of['k','x','y'])cam[i]=a[i]+(g[i]-a[i])*e;cam.az=t<1?a.az+(az-a.az)*e:g.az;skylineAt=b0+(sky-b0)*e;if(t<1){move(1);requestAnimationFrame(go)}else{aim=null;moving=0;all()}};go()}
 /* fit(), but moving there instead of jumping */
-function glide(walk,ms=280){const a={...cam},b0=skylineAt;fit(walk);if(!W||!T)return;const b={...cam},b1=skylineAt;Object.assign(cam,a);skylineAt=b0;sail(b,ms,b1)}
+function glide(walk,ms=280){const a={...cam},b0=skylineAt;fit(walk);if(!W||!T)return;const b={...cam},b1=skylineAt,da=b.az-a.az;Object.assign(cam,a);skylineAt=b0;sail(b,Math.max(ms,400*Math.abs(Math.atan2(Math.sin(da),Math.cos(da)))),b1)}
+/* An area that has just been opened turns slowly, all of it in view, until the visitor touches the map or picks something. Not with reduced motion, nor where
+   frames prove slow after the first second, when the page is still busy opening (jerky). The framings fit() finds all the way round are worked out first and the camera passes smoothly through them.
+   TURN: {walk, on: under way, down: a press since it began}, or null. on: carry on from where the map is, after a change of size */
+let TURN=null,FADE=null,jerky=0;const ROUND=150; /* seconds for a full turn */
+function spin(walk,on){const a=[cam.az,Math.log(cam.k),cam.x,cam.y,skylineAt];fit(walk);if(!S.key||calm()||jerky)return;const me=TURN={walk};if(!W||!T)return;
+  const n=24,az0=on?a[0]:cam.az,stops=Array.from({length:n},(_,i)=>{fit(walk,az0+i*2*Math.PI/n);return[0,Math.log(cam.k),cam.x,cam.y,skylineAt]}),
+    at=az=>{const u=(az-az0)/2/Math.PI*n,i=Math.floor(u),f=u-i,[p,q,r,s]=[-1,0,1,2].map(d=>stops[(i+d+n)%n]);return q.map((v,j)=>v+f/2*(r[j]-p[j]+f*(2*p[j]-5*v+4*r[j]-s[j]+f*(3*(v-r[j])+s[j]-p[j]))))},
+    off=at(az0).map((v,j)=>on?a[j]-v:0);
+  TURN=me;me.on=1;let t=0,last=performance.now(),named=on?-9:az0;
+  const go=()=>{if(me!==TURN)return;if(t<1)slow=0;else if(slow>2){jerky=1;return stay()}const now=performance.now();t+=Math.min(50,now-last)/1e3;last=now;
+    const az=az0+(t-1.5*(1-Math.exp(-t/1.5)))*2*Math.PI/ROUND,q=at(az),w=Math.max(0,1-t/.6)**3;cam.az=az;fitk=Math.exp(q[1]);cam.k=Math.exp(q[1]+off[1]*w);cam.x=q[2]+off[2]*w;cam.y=q[3]+off[3]*w;skylineAt=q[4]+off[4]*w;
+    if(az-named>.2){named=az;rename()}move(1);requestAnimationFrame(go)};go()}
+/* Stops it where it is, sharp */
+const stay=()=>{if(TURN){halt();moving=0;all()}};
+/* Lays the names out again for the new angle: those that come and go fade */
+function rename(){const old=WORDS,id=w=>w.slice(0,3).join();draw();const a=new Set(old.map(id)),b=new Set(WORDS.map(id));FADE={t0:performance.now(),gone:old.filter(w=>!b.has(id(w))),fresh:new Set(WORDS.filter(w=>!a.has(id(w))))};$('tip').style.display='none';draw(1)}
+/* The press that opened the area can end after it has opened, so a click only counts if its press came later. Keys and screen readers press without a pointer */
+document.addEventListener('pointerdown',()=>{if(TURN)TURN.down=1},true);document.addEventListener('click',e=>{if(TURN?.down||!e.detail)stay()},true);document.addEventListener('keydown',stay,true);
 /* The view with the visitor in the middle of the free part of the map */
 function onMe(az=cam.az,k=cam.k){const m=placed(here()),c=Math.cos(az),s=Math.sin(az),x=m.x-X0,y=m.y-Y0,z=height(m.x,m.y)-Z0;return{az,k,x:-(x*c-y*s)*k,y:(lid()-hid)/2+((x*s+y*c)*Math.sin(TILT)+z*EX*Math.cos(TILT))*k}}
 /* Goes there, close enough to read the names around */
@@ -1750,7 +1769,7 @@ const pt=new Map();let moved=0,next='a';
 const closest=(o,x,y,r)=>{let b=null,d=r;for(const[k,p]of o){const q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;b=k}}return b};
 /* A lift station within reach wins over the junctions around it */
 const nearest=(x,y,r)=>S.key?(o=>closest(o.filter(([i])=>N[i][4]),x,y,r)??closest(o,x,y,r))(N.map((n,i)=>[i,P(n[0],n[1],height(n[0],n[1])+3)])):Object.keys(TAGS).find(k=>{const b=TAGS[k];return x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]})??closest(shown().map(k=>[k,pinAt(k)]),x,y,r);
-top.addEventListener('pointerdown',e=>{top.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.offsetX,e.offsetY])});
+top.addEventListener('pointerdown',e=>{stay();top.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.offsetX,e.offsetY])});
 top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
   if(!o){if(e.pointerType==='touch')return;const tour=S.q==='touring',hikes=S.q==='trail',it=S.key&&!S.summer&&S.q!=='route',b=it&&!tour?badgeAt(e.offsetX,e.offsetY,14):null,n=b??(tour?tourAt(e.offsetX,e.offsetY,14):hikes?trailAt(e.offsetX,e.offsetY,14):it?edgeAt(e.offsetX,e.offsetY,14):nearest(e.offsetX,e.offsetY,26)),t=$('tip');top.style.cursor=n!=null?'pointer':'';t.style.display=n==null||!S.key?'none':'block';if(n!=null&&S.key){t.textContent=b!=null?stopName(D.amenities[b]):tour?tourName(D.tours[n]):hikes?n.map(i=>trails()[i].name).join(', '):it?E[n].n?nm(E[n].n):link():nm(N[n][3]);t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
   const now=[e.offsetX,e.offsetY];moved+=Math.hypot(now[0]-o[0],now[1]-o[1]);
@@ -1949,18 +1968,18 @@ function welcome(){
 const sifts=(key,all)=>!key&&(all===2||!all&&!phone());
 function read(){const w=location.hash.slice(1).split('-'),key=w.find(x=>x in ALL.resorts)||null,all=w.includes('stats')?1:w.includes('map')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;return{land,range:range&&within(land,range).length?range:null,welcome:w.includes('welcome'),q:w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks)),lang:w.find(x=>x==='en'||x==='fr'),key,all,summer:HIKES&&w.includes('summer')}}
 const write=(key,l,all,summer=S.summer,q=key===S.key?asked():'')=>{location.hash=[key||['','stats','map'][+all||0],summer&&all!==1?'summer':'',...(sifts(key,+all||0)?[S.land,S.range]:[]),key&&q!=='level'&&q!=='hike'?q:'',l].filter(Boolean).join('-')};
-function open(key,keep,still){if(WEL)leave();choose1('met',1);if(key&&!SLOPES[key])return fetchWinter(key,keep);busy(null);stop();if(trip)$('trip').close();next='a';const at=read(),summer=at.summer&&at.all!==1,q=at.q&&(at.q==='weather'||(home(at.q)==='hike')===!!summer)&&(at.q!=='touring'||SLOPES[key]?.tours?.length)?at.q:summer?'hike':'level';stepped=0;S={key,summer,q,grade:S.grade||3,back:S.back??1,n:2,trail:null,touring:SLOPES[key]?.tours?.length===1?0:null,also:[],eat:null,group:S.group||0,...startAt(key),closed:[],reopened:[],meet:0,easy:0,laps:0,steep:0,peak:S.peak,by:S.by||'km',where:S.where,land:at.land,range:at.range,hours:summer?6:4,...keep,all:!key&&read().all};
+function open(key,keep,still){if(WEL)leave();choose1('met',1);if(key&&!SLOPES[key])return fetchWinter(key,keep);busy(null);stop();if(trip)$('trip').close();next='a';const on=still&&TURN;TURN=null;const at=read(),summer=at.summer&&at.all!==1,q=at.q&&(at.q==='weather'||(home(at.q)==='hike')===!!summer)&&(at.q!=='touring'||SLOPES[key]?.tours?.length)?at.q:summer?'hike':'level';stepped=0;S={key,summer,q,grade:S.grade||3,back:S.back??1,n:2,trail:null,touring:SLOPES[key]?.tours?.length===1?0:null,also:[],eat:null,group:S.group||0,...startAt(key),closed:[],reopened:[],meet:0,easy:0,laps:0,steep:0,peak:S.peak,by:S.by||'km',where:S.where,land:at.land,range:at.range,hours:summer?6:4,...keep,all:!key&&read().all};
   if(key&&summer){useTrails(TRAILS[key]||{...SLOPES[key],nodes:[],edges:[],marks:[]});if(TRAILS[key]){if(S.a==null)[S.a,S.b]=firstWalk()}else fetchTrails(key)}
   else if(key){use(SLOPES[key]);askLive();S.a??=D.demo[0];S.b??=D.demo[1];S.step??=D.tour.length}
   if(!still)held=GPS.follow=0; /* the panel would redraw a map that was moved by hand before the new one is laid out */
-  if(key)rise(snap);else{hid=0;root.classList.remove('up')}scene();if(S.q==='route')useMe();hail('');wished();words();panel();panelEl.scrollTop=0;if(GPS.fix)greet();top.parentNode.classList.remove('moved');const routes=S.q==='touring'||S.q==='trail';still&&held&&!routes?all():fit(+routes)}
+  if(key)rise(snap);else{hid=0;root.classList.remove('up')}scene();if(S.q==='route')useMe();hail('');wished();words();panel();panelEl.scrollTop=0;if(GPS.fix)greet();top.parentNode.classList.remove('moved');const routes=S.q==='touring'||S.q==='trail';still&&held&&!routes?all():still&&!on?fit(+routes):spin(+routes,on?.on)}
 /* A page that failed to load is already in the address, so asking for it again has to load it directly */
 function go(key){key&&key===read().key&&key!==S.key?fetchWinter(key,{}):write(key,lang)}
 $('back').onclick=()=>go(null);
 function speak(l){try{localStorage.setItem('lang',l)}catch{}lang=l;words();panel();write(S.key,l,S.all)}
 addEventListener('keydown',e=>WEL?.key(e));$('again1').onclick=()=>{location.hash='welcome-'+lang};
 addEventListener('hashchange',()=>{const a=read();if(a.welcome)return WEL||welcome();if(WEL)return leave(),a.lang&&(lang=a.lang),open(a.key,{});const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}const turned=a.summer!==S.summer&&a.all!==1;if(a.key!==S.key||!a.key&&a.all!==S.all||turned||awaited)open(a.key,{},turned&&a.key===S.key&&!!T);else if(S.key){const q=a.q||(S.summer?'hike':'level');if(q!==asked()){stepped=0;ask(q,1)}}else if(a.land!==S.land||a.range!==S.range)sift(a.land,a.range)});
-const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(WEL)WEL.size();else if(held)all();else fit()});
+const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(WEL)WEL.size();else if(held)all();else if(TURN)spin(TURN.walk,TURN.on);else fit()});
 const start=d=>{units1();try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(myPistes()||c)Object.assign(S,colours(myPistes()||c))}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
   found=new Promise(r=>sync(r).catch(()=>{}).then(r));const app=()=>open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});
   if(a.welcome)welcome();else if(a.key||a.all||a.summer||a.q||a.land||a.range||d?.key||INSTALLED||known())app();else if(CAN)found.then(()=>{if(S.key||T||read().key)return;SAVED.size?app():welcome()});else welcome();ro.observe(top);if(chose('gps')&&navigator.geolocation)watch();document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})};
