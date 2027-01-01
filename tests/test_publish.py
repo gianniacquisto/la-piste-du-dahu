@@ -3,7 +3,7 @@ import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
 from skigraph.export import APP, COFFEE, SITE, read, read_back, version
-from skigraph.pages import FOLD, JUMP, LANGS, PRIVACY, RANKING, RANKS, TOP, TOURING, TOURS, lifts, pistes, slug
+from skigraph.pages import FOLD, JUMP, LANGS, PRIVACY, RANKING, RANKS, TOP, TOURING, TOURS, lifts, pistes, say, slug
 from skigraph.parts import PARTS, journeys, split
 from skigraph.ranks import gathered, topics
 from skigraph.resorts import RESORTS
@@ -44,7 +44,7 @@ PAGES = {p.relative_to(DOCS).as_posix()[:-len("index.html")]: p.read_text() for 
 one = lambda pattern, text: re.findall(pattern, text)[0]
 
 
-def test_every_area_has_a_page_in_both_languages_and_the_sitemap_lists_them_all():
+def test_every_area_has_a_page_in_every_language_and_the_sitemap_lists_them_all():
     ends = {slug(c["name"]) for c in RESORTS.values()}
     assert len(ends) == len(RESORTS)
     for l in LANGS:
@@ -53,12 +53,14 @@ def test_every_area_has_a_page_in_both_languages_and_the_sitemap_lists_them_all(
     assert sorted(listed) == sorted([SITE, *(SITE + p for p in PAGES)])
 
 
-def test_pages_name_themselves_and_their_translation():
+def test_pages_name_themselves_and_their_translations():
     for p, t in PAGES.items():
         assert one(r'rel="canonical" href="([^"]+)', t) == SITE + p
         alt = dict(re.findall(r'hreflang="([^"]+)" href="([^"]+)', t))
         assert alt[p[:2]] == SITE + p and alt["x-default"] == alt["en"]
-        for l in LANGS:  # each points back, or search engines ignore both
+        kept = PRIVACY if p == f"{p[:2]}/{PRIVACY.get(p[:2])}/" else LANGS  # the privacy note is in English and French only
+        assert alt.keys() == {*kept, "x-default"}
+        for l in kept:  # each points back, or search engines ignore both
             assert f'hreflang="{p[:2]}" href="{SITE + p}"' in PAGES[alt[l][len(SITE):]]
         assert f'<html lang="{p[:2]}">' in t and t.count("<h1>") == 1
         json.loads(one(r'ld\+json">(.+?)</script>', t))
@@ -84,10 +86,11 @@ def test_nothing_is_loaded_from_a_font_service_and_every_font_is_here():
 
 
 def test_the_privacy_note_is_linked_and_names_every_service_the_app_asks():
-    for l in LANGS:
+    for p, t in PAGES.items():
+        assert f"{PRIVACY.get(p[:2], 'en/' + PRIVACY['en'])}/" in t or p == f"{p[:2]}/{PRIVACY.get(p[:2])}/", p
+    for l in PRIVACY:
         at = f"{l}/{PRIVACY[l]}/"
         assert at in PAGES and f"'{at}'" in PAGE
-        assert all(f"{PRIVACY[l]}/" in t for p, t in PAGES.items() if p[:2] == l and p != at)
         asked = {urlsplit(u).hostname for u in re.findall(r"(?:fetch\(|askSky=l=>)'(https://[^']+)'", PAGE)}
         assert asked == {"liftradar.eu", "api.open-meteo.com"}  # another one belongs in the note too
         assert "https://liftradar.eu/" in PAGES[at] and "https://open-meteo.com/" in PAGES[at]
@@ -174,5 +177,5 @@ def test_rankings_are_in_order_and_leave_out_what_would_count_twice():
             assert len(x["rows"]) >= TOP and t.count("<table") >= 5
             assert f'../../{slug(all_[x["first"]]["name"])}/' in t
         for name, by in ((v[1], v[2]) for v in RANKS.values() if v[2]):
-            rows = next(x["rows"] for x in topics(l, *found) if x["name"] == name[l == "fr"])
+            rows = next(x["rows"] for x in topics(l, *found) if x["name"] == say(l)(*name))
             assert [by(all_[k]) for k in rows] == sorted((by(all_[k]) for k in rows), reverse=True)

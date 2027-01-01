@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: verwijderd uit je favorieten.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} kruispunten, gemiddeld {2} stappen",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: pistekaarten in 3D, toerskiën en wandelen",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, alle bronnen van de kaart"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, alle bronnen van de kaart",
+ "Looking for the way there…": "Route wordt gezocht…",
+ "from you": "vanaf jouw locatie",
+ "from {0}": "vanaf {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "De kaart heeft voor {0} hiervan geen pad. Zoek een straat of een vrijgemaakte weg in plaats van door de sneeuw over te steken.",
+ "Directions in Google Maps": "Route in Google Maps"
 }

@@ -130,14 +130,14 @@ def resort(key, l, name, p, d, trips, site, brand):
            facts([(t("of runs here", "de pistes ici"), km(total, l)), (t("lifts from here", "remontées d’ici"), len(L)), (t("highest point", "point culminant"), metres(max(z), l)), (t("lowest point", "point le plus bas"), metres(min(z), l))]),
            f'<p class="note">{t("Counted here: the pistes that lead down to this resort first, and the lifts that start there. On a shared ridge, a piste can therefore be on the page of the neighbour. All of {w} has {x} of runs. Measured on OpenStreetMap, so it can differ from the official figures.", "Comptées ici : les pistes qui ramènent d’abord à cette station et les remontées qui en partent. Sur une crête partagée, une piste peut donc figurer sur la page de la voisine. Le domaine {w} entier compte {x} de pistes. Mesuré sur OpenStreetMap : ces chiffres peuvent différer des chiffres officiels.", w=parent, x=km(d["total"] * 1000, l))}</p>']
     known = [(t("Easy skiing", "Ski facile"), t("{x} of green and blue runs, {y} of what is here.", "{x} de pistes vertes et bleues, soit {y} du secteur.", x=km(by[1] + by[2], l), y=percent(100 * (by[1] + by[2]) / total, l))),
-             (t("Longest piste", "Plus longue piste"), t("{a} ({c}): {x} with its variants, and {y} of drop.", "{a} ({c}) : {x} avec ses variantes, pour {y} de dénivelé.", a=esc(longest["name"]), c=ONE[l][longest["level"]], x=km(longest["len"], l), y=metres(longest["fall"], l))),
-             (t("Highest start", "Départ le plus haut"), t("{a} ({c}) starts at {x}.", "{a} ({c}) part à {x}.", a=esc(high["name"]), c=ONE[l][high["level"]], x=metres(high["top"], l)))]
+             (t("Longest piste", "Plus longue piste"), t("{a} ({c}): {x} with its variants, and {y} of drop.", "{a} ({c}) : {x} avec ses variantes, pour {y} de dénivelé.", a=esc(longest["name"]), c=t(*ONE[longest["level"]]), x=km(longest["len"], l), y=metres(longest["fall"], l))),
+             (t("Highest start", "Départ le plus haut"), t("{a} ({c}) starts at {x}.", "{a} ({c}) part à {x}.", a=esc(high["name"]), c=t(*ONE[high["level"]]), x=metres(high["top"], l)))]
     if p["peak"]:
         r = p["peak"][0]
-        known.append((t("Steepest piste", "Piste la plus raide"), t("{a} ({c}), with about {x} over its steepest 100 m.", "{a} ({c}), environ {x} sur ses 100 m les plus raides.", a=esc(r["run"]), c=ONE[l][r["level"]], x=percent(r["most"], l))))
+        known.append((t("Steepest piste", "Piste la plus raide"), t("{a} ({c}), with about {x} over its steepest 100 m.", "{a} ({c}), environ {x} sur ses 100 m les plus raides.", a=esc(r["run"]), c=t(*ONE[r["level"]]), x=percent(r["most"], l))))
     out.append(f'<h2>{t("The slopes of {a}", "Le secteur de {a}", a=esc(name))}</h2><ul class="known">' + "".join(f"<li><strong>{a}</strong><span>{b}</span></li>" for a, b in known) + "</ul>")
     if trips:
-        cell = lambda q: f'<i class="dot c{q}"></i> {ONE[l][q]}'
+        cell = lambda q: f'<i class="dot c{q}"></i> {t(*ONE[q])}'
         out.append(f'<h2>{t("On skis to the next resorts", "À ski vers les stations voisines")}</h2><div class="trips">'
                    + "".join(f'<p><a href="../{slug(b)}/"><strong>{esc(b)}</strong></a><br>{t("About {x} with {n} lifts. Easiest way: {c}.", "Environ {x} avec {n} remontées. Chemin le plus facile : {c}.", x=minutes(s, l), n=m, c=cell(c))}</p>' if m != 1 else
                              f'<p><a href="../{slug(b)}/"><strong>{esc(b)}</strong></a><br>{t("About {x} with one lift. Easiest way: {c}.", "Environ {x} avec une remontée. Chemin le plus facile : {c}.", x=minutes(s, l), c=cell(c))}</p>' for b, (s, m, c) in sorted(trips.items(), key=lambda q: q[1]))

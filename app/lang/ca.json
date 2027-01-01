@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: treta dels preferits.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} cruïlles, {2} passos de mitjana",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: mapes de pistes en 3D, esquí de muntanya i excursions",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, totes les fonts del mapa"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, totes les fonts del mapa",
+ "Looking for the way there…": "S’està cercant el camí…",
+ "from you": "des d’on sou",
+ "from {0}": "des de: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "El mapa no té cap camí per a {0} d’aquest trajecte. Busqueu un carrer o un pas net de neu en lloc de travessar la neu.",
+ "Directions in Google Maps": "Indicacions a Google Maps"
 }

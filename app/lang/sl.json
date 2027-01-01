@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: odstranjeno iz priljubljenih.",
  "{0}: {1} junctions, {2} hops on average": "{0}: križišča: {1}, povprečno korakov: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: 3D-zemljevidi smučišč, turno smučanje in pohodi",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, vsi viri zemljevida"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, vsi viri zemljevida",
+ "Looking for the way there…": "Iskanje poti…",
+ "from you": "od vas",
+ "from {0}": "od: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Zemljevid nima poti za {0} te trase. Poiščite ulico ali očiščen prehod, namesto da prečkate odprt sneg.",
+ "Directions in Google Maps": "Pot v Google Zemljevidih"
 }

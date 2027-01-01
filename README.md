@@ -112,7 +112,7 @@ Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened.
 
 `docs/index.html` holds the page, the map of all areas and a few figures for each one. The runs, lifts, relief and answers of an area load from `docs/winter/<resort>.js` when it is opened, so adding areas barely slows the first visit.
 
-The app is in English, French and 22 more European languages: it follows the browser language, the settings have a list, and addresses like `#avoriaz-fr` open one resort in one language. English and French sit inline in the template as `tr('English','French')`. The others are in `app/lang/<language>.json`, by English text; `skigraph/langs.py` explains how values and plurals are written. After adding or changing a text, run `python -m skigraph.langs`, which lists what each language lacks, and translate it. Until then it shows in English. The notes on single resorts and the plain pages for search engines are in English and French only.
+The app is in English, French and 22 more European languages: it follows the browser language, the settings have a list, and addresses like `#avoriaz-fr` open one resort in one language. English and French sit inline in the template as `tr('English','French')`. The others are in `app/lang/<language>.json`, by English text; `skigraph/langs.py` explains how values and plurals are written. After adding or changing a text, run `python -m skigraph.langs`, which lists what each language lacks, and translate it. Until then it shows in English. The texts of the plain pages for search engines are in `app/lang/pages/`, in the same way. The notes on single resorts and the privacy note are in English and French only.
 
 It opens light or dark to match the device and changes with it. The half-filled circle picks the other look, which is kept in the browser until the device's own look is picked again. Colours used by the page are the CSS variables at the top of the template; colours drawn on the map are in `THEMES`.
 
@@ -138,7 +138,7 @@ Two menus narrow that map to a country, a mountain range or both, and move it th
 
 To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
 
-The home page is one address in both languages. What search engines and link previews read there (`share`, `areas`) is in French, with "plan des pistes" beside the name, since that is what most people type; in English they search for "ski map". Avoid "carte des pistes", which mostly brings up cycle paths.
+The home page is one address in all languages. What search engines and link previews read there (`share`, `areas`) is in French, with "plan des pistes" beside the name, since that is what most people type; in English they search for "ski map". Avoid "carte des pistes", which mostly brings up cycle paths.
 
 GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app. `python -m skigraph.export <resort> ...` rebuilds only the areas named, and the page.
 
@@ -148,13 +148,13 @@ To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, t
 
 ## Pages for search engines
 
-The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area and language, from the same data: `docs/fr/cauterets/` and `docs/en/cauterets/`, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and `docs/fr/` and `docs/en/` list everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.
+The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area in each of the 24 languages, from the same data: `docs/fr/cauterets/`, `docs/en/cauterets/`, `docs/de/cauterets/` and so on, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and the start of each language, such as `docs/fr/`, lists everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.
 
-The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the foot of the app.
+The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the foot of the app. Other languages link to the English one.
 
 Two more kinds of page are made the same way, and a test checks both:
 
-- **Rankings** (`skigraph/ranks.py`, at `docs/fr/classements/` and `docs/en/rankings/`): the largest and highest areas, the biggest drops, the longest descents, the steepest pistes and the most easy skiing, each for Europe and a few countries. All are measured on our own data, and each page says how. Runs mapped across a cliff are left out (`JUMP` in `pages.py`).
+- **Rankings** (`skigraph/ranks.py`, at `docs/fr/classements/`, `docs/en/rankings/` and the same in the other languages): the largest and highest areas, the biggest drops, the longest descents, the steepest pistes and the most easy skiing, each for Europe and a few countries. All are measured on our own data, and each page says how. Runs mapped across a cliff are left out (`JUMP` in `pages.py`).
 - **Resorts inside a linked area** (`skigraph/parts.py`), such as Val Thorens in Les 3 Vallées. `PARTS` lists them with the villages each covers. A page holds only the pistes that lead down to that resort first and the lifts that start there, so no two repeat each other, plus ski times to its neighbours.
 
 They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks. An area's resorts get theirs in the same run. It starts Python for them: set `PYTHON` if yours is not `python`.

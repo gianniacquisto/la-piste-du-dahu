@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: премахнато от любими.",
  "{0}: {1} junctions, {2} hops on average": "{0}: разклонения: {1}, средно стъпки: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: 3D карти на ски писти, ски туринг и походи",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, всички източници на картата"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, всички източници на картата",
+ "Looking for the way there…": "Търсене на маршрут…",
+ "from you": "от вас",
+ "from {0}": "от: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "На картата няма пътека за {0} от маршрута. Търсете улица или почистен проход, вместо да пресичате през снега.",
+ "Directions in Google Maps": "Упътвания в Google Maps"
 }

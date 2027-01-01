@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: quitado de tus favoritos.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} cruces, {2} pasos de media",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: mapas de pistas en 3D, esquí de montaña y senderismo",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, todos los créditos del mapa"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, todos los créditos del mapa",
+ "Looking for the way there…": "Buscando el camino…",
+ "from you": "desde tu posición",
+ "from {0}": "desde {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "El mapa no tiene camino para {0} de este trayecto. Busca una calle o un paso despejado en vez de cruzar por la nieve.",
+ "Directions in Google Maps": "Cómo llegar en Google Maps"
 }

@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: tolto dai preferiti.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} incroci, {2} passi in media",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: mappe delle piste in 3D, scialpinismo ed escursioni",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, tutti i crediti della mappa"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, tutti i crediti della mappa",
+ "Looking for the way there…": "Ricerca del percorso…",
+ "from you": "da te",
+ "from {0}": "da {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "La mappa non ha un sentiero per {0} di questo percorso. Cerca una strada o un passaggio sgombro invece di attraversare la neve.",
+ "Directions in Google Maps": "Indicazioni in Google Maps"
 }

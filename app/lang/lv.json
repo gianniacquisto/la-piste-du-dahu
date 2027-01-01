@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: noņemts no izlases.",
  "{0}: {1} junctions, {2} hops on average": "{0}: krustojumi: {1}, vidēji soļu: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: slēpošanas trašu 3D kartes, ski tūre un pārgājieni",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, visi kartes avoti"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, visi kartes avoti",
+ "Looking for the way there…": "Meklē ceļu…",
+ "from you": "no jums",
+ "from {0}": "no: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kartē {0} garumā nav takas. Meklējiet ielu vai notīrītu eju, nevis ejiet pāri atklātam sniegam.",
+ "Directions in Google Maps": "Norādes pakalpojumā Google Maps"
 }

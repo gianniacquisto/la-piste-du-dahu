@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: kikerült a kedvencek közül.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} elágazás, átlagosan {2} lépés",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: 3D sítérképek, túrasí és túrázás",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, a térkép összes forrása"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, a térkép összes forrása",
+ "Looking for the way there…": "Útvonal keresése…",
+ "from you": "tőled",
+ "from {0}": "innen: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "A térképen {0} hosszan nincs út. Keress utcát vagy megtisztított járdát, ne a nyílt havon vágj át.",
+ "Directions in Google Maps": "Útvonal a Google Térképen"
 }

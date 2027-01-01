@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0} er ikke længere en favorit.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} kryds, {2} skridt i snit",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: pistekort i 3D, skiture og vandreture",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, alle kortkilder"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, alle kortkilder",
+ "Looking for the way there…": "Finder vej…",
+ "from you": "fra dig",
+ "from {0}": "fra {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kortet har ingen sti på {0} af ruten. Find en gade eller en ryddet vej i stedet for at krydse åben sne.",
+ "Directions in Google Maps": "Rutevejledning i Google Maps"
 }

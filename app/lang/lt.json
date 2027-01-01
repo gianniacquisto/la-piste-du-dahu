@@ -896,5 +896,10 @@
  "{0}: removed from your favourites.": "{0}: pašalinta iš mėgstamų.",
  "{0}: {1} junctions, {2} hops on average": "{0}: sankryžos: {1}, vidutiniškai žingsnių: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: 3D slidinėjimo trasų žemėlapiai, ski turas ir žygiai",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, visi žemėlapio šaltiniai"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, visi žemėlapio šaltiniai",
+ "Looking for the way there…": "Ieškoma kelio…",
+ "from you": "nuo jūsų",
+ "from {0}": "nuo: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Žemėlapyje {0} atkarpai nėra tako. Ieškokite gatvės ar nuvalyto praėjimo, neikite per atvirą sniegą.",
+ "Directions in Google Maps": "Maršrutas „Google Maps“"
 }
