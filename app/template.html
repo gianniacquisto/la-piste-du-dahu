@@ -148,7 +148,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #tip{position:absolute;pointer-events:none;background:var(--seg);color:var(--segi);padding:5px 10px;border-radius:6px;font-size:15px;max-width:260px;display:none}
 #info{position:absolute;right:4px;bottom:4px;height:44px;border:0;background:none;padding:0 6px;font-size:13px;font-weight:600}
 #cred{position:absolute;right:8px;bottom:48px;max-width:min(330px,calc(100% - 16px));background:var(--bg);padding:8px 12px;border-radius:8px;font-size:15px;margin:0}
-#grip{display:none}
+#grip,#fold{display:none}
+/* The tab that puts the panel away and brings it back. Put away, the map takes the whole window */
+#side{position:fixed;z-index:3;left:calc(400px*var(--z));top:50%;display:flex;align-items:center;justify-content:center;gap:6px;min-width:26px;height:64px;margin-top:-32px;padding:0;border:0;border-radius:0 14px 14px 0;background:var(--bg);font-weight:700;box-shadow:2px 0 8px #0003}
+#side span{display:none}
+.stowed #side{left:0;padding:0 16px 0 10px}.stowed #side span{display:inline}
+@media(min-width:801px){.stowed main{grid-area:1/1/4/-1}.stowed :is(#head,#tabs,#panel){visibility:hidden}}
 
 /* Following a route, one step at a time */
 #look{width:min(400px,calc(100vw/var(--z) - 24px));max-height:calc(100dvh/var(--z) - 24px);margin:auto;padding:14px 16px 18px;border:0;border-radius:24px;background:var(--bg);color:var(--ink);overflow-y:auto}#look::backdrop{background:#0009}
@@ -191,12 +196,22 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  .key aside{position:fixed;inset:calc(60px*var(--z)) 0 0;z-index:2;padding:0 0 calc(62px*var(--z) + env(safe-area-inset-bottom) + var(--rest,40dvh));scroll-padding:calc(76px*var(--z)) 0 calc(68px*var(--z) + env(safe-area-inset-bottom) + var(--rest,40dvh));transform:translateY(var(--y,40dvh));will-change:transform;opacity:.999} /* not quite opaque: Chromium misplaces the visible part of a WebGL canvas that an opaque layer half covers */
  .key aside,.key #fade{transition:transform .28s cubic-bezier(.2,.8,.3,1)}.drag .key aside,.drag .key #fade{transition:none}
  .up .key aside{border-radius:20px 20px 0 0}
- .key #crumb{top:20px}
+ .key #crumb{top:28px}
  .up .key #head{background:var(--sky)!important}
- .key #grip{display:block;position:sticky;top:0;z-index:2;width:100%;height:20px;border:0;background:var(--bg);touch-action:none;cursor:grab}
+ .key #grip{display:block;position:sticky;top:0;z-index:2;width:100%;height:28px;border:0;background:var(--bg);touch-action:none;cursor:grab}
  #grip::after{content:"";position:absolute;inset:-18px 0 -6px} /* a taller handle to grab than the one you see */
  #grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--edge);margin:auto}
  #zin,#zout{display:none}
+ .key #fold{display:grid;place-items:center;position:sticky;top:0;z-index:3;width:72px;height:28px;margin:-28px 4px 6px auto;padding:0;border:0;background:none;color:var(--soft)}
+ #fold::after{content:"";position:absolute;inset:-14px 0 -6px}
+ /* On a phone the tab only shows once the panel of an area is put away: a bar the width of the screen above the sections, where a thumb rests */
+ #side{display:none}
+ .stowed .key #side{display:flex;left:0;right:0;top:auto;bottom:calc(51px*var(--z) + env(safe-area-inset-bottom));height:calc(52px*var(--z));margin:0;padding:8px 0 0;border-radius:20px 20px 0 0;font-size:calc(15px*var(--z));box-shadow:0 -2px 10px #0003;touch-action:none}
+ .stowed .key #side::before{content:"";position:absolute;top:7px;left:calc(50% - 22px);width:44px;height:5px;border-radius:3px;background:var(--edge)}
+ .stowed .key #side svg{transform:rotate(-90deg)}
+ .stowed .key main{height:calc(100dvh - 51px*var(--z) - env(safe-area-inset-bottom))}.stowed .key:has(#tabs[hidden]) main{height:100dvh}
+ .stowed .key aside,.stowed .key #fade{visibility:hidden}.stowed .key aside{transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility 0s .28s}
+ .stowed .key .tools{bottom:calc(52px*var(--z) + 46px)}.stowed .key #info{bottom:calc(52px*var(--z) + 2px)}.stowed .key #cred{bottom:calc(52px*var(--z) + 46px)}
  .key .tools{top:auto;bottom:calc(var(--hid,0px) + 76px);right:10px;z-index:1}.home .tools{top:auto;bottom:48px;right:10px}.home #cred{bottom:96px}
  .key .tools{left:10px;flex-wrap:wrap-reverse;justify-content:flex-end;pointer-events:none}.tools button{pointer-events:auto}.key main:not(.moved) .tools>:not(#me,#nav){display:none}
  .key #hail{top:calc(60px*var(--z) + 8px)}
@@ -250,7 +265,7 @@ h1{text-wrap:balance}
 /* Welcome: the page a first visitor sees, a short film around one mountain that shows what the app does. The map fills the window behind it. */
 #sky{display:none}
 .welcome body{display:block!important}
-.welcome :is(#head,#tabs,#panel,#fade,.tools,#tip,#hail,#you){display:none!important}
+.welcome :is(#head,#tabs,#panel,#side,#fade,.tools,#tip,#hail,#you){display:none!important}
 .welcome main{display:block!important;position:fixed!important;inset:0!important;height:auto!important;background:linear-gradient(var(--sky) var(--ridge,45%),var(--bg) calc(var(--ridge,45%) + 90px))!important}
 :root[data-theme=dark].welcome main{background:linear-gradient(#232a6b,#9a5f9e calc(var(--ridge,45%)*.6),#ffb092 var(--ridge,45%),var(--bg) calc(var(--ridge,45%) + 90px))!important}
 :root.welcome main.lands{background:var(--sea)!important}
@@ -303,12 +318,13 @@ h1{text-wrap:balance}
 <p id="intro"></p></header>
 <div id="fade"></div>
 <nav id="tabs"></nav>
-<aside id="panel"><button id="grip"></button>
+<aside id="panel"><button id="grip"></button><button id="fold"></button>
 <div id="scope" class="scope" role="group"></div>
 <div id="crumb" hidden></div>
 <div id="qs"><!--AREAS--></div>
 <div id="foot"><div id="coffee"></div><a id="listing"></a><a id="privacy"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
 </aside>
+<button id="side" aria-controls="panel"></button>
 <dialog id="look" aria-labelledby="looktitle"></dialog>
 <dialog id="trip" aria-labelledby="stepname"></dialog>
 <script>
@@ -1199,7 +1215,7 @@ function words(){
   {const small=phone();$('under').hidden=!!S.key||small;if(small)$('seek').before($('season'));else $('under').prepend($('season'))}$('me').hidden=!S.key;$('nav').hidden=!S.key||!!S.summer;$('nav').innerHTML=icon('route')+tr('Navigate','Navigation');$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=sources();
   const aria={back:tr('All resorts','Toutes les stations'),seek:tr('Search ski areas','Chercher un domaine'),hunt:tr('Search ski areas','Chercher un domaine'),theme:tr('Settings: text size, colours and language','Réglages : taille du texte, couleurs et langue'),tabs:tr('Sections','Rubriques'),ccw:tr('Turn the map left','Tourner la carte à gauche'),cw:tr('Turn the map right','Tourner la carte à droite'),zin:tr('Zoom in','Zoomer'),zout:tr('Zoom out','Dézoomer'),info:tr('© OpenStreetMap, all map credits','© OpenStreetMap, toutes les sources'),grip:tr('Resize the panel','Redimensionner le panneau'),top:S.key?tr('Relief map of the resort. Use the menus to choose places without the map.','Carte en relief du domaine. Les menus permettent de choisir sans la carte.'):tr('Map of the French Alps and Pyrenees with the resorts. The same resorts are listed in the panel.','Carte des Alpes françaises et des Pyrénées avec les stations. La même liste figure dans le panneau.')};
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
-  starred();$('coffee').innerHTML=coffee();
+  starred();tab();$('coffee').innerHTML=coffee();
   $('privacy').href=noteAt();$('privacy').textContent=noteName();
   $('listing').href=lang+'/'+(S.key?ALL.resorts[S.key].slug+'/':'');$('listing').textContent=S.key?tr('List of all pistes and lifts','Liste des pistes et remontées'):tr('Ski maps, area by area','Plans des pistes, domaine par domaine');
   const wx=S.key?p(tr('The weather comes from Open-Meteo, asked for when you open an area. It receives the area’s position and, like any site, your internet address, but never where you are on the map.','La météo vient d’Open-Meteo, interrogé à l’ouverture d’un domaine. Il reçoit la position du domaine et, comme tout site, votre adresse internet, mais jamais votre position sur la carte.')):'';
@@ -1260,14 +1276,14 @@ function answer(quick){if(WEL)return WEL.news();view=Q[S.q].f();$('out').innerHT
 /* At most one answer per frame while a slider moves */
 let due=0;const soon=()=>{due||=requestAnimationFrame(()=>{due=0;if(S.key&&$('out'))answer(1)})};
 /* Opens one of the routes of the touring or the hiking map, or with null shows them all again. also: the other routes at the point tapped */
-function pick(i,also=[]){S[S.q]=i;S.turned=0;S.also=also;panel();panelEl.scrollTop=0;if(i!=null&&!snap)rise(1);glide(1,500)}
+function pick(i,also=[]){S[S.q]=i;S.turned=0;S.also=also;if(i!=null)stow(0);panel();panelEl.scrollTop=0;if(i!=null&&!snap)rise(1);glide(1,500)}
 function stop(){cancelAnimationFrame(playing);playing=0}
 /* Plays the tour of every run in about 50 seconds, more where there is little: the marker moves with every frame, the words with every piste */
 function play(){const all=D.tour,speed=Math.max(1,Math.round(all.length/450))/110;if(S.step>=all.length)S.step=0;let at=S.step,last=performance.now();
   const go=t=>{playing=requestAnimationFrame(go);at=Math.min(all.length,at+Math.min(100,Math.max(0,t-last))*speed);last=t;const k=Math.floor(at),next=k!==S.step;S.step=k;if(k>=all.length)stop();if(next){$('step').value=k;answer(playing)}
     if(playing&&!calm()){view.part=[all[k],at-k];draw(1)}};playing=requestAnimationFrame(go)}
 let stepped=0;
-function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route')useMe();if((q==='eat'||q==='go')&&S.s==null&&mine())S.s='me';panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat')glide(0,500)}
+function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route')useMe();if((q==='eat'||q==='go')&&S.s==null&&mine())S.s='me';if(!quiet)stow(0);panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat')glide(0,500)}
 $('nav').onclick=()=>{if(S.q!=='go')ask('go')};
 $('crumb').onclick=e=>{if(!e.target.closest('button'))return;const back=stepped;stepped=0;ask(above(),back);if(back)history.back()};
 $('scope').onclick=e=>{const{key:k}=e.target.closest('button')?.dataset||{};if(k&&k!==S.key)go(k)};
@@ -1275,7 +1291,7 @@ $('season').onclick=e=>{const y=e.target.closest('button')?.dataset.summer;if(y&
 $('seek').onclick=()=>{const on=$('hunt').hidden;hunt(on);panel();if(on)$('hunt').focus()};
 $('sift').onchange=()=>{sift($('land-in').value,$('range-in').value);write(null,lang,S.all)};
 $('hunt').oninput=()=>{wanted=$('hunt').value;panel();panelEl.scrollTop=0};
-$('tabs').onclick=e=>{const{act,all}=e.target.closest('button')?.dataset||{};if(all)return write(null,lang,+all);if(!act)return;const summer=act==='hike';if(summer!==!!S.summer)write(S.key,lang,0,summer,act);else ask(act)};
+$('tabs').onclick=e=>{const{act,all}=e.target.closest('button')?.dataset||{};if(all){stow(0);return write(null,lang,+all)}if(!act)return;stow(0);const summer=act==='hike';if(summer!==!!S.summer)write(S.key,lang,0,summer,act);else ask(act)};
 $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.fav){const f=favs()[d.fav];if(!f)return panel();wish=f;return write(f.k,lang,0,f.q==='trail',f.q)}
   if(d.go)return write(d.key,lang,0,false,d.go);
@@ -1300,7 +1316,7 @@ $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)
 for(const t of['click','pointermove'])$('qs').addEventListener(t,ev=>{const g=ev.target.closest?.('#dots');if(!g)return;const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(g.getScreenCTM().inverse()),c=[...g.querySelectorAll('circle')],d=c.map(x=>Math.hypot(x.cx.baseVal.value-q.x,x.cy.baseVal.value-q.y)),i=d.indexOf(Math.min(...d));if(d[i]>25)return;
   c.forEach((x,k)=>x.classList.toggle('on',k===i));const x=table.find(x=>x.k===c[i].dataset.dot);$('dotname').textContent=tr(`${ALL.resorts[x.k].name}: ${num(x.n)} junctions, ${num(x.hops,1)} hops on average`,`${ALL.resorts[x.k].name} : ${num(x.n)} jonctions, ${num(x.hops,1)} étapes en moyenne`)});
 $('qs').addEventListener('change',ev=>{if(ev.target.id==='by'){S.by=ev.target.value;panel()}});
-function pickStop(i){S.eat=i;S.group=groupOf(D.amenities[i]);if(S.q!=='eat')return ask('eat');panel();panelEl.scrollTop=0;glide(1,500)}
+function pickStop(i){stow(0);S.eat=i;S.group=groupOf(D.amenities[i]);if(S.q!=='eat')return ask('eat');panel();panelEl.scrollTop=0;glide(1,500)}
 /* Buttons of the summer questions. Returns whether it was one of them. */
 function hiking(b,d){
   if(d.back)S.back=+d.back;else if(d.grade)S.grade=+d.grade;
@@ -1495,20 +1511,31 @@ phoneDark.addEventListener('change',redress);
 /* Pull-up panel on phones, at one of three heights. It slides over the map, which keeps its size and is framed in the part left free. */
 let LOW=0,BAR=0;const room=()=>{LOW=Math.round(160*textSize);BAR=Math.round(60*textSize)};room();const phone=()=>innerWidth<=800,SNAP=()=>[LOW,Math.round(innerHeight*(.46+(BAR/60-1)*.2)),innerHeight-BAR];let snap=1,hid=0;
 const root=document.documentElement,slide=h=>{const y=Math.max(0,innerHeight-BAR-h);root.style.setProperty('--y',y+'px');root.classList.toggle('up',y<48);return y};
-function sheet(h){root.style.setProperty('--rest',slide(h)+'px');
-  const was=hid;hid=phone()&&S.key?Math.min(h,SNAP()[1])-LOW:0;root.style.setProperty('--hid',hid+'px');if(hid!==was&&T&&W){if(GPS.follow&&here())centre();else if(held)draw();else if(TURN)spin(TURN.walk,TURN.on);else glide()}}
+function sheet(h){const away=stowed&&S.key;root.style.setProperty('--rest',slide(away?-BAR:h)+'px');
+  const was=hid;hid=phone()&&S.key&&!away?Math.min(h,SNAP()[1])-LOW:0;root.style.setProperty('--hid',hid+'px');if(hid!==was&&T&&W){if(GPS.follow&&here())centre();else if(held)draw();else if(TURN)spin(TURN.walk,TURN.on);else glide()}}
 const rise=n=>{snap=n;if(phone())sheet(SNAP()[n])};
+/* The panel can be put away altogether, so the map has the whole screen: on a phone the pull-up panel of an area, on a wide window the column beside the map. For this visit only */
+let stowed=0;
+function tab(){const t=stowed?tr('Show panel','Afficher le panneau'):tr('Hide panel','Masquer le panneau'),b=$('side');b.innerHTML=icon(stowed?'fwd':'back')+`<span>${esc(t)}</span>`;b.setAttribute('aria-label',t);b.setAttribute('aria-expanded',!stowed);b.title=t;
+  const f=$('fold'),h=tr('Hide panel','Masquer le panneau');f.innerHTML=icon('down');f.setAttribute('aria-label',h);f.title=h}
+function stow(v){if(stowed===+v)return;stowed=+v;root.classList.toggle('stowed',!!stowed);tab();rise(stowed?snap:snap||1)}
+$('fold').onclick=()=>{stow(1);$('side').focus({preventScroll:true})};
+$('side').onclick=()=>{stow(!stowed);if(!stowed&&phone())$('fold').focus({preventScroll:true})};
+/* A swipe up on the bar opens the panel too. A finger that moves gives no click, so this does not answer twice */
+{let y;$('side').onpointerdown=e=>{y=e.clientY};$('side').onpointerup=e=>{if(e.pointerType==='touch'&&y-e.clientY>20)stow(0)}}
 {const g=$('grip');let y0=null,h0,h,was=0,last,v;
  const grab=y=>{y0=y;h0=h=SNAP()[snap];was=v=0;last=[y,performance.now()]};
- const pull=y=>{if(!was&&Math.abs(y-y0)<5)return;was=1;root.classList.add('drag');h=Math.min(SNAP()[2],Math.max(LOW-30,h0+y0-y));slide(h);const t=performance.now();if(t-last[1]>8){v=.6*(last[0]-y)/(t-last[1])+.4*v;last=[y,t]}};
+ const pull=y=>{if(!was&&Math.abs(y-y0)<5)return;was=1;root.classList.add('drag');h=Math.min(SNAP()[2],Math.max(0,h0+y0-y));slide(h);const t=performance.now();if(t-last[1]>8){v=.6*(last[0]-y)/(t-last[1])+.4*v;last=[y,t]}};
  /* Lands on the nearest height, or on the next one in the direction of a flick */
- const drop=()=>{if(y0==null)return;y0=null;if(!was)return;root.classList.remove('drag');if(performance.now()-last[1]>90)v=0;const s=SNAP();let n=s.map((x,i)=>[Math.abs(x-h),i]).sort((a,b)=>a[0]-b[0])[0][1];if(n===snap&&Math.abs(h-h0)>50)v=h>h0?1:-1;if(v>.4)n=Math.max(0,s.findIndex(x=>x>=h));if(v<-.4)n=Math.max(0,s.findLastIndex(x=>x<=h));rise(n)};
+ const drop=()=>{if(y0==null)return;y0=null;if(!was)return;root.classList.remove('drag');if(performance.now()-last[1]>90)v=0;
+  if(h<LOW-45||!snap&&v<-.4&&h<LOW-10)return stow(1); /* pulled down past its lowest height: put away */
+  const s=SNAP();let n=s.map((x,i)=>[Math.abs(x-h),i]).sort((a,b)=>a[0]-b[0])[0][1];if(n===snap&&Math.abs(h-h0)>50)v=h>h0?1:-1;if(v>.4)n=Math.max(0,s.findIndex(x=>x>=h));if(v<-.4)n=Math.max(0,s.findLastIndex(x=>x<=h));rise(n)};
  g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);grab(e.clientY)};g.onpointermove=e=>{if(y0!=null)pull(e.clientY)};g.onpointerup=g.onpointercancel=drop;
  g.onclick=()=>{if(was){was=0;return}rise(snap===1?2:1)};
  /* The panel itself can be pulled too: down when its text is at the top, up when it is at its lowest */
  let from=null;
- panelEl.addEventListener('touchstart',e=>{from=S.key&&phone()&&e.touches.length===1&&!e.target.closest('#grip,.found,input[type=range]')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
- panelEl.addEventListener('touchmove',e=>{const{clientX:x,clientY:y}=e.touches[0];if(from){const dx=Math.abs(x-from[0]),dy=y-from[1];if(!dx&&!dy)return;if(dx<=Math.abs(dy)&&(dy>0?panelEl.scrollTop<=0&&snap>0:snap===0)&&e.cancelable)grab(y);from=null;if(y0==null)return}else if(y0==null)return;if(e.cancelable)e.preventDefault();pull(y)},{passive:false});
+ panelEl.addEventListener('touchstart',e=>{from=S.key&&phone()&&e.touches.length===1&&!e.target.closest('#grip,#fold,.found,input[type=range]')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+ panelEl.addEventListener('touchmove',e=>{const{clientX:x,clientY:y}=e.touches[0];if(from){const dx=Math.abs(x-from[0]),dy=y-from[1];if(!dx&&!dy)return;if(dx<=Math.abs(dy)&&(dy>0?panelEl.scrollTop<=0:snap===0)&&e.cancelable)grab(y);from=null;if(y0==null)return}else if(y0==null)return;if(e.cancelable)e.preventDefault();pull(y)},{passive:false});
  for(const t of['touchend','touchcancel'])panelEl.addEventListener(t,e=>{from=null;if(!e.target.closest('#grip')&&y0!=null){drop();was=0}});
  matchMedia('(max-width:800px)').addEventListener('change',()=>{words();panel()});
  addEventListener('resize',()=>{if(phone())sheet(SNAP()[snap]);else{hid=0;root.classList.remove('up')}})}
@@ -1668,7 +1695,7 @@ function lead(legs,z){for(const l of legs){l.h??=(l.i!=null&&E[l.i].t==='lift'?[
   path(()=>1);pen(8*z,TH.halo,1,SOLID);C.stroke();path(l=>!foot(l));pen(4*z,INK,1,SOLID);C.stroke();path(foot);pen(5*z,INK,1,[.1,9*z]);C.stroke();C.setLineDash(SOLID);C.globalAlpha=1}
 let TAGS={},TOP=60;
 const pinAt=k=>{const[x,y]=ALL.region.pins[k];return P(x,y,height(x,y))};
-function north(){if(WEL)return;const x=30,y=H-hid-(innerWidth<=800?S.key?62:48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='700 13px Barlow,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
+function north(){if(WEL)return;const x=30,y=H-hid-(innerWidth<=800?S.key?62+(stowed?14:0):48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='700 13px Barlow,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
 /* The marker of the visitor's position, moved with the map. Returns the box to keep free of names */
 const onMap=m=>m.acc<=VAGUE&&(m.d<=2000||Math.hypot(m.x-X0,m.y-Y0)<RAD*.8);
 function place(){const e=$('you'),b=$('me'),m=T&&W&&placed(here()),on=!!m&&onMap(m),known=!!GPS.fix;b.setAttribute('aria-pressed',on&&!!GPS.follow);if(b.dataset.known!==lang+known){b.dataset.known=lang+known;b.innerHTML=icon('here')+(known?'':tr('Where am I?','Où suis-je ?'));b.setAttribute('aria-label',known?tr('Show where I am','Montrer où je suis'):tr('Where am I?','Où suis-je ?'));e.lastChild.textContent=tr('You','Vous')}
