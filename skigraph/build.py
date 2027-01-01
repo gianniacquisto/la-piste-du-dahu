@@ -20,9 +20,10 @@ SHARED_M = 100   # longest stretch two crossing runs are taken to share
 START_M = 200    # longest shared start below a lift
 REACH_M = 250    # last resort for a station that no run touches
 FLAT_M = 150     # unnamed connectors up to this length can be skated both ways
-# Assumptions, not measurements: average speeds in m/s, stops included.
-SKI = {"novice": 3.0, "easy": 5.0, "intermediate": 6.5, "advanced": 6.0, "expert": 5.0, "extreme": 5.0}
-FALL = 1.2  # height lost per second at most, about 70 m a minute: on steep ground the turns and stops set the pace, not the distance
+# Average speeds in m/s, short stops included. Set between an average skier's recorded day at Avoriaz and the means
+# of 1,259 skiers tracked at La Plagne (Poulhès and Mirial, arXiv 2011.11976, table 3).
+SKI = {"novice": 3.0, "easy": 5.0, "intermediate": 5.5, "advanced": 5.5, "expert": 5.0, "extreme": 5.0}
+FALL = [(.30, 1.5), (.45, .8)]  # on steep ground turns and stops set the pace: metres of height lost a second, up to the first gradient and from the second
 LIFT = {"chair_lift": 2.5, "platter": 3.0, "rope_tow": 1.0, "magic_carpet": .7,
         "gondola": 5.0, "cable_car": 8.0, "t-bar": 3.0, "drag_lift": 3.0, "j-bar": 3.0, "mixed_lift": 5.0, "funicular": 8.0,
         "unmapped": 1.0}  # both stations are in OSM but the line is not
@@ -45,7 +46,9 @@ def length(pts):
 
 def ski_time(kind, length, drop):
     """Seconds to ski a run for an average visitor: by its length, or by its height where it is steep."""
-    return max(length / SKI.get(kind, 4.0), drop / FALL)
+    (a, fast), (b, slow) = FALL
+    steep = min(max((drop / length - a) / (b - a), 0), 1) if length else 0
+    return max(length / SKI.get(kind, 4.0), drop / (fast + steep * (slow - fast)))
 
 
 def project(p, a, b):
