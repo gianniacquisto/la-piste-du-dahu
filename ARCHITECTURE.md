@@ -56,11 +56,12 @@ Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and 
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py`, `parts.py` (resorts inside a linked area) and `ranks.py` (rankings) | on their own |
+| `docs/lang/<language>.js` | the texts of the app in one language (about 40 KB), from `app/lang/` and `langs.py` | when that language is in use |
 | `docs/fonts/` | Barlow, the typeface, from `app/static/fonts/` | with the page |
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
 | `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
 
-`index.html` is `app/template.html` with four placeholders filled in: `{{NAME}}`, `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
+`index.html` is `app/template.html` with five placeholders filled in: `{{NAME}}`, `/*TONGUES*/{}` (the languages in `docs/lang/`), `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
 
 With area names as arguments, only those areas are built again; the summaries of the others are read back from `docs/winter/`. A change to the Python that affects every area therefore needs a full export.
 
@@ -102,7 +103,9 @@ To add a stop to the film, put an entry in the `stops` array of `welcome()`, bef
 - `go(f)`: what the map shows as `f` runs from 0 to 1. Set `S.q` and `view` inside `now(key, …)`, which redraws only when `key` changes. Call the app's own functions for answers; do not type in results.
 - `see()`: the points `[x, y, height]` the camera should fit in view.
 
-A few lines go by position and must move along with the stops: `i===7` in `stage()`, `lay()` and `turnTo()`, `at===7` and `at!==7` (the summer stop), `at===3` (today's lifts and weather), and `cams[6]` and `cams[7]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
+A few lines go by position and must move along with the stops: `i===7` in `stage()`, `lay()` and `turnTo()`, `at===7` and `at!==7` (the summer stop), `at===3` (today's lifts and weather), and `cams[6]` and `cams[7]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in English, French and one longer language such as German, translate the new texts (`python -m skigraph.langs`), and run `tests/test_publish.py`.
+
+**Languages.** `tr(English, French)` holds every text. At export `langs.prepare()` adds to each call a short id and the values inside its English text, so in other languages `tr()` looks the id up in the loaded `docs/lang/` file and fills the values in. Keep each half one string, a template string if it has values; words picked by a condition inside it must be plain strings, as in `${n===1?'route':'routes'}`. Texts that come from a table (`DAYS`, `CUISINE`, `PERK`) or from the build (`nm()`, areas, countries, ranges) are looked up by their English words. To add a language, add `app/lang/<language>.json`, and its plural forms to `CATEGORIES` if it has none there. `tests/test_langs.py` checks the values and plural forms.
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 

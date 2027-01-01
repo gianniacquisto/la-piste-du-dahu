@@ -104,7 +104,7 @@ Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened.
 
 `docs/index.html` holds the page, the map of all areas and a few figures for each one. The runs, lifts, relief and answers of an area load from `docs/winter/<resort>.js` when it is opened, so adding areas barely slows the first visit.
 
-The page is in English and French: it follows the browser language, and addresses like `#avoriaz-fr` open one resort in one language. Text sits inline in the template as `tr('English','French')`.
+The app is in English, French and 22 more European languages: it follows the browser language, the settings have a list, and addresses like `#avoriaz-fr` open one resort in one language. English and French sit inline in the template as `tr('English','French')`. The others are in `app/lang/<language>.json`, by English text; `skigraph/langs.py` explains how values and plurals are written. After adding or changing a text, run `python -m skigraph.langs`, which lists what each language lacks, and translate it. Until then it shows in English. The notes on single resorts and the plain pages for search engines are in English and French only.
 
 It opens light or dark to match the device and changes with it. The half-filled circle picks the other look, which is kept in the browser until the device's own look is picked again. Colours used by the page are the CSS variables at the top of the template; colours drawn on the map are in `THEMES`.
 
