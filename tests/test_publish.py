@@ -2,7 +2,7 @@
 import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
-from skigraph.export import COFFEE, SITE, read, version
+from skigraph.export import APP, COFFEE, SITE, read, version
 from skigraph.pages import FOLD, LANGS, TOURING, TOURS, lifts, pistes, slug
 from skigraph.resorts import RESORTS
 
@@ -106,3 +106,11 @@ def test_the_welcome_page_still_finds_what_it_shows():
     d = read(guide["key"])
     assert {guide["from"], guide["to"]} <= {p[2] for p in d["places"]}
     assert guide["tour"] in {t["name"] for t in d["tours"]} and (DOCS / "summer" / f"{guide['key']}.js").exists()
+
+
+def test_every_question_asked_has_an_answer():
+    """A button that asks a question missing from Q leaves the visitor on an error, as the weather once did."""
+    src = (APP / "template.html").read_text()
+    answers = set(re.findall(r"^(\w+):\{t:\(\)=>", src, re.M))
+    asked = set(re.findall(r'data-ask="(\w+)"', src)) | set(re.findall(r"^const NAV=\['(\w+)','(\w+)','(\w+)'\]", src, re.M)[0])
+    assert "weather" in asked and asked <= answers
