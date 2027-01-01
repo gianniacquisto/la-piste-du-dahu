@@ -212,13 +212,14 @@ def steepest_part(G, z, edges, window=100):
     return best and (round(100 * float(best[0])), best[1])
 
 
-def flats(G, z, least=200, fall=.03, step=10, sure=.3, longest=600):
+def flats(G, z, least=200, fall=.03, step=10, sure=.3, longest=1000, off=5):
     """Where a snowboarder would lose speed and have to push: {run: [(from, to), ...]}, in metres along it.
 
     That is any `least` metres in a row that go down less than `fall` on average. Snow slows a board on anything under about
-    5%: entering a 3% slope at 30 km/h, it stops within some 200 m. Heights under a track cut into a steep slope are off by
-    more the steeper the slope is, so past a side slope of `sure` the stretch looked at grows with it. The slope is
-    that of the line that fits all its heights best, so one wrong height matters little.
+    5%: entering a 3% slope at 30 km/h, it stops within some 200 m. Under a track cut into a
+    steep slope, heights are wrong by about as much as the ground changes within `off` metres beside it. So past a side
+    slope of `sure` the stretch looked at grows, and that error has to fit under `fall` too: where the heights cannot
+    tell, nothing is called flat. The slope is that of the line that fits all its heights best.
     """
     es, line = runs(G), {}
     for e in es:
@@ -261,13 +262,13 @@ def flats(G, z, least=200, fall=.03, step=10, sure=.3, longest=600):
             # Grow the stretch until it is long enough for the slopes beside it
             while True:
                 n, (x, y, xx, xy, c) = j + 1 - i, (v[j + 1] - v[i] for v in sums)
-                want = min(longest, least * max(1, c / n / sure))
+                want = min(longest, least * max(1, c / n / sure) ** 2)
                 if s[j] - a >= want - 1e-6:
                     break
                 j += 1
                 if j >= len(s):
                     break
-            if j < len(s) and s[j] > 0 and -(n * xy - x * y) / (n * xx - x * x) < fall:
+            if j < len(s) and s[j] > 0 and -(n * xy - x * y) / (n * xx - x * x) + off * c / n / (s[j] - a) < fall:
                 lo, hi = max(0, a), min(end, s[j])
                 if hit and lo <= hit[-1][1]:
                     hit[-1][1] = max(hi, hit[-1][1])
