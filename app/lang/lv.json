@@ -220,6 +220,7 @@
  "Height from bottom to top": "Augstumu starpība no apakšas līdz augšai",
  "Heights along the walk, from {0} to {1}": "Augstums pārgājienā, no {0} līdz {1}",
  "Heights along the way, from {0} to {1}": "Augstums maršrutā, no {0} līdz {1}",
+ "Hide panel": "Paslēpt paneli",
  "High Tatras": "Augstie Tatri",
  "Highest point": "Augstākais punkts",
  "Hike": "Pārgājieni",
@@ -497,6 +498,7 @@
  "Show all {0}": "Rādīt visas ({0})",
  "Show more": "Rādīt vairāk",
  "Show on the map": "Rādīt kartē",
+ "Show panel": "Rādīt paneli",
  "Show where I am": "Rādīt, kur esmu",
  "Sierra Nevada": "Sjerranevada",
  "Silesian Beskids": "Silēzijas Beskīdi",
@@ -909,5 +911,10 @@
  "{0}: removed from your favourites.": "{0}: noņemts no izlases.",
  "{0}: {1} junctions, {2} hops on average": "{0}: krustojumi: {1}, vidēji soļu: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: slēpošanas trašu 3D kartes, ski tūre un pārgājieni",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, visi kartes avoti"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, visi kartes avoti",
+ "Looking for the way there…": "Meklē ceļu…",
+ "from you": "no jums",
+ "from {0}": "no: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kartē {0} garumā nav takas. Meklējiet ielu vai notīrītu eju, nevis ejiet pāri atklātam sniegam.",
+ "Directions in Google Maps": "Norādes pakalpojumā Google Maps"
 }

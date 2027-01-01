@@ -220,6 +220,7 @@
  "Height from bottom to top": "Desnível da base ao topo",
  "Heights along the walk, from {0} to {1}": "Altitude ao longo da caminhada, de {0} a {1}",
  "Heights along the way, from {0} to {1}": "Altitude ao longo do percurso, de {0} a {1}",
+ "Hide panel": "Ocultar painel",
  "High Tatras": "Altos Tatras",
  "Highest point": "Ponto mais alto",
  "Hike": "Caminhar",
@@ -497,6 +498,7 @@
  "Show all {0}": "Mostrar as {0}",
  "Show more": "Mostrar mais",
  "Show on the map": "Mostrar no mapa",
+ "Show panel": "Mostrar painel",
  "Show where I am": "Mostrar onde estou",
  "Sierra Nevada": "Serra Nevada",
  "Silesian Beskids": "Beskides da Silésia",
@@ -909,5 +911,10 @@
  "{0}: removed from your favourites.": "{0}: fora dos favoritos.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} cruzamentos, {2} passos em média",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: mapas de pistas em 3D, esqui de travessia e caminhadas",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, todas as fontes do mapa"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, todas as fontes do mapa",
+ "Looking for the way there…": "A procurar o caminho…",
+ "from you": "a partir de si",
+ "from {0}": "a partir de: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "O mapa não tem caminho para {0} deste percurso. Procure uma rua ou uma passagem limpa em vez de atravessar a neve.",
+ "Directions in Google Maps": "Direções no Google Maps"
 }

@@ -220,6 +220,7 @@
  "Height from bottom to top": "Prevýšenie zdola nahor",
  "Heights along the walk, from {0} to {1}": "Výška pozdĺž túry, od {0} do {1}",
  "Heights along the way, from {0} to {1}": "Výška pozdĺž trasy, od {0} do {1}",
+ "Hide panel": "Skryť panel",
  "High Tatras": "Vysoké Tatry",
  "Highest point": "Najvyšší bod",
  "Hike": "Turistika",
@@ -497,6 +498,7 @@
  "Show all {0}": "Zobraziť všetkých {0}",
  "Show more": "Zobraziť ďalšie",
  "Show on the map": "Zobraziť na mape",
+ "Show panel": "Zobraziť panel",
  "Show where I am": "Ukázať, kde som",
  "Sierra Nevada": "Sierra Nevada",
  "Silesian Beskids": "Sliezske Beskydy",
@@ -909,5 +911,10 @@
  "{0}: removed from your favourites.": "{0}: odstránené z obľúbených.",
  "{0}: {1} junctions, {2} hops on average": "{0}: križovatky: {1}, priemerne krokov: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: 3D mapy zjazdoviek, skialpy a turistika",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, všetky zdroje mapy"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, všetky zdroje mapy",
+ "Looking for the way there…": "Hľadá sa cesta…",
+ "from you": "od vás",
+ "from {0}": "odkiaľ: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Na mape chýba cesta pre {0} trasy. Hľadajte ulicu alebo odpratený prechod, nechoďte cez voľný sneh.",
+ "Directions in Google Maps": "Trasa v Mapách Google"
 }

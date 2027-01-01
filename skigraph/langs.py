@@ -8,9 +8,12 @@ The translations are in app/lang/<language>.json, by English text, with the valu
     {0|route|routes}    one of the forms, by the number in value 0. The forms follow CATEGORIES for the language
     {1?some text|other} the first text if value 1 holds, else the second
 
+The plain pages for search engines have theirs in app/lang/pages/, see pages.py.
+
     python -m skigraph.langs [language ...]     # lists the texts that have no translation yet, and the translations nothing uses
 """
-import hashlib, json, re, sys
+import ast, hashlib, json, re, sys
+from functools import cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent / "app" / "lang"
@@ -148,6 +151,58 @@ def wanted(js):
     return list(dict.fromkeys(t[0] for _, t in calls(js) if t)), list(dict.fromkeys([*(x for n in TABLES for x in table(js, n)), *NAMES, *others, *(p for a in areas for p in parts(a))]))
 
 
+TABLED = {"pages.py": ("COLOURS", "ONE", "GRADES", "RANKS"), "parts.py": (), "ranks.py": ("IN",)}
+
+
+def page_wanted():
+    """Every English text of the plain pages: the first part of each t(English, French), and those in the tables above."""
+    out = []
+    pair = lambda a: len(a) >= 2 and all(isinstance(x, ast.Constant) and isinstance(x.value, str) for x in a[:2])
+    for file, tables in TABLED.items():
+        tree = ast.parse((Path(__file__).parent / file).read_text())
+        for x in ast.walk(tree):
+            if isinstance(x, ast.Call) and getattr(x.func, "id", "") in ("t", "say") or isinstance(x, ast.Call) and isinstance(x.func, ast.Call):
+                out += [x.args[0].value] if pair(x.args) else []
+            elif isinstance(x, ast.Assign) and getattr(x.targets[0], "id", "") in tables:
+                out += [y.elts[0].value for y in ast.walk(x.value) if isinstance(y, ast.Tuple) and pair(y.elts)]
+    return list(dict.fromkeys(out))
+
+
+@cache
+def page_texts(lang):
+    """The translations of the plain pages, and the parts of their addresses (WORDS in pages.py) as "addresses"."""
+    return json.loads((HERE / "pages" / f"{lang}.json").read_text())
+
+
+def plural(lang, n):
+    """Which form a whole number takes, as its place in CATEGORIES. The same rules as Intl.PluralRules in the browser."""
+    a, b = n % 10, n % 100
+    few = 2 <= a <= 4 and not 12 <= b <= 14
+    if lang in ("cs", "sk"):
+        return 0 if n == 1 else 1 if 2 <= n <= 4 else 2
+    if lang == "pl":
+        return 0 if n == 1 else 1 if few else 2
+    if lang == "hr":
+        return 0 if a == 1 and b != 11 else 1 if few else 2
+    if lang == "ro":
+        return 0 if n == 1 else 1 if n == 0 or 1 <= b <= 19 else 2
+    if lang == "sl":
+        return {1: 0, 2: 1, 3: 2, 4: 2}.get(b, 3)
+    if lang == "lt":
+        return 2 if a == 0 or 11 <= b <= 19 else 0 if a == 1 else 1
+    if lang == "lv":
+        return 0 if a == 0 or 11 <= b <= 19 else 1 if a == 1 else 2
+    return 0 if n == 1 or lang == "pt" and n == 0 else 1
+
+
+def area(lang, label):
+    """A label such as "Tyrol and Salzburg, Austria" in another language."""
+    T = load(lang)
+    say = lambda x: T.get(x, x)
+    return T.get(label) or ", ".join(say(side) if side == WHOLE else f" {say('and')} ".join(say(p) for p in side.split(" and ")) for side in label.split(", "))
+
+
+@cache
 def load(lang):
     return json.loads((HERE / f"{lang}.json").read_text())
 
@@ -166,10 +221,9 @@ def built(lang, js, brand):
     T, (texts, looked) = load(lang), wanted(js)
     ids = {ident(x): T[x].replace("{{NAME}}", brand) for x in texts if x in T}
     assert len({ident(x) for x in texts}) == len(texts), "two texts share an id: make ident() longer"
-    say = lambda x: T.get(x, x)
     found = {x: T[x] for x in looked if x in T}
     for a in labels()[0]:
-        found.setdefault(a, ", ".join(say(side) if side == WHOLE else f" {say('and')} ".join(say(p) for p in side.split(" and ")) for side in a.split(", ")))
+        found.setdefault(a, area(lang, a))
     return f"skiLang({json.dumps(lang)},{json.dumps(dict(cats=CATEGORIES[lang].split(), ids=ids, texts=found), ensure_ascii=False, separators=(',', ':'))})\n"
 
 
@@ -177,6 +231,12 @@ if __name__ == "__main__":
     js = (HERE.parent / "template.html").read_text()
     texts, looked = wanted(js)
     for lang in sys.argv[1:] or have():
+        T = page_texts(lang)
+        for x in page_wanted():
+            if x not in T:
+                print(f"{lang}, plain pages: no translation of {x!r}")
+        for x in T.keys() - {*page_wanted(), "addresses"}:
+            print(f"{lang}, plain pages: not used any more: {x!r}")
         T = load(lang)
         for x in texts + looked:
             if x not in T and x not in ("en/privacy/",):

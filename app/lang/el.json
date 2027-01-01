@@ -220,6 +220,7 @@
  "Height from bottom to top": "Υψομετρική διαφορά από κάτω έως πάνω",
  "Heights along the walk, from {0} to {1}": "Υψόμετρο στην πεζοπορία, από {0} έως {1}",
  "Heights along the way, from {0} to {1}": "Υψόμετρο στη διαδρομή, από {0} έως {1}",
+ "Hide panel": "Απόκρυψη πίνακα",
  "High Tatras": "Υψηλά Τάτρα",
  "Highest point": "Ψηλότερο σημείο",
  "Hike": "Πεζοπορία",
@@ -497,6 +498,7 @@
  "Show all {0}": "Εμφάνιση και των {0}",
  "Show more": "Εμφάνιση περισσότερων",
  "Show on the map": "Εμφάνιση στον χάρτη",
+ "Show panel": "Εμφάνιση πίνακα",
  "Show where I am": "Δείξε πού είμαι",
  "Sierra Nevada": "Σιέρα Νεβάδα",
  "Silesian Beskids": "Μπεσκίντ της Σιλεσίας",
@@ -909,5 +911,10 @@
  "{0}: removed from your favourites.": "{0}: αφαιρέθηκε από τα αγαπημένα.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} διασταυρώσεις, {2} βήματα κατά μέσο όρο",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: τρισδιάστατοι χάρτες πιστών, ορειβατικό σκι και πεζοπορία",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, όλες οι πηγές του χάρτη"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, όλες οι πηγές του χάρτη",
+ "Looking for the way there…": "Αναζήτηση διαδρομής…",
+ "from you": "από εσάς",
+ "from {0}": "από: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Ο χάρτης δεν έχει μονοπάτι για {0} της διαδρομής. Βρείτε δρόμο ή καθαρισμένο πέρασμα αντί να διασχίσετε το χιόνι.",
+ "Directions in Google Maps": "Οδηγίες στο Google Maps"
 }
