@@ -11,7 +11,7 @@ def test_units(tmp_path):
     line = lambda start: re.search(rf"^{re.escape(start)}.*$", SRC, re.M)[0]
     js = tmp_path / "u.js"
     js.write_text("\n".join(["let lang='en',feet=false,fahr=false;const KIND={};"] + [line(s) for s in (
-        "const FT=", "const tr=", "const mins=", "const high=", "const inFeet=", "const nm=", "const deg=")]) + """
+        "const FT=", "const LOCAL=", "const tr=", "const mins=", "const high=", "const inFeet=", "const nm=", "const deg=")]) + """
 const all=()=>[ht(1850),km(12345),dist(147),dist(1200),metres(147),nm('Furgg, 1894 m'),deg(-10),cm(20),kmh(70)],out=[all()];
 feet=fahr=true;out.push(all());lang='fr';out.push([ht(1850),nm('Junction, 1894 m')].map(s=>s.replace(/\\s/g,' ')));console.log(JSON.stringify(out))""")
     metric, feet, french = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
