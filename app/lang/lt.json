@@ -608,7 +608,7 @@
  "Times are estimates on the colours you ski. Places come from OpenStreetMap: some are missing, and some close in winter or between seasons.": "Laikai yra apytiksliai pagal spalvas, kuriomis slidinėjate. Vietos paimtos iš OpenStreetMap: kai kurių trūksta, o kai kurios uždarytos žiemą arba tarp sezonų.",
  "Times are estimates: {0} to {1} km/h on runs by difficulty, mapped ride times or typical lift speeds, 90 seconds to queue and load, and walks of up to 400 m between nearby lifts.": "Laikai yra apytiksliai: nuo {0} iki {1} km/h trasose pagal sunkumą, nurodyti kilimo laikai arba įprasti keltuvų greičiai, 90 sekundžių eilei ir įlipimui bei iki 400 m ėjimo tarp artimų keltuvų.",
  "Your level": "Jūsų lygis",
- "Beginner": "Pradedantysis",
+ "Beginner": "Naujokas",
  "Intermediate": "Vidutinis",
  "Advanced": "Pažengęs",
  "Sets how long the pistes take you, in routes and day plans too.": "Nustato, kiek laiko užtrunkate trasose, taip pat maršrutuose ir dienos planuose.",
