@@ -86,7 +86,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 | Live | Precomputed |
 |---|---|
-| routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing, and the longest run, steepest runs and laps once a colour is off or something is closed | ski every run, meeting points, farthest places, busiest crossing |
+| routes, what suits my level, where I could get stuck, closed lifts, the lifts not to miss, the harder piste that opens the most, a few hours of skiing, and the longest run, steepest runs and laps once a colour is off or something is closed | ski every run, meeting points, farthest places, busiest crossing |
 | hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants, bars and shops | longest and steepest runs and laps on every colour, easiest way down, recommended day, how much each lift matters |
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
@@ -102,7 +102,7 @@ To add a stop to the film, put an entry in the `stops` array of `welcome()`, bef
 - `go(f)`: what the map shows as `f` runs from 0 to 1. Set `S.q` and `view` inside `now(key, …)`, which redraws only when `key` changes. Call the app's own functions for answers; do not type in results.
 - `see()`: the points `[x, y, height]` the camera should fit in view.
 
-A few lines go by position and must move along with the stops: `i===7` in `stage()`, `lay()` and `turnTo()`, `at===7` and `at!==7` (the summer stop), `at===3` (today's lifts and weather), and `cams[6]` and `cams[7]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
+A few lines go by position and must move along with the stops: `i===8` in `stage()`, `lay()` and `turnTo()`, `at===8`, `at!==8` and `turnTo(7)` (the summer stop), `at===3` (today's lifts and weather), and `cams[7]`, `cams[8]` and the `360/7` degrees between stops in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 

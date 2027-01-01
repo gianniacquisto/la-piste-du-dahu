@@ -35,6 +35,8 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 | Two places farthest apart | weighted diameter, scipy's all-pairs `dijkstra` |
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
 | Where could I get stuck | reachable from the base, but not an ancestor of it |
+| Which lift must I not miss | for each lift on the quickest ways home: what can still be reached without it, but is no longer an ancestor of the place to stay, or of anywhere within 1.5 km of it at its height (`HOME_M`) |
+| Which harder run opens the most skiing | each piste one colour harder is added on its own, and the pistes that then lie on a round trip are compared |
 | Easiest way down from each lift | shortest path on the lowest colour that connects |
 | A recommended day (hidden for now, `PICKS` in `export.py`) | runs picked from guides and reviews, linked by shortest paths |
 | What can I ski in a few hours | greedy: most new skiing per minute, always leaving time to get back |

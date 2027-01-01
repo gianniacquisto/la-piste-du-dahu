@@ -265,3 +265,59 @@ def test_overview_shows_whole_countries():
     end = r["terrain"]
     assert min(x0 - end["x"], y0 - end["y"], end["x"] + (end["w"] - 1) * end["step"] - x1, end["y"] + (end["h"] - 1) * end["step"] - y1) > 175000
     assert len(end["z"]) == end["w"] * end["h"] and len(t["z"]) == t["w"] * t["h"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_lifts_home_and_pistes_that_open_more(built, tmp_path):
+    """Both answers of the page, worked out again with networkx: nothing is missed, and the kilometres agree."""
+    G, data = built
+    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
+    names, ids = list(G), {n: i for i, n in enumerate(G)}
+    stay = [n for n in sorted(home_loop(G, base_of(G))) if G.nodes[n]["stations"]]
+    homes = [base_of(G), random.Random(3).choice(stay)]
+    js = tmp_path / "h.js"
+    js.write_text(f"""let S={{lv:4,closed:[],skip:[]}};{src}
+use({json.dumps(data)});
+console.log(JSON.stringify({{home:{json.dumps([ids[h] for h in homes])}.map(h=>[4,2].map(lv=>homeward(h,lv,[]).map(x=>({{...x,t:farthest(x.at,x.off,lv,[])}})))),gate:[1,2,3].map(lv=>{{const g=gates(lv,[]);return{{m:g.m,list:g.list.map(x=>({{run:x.run,m:x.m,...needed(x,g.all)}}))}}}})}}))""")
+    out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    E = [(names[e["u"]], names[e["v"]], e) for e in data["edges"]]
+
+    def graph(ok):
+        H = nx.DiGraph((u, v) for u, v, e in E if ok(e))
+        H.add_nodes_from(G)
+        return H
+
+    def reach(H, homes, f):
+        return set(homes).union(*(f(H, n) for n in homes))
+
+    def loop(H, homes):
+        return reach(H, homes, nx.descendants) & reach(H, homes, nx.ancestors)
+
+    def near(h):
+        x, y, z = data["nodes"][ids[h]][:3]
+        return [n for n, q in zip(names, data["nodes"]) if math.dist(q[:2], (x, y)) <= 1500 and abs(q[2] - z) <= 50]
+
+    for h, per in zip(map(near, homes), out["home"]):
+        for lv, got in zip((4, 2), per):
+            here, want = loop(graph(lambda e: e["r"] <= lv), h), {}
+            for lift in {e["n"] for *_, e in E if e["t"] == "lift"}:
+                H = graph(lambda e: e["r"] <= lv and not (e["t"] == "lift" and e["n"] == lift))
+                there, back = reach(H, h, nx.descendants), reach(H, h, nx.ancestors)
+                m = sum(e["len"] for u, v, e in E if e["t"] == "run" and e["r"] <= lv and u in here and v in here and u in there and v not in back)
+                if m >= 500:
+                    want[lift] = m
+            assert {x["lift"]: x["m"] for x in got} == want
+            assert all(x["t"] >= 0 for x in got)
+    for lv, got in zip((1, 2, 3), out["gate"]):
+        skied = lambda n: {i for i, (u, v, e) in enumerate(E) if e["t"] == "run" and e["r"] <= lv and u in n and v in n}
+        runs_ = lambda ok: skied(loop(graph(ok), [base_of(G)]))
+        mine, want = runs_(lambda e: e["r"] <= lv), {}
+        size = lambda l: sum(E[i][2]["len"] for i in l)
+        assert got["m"] == size(mine)
+        for run in {e["n"] for *_, e in E if e["t"] == "run" and e["r"] == lv + 1 and e["n"]}:
+            m = size(runs_(lambda e: e["r"] <= lv or e["t"] == "run" and e["r"] == lv + 1 and e["n"] == run) - mine)
+            if m >= 500:
+                want[run] = m
+        assert {x["run"]: x["m"] for x in got["list"]} == want
+        for x in got["list"]:  # the sections shown are enough on their own
+            assert size(runs_(lambda e: e["r"] <= lv or any(e is E[i][2] for i in x["on"])) - mine) == x["m"]
