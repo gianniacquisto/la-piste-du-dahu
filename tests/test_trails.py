@@ -72,8 +72,12 @@ const out={json.dumps(cases)}.map(([a,b,g])=>{{const h=[0,1,2].map(k=>hike([a,b]
   const steps=follow(h[0].path),c=course(h[0].path);
   return{{time:h[0].time,cost:h[0].path.reduce((t,[i,f])=>t+(f?E[i].s:E[i].b)*(E[i].k===BUSY?4:1),0),joined:h.every(x=>joined(x.path)&&x.path.every(([i])=>E[i].r<=g)),home:h.slice(1).every(x=>ends(x.path.at(-1))[1]===a),level:h.slice(1).every(x=>Math.abs(x.up-x.down)<=2*x.path.length),
     len:h[0].len,steps:steps.reduce((t,x)=>t+x.len,0),stime:steps.reduce((t,x)=>t+x.s,0),end:steps.at(-1).end===b,course:c.at(-1)[3],loop:h[2].shared<=h[0].len+1}}}});
+const legs=D.routes.map(()=>[]);E.forEach((e,i)=>{{for(const r of e.on)legs[r].push(i)}});
+const near=(a,b)=>Math.abs(a-b)<1,routes=legs.map(on=>{{const[h,back]=tread(on),long=on.reduce((t,i)=>t+E[i].len,0),marks=passed(h.path);
+  return h.pieces.every(joined)&&near(h.len-h.again+h.side,long)&&near(h.len,back.len)&&h.up===back.down&&h.from===back.to&&N[h.from][2]<=N[h.to][2]&&h.gaps.length===h.pieces.length-1
+    &&marks.every((x,k)=>x[1]<=h.len+1&&(!k||x[1]>=marks[k-1][1]))}});
 const[a,b]=firstWalk(),first=hike([a,b],3,1),r=reach(a,3,4*3600),far=r.t.findIndex((t,i)=>i!==a&&t<=4*3600);
-console.log(JSON.stringify({{out,first:first&&a!==b?first.time:null,reach:far<0?null:[r.t[far],hike([a,far],3,0).time+hike([far,a],3,0).time],on:r.on.size}}))""")
+console.log(JSON.stringify({{out,first:first&&a!==b?first.time:null,reach:far<0?null:[r.t[far],hike([a,far],3,0).time+hike([far,a],3,0).time],on:r.on.size,routes}}))""")
     got = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     for g, w in zip(got["out"], want):
         assert (g is None) == (w is None)
@@ -82,5 +86,6 @@ console.log(JSON.stringify({{out,first:first&&a!==b?first.time:null,reach:far<0?
             assert g["joined"] and g["home"] and g["level"] and g["end"] and g["loop"]
             assert g["steps"] == pytest.approx(g["len"]) and g["stime"] == pytest.approx(g["time"]) and g["course"] == pytest.approx(g["len"], abs=1)
     assert any(want)
+    assert len(got["routes"]) == len(d["routes"]) and all(got["routes"])
     assert got["first"] and got["first"] < 9 * 3600
     assert got["on"] and got["reach"][0] == pytest.approx(got["reach"][1])
