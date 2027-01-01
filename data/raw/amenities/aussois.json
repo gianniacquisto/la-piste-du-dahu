@@ -10,6 +10,7 @@
 {"id": "n1574983073", "at": [45.22823, 6.74141], "name": "La Cave du Père Fressard", "wheelchair": "no", "phone": "+33 4 79 20 31 95", "website": "https://www.lacaveduperefressard.com/", "cuisine": "regional", "internet_access": "no", "level": "-1", "shop": "deli"},
 {"id": "n1781701710", "at": [45.22153, 6.73492], "amenity": "restaurant", "name": "Restaurant Le Fort Marie-Christine", "wheelchair": "yes", "opening_hours": "12:00-13:45,19:30-21:00", "phone": "+33 4 79 20 36 44", "website": "https://www.fort-mariechristine.com/restaurant/", "cuisine": "regional"},
 {"id": "n1781706211", "at": [45.2257, 6.74098], "amenity": "restaurant", "name": "La Roche Chevrière", "cuisine": "regional"},
+{"id": "n2679596825", "at": [45.23166, 6.74037], "amenity": "ski_school", "name": "École du Ski Français Aussois"},
 {"id": "n2700604954", "at": [45.22569, 6.74141], "amenity": "pub"},
 {"id": "n2701932016", "at": [45.22857, 6.74196], "amenity": "restaurant", "name": "L'avalanche", "phone": "+33479203383", "website": "https://creperie-l-avalanche.edan.io/", "cuisine": "crepe;pancake", "outdoor_seating": "yes"},
 {"id": "n2701932031", "at": [45.22944, 6.74141], "amenity": "fast_food", "name": "La Grignott'", "opening_hours": "Mo-Su 10:00-19:30", "diet:vegetarian": "yes"},

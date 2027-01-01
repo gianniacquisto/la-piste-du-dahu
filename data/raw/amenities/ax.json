@@ -93,6 +93,7 @@
 {"id": "n12474126301", "at": [42.72012, 1.83916], "amenity": "fast_food", "name": "Chez Mateo", "opening_hours": "Th-Tu 12:00-14:00, 19:00-21:30", "phone": "+33 5 61 01 65 30", "cuisine": "pizza"},
 {"id": "n12629947503", "at": [42.70023, 1.81423], "name": "Skimium Atout Glisse", "shop": "sports"},
 {"id": "n13060047737", "at": [42.73188, 1.84032], "amenity": "toilets"},
+{"id": "n13526620284", "at": [42.6997, 1.8146], "amenity": "school", "name": "Ecole du Ski Français d'Ax 3 Domaines"},
 {"id": "n14503563428", "at": [42.72113, 1.8615], "amenity": "toilets", "access": "yes"},
 {"id": "w207247739", "at": [42.70056, 1.81481], "amenity": "restaurant", "name": "La Troïka", "cuisine": "crepe", "outdoor_seating": "yes"},
 {"id": "w207247899", "at": [42.70043, 1.81473], "name": "L'Eterlou Sports", "shop": "sports", "rental": "yes"},

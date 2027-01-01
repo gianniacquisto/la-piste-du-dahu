@@ -86,6 +86,7 @@
 {"id": "w60798370", "at": [45.77637, 6.86773], "tourism": "alpine_hut", "name": "Rifugio Combal", "website": "https://cabaneducombal.com/"},
 {"id": "w77697398", "at": [45.78589, 6.90041], "amenity": "cafe", "name": "Chalet Del Miage", "outdoor_seating": "yes"},
 {"id": "w136720573", "at": [45.79078, 6.93099], "tourism": "alpine_hut", "name": "Rifugio Maison Vieille Bar - Ristorante", "fee": "yes", "website": "https://www.maisonvieille.com/"},
+{"id": "w147952288", "at": [45.82862, 6.98241], "amenity": "ski_school", "name": "Foyer Val Ferret", "phone": "+39 375 661 8864", "toilets": "yes", "shop": "ticket"},
 {"id": "w147963963", "at": [45.80925, 6.97886], "tourism": "alpine_hut", "name": "Rifugio Bertone", "phone": "3470325785"},
 {"id": "w148212583", "at": [45.84512, 6.93372], "tourism": "alpine_hut", "name": "Rifugio Torino nuovo", "website": "https://www.rifugiotorino.com/"},
 {"id": "w148212591", "at": [45.84436, 6.93383], "tourism": "alpine_hut", "name": "Rifugio Torino Vecchio"},

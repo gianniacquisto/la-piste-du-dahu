@@ -22,6 +22,7 @@
 {"id": "n5755889645", "at": [42.78288, 0.60262], "amenity": "restaurant", "name": "Roots resto", "website": "https://www.lerootsresto.fr/"},
 {"id": "n5859370586", "at": [42.7953, 0.5948], "name": "Secrets de Pains", "outdoor_seating": "sidewalk", "changing_table": "no", "shop": "bakery"},
 {"id": "n6213761996", "at": [42.78973, 0.59158], "name": "Intersport", "opening_hours": "Mo-Su 09:30-12:30, 15:00-19:00", "phone": "+33 5 61 79 35 27", "website": "https://www.intersport.fr", "outdoor_seating": "no", "shop": "sports", "brand": "Intersport"},
+{"id": "n6301363092", "at": [42.76868, 0.57724], "amenity": "ski_school", "name": "ESF", "website": "https://www.esf-superbagneres.com/"},
 {"id": "n6301391468", "at": [42.76867, 0.57709], "amenity": "restaurant", "name": "Le super G", "outdoor_seating": "yes"},
 {"id": "n6301391469", "at": [42.76873, 0.57748], "amenity": "fast_food"},
 {"id": "n6303143497", "at": [42.76704, 0.57636], "amenity": "fast_food", "name": "Croque-Vite", "outdoor_seating": "yes"},

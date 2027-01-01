@@ -174,6 +174,7 @@
 {"id": "n12615794416", "at": [46.72834, 12.3355], "amenity": "toilets", "access": "permissive", "level": "-1"},
 {"id": "n12615820007", "at": [46.73105, 12.32855], "amenity": "restaurant", "name": "Max Alm", "level": "1"},
 {"id": "n12615820008", "at": [46.73123, 12.32858], "amenity": "toilets", "access": "permissive", "level": "0"},
+{"id": "n12615820010", "at": [46.7315, 12.32854], "amenity": "ski_school"},
 {"id": "n12770276435", "at": [46.74992, 12.48889], "amenity": "cafe", "name": "Stroßa Speis", "wheelchair": "yes", "opening_hours": "06:00-22:00", "phone": "+435043417407", "website": "https://lebenshilfe.tirol/strossaspeis", "cuisine": "coffee_shop", "outdoor_seating": "no", "payment:credit_cards": "yes", "internet_access": "wlan", "changing_table": "yes"},
 {"id": "n12999945447", "at": [46.64137, 12.23167], "amenity": "restaurant", "name": "Drei-Zinnenblick", "website": "http://www.hoteltrecime.com", "cuisine": "italian"},
 {"id": "n13087662884", "at": [46.70221, 12.35], "amenity": "restaurant", "tourism": "hotel", "name": "Hotel Mondschein", "phone": "+39 0474 710 322", "website": "https://www.hotelmondschein.com/", "cuisine": "regional"},

@@ -18,6 +18,7 @@
 {"id": "n11302063278", "at": [42.78651, -0.53741], "amenity": "restaurant", "name": "Cafetería Pista Grande", "website": "https://astuncandanchu.com/comer-candanchu"},
 {"id": "n13311537872", "at": [42.80499, -0.49705], "amenity": "cafe", "name": "Sarrios"},
 {"id": "n13450178416", "at": [42.79643, -0.5326], "amenity": "restaurant", "name": "Le Somport 1600"},
+{"id": "n14308921944", "at": [42.80989, -0.50688], "name": "Escuela Oficial de Esquí de Astún", "website": "https://astun.com/clases-de-esqui-en-astun/", "sport": "skiing"},
 {"id": "w154535843", "at": [42.7881, -0.52903], "amenity": "restaurant", "tourism": "hotel", "name": "Tobazo", "phone": "+34 974 377 823", "website": "https://www.hoteltobazo.es", "internet_access": "wlan"},
 {"id": "w154545803", "at": [42.79612, -0.53225], "tourism": "alpine_hut", "name": "Gîte Somport", "website": "https://www.lesomport.com/"},
 {"id": "w155711964", "at": [42.78738, -0.53178], "tourism": "alpine_hut", "name": "Refugio Pepe Garces", "contact:phone": "+34 974372378", "contact:website": "http://refugiopepegarces.com/", "internet_access": "wlan"},
