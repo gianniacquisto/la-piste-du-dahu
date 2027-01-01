@@ -29,7 +29,7 @@
 <script>/* Light or dark before the first paint: the phone's setting, unless the visitor chose otherwise */
 {let t;try{t=localStorage.getItem('ski-theme')}catch{}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}</script>
 <style>
-:root{--z:1;color-scheme:light;--bg:#fff;--ink:#101216;--soft:#45505c;--line:#cfd7df;--acc:#ffd200;--acci:#101216;--sky:#ffd200;--ctl:#fff;--sec:#e9edf1;--seg:#101216;--segi:#fff;--field:#fff;--edge:#8794a1;--area:#e4ecf5;--mark:#101216;--slope:#0b5fe0;--ring:#0b5fe0;--rim:transparent;--sea:#dfe8f0;--you:#e5007d}
+:root{--z:1;color-scheme:light;--bg:#fff;--ink:#101216;--soft:#45505c;--line:#cfd7df;--acc:#ffd200;--acci:#101216;--sky:#ffd200;--ctl:#fff;--sec:#e9edf1;--seg:#101216;--segi:#fff;--field:#fff;--edge:#8794a1;--area:#e4ecf5;--mark:#101216;--slope:#0b5fe0;--ring:#0b5fe0;--rim:transparent;--sea:#fff;--you:#e5007d}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191d50;--ink:#fff;--soft:#d9d6f2;--line:#3c417f;--acc:#ffb092;--acci:#191d50;--sky:#232a6b;--ctl:#3a3f86;--sec:#2c3172;--seg:#ffb092;--segi:#191d50;--field:#232863;--edge:#8d90c8;--area:#2c3172;--mark:#ffb092;--slope:#ffb092;--ring:#fff3cf;--rim:#8d90c8;--sea:#232a6b;--you:#ff2fa0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;height:100dvh;display:grid;grid-template:auto auto minmax(0,1fr)/calc(400px*var(--z)) minmax(0,1fr);background:var(--bg);color:var(--ink);font:500 16px/1.4 Barlow,"Trebuchet MS",sans-serif;overflow:hidden}
@@ -126,7 +126,7 @@ details{margin:12px 16px 0}.a details{margin:0}summary{min-height:44px;line-heig
 
 
 /* Every ski area as a ridge, one behind the other */
-body:not(.key):not(.stats) aside{padding:34px 0 0;background:var(--below);--below:#829dba}
+body:not(.key):not(.stats) aside{padding:34px 0 0;background:var(--below);--below:#fff}
 :root[data-theme=dark] body:not(.key):not(.stats) aside{--below:#1c1f52}
 body:not(.key):not(.stats) #qs{background:var(--sky)}
 :root[data-theme=dark] body:not(.key) #head{background:linear-gradient(#232a6b,#9a5f9e)}
@@ -147,7 +147,7 @@ main{grid-area:1/2/4/2;position:relative;overflow:hidden;background:var(--sea)}
 :root[data-theme=dark] .key main{background:linear-gradient(#232a6b,#9a5f9e 24%,#ffb092 42%,var(--bg) 60%)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #top{cursor:grab}
-.tools{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.tools{position:absolute;right:12px;top:12px;display:flex;gap:6px}.home .tools button,#welbar button{box-shadow:0 1px 6px #0003}
 .tools button{height:44px;min-width:44px;padding:0 12px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
 /* You are here: an element over the map, so it can pulse and move without drawing the map again */
 #you{position:absolute;left:0;top:0;pointer-events:none;color:var(--you)}#you>*{position:absolute;transform:translate(-50%,-50%)}
@@ -194,6 +194,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  body{display:block}
  #head{position:relative;z-index:1}
  .key #head,.home.map #head{position:fixed;inset:0 0 auto;z-index:2;background:none!important;pointer-events:none}#head>*{pointer-events:auto}
+ :root:not([data-theme=dark]) .home.map #head{background:var(--sky)!important}
  .key h1,.key #intro{pointer-events:none!important}
  .home:not(.map){display:flex;flex-direction:column}.home:not(.map) main{display:none}
  .home aside{flex:1;min-height:0}.home.map aside{display:none}.home #tabs{order:3}
@@ -335,7 +336,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#
 const THEMES={
 light:{col:['#5d6c7c','#008545','#0b5fe0','#d91e2b','#101216'],on:['#fff','#fff','#fff','#fff','#fff'],ink:'#101216',hot:'#7a1fd0',tour:'#7a1fd0',bare:'#7a4a12',halo:'#ffffffee',casing:['#fff','#fff','#fff','#fff','#fff'],
   route:[[10,'#101216',1],[6,'#ffd200',1]],arrow:'#101216',pin:['#101216','#ffd200','#ffd200'],town:'#101216',faint:'#7b899c',peak:'#46586b',grey:'#5d6c7c',water:'#0b5fe0',skin:'#ffd200',shade:[[163,185,207],[255,255,255]],wall:'#c3d0dc',
-  ridge:['#ffffff','#eaf0f6','#d6e1ec','#c1d1e1','#acc0d5','#97afc8','#829dba'],back:'#fff',step:{lift:'#101216',foot:'#101216',other:'#343a42',acc:'#ffd200',on:'#101216',line:'#ffffff55',near:'#fff'}},
+  ridge:['#ffffff','#f3f6fa','#e8eef5','#f3f6fa'],back:'#fff',step:{lift:'#101216',foot:'#101216',other:'#343a42',acc:'#ffd200',on:'#101216',line:'#ffffff55',near:'#fff'}},
 dark:{col:['#b9bbdf','#4fe39a','#6db4ff','#ff7a86','#0b0d2a'],on:['#191d50','#191d50','#191d50','#191d50','#fff'],ink:'#ffffff',hot:'#ffb092',tour:'#ff8be0',bare:'#f0c8a0',halo:'#14173fe6',casing:['#14173f','#14173f','#14173f','#14173f','#e9e6ff'],
   route:[[20,'#ffbe5a',.16],[13,'#ffbe5a',.3],[6,'#fff3cf',1]],arrow:'#191d50',pin:['#191d50','#fff3cf','#fff3cf'],town:'#fff3cf',faint:'#a3a0cf',peak:'#d3d6f5',grey:'#b9bbdf',water:'#8cc4ff',skin:'#232a6b',shade:[[57,64,127],[255,181,154]],wall:'#2b3275',
   ridge:['#f6a68f','#dc8596','#b8699a','#8f5296','#683f88','#452f74','#262459'],back:'#11143a',step:{lift:'#1d2570',foot:'#11143a',other:'#3a3f86',acc:'#ffb092',on:'#191d50',line:'#4650a8',near:'#fff3cf'}}};
@@ -1098,14 +1099,15 @@ const hikes=k=>{const{km:d,routes:n}=ALL.resorts[k].summer||{};return d==null?tr
 const skyline=k=>`M0 32L${ALL.resorts[k].crest.map((v,i)=>`${i} ${v}`).join('L')}L64 32Z`;
 const hexes=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /* Ridge colours run from the first to the last of the list, however many there are */
-function haze(t){const l=TH.ridge,x=t*(l.length-1),i=Math.min(x|0,l.length-2),a=hexes(l[i]),b=hexes(l[i+1]),c=a.map((v,q)=>Math.round(v+(b[q]-v)*(x-i))),lum=c.map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,q)=>s+v*[.2126,.7152,.0722][q],0);return[`rgb(${c})`,lum>.183?mode==='dark'?'#080418':'#101216':'#fff']}
+/* Dark mode fades once down the whole list. Light mode repeats a few pale ridges, so a long list stays white */
+function haze(t,n){const l=TH.ridge;if(mode==='light')return[l[n%l.length],INK];const x=t*(l.length-1),i=Math.min(x|0,l.length-2),a=hexes(l[i]),b=hexes(l[i+1]),c=a.map((v,q)=>Math.round(v+(b[q]-v)*(x-i))),lum=c.map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,q)=>s+v*[.2126,.7152,.0722][q],0);return[`rgb(${c})`,lum>.183?'#080418':'#fff']}
 let wanted='';
 function peaks(){
   const q=fold(wanted).trim(),all=(q?pins():shown()).map(k=>({k,w:whole(k),d:ALL.resorts[whole(k)]})).sort((a,b)=>b.d.high-a.d.high),most=Math.max(...pins().map(k=>ALL.resorts[whole(k)].total)); /* a search looks everywhere */
   const text=({k,w,d})=>fold([ALL.resorts[k].name,ALL.resorts[w].name,...d.area,...d.lands.flatMap(l=>ALL.region.lands[l]),...d.ranges.flatMap(r=>ALL.region.ranges[r])].join(' ')),part=x=>+!(text(x)+' ').includes(` ${q} `);
   const l=q?all.filter(x=>text(x).includes(q)).sort((a,b)=>part(a)-part(b)):all; /* whole words first: Åre before Zillertal Arena */
   const here=q?[]:[...SAVED].sort((a,b)=>ALL.resorts[b].high-ALL.resorts[a].high);
-  return(here.length?`<div class="saved"><p>${icon('check')}${tr('Saved offline','Prêts hors connexion')}</p>${here.map(k=>`<button id="o-${k}" data-key="${k}">${esc(ALL.resorts[k].name)}</button>`).join('')}</div>`:'')+(l.map(({k,w,d},i)=>{const[b,c]=haze(all.length<2?0:i/(all.length-1)),{by}=d.stats,n=ALL.resorts[k].name;
+  return(here.length?`<div class="saved"><p>${icon('check')}${tr('Saved offline','Prêts hors connexion')}</p>${here.map(k=>`<button id="o-${k}" data-key="${k}">${esc(ALL.resorts[k].name)}</button>`).join('')}</div>`:'')+(l.map(({k,w,d},i)=>{const[b,c]=haze(all.length<2?0:i/(all.length-1),i),{by}=d.stats,n=ALL.resorts[k].name;
     return`<button class="peak" id="r-${w}" data-key="${w}" style="--b:${b};--i:${c};--k:${TH.back}"><svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${skyline(k)}"/></svg><span class="t"><span>${esc(w===k?n:`${n}, ${d.name}`)}</span><span>${num(d.high)} m</span></span><span class="u">${S.summer?`<span>${hikes(w)}</span>`:`<span class="bar4" style="width:${Math.max(9,d.total/most*78)}%" role="img" aria-label="${LV().map((x,r)=>`${x} ${num(by[r+1]/1000)} km`).join(', ')}">${[1,2,3,4].map(r=>`<i style="flex:${by[r]} 0 0;background:${COL[r]}"></i>`).join('')}</span><span>${num(d.total)} km</span>`}</span></button>`}).join('')||`<p class="none" role="status">${tr('No ski area by that name. Try a region or country, such as Austria.','Aucun domaine de ce nom. Essayez une région ou un pays, comme Autriche.')}</p>`)}
 function hunt(on){$('hunt').hidden=!on;$('seek').setAttribute('aria-expanded',!!on);if(!on)$('hunt').value=wanted=''}
 /* A resort and the linked area around it */
