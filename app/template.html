@@ -673,6 +673,7 @@ function firstWalk(){
    Counts only if it was read today and the resort's own report, where it is dated, is from today too. Anything else is unknown, never open. */
 const dayOf=t=>new Date(t).toLocaleDateString('sv',{timeZone:'Europe/Paris'}),hourOf=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});
 const EARLY='09:30'; /* before this a lift that has not started yet reads as closed, so nothing is avoided */
+const LATE='17:00'; /* from this time on the day's report no longer steers anything, as visitors are planning another day */
 function today(from,files,now=Date.now()){
   const state=new Map,by=new Set,day=dayOf(now);let at=1/0;
   from.forEach(([,,...ids],k)=>{const f=files[k],t=Date.parse(f?.fetched_at);if(!t||t>now+6e5||dayOf(t)!==day||f.updated_at&&dayOf(f.updated_at)!==day)return;
@@ -681,11 +682,11 @@ function today(from,files,now=Date.now()){
       if(!m||m[0]!==x.name||!s)continue;used=1;for(const n of m.slice(1)){const id=(j?'run|':'lift|')+n,was=state.get(id);state.set(id,was&&was!==s?'mixed':s)}}});
     if(used){at=Math.min(at,t);if(/^https:/.test(f.source))by.add(f.source)}});
   if(!state.size)return null;
-  const early=hourOf(at)<EARLY,none=![...state].some(([k,s])=>k[0]==='l'&&s==='open');
-  return{state,at,by:[...by],early,none,steer:!early&&!none};
+  const early=hourOf(at)<EARLY,late=hourOf(now)>=LATE,none=![...state].some(([k,s])=>k[0]==='l'&&s==='open');
+  return{state,at,by:[...by],early,late,none,steer:!early&&!late&&!none};
 }
 /* What routes and plans must not use: lifts closed by hand and, unless that is turned off, all that is reported closed */
-let heed=1,shutBy={};const LIVE={},now1=()=>{const l=LIVE[S.key];if(!l?.files||S.summer)return null;const m=Math.floor(Date.now()/6e4);if(l.minute!==m){l.minute=m;const d=dayOf(Date.now());if(l.day!==d){l.day=d;l.now=today(l.from||[],l.files)}}return l.now};
+let heed=1,shutBy={};const LIVE={},now1=()=>{const l=LIVE[S.key];if(!l?.files||S.summer)return null;const m=Math.floor(Date.now()/6e4);if(l.minute!==m){l.minute=m;const d=dayOf(Date.now())+(hourOf(Date.now())>=LATE);if(l.day!==d){l.day=d;l.now=today(l.from||[],l.files)}}return l.now};
 function closed(){const t=now1();if(!heed||!t?.steer)return S.closed;const b=shutBy;if(b.t===t&&b.c===S.closed&&b.o===S.reopened)return b.set;
   const set=new Set(S.closed.map(n=>'lift|'+n));for(const[k,s]of t.state)if(s==='closed'&&!S.reopened?.includes(k))set.add(k);shutBy={t,c:S.closed,o:S.reopened,set};return set}
 
@@ -798,7 +799,7 @@ const shut=()=>S.closed.length?`<p class="note">${tr('Closed:','Fermées :')} ${
 /* Today's openings, as the page tells them */
 const at1=t=>hourOf(t.at),isLive=()=>!!ALL.resorts[S.key]?.live&&!S.summer,stateOf=e=>now1()?.state.get(idOf(e));
 const heeds=()=>`<button class="act alt" id="heed" aria-pressed="${!!heed}">${heed?tr('Include what is closed','Inclure ce qui est fermé'):tr('Avoid what is closed','Éviter ce qui est fermé')}</button>`;
-const said1=t=>t.none?tr('No lift is reported open, so answers here ignore closures.','Aucune remontée n’est annoncée ouverte : les réponses ne tiennent pas compte des fermetures.'):t.early?tr('Read before most lifts start, so answers here ignore closures for now.','Relevé avant l’ouverture de la plupart des remontées : les réponses ne tiennent pas encore compte des fermetures.')
+const said1=t=>t.late?tr('The day on the slopes is over, so answers here no longer avoid what was closed today.','La journée de ski est finie : les réponses n’évitent plus ce qui était fermé aujourd’hui.'):t.none?tr('No lift is reported open, so answers here ignore closures.','Aucune remontée n’est annoncée ouverte : les réponses ne tiennent pas compte des fermetures.'):t.early?tr('Read before most lifts start, so answers here ignore closures for now.','Relevé avant l’ouverture de la plupart des remontées : les réponses ne tiennent pas encore compte des fermetures.')
   :heed?tr('Routes, day plans and distances avoid what is reported closed.','Les itinéraires, les programmes et les distances évitent ce qui est annoncé fermé.'):tr('Routes, day plans and distances include what is reported closed.','Les itinéraires, les programmes et les distances incluent ce qui est annoncé fermé.');
 const noNews=()=>{const l=LIVE[S.key];return!l?.done?tr('Checking what is open today…','Vérification des ouvertures du jour…'):l.files.some(Boolean)?tr('No report for today yet, so what is open is unknown.','Pas encore de relevé aujourd’hui : on ne sait pas ce qui est ouvert.'):tr('What is open today could not be loaded, so it is unknown.','Les ouvertures du jour n’ont pas pu être chargées : on ne sait pas ce qui est ouvert.')};
 function openToday(){
@@ -811,9 +812,9 @@ function openToday(){
     +`<details class="in"><summary>${tr('What is closed or unknown','Ce qui est fermé ou inconnu')}</summary>${list(tr('Closed lifts','Remontées fermées'),lc)}${list(tr('Closed pistes','Pistes fermées'),rc)}${list(tr('Lifts with no known state','Remontées à l’état inconnu'),lu)}${list(tr('Pistes with no known state','Pistes à l’état inconnu'),ru)}</details>`
     +`<p class="note">${tr('Lifts can close at any time after that, so check with the resort. Data:','Une remontée peut fermer à tout moment après ce relevé : vérifiez auprès de la station. Données :')} <a href="https://liftradar.eu/">LiftRadar</a> (CC BY 4.0), ${tr('from','d’après')} ${t.by.map(u=>`<a href="${esc(u)}">${esc(new URL(u).hostname.replace(/^www\./,''))}</a>`).join(', ')}.</p></div>`}
 /* Under a route: what it avoids, and what on it nobody has vouched for */
-function vouch(path){if(!isLive())return'';const t=now1();if(!t)return`<p class="note">${noNews()}</p>`;
+function vouch(path,forced){if(!isLive())return'';const t=now1();if(!t)return`<p class="note">${noNews()}</p>`;
   const no=[...new Set(path.map(i=>E[i]).filter(e=>e.n&&e.t!=='walk'&&stateOf(e)==='closed').map(e=>nm(e.n)))],un=[...new Set(path.map(i=>E[i]).filter(e=>e.n&&e.t!=='walk'&&!/^(open|closed)$/.test(stateOf(e))).map(e=>nm(e.n)))];
-  return`<div class="now"><p>${tr(`As reported at ${at1(t)}. `,`D’après le relevé de ${at1(t)}. `)}${said1(t)}</p>`+(no.length?`<p><b>${tr('Reported closed on this route:','Annoncé fermé sur ce trajet :')}</b> ${esc(no.join(', '))}</p>`:'')+(un.length?`<p><b>${tr('Not known if open:','Ouverture inconnue :')}</b> ${esc(un.join(', '))}</p>`:'')+(t.steer?heeds():'')+'</div>'}
+  return`<div class="now"><p>${tr(`As reported at ${at1(t)}. `,`D’après le relevé de ${at1(t)}. `)}${forced?'':said1(t)}</p>`+(no.length?`<p><b>${tr('Reported closed on this route:','Annoncé fermé sur ce trajet :')}</b> ${esc(no.join(', '))}</p>`:'')+(un.length?`<p><b>${tr('Not known if open:','Ouverture inconnue :')}</b> ${esc(un.join(', '))}</p>`:'')+(t.steer&&!forced?heeds():'')+'</div>'}
 const big=s=>`<p class="big">${s}</p>`,p=s=>`<p>${s}</p>`;
 /* A clickable bar: name on the left, value on the right */
 const row=(set,i,left,right,w,c)=>`<button class="row" data-set="${set}" data-i="${i}" aria-pressed="${S[set]===i}" style="--w:${w}%${c?';--c:'+c:''}"><span>${left}</span><span>${right}</span>${w==null?'':'<em></em>'}</button>`;
@@ -1024,8 +1025,10 @@ function trails(){return D.trails??=(()=>{const l=D.routes.map(([name,net,whole]
 const treadOf=t=>(t.tread??=tread(t.on))[+!!S.turned];
 const closer=t=>`<div class="top"><p class="big">${esc(t)}</p>${star(S.q,S[S.q])}<button class="rnd" id="unroute" aria-label="${tr('Back to all routes','Retour à tous les itinéraires')}">${icon('close')}</button></div>`;
 const tapOne=()=>p(tr('Tap a route on the map or in the list.','Touchez un itinéraire sur la carte ou dans la liste.'));
-/* The routes to choose from between S.a and S.b. The choice goes back to the fastest when what is asked changes */
-function theWays(){const l=ways(S.a,S.b,S.lv,closed(),S.no),asked=[S.key,S.a,S.b,S.lv,S.skip,S.no,board,shy,skill].join(';');if(asked!==S.wayFor){S.wayFor=asked;S.way=0}return l}
+/* The routes to choose from between S.a and S.b. The choice goes back to the fastest when what is asked changes.
+   When all that is reported closed leaves no way, the usual ones show instead and forced says so. Lifts closed by hand stay closed */
+let forced=0;
+function theWays(){const shutNow=closed();let l=ways(S.a,S.b,S.lv,shutNow,S.no);forced=0;if(!l.length&&shutNow.has&&S.a!==S.b){l=ways(S.a,S.b,S.lv,S.closed,S.no);forced=+!!l.length}const asked=[S.key,S.a,S.b,S.lv,S.skip,S.no,board,shy,skill].join(';');if(asked!==S.wayFor){S.wayFor=asked;S.way=0}return l}
 /* Each with what sets it apart: how it differs from the fastest, and the longest stretch the others do not take */
 function wayRows(l,on){
   if(l.length<2)return'';
@@ -1098,7 +1101,7 @@ it:{t:()=>'',f(){const on=whole1(S.it),e=E[S.it],lift=e.t==='lift',z=on.flatMap(
     +`<button class="act go" id="goto">${icon('route')}${tr('Take me there','M’y emmener')}</button><div class="acts"><button class="act alt" id="from">${tr('Start from here','Partir d’ici')}</button>${off?`<button class="act alt" id="reuse">${again?tr('Avoid it again','L’éviter à nouveau'):tr('Use it in routes anyway','L’utiliser quand même')}</button>`:lift?`<button class="act alt" id="stopit">${shutNow?tr('Reopen this lift','Rouvrir cette remontée'):tr('Mark as closed','Indiquer comme fermée')}</button>`:''}</div>`}}},
 route:{t:()=>tr('How do I get from A to B?','Comment aller de A à B ?'),f(){const l=theWays(),r=l[S.way]||l[0],go={l:r&&S.a!==S.b?skiSteps(r.path):[],to:called('b')};
   return{go,on:r?.path||[],alt:l.filter(x=>x!==r).flatMap(x=>x.path),pins:[[S.a,'A'],[S.b,'B']],ctl:`<div class="from">${finder('a',tr('Start','Départ'))}<button id="here" title="${tr('Start from my location','Partir de ma position')}" aria-label="${tr('Start from my location','Partir de ma position')}">${icon('here')}</button></div><p class="note" id="loc" role="status">${esc(whereabouts())}</p><div class="from">${finder('b',tr('Finish','Arrivée'))}<button id="swap" title="${tr('Swap start and finish','Inverser départ et arrivée')}" aria-label="${tr('Swap start and finish','Inverser départ et arrivée')}">${icon('swap')}</button></div><p class="note">${isMe()?tr('Or tap where you want to go on the map.','Ou touchez votre destination sur la carte.'):tr('Or tap two points on the map.','Ou touchez deux points de la carte.')}</p>${lvs()}`,
-  html:(S.a===S.b?p(tr('Start and finish are the same place. Pick another finish.','Le départ et l’arrivée sont au même endroit. Choisissez une autre arrivée.')):r?wayRows(l,r)+`<p class="big huge">${mins(r.time)}</p>`+p(`${km(skied(r.path))} ${board?tr('of riding','de descente'):tr('of skiing','à ski')}, ${lifts(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}`)+startBtn(go)+extra(r.path)+flatNote(r.path)+climb(r.path)+avoidBox(r.path)+vouch(r.path)+steps(r.path):big(tr('No way there','Aucun itinéraire'))+p(S.no?.length?tr('Avoid less, allow harder runs, or reopen a lift.','Évitez moins de choses, acceptez des pistes plus difficiles ou rouvrez une remontée.'):tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.'))+avoidBox([])+vouch([]))+lvnote()+shut()}}},
+  html:(S.a===S.b?p(tr('Start and finish are the same place. Pick another finish.','Le départ et l’arrivée sont au même endroit. Choisissez une autre arrivée.')):r?(forced?p(`<b>${tr('No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.','Aucun trajet avec ce qui est annoncé ouvert. Voici le trajet habituel, qui passe par des remontées ou pistes fermées.')}</b>`):'')+wayRows(l,r)+`<p class="big huge">${mins(r.time)}</p>`+p(`${km(skied(r.path))} ${board?tr('of riding','de descente'):tr('of skiing','à ski')}, ${lifts(new Set(r.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size)}`)+startBtn(go)+extra(r.path)+flatNote(r.path)+climb(r.path)+avoidBox(r.path)+vouch(r.path,forced)+steps(r.path):big(tr('No way there','Aucun itinéraire'))+p(S.no?.length?tr('Avoid less, allow harder runs, or reopen a lift.','Évitez moins de choses, acceptez des pistes plus difficiles ou rouvrez une remontée.'):tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.'))+avoidBox([])+vouch([]))+lvnote()+shut()}}},
 meet:{t:()=>tr('Where is the best place to meet?','Quel est le meilleur point de rendez-vous ?'),f(){const m=D.meet[S.meet],w=D.meet.at(-1).minutes;
   return{pins:[[m.node,'★']],html:big(esc(nm(N[m.node][3])))+p(tr(`From anywhere in the resort, it takes ${num(m.minutes)} minutes on average to get here.`,`Depuis n’importe où dans le domaine, il faut en moyenne ${num(m.minutes)} minutes pour y arriver.`))+D.meet.map((x,i)=>row('meet',i,esc(nm(N[x.node][3])),num(x.minutes,1)+' min',x.minutes/w*100)).join('')+onSkis()}}},
 far:{t:()=>tr('Which two places are farthest apart?','Quels sont les deux points les plus éloignés ?'),f(){const a=E[D.far[0]].u,b=E[D.far.at(-1)].v;

@@ -931,5 +931,7 @@
  "Ski pass machine": "Μηχάνημα καρτών σκι",
  "Cash machine": "ATM",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Λείπει κάτι ή είναι λάθος; Ο χάρτης προέρχεται από το OpenStreetMap, όπου ο καθένας μπορεί να τον διορθώσει. Οι διορθώσεις εμφανίζονται εδώ μετά την επόμενη ενημέρωση του χάρτη μας.",
- "Tell OpenStreetMap": "Ενημερώστε το OpenStreetMap"
+ "Tell OpenStreetMap": "Ενημερώστε το OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Η ημέρα του σκι τελείωσε, οπότε οι απαντήσεις εδώ δεν αποφεύγουν πια ό,τι ήταν κλειστό σήμερα.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Δεν υπάρχει δρόμος με όσα αναφέρονται ανοιχτά. Αυτή είναι η συνηθισμένη διαδρομή, με κλειστούς αναβατήρες ή πίστες."
 }

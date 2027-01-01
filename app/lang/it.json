@@ -931,5 +931,7 @@
  "Ski pass machine": "Distributore di skipass",
  "Cash machine": "Bancomat",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Manca qualcosa o c’è un errore? La mappa viene da OpenStreetMap, dove chiunque può correggerla. Le correzioni compaiono qui dopo il nostro prossimo aggiornamento della mappa.",
- "Tell OpenStreetMap": "Segnala a OpenStreetMap"
+ "Tell OpenStreetMap": "Segnala a OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "La giornata di sci è finita: qui le risposte non evitano più ciò che oggi era chiuso.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Nessun percorso con ciò che risulta aperto. Questo è il percorso abituale, con impianti o piste chiusi."
 }

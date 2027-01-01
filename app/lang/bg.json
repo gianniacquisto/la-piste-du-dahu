@@ -931,5 +931,7 @@
  "Ski pass machine": "Автомат за ски карти",
  "Cash machine": "Банкомат",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Нещо липсва или е грешно? Картата идва от OpenStreetMap, където всеки може да я поправи. Поправките се появяват тук след следващото обновяване на картата.",
- "Tell OpenStreetMap": "Съобщете на OpenStreetMap"
+ "Tell OpenStreetMap": "Съобщете на OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Ски денят приключи, затова отговорите тук вече не избягват затвореното днес.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Няма път само по обявеното за отворено. Това е обичайният маршрут, със затворени лифтове или писти по него."
 }

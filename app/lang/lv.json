@@ -931,5 +931,7 @@
  "Ski pass machine": "Slēpošanas biļešu automāts",
  "Cash machine": "Bankomāts",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Kaut kā trūkst vai ir kļūda? Karte ir no OpenStreetMap, kur to var labot ikviens. Labojumi šeit parādīsies pēc mūsu nākamā kartes atjauninājuma.",
- "Tell OpenStreetMap": "Ziņot OpenStreetMap"
+ "Tell OpenStreetMap": "Ziņot OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Slēpošanas diena ir beigusies, tāpēc atbildes šeit vairs neizvairās no tā, kas šodien bija slēgts.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Pa to, kas norādīts kā atvērts, ceļa nav. Šis ir parastais maršruts ar slēgtiem pacēlājiem vai trasēm."
 }

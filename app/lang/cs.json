@@ -931,5 +931,7 @@
  "Ski pass machine": "Automat na skipasy",
  "Cash machine": "Bankomat",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Něco chybí nebo je špatně? Mapa pochází z OpenStreetMap, kde ji může opravit kdokoli. Opravy se tu objeví po naší příští aktualizaci mapy.",
- "Tell OpenStreetMap": "Nahlásit na OpenStreetMap"
+ "Tell OpenStreetMap": "Nahlásit na OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Lyžařský den skončil, proto se odpovědi zde už nevyhýbají tomu, co bylo dnes zavřené.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Po tom, co je hlášeno jako otevřené, tam cesta nevede. Toto je obvyklá trasa se zavřenými lanovkami nebo sjezdovkami."
 }

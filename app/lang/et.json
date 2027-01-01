@@ -931,5 +931,7 @@
  "Ski pass machine": "Suusapiletite automaat",
  "Cash machine": "Sularahaautomaat",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Midagi on puudu või valesti? Kaart pärineb OpenStreetMapist, kus igaüks saab seda parandada. Parandused jõuavad siia meie järgmise kaardiuuendusega.",
- "Tell OpenStreetMap": "Teata OpenStreetMapile"
+ "Tell OpenStreetMap": "Teata OpenStreetMapile",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Suusapäev on läbi, seega vastused siin ei väldi enam seda, mis oli täna suletud.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Avatuks märgitu kaudu sinna teed pole. See on tavaline teekond, millel on suletud tõstukeid või nõlvu."
 }

@@ -931,5 +931,7 @@
  "Ski pass machine": "Síbérlet-automata",
  "Cash machine": "Bankautomata",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Valami hiányzik vagy hibás? A térkép az OpenStreetMapből származik, ahol bárki kijavíthatja. A javítások a térkép következő frissítése után jelennek meg itt.",
- "Tell OpenStreetMap": "Jelzés az OpenStreetMapnek"
+ "Tell OpenStreetMap": "Jelzés az OpenStreetMapnek",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "A sínap véget ért, ezért a válaszok itt már nem kerülik el, ami ma zárva volt.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "A nyitottnak jelentett részeken nincs út oda. Ez a szokásos útvonal, zárt felvonókkal vagy pályákkal."
 }

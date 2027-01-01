@@ -931,5 +931,7 @@
  "Ski pass machine": "Heiskortautomat",
  "Cash machine": "Minibank",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Mangler det noe, eller er noe feil? Kartet kommer fra OpenStreetMap, der alle kan rette det. Rettelser vises her etter neste oppdatering av kartet vårt.",
- "Tell OpenStreetMap": "Si fra til OpenStreetMap"
+ "Tell OpenStreetMap": "Si fra til OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Skidagen er over, så svarene her unngår ikke lenger det som var stengt i dag.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Ingen vei dit via det som er meldt åpent. Dette er den vanlige veien, med stengte heiser eller løyper."
 }
