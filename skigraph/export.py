@@ -183,11 +183,14 @@ def region():
 
 
 def write_ground(args):
-    """One tile of finer ground. Two characters for each height, from 25 m below the sea."""
-    t, tiles, coarse, off = args
-    z = ground.tile(*t, tiles, coarse, off, unflat) + 25
+    """One tile of finer ground and the small ones in it. Two characters for each height, from 25 m below the sea."""
+    (i, j), tiles, coarse, off, inside, places = args
     n = len(LEVELS)
-    (DOCS / "ground" / f"{t[0]}_{t[1]}.js").write_text(f"skiGround({pack('_'.join(map(str, t)))},{pack(''.join(LEVELS[v // n] + LEVELS[v % n] for v in z.flat))})\n")
+    save = lambda id, z: (DOCS / "ground" / f"{id}.js").write_text(f"skiGround({pack(id)},{pack(''.join(LEVELS[v // n] + LEVELS[v % n] for v in (z + 25).flat))})\n")
+    z = ground.tile(i, j, tiles, coarse, off, unflat)
+    save(f"{i}_{j}", z)
+    for a, b in inside:
+        save(f"n{a}_{b}", ground.small(a, b, z.astype(float), places, unflat))
 
 
 def write_grounds(pool, world):
@@ -195,11 +198,14 @@ def write_grounds(pool, world):
     levels = lambda t: np.array([LEVELS.index(c) for c in t["z"]], float).reshape(t["h"], t["w"])
     z = levels(world["terrain"])
     coarse, off = dict(world["terrain"], grid=np.where(z > 0, z * z / 2, -25)), dict(world["off"], grid=(levels(world["off"]) - 16) * 2500)
-    tiles = ground.cover(ground.middles(flat))
+    tiles, places = ground.cover(ground.middles(flat)), ground.spots(flat)
+    small, near = ground.close(places), ground.SIZE + ground.CLOSE
     shutil.rmtree(DOCS / "ground", ignore_errors=True)
     (DOCS / "ground").mkdir()
-    list(pool.map(write_ground, [(t, set(tiles), coarse, off) for t in tiles], chunksize=4))
-    return dict(size=ground.SIZE, n=ground.CELLS + 3, at=[f"{i}_{j}" for i, j in tiles], v=version("".join((DOCS / "ground" / f"{i}_{j}.js").read_text() for i, j in tiles)))
+    list(pool.map(write_ground, [(t, set(tiles), coarse, off, [q for q in small if (q[0] // ground.PARTS, q[1] // ground.PARTS) == t],
+                                  [p for p in places if all(-near < v - k * ground.SIZE < near + ground.SIZE for v, k in zip(p, t))]) for t in tiles], chunksize=2))
+    names = [f"{i}_{j}" for i, j in tiles], [f"n{i}_{j}" for i, j in small if (i // ground.PARTS, j // ground.PARTS) in set(tiles)]
+    return dict(size=ground.SIZE, n=ground.CELLS + 3, parts=ground.PARTS, at=names[0], close=names[1], v=version("".join((DOCS / "ground" / f"{k}.js").read_text() for l in names for k in l)))
 
 
 def share(names):

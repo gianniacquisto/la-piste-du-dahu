@@ -14,10 +14,14 @@ class Terrain:
         for y in range(int(y0), int(y1) + 1):
             row = []
             for x in range(int(x0), int(x1) + 1):
-                a = np.asarray(Image.open(DATA / "tiles" / f"{zoom}_{x}_{y}.png").convert("RGB")).astype(float)
-                row.append(a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768)
+                row.append(self.read(zoom, x, y))
             rows.append(np.hstack(row))
         self.z = np.vstack(rows)
+
+    @staticmethod
+    def read(zoom, x, y):
+        a = np.asarray(Image.open(DATA / "tiles" / f"{zoom}_{x}_{y}.png").convert("RGB")).astype(float)
+        return a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
 
     def px(self, lat, lon):
         x, y = tile_xy(lat, lon, self.zoom)
