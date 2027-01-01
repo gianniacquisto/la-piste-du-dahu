@@ -9,9 +9,10 @@ const keys = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(pa
   const browser = await chromium.launch();
   const todo = [...keys];
   const work = async () => { for (let k; k = todo.shift();) {
-    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, locale: 'fr-FR', colorScheme: 'light' });
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, locale: 'fr-FR', colorScheme: 'light', reducedMotion: 'reduce' });
     page.on('pageerror', e => { console.error(k, e.message); process.exitCode = 1 });
     // Barlow comes from Google Fonts; without a network the labels use the fallback font
+    // With reduced motion the map does not start to turn
     // The map alone fills the window: the panel, header and buttons are for the app
     await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'body{display:block!important}main{position:fixed!important;inset:0!important;width:auto!important;height:auto!important}header,nav,aside,#fade,.tools,#info,#cred,#hail,#tip{display:none!important}'; document.head.append(s) }));
     await page.goto(pathToFileURL(path.join(DOCS, 'index.html')) + `#${k}-fr`);
