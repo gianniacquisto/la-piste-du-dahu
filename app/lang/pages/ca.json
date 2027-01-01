@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} de pistes verdes i blaves, {y} del total. Des de {n} dels {m} remuntadors es pot tornar a baix sense sortir de les verdes i blaves.",
  "{x} of green and blue runs, {y} of what is here.": "{x} de pistes verdes i blaves, {y} del que hi ha aquí.",
  "{x} of paths": "{x} de camins",
- "{x} up": "{x} de pujada"
+ "{x} up": "{x} de pujada",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Falta alguna cosa o hi ha un error? El mapa ve d’OpenStreetMap, on tothom el pot corregir. Les correccions apareixen aquí després de la nostra pròxima actualització del mapa.",
+ "Tell OpenStreetMap": "Avisa OpenStreetMap"
 }

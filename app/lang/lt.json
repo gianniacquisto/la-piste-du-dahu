@@ -929,5 +929,7 @@
  "Closest cash machine": "Artimiausias bankomatas",
  "Ski pass office": "Slidinėjimo bilietų kasa",
  "Ski pass machine": "Slidinėjimo bilietų automatas",
- "Cash machine": "Bankomatas"
+ "Cash machine": "Bankomatas",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Kažko trūksta ar yra klaida? Žemėlapis paimtas iš OpenStreetMap, kur jį gali pataisyti kiekvienas. Pataisymai čia atsiras po kito mūsų žemėlapio atnaujinimo.",
+ "Tell OpenStreetMap": "Pranešti OpenStreetMap"
 }

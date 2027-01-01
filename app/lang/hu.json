@@ -929,5 +929,7 @@
  "Closest cash machine": "Legközelebbi bankautomata",
  "Ski pass office": "Síbérletpénztár",
  "Ski pass machine": "Síbérlet-automata",
- "Cash machine": "Bankautomata"
+ "Cash machine": "Bankautomata",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Valami hiányzik vagy hibás? A térkép az OpenStreetMapből származik, ahol bárki kijavíthatja. A javítások a térkép következő frissítése után jelennek meg itt.",
+ "Tell OpenStreetMap": "Jelzés az OpenStreetMapnek"
 }

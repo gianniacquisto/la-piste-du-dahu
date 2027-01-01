@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} de pârtii verzi și albastre, {y} din total. Instalații de la care se poate coborî doar pe verzi și albastre: {n} din {m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} de pârtii verzi și albastre, {y} din ce este aici.",
  "{x} of paths": "{x} de poteci",
- "{x} up": "{x} urcare"
+ "{x} up": "{x} urcare",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Lipsește ceva sau e greșit? Harta vine de la OpenStreetMap, unde oricine o poate corecta. Corecturile apar aici după următoarea noastră actualizare a hărții.",
+ "Tell OpenStreetMap": "Anunță OpenStreetMap"
 }

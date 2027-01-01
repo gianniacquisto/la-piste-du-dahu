@@ -929,5 +929,7 @@
  "Closest cash machine": "Cel mai apropiat bancomat",
  "Ski pass office": "Casă de skipass",
  "Ski pass machine": "Automat de skipass",
- "Cash machine": "Bancomat"
+ "Cash machine": "Bancomat",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Lipsește ceva sau e greșit? Harta vine de la OpenStreetMap, unde oricine o poate corecta. Corecturile apar aici după următoarea noastră actualizare a hărții.",
+ "Tell OpenStreetMap": "Anunță OpenStreetMap"
 }

@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} zelených a modrých zjazdoviek, {y} celku. Lanovky, od ktorých sa dá zísť dolu len po zelených a modrých: {n} z {m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} zelených a modrých zjazdoviek, {y} tunajších zjazdoviek.",
  "{x} of paths": "{x} chodníkov",
- "{x} up": "{x} nahor"
+ "{x} up": "{x} nahor",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Niečo chýba alebo je nesprávne? Mapa pochádza z OpenStreetMap, kde ju môže opraviť ktokoľvek. Opravy sa tu objavia po našej ďalšej aktualizácii mapy.",
+ "Tell OpenStreetMap": "Nahlásiť na OpenStreetMap"
 }

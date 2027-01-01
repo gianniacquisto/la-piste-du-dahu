@@ -929,5 +929,7 @@
  "Closest cash machine": "Lähim sularahaautomaat",
  "Ski pass office": "Suusapiletite kassa",
  "Ski pass machine": "Suusapiletite automaat",
- "Cash machine": "Sularahaautomaat"
+ "Cash machine": "Sularahaautomaat",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Midagi on puudu või valesti? Kaart pärineb OpenStreetMapist, kus igaüks saab seda parandada. Parandused jõuavad siia meie järgmise kaardiuuendusega.",
+ "Tell OpenStreetMap": "Teata OpenStreetMapile"
 }

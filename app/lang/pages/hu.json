@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} zöld és kék pálya, az összes pálya ennyi része: {y}. A(z) {m} felvonóból {n} tetejéről le lehet síelni csak zöld és kék pályákon.",
  "{x} of green and blue runs, {y} of what is here.": "{x} zöld és kék pálya, az itteni pályák ennyi része: {y}.",
  "{x} of paths": "{x} ösvény",
- "{x} up": "{x} fel"
+ "{x} up": "{x} fel",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Valami hiányzik vagy hibás? A térkép az OpenStreetMapből származik, ahol bárki kijavíthatja. A javítások a térkép következő frissítése után jelennek meg itt.",
+ "Tell OpenStreetMap": "Jelzés az OpenStreetMapnek"
 }

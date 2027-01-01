@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} gröna och blå pister, {y} av totalen. Från {n} av {m} liftar kan du åka ner igen utan att lämna grönt och blått.",
  "{x} of green and blue runs, {y} of what is here.": "{x} gröna och blå pister, {y} av det som finns här.",
  "{x} of paths": "{x} leder",
- "{x} up": "{x} upp"
+ "{x} up": "{x} upp",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Saknas något eller är något fel? Kartan kommer från OpenStreetMap, där vem som helst kan rätta den. Rättelser syns här efter vår nästa kartuppdatering.",
+ "Tell OpenStreetMap": "Berätta för OpenStreetMap"
 }

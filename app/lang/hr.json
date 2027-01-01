@@ -929,5 +929,7 @@
  "Closest cash machine": "Najbliži bankomat",
  "Ski pass office": "Blagajna za skijaške karte",
  "Ski pass machine": "Automat za skijaške karte",
- "Cash machine": "Bankomat"
+ "Cash machine": "Bankomat",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Nešto nedostaje ili nije točno? Karta dolazi iz OpenStreetMapa, gdje je svatko može ispraviti. Ispravci se ovdje pojavljuju nakon našeg sljedećeg ažuriranja karte.",
+ "Tell OpenStreetMap": "Javite OpenStreetMapu"
 }

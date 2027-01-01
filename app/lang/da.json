@@ -929,5 +929,7 @@
  "Closest cash machine": "Nærmeste hæveautomat",
  "Ski pass office": "Salg af liftkort",
  "Ski pass machine": "Liftkortautomat",
- "Cash machine": "Hæveautomat"
+ "Cash machine": "Hæveautomat",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Mangler der noget, eller er noget forkert? Kortet kommer fra OpenStreetMap, hvor alle kan rette det. Rettelser vises her efter vores næste opdatering af kortet.",
+ "Tell OpenStreetMap": "Sig det til OpenStreetMap"
 }

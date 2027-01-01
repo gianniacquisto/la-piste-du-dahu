@@ -929,5 +929,7 @@
  "Closest cash machine": "Nærmeste minibank",
  "Ski pass office": "Salg av heiskort",
  "Ski pass machine": "Heiskortautomat",
- "Cash machine": "Minibank"
+ "Cash machine": "Minibank",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Mangler det noe, eller er noe feil? Kartet kommer fra OpenStreetMap, der alle kan rette det. Rettelser vises her etter neste oppdatering av kartet vårt.",
+ "Tell OpenStreetMap": "Si fra til OpenStreetMap"
 }

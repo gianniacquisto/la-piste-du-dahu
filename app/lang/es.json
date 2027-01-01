@@ -929,5 +929,7 @@
  "Closest cash machine": "Cajero más cercano",
  "Ski pass office": "Taquilla de forfaits",
  "Ski pass machine": "Máquina de forfaits",
- "Cash machine": "Cajero automático"
+ "Cash machine": "Cajero automático",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "¿Falta algo o hay un error? El mapa viene de OpenStreetMap, donde cualquiera puede corregirlo. Las correcciones aparecen aquí tras nuestra próxima actualización del mapa.",
+ "Tell OpenStreetMap": "Avisar a OpenStreetMap"
 }

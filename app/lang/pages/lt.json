@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} žalių ir mėlynų trasų, {y} visų. Keltuvai, nuo kurių galima nusileisti tik žaliomis ir mėlynomis: {n} iš {m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} žalių ir mėlynų trasų, {y} visų čia esančių.",
  "{x} of paths": "{x} takų",
- "{x} up": "{x} aukštyn"
+ "{x} up": "{x} aukštyn",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Kažko trūksta ar yra klaida? Žemėlapis paimtas iš OpenStreetMap, kur jį gali pataisyti kiekvienas. Pataisymai čia atsiras po kito mūsų žemėlapio atnaujinimo.",
+ "Tell OpenStreetMap": "Pranešti OpenStreetMap"
 }

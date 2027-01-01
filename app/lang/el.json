@@ -929,5 +929,7 @@
  "Closest cash machine": "Πλησιέστερο ATM",
  "Ski pass office": "Ταμείο καρτών σκι",
  "Ski pass machine": "Μηχάνημα καρτών σκι",
- "Cash machine": "ATM"
+ "Cash machine": "ATM",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Λείπει κάτι ή είναι λάθος; Ο χάρτης προέρχεται από το OpenStreetMap, όπου ο καθένας μπορεί να τον διορθώσει. Οι διορθώσεις εμφανίζονται εδώ μετά την επόμενη ενημέρωση του χάρτη μας.",
+ "Tell OpenStreetMap": "Ενημερώστε το OpenStreetMap"
 }

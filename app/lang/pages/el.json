@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} πράσινες και μπλε πίστες, {y} του συνόλου. Αναβατήρες από τους οποίους κατεβαίνετε μόνο από πράσινες και μπλε: {n} από {m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} πράσινες και μπλε πίστες, {y} όσων υπάρχουν εδώ.",
  "{x} of paths": "{x} μονοπάτια",
- "{x} up": "{x} πάνω"
+ "{x} up": "{x} πάνω",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Λείπει κάτι ή είναι λάθος; Ο χάρτης προέρχεται από το OpenStreetMap, όπου ο καθένας μπορεί να τον διορθώσει. Οι διορθώσεις εμφανίζονται εδώ μετά την επόμενη ενημέρωση του χάρτη μας.",
+ "Tell OpenStreetMap": "Ενημερώστε το OpenStreetMap"
 }

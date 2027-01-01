@@ -292,6 +292,8 @@ def ski(k, l, d, all_, site, brand):
     out.append(facts([(t("of runs", "de pistes"), f"{num(total, l, 1)}\u00a0km"), (t("lifts", "remontées"), d["nlifts"]),
                       (t("highest point", "point culminant"), metres(d["high"], l)), (t("lowest point", "point le plus bas"), metres(d["low"], l))]))
     out.append(f'<p class="note">{t("Measured on OpenStreetMap, where some runs are missing, so these can differ from the official figures. For what is open today, see the resort’s own site.", "Mesuré sur OpenStreetMap, où il manque des pistes : ces chiffres peuvent différer des chiffres officiels. Pour les ouvertures du jour, voyez le site de la station.")}</p>')
+    out.append(f'<p class="note">{t("Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.", "Une erreur ou un manque ? La carte vient d’OpenStreetMap, que chacun peut corriger. Les corrections apparaissent ici après notre prochaine mise à jour de la carte.")} '
+               f'<a href="https://www.openstreetmap.org/note/new#map=15/{d["at"][0]:.5f}/{d["at"][1]:.5f}">{t("Tell OpenStreetMap", "Signaler à OpenStreetMap")}</a></p>')
 
     # What sets this area apart, all worked out from its own runs
     names = [E[i]["n"] for i in d["longest"] if E[i]["n"]]

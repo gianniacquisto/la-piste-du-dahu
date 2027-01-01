@@ -929,5 +929,7 @@
  "Closest cash machine": "Tuvākais bankomāts",
  "Ski pass office": "Slēpošanas biļešu kase",
  "Ski pass machine": "Slēpošanas biļešu automāts",
- "Cash machine": "Bankomāts"
+ "Cash machine": "Bankomāts",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Kaut kā trūkst vai ir kļūda? Karte ir no OpenStreetMap, kur to var labot ikviens. Labojumi šeit parādīsies pēc mūsu nākamā kartes atjauninājuma.",
+ "Tell OpenStreetMap": "Ziņot OpenStreetMap"
 }

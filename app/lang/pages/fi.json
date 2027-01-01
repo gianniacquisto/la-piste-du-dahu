@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} vihreitä ja sinisiä rinteitä, {y} kaikista. Hissejä, joilta pääsee alas vain vihreitä ja sinisiä pitkin: {n}/{m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} vihreitä ja sinisiä rinteitä, {y} täällä olevista.",
  "{x} of paths": "{x} polkuja",
- "{x} up": "{x} ylös"
+ "{x} up": "{x} ylös",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Puuttuuko jotain tai onko jokin väärin? Kartta on peräisin OpenStreetMapista, jossa kuka tahansa voi korjata sitä. Korjaukset näkyvät täällä seuraavan karttapäivityksemme jälkeen.",
+ "Tell OpenStreetMap": "Ilmoita OpenStreetMapille"
 }

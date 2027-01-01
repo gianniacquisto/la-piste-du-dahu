@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} zelenih i plavih staza, {y} ukupnog. Žičare s kojih se može spustiti samo zelenim i plavim stazama: {n} od {m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} zelenih i plavih staza, {y} svega ovdje.",
  "{x} of paths": "{x} putova",
- "{x} up": "{x} gore"
+ "{x} up": "{x} gore",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Nešto nedostaje ili nije točno? Karta dolazi iz OpenStreetMapa, gdje je svatko može ispraviti. Ispravci se ovdje pojavljuju nakon našeg sljedećeg ažuriranja karte.",
+ "Tell OpenStreetMap": "Javite OpenStreetMapu"
 }

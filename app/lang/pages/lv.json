@@ -179,5 +179,7 @@
  "{x} of green and blue runs, {y} of the total. From {n} of the {m} lifts you can ski back down without leaving green and blue.": "{x} zaļo un zilo trašu, {y} no visām. Pacēlāji, no kuriem var nobraukt tikai pa zaļajām un zilajām: {n} no {m}.",
  "{x} of green and blue runs, {y} of what is here.": "{x} zaļo un zilo trašu, {y} no šeit esošajām.",
  "{x} of paths": "{x} taku",
- "{x} up": "{x} augšup"
+ "{x} up": "{x} augšup",
+ "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Kaut kā trūkst vai ir kļūda? Karte ir no OpenStreetMap, kur to var labot ikviens. Labojumi šeit parādīsies pēc mūsu nākamā kartes atjauninājuma.",
+ "Tell OpenStreetMap": "Ziņot OpenStreetMap"
 }
