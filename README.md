@@ -80,9 +80,10 @@ Picking a kind (`#avoriaz-eat`) shows those on the map and lists them by the tim
 
 ## Ski touring
 
-Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab draws them all on the map, to pick there or from a list, with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).
+Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab draws those that start within 500 m of a lift or piste (`START_M` in `tours.py`), to pick there or from a list, with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).
 
-- `skigraph/tours.py` downloads them (`python -m skigraph.tours`, cached in `data/tours*.json`), joins their pieces and measures them. They stay out of the graph, so no route, day plan or total uses them, and the app never makes one up.
+- `skigraph/tours.py` downloads them (`python -m skigraph.tours`, cached in `data/tours*.json`), joins their pieces and measures them. They stay out of the graph, so no route, day plan or total uses them. Away from the pistes the app never makes one up.
+- **Beside the pistes** (`beside()`): up to eight climbs per area, from the base or a lift near a village to the top of a lift, along the easiest pistes and never a black one. They are worked out from the piste map, and the page says so and asks visitors to check with the resort. Areas in Italy, where climbing on pistes is forbidden unless the resort allows it, and areas in `NO_CLIMB_AREAS` have none.
 - Stretches on ground of 30° or more are red. That is the steepness of the ground itself, read across 50 m of terrain data, so short steep pitches are missed and slopes above the route are not looked at. The page says that it knows nothing about snow or avalanche risk.
 - Time up is Munter's rule at 4 units an hour, a unit being 1 km or 100 m of climb.
 - **Getting to the start** (`approach()` in the template) finds the quickest way from a lift, a piste, a village or the phone's location. It joins the winter graph to the roads, tracks and paths graded easy in `docs/summer/`, loaded only when lifts and pistes do not lead there. Other summer paths are never used, since they can cross avalanche slopes in winter, and at most 300 m at either end is off the map. Beyond 6 km on foot it only offers directions by car, a Google Maps link that carries the start and nothing about the user.
@@ -144,7 +145,12 @@ The map is one address, so search engines see one page. `skigraph/pages.py` ther
 
 The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the foot of the app.
 
-They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks.
+Two more kinds of page are made the same way, and a test checks both:
+
+- **Rankings** (`skigraph/ranks.py`, at `docs/fr/classements/` and `docs/en/rankings/`): the largest and highest areas, the biggest drops, the longest descents, the steepest pistes and the most easy skiing, each for Europe and a few countries. All are measured on our own data, and each page says how. Runs mapped across a cliff are left out (`JUMP` in `pages.py`).
+- **Resorts inside a linked area** (`skigraph/parts.py`), such as Val Thorens in Les 3 Vallées. `PARTS` lists them with the villages each covers. A page holds only the pistes that lead down to that resort first and the lifts that start there, so no two repeat each other, plus ski times to its neighbours.
+
+They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks. An area's resorts get theirs in the same run. It starts Python for them: set `PYTHON` if yours is not `python`.
 
 ## Licence
 

@@ -14,7 +14,7 @@ from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import amenities, live, pages, peaks, places, tours, trails, trails_fetch, villages
+from . import amenities, live, pages, parts, peaks, places, ranks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -88,6 +88,7 @@ def payload(key):
     steep = [{**r, "at": xy(*r["at"]), "edges": lst(r["edges"])} for r in steepness(G, z)]
     places = [[*xy(*p), n] for n, p in cfg.get("places", {}).items()]
     nodes = [[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)]
+    towns = villages.payload(key, xy, places, nodes)
     data = dict(
         name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
         low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
@@ -100,7 +101,7 @@ def payload(key):
         picks=picks,
         steep=steepest(steep), peak=steepest(steep, "most"),
         wider=cfg.get("wider"), places=places, joined=G.graph["joined"],
-        tours=tours.payload(key, xy), peaks=peaks.payload(key, xy), villages=villages.payload(key, xy, places, nodes),
+        tours=tours.payload(key, xy, G, [(lat0 + y / ky, lon0 + x / kx) for x, y, *_ in places + [v for v in towns if v[3]]]), peaks=peaks.payload(key, xy), villages=towns,
         amenities=amenities.payload(key, xy, [e["p"] for e in edges if e["t"] == "run"], [q for q in nodes if q[4]]),
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
@@ -312,5 +313,5 @@ if __name__ == "__main__":
     blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
     page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
-    publish(pages.write(DOCS, SITE, NAME, data, read))
+    publish([u for made in (pages, parts, ranks) for u in made.write(DOCS, SITE, NAME, data, read)])
     print("docs/index.html", len(page) // 1024, "KB")
