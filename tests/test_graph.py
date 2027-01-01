@@ -337,7 +337,8 @@ def test_flats(built):
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_snowboard_routes(built, tmp_path):
-    """On a snowboard, routes take the best way with pushing counted twice, and everything is as before back on skis."""
+    """On a snowboard, routes take the best way with pushing counted twice, and everything is as before back on skis.
+    Avoiding drag lifts works for skiers too."""
     G, data = built
     src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
     rnd, E = random.Random(2), data["edges"]
@@ -345,13 +346,14 @@ def test_snowboard_routes(built, tmp_path):
     js = tmp_path / "b.js"
     js.write_text(f"""let S={{lv:4,skip:[],closed:[]}};{src}
 use({json.dumps(data)});const go=()=>{json.dumps(cases)}.map(([a,b])=>{{const r=route(a,b,4,[]);return r&&[r.path,r.time]}});
-const out=[go()];board=1;strap();out.push(go());shy=1;out.push(go());board=0;strap();out.push(go());console.log(JSON.stringify(out))""")
-    ski, board, shy, again = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+const out=[go()];board=1;strap();out.push(go());shy=1;out.push(go());board=0;strap();out.push(go());shy=0;out.push(go());console.log(JSON.stringify(out))""")
+    ski, board, shy, skishy, again = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert ski == again
     flat = lambda e: sum(b - a for a, b in e.get("f", []))
     ride = lambda e: e["s"] + max(0, flat(e) / 1.5 - e["s"] * min(1, flat(e) / e["len"])) if flat(e) else e["s"]
     weigh = lambda e, avoid: (ride(e) * (8 if avoid and e.get("g") else 1) + flat(e) / 1.5 + (e["s"] if e["t"] == "lift" and e["drop"] > 20 else 0))
-    for found, avoid in ((board, 0), (shy, 1)):
+    on_skis = lambda e, avoid: e["s"] * (8 if avoid and e.get("g") else 1)
+    for found, avoid, ride, weigh in ((board, 0, ride, weigh), (shy, 1, ride, weigh), (skishy, 1, lambda e: e["s"], on_skis)):
         H = nx.MultiDiGraph()
         H.add_nodes_from(range(len(data["nodes"])))
         H.add_edges_from((e["u"], e["v"], {"w": weigh(e, avoid)}) for e in E)
