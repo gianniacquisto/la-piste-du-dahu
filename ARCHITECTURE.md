@@ -41,7 +41,7 @@ flowchart TD
 
 Most of `build.py` repairs the map data: joining runs that nearly touch, turning runs that point uphill, merging lifts split in pieces, and dropping what is cut off from the rest.
 
-Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants, bars and shops (`amenities.py`) are drawn on the map but are in neither graph.
+Touring routes (`tours.py`, which also works out climbs beside the pistes from the ski graph), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants, bars and shops (`amenities.py`) are drawn on the map but are in neither graph.
 
 `analyze.py` holds one function per precomputed question. `terrain.py` looks up heights in the cached tiles. `latin.py` writes Bulgarian and Serbian names (and Greek) in Latin letters.
 
@@ -106,7 +106,7 @@ A few lines go by position and must move along with the stops: `i===7` in `stage
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 
-**The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops.
+**The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops. An area that has just been opened turns slowly (`spin()`) until the visitor touches the map or picks something; any other move of the camera ends it through `halt()` or `sail()`.
 
 **Kept on the device.** Display settings, units (`ski-units`, `ski-degrees`), pistes to include (`ski-pistes`), language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. So are the favourites (`ski-favourites`, a list): an area by its key, a route by its area and name, because its place in the list can change when the map data is updated. Touring routes that share a name are told apart by start and length (`sameRoute()`). The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes two kinds of outside request: today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection. The privacy note (`privacy()` in `pages.py`) tells visitors all this in both languages: a change to what is kept or contacted changes the note and its date (`REVISED`) too.
 
