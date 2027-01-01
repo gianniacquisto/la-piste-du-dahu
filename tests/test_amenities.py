@@ -34,6 +34,14 @@ def test_shops(tmp_path, monkeypatch):
     assert rows == {"Intersport": A.RENTAL, "Chamois": A.SPORTS, "Glisse": A.RENTAL, "Sport 2000": A.SPORTS, "Spar": A.GROCERY, "Coop": A.FOOD, "Au pain": A.BAKERY, "Centrale": A.PHARMACY}
 
 
+def test_ski_schools(tmp_path, monkeypatch):
+    spots = [dict(amenity="ski_school", name="Oxygène"), dict(name="ESF"), dict(name="Scuola Sci Breuil"), dict(shop="rental", name="Skischule Corvara"), dict(amenity="bar", name="ESF Bar"),
+             dict(name="Escuela Española de Esquí"), dict(name="Scuola Scienze"), dict(name="Skidskolan", office="yes"), dict(name="Schischule Reith", building="yes")]
+    rows = {r[3]: (r[2], r[5]) for r in place(tmp_path, monkeypatch, *(dict(at=[100 * i, 0], **s) for i, s in enumerate(spots)))}
+    assert [k for k, v in rows.items() if v[0] == A.SCHOOL] == sorted(["Oxygène", "ESF", "Scuola Sci Breuil", "Skischule Corvara", "Escuela Española de Esquí", "Skidskolan", "Schischule Reith"])
+    assert rows["Skischule Corvara"][1] == dict(f=["hire"]) and "Scuola Scienze" not in rows
+
+
 def test_what_is_told_of_a_restaurant(tmp_path, monkeypatch):
     t = {"cuisine": "pizza; regional;unheard_of", "outdoor_seating": "yes", "diet:vegan": "no", "reservation": "recommended", "payment:cards": "no", "toilets": "yes", "website:menu": "www.a.fr/menu"}
     assert place(tmp_path, monkeypatch, dict(at=[1, 0], amenity="restaurant", name="A", **t))[0][5] == dict(m="https://www.a.fr/menu", c=["pizza", "regional"], f=["out", "book", "loo", "cash"])

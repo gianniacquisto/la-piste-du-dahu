@@ -1,14 +1,15 @@
 """Toilets, restaurants, bars and the shops skiers need, by the pistes and in the villages at the foot of the lifts."""
 import json, math, re
-from .fetch import DATA
+from .fetch import DATA, SCHOOL_NAME
 from .latin import latin
 
-TOILETS, RESTAURANT, CAFE, FAST_FOOD, HUT, BAR, RENTAL, SPORTS, GROCERY, FOOD, BAKERY, PHARMACY = range(12)  # the template knows them by these numbers
-KIND = {"toilets": TOILETS, "restaurant": RESTAURANT, "cafe": CAFE, "fast_food": FAST_FOOD, "bar": BAR, "pub": BAR, "biergarten": BAR, "pharmacy": PHARMACY, "ski_rental": RENTAL}
+TOILETS, RESTAURANT, CAFE, FAST_FOOD, HUT, BAR, RENTAL, SPORTS, GROCERY, FOOD, BAKERY, PHARMACY, SCHOOL = range(13)  # the template knows them by these numbers
+KIND = {"toilets": TOILETS, "restaurant": RESTAURANT, "cafe": CAFE, "fast_food": FAST_FOOD, "bar": BAR, "pub": BAR, "biergarten": BAR, "pharmacy": PHARMACY, "ski_rental": RENTAL, "ski_school": SCHOOL}
 SHOP = {"ski_rental": RENTAL, "ski": SPORTS, "sports": SPORTS, "supermarket": GROCERY, "convenience": GROCERY, "grocery": GROCERY, "general": GROCERY, "greengrocer": FOOD, "deli": FOOD,
         "cheese": FOOD, "butcher": FOOD, "farm": FOOD, "dairy": FOOD, "bakery": BAKERY, "pastry": BAKERY}
 # Sports shops in resorts mostly rent skis, and few say so on the map. These chains all do
 RENTS = re.compile(r"skiset|intersport|sport ?2000|ski ?republic|skimium|netski|pr[eé]cision ski|rent|location|verleih|noleggi|alquiler|lloguer", re.I)
+TEACHES = re.compile(SCHOOL_NAME, re.I)
 # What a place cooks, as OpenStreetMap writes it. The template has the words for each
 CUISINES = set("""regional local french italian swiss austrian german bavarian spanish international mediterranean asian chinese japanese thai indian mexican american turkish greek pizza pasta burger
     sandwich savoyard savoyarde alpine fondue raclette cheese crepe steak_house grill barbecue kebab coffee_shop cake pastry ice_cream tapas seafood fish sushi bistro breakfast friture sausage soup
@@ -25,6 +26,8 @@ def kind_of(t):
         return HUT
     if t.get("amenity") in KIND:
         return KIND[t["amenity"]]
+    if "ski_school" in (t.get("leisure"), t.get("education"), t.get("shop"), t.get("office")) or TEACHES.search(t.get("name", "")):
+        return SCHOOL
     said = ";".join(t.get(k, "") for k in ("rental", "ski_rental", "ski:rental", "service:ski:rental"))
     if t.get("shop") in ("ski", "ski_rental", "rental", "sports", "outdoor"):
         skis = re.search(r"\bski", t.get("rental", "")) or any(t.get(k) in ("yes", "only") for k in ("ski_rental", "ski:rental", "service:ski:rental"))
@@ -35,13 +38,14 @@ def kind_of(t):
 
 def perks(t, kind):
     """What else is worth knowing of a place, by the short names the template has words for."""
+    rents = kind == SCHOOL and (t.get("shop") in ("rental", "ski_rental") or any(re.search(r"\bski|yes", t.get(k, "")) for k in ("rental", "ski_rental", "ski:rental")))
     yes, eats = lambda *k: any(t.get(x) in ("yes", "only") for x in k), kind in (RESTAURANT, CAFE, FAST_FOOD, HUT, BAR)
     cards = [t[k] for k in ("payment:cards", "payment:credit_cards") if k in t]
     return [k for k, v in dict(
         fee=kind == TOILETS and yes("fee"), free=kind == TOILETS and t.get("fee") == "no", own=t.get("access") == "customers",
         out=eats and t.get("outdoor_seating", "no") != "no", veg=eats and yes("diet:vegetarian"), vgn=eats and yes("diet:vegan"), gf=eats and yes("diet:gluten_free"), away=eats and yes("takeaway"),
         brew=eats and yes("microbrewery"), live=eats and yes("live_music"), must=eats and t.get("reservation") == "required", book=eats and t.get("reservation") in ("yes", "recommended"),
-        fix=kind in (RENTAL, SPORTS) and yes("ski:repair", "service:ski:repair"), loo=kind != TOILETS and yes("toilets"), baby=yes("changing_table"), wc=yes("wheelchair"),
+        hire=rents, fix=kind in (RENTAL, SPORTS) and yes("ski:repair", "service:ski:repair"), loo=kind != TOILETS and yes("toilets"), baby=yes("changing_table"), wc=yes("wheelchair"),
         card="yes" in cards, cash=bool(cards) and set(cards) == {"no"}, wifi=eats and t.get("internet_access") in ("wlan", "yes")).items() if v]
 
 
