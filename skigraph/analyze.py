@@ -268,3 +268,80 @@ def recommended_day(G, base, stops, level):
         path += leg
         here = leg[-1][1]
     return path + way(H, here, base, lambda d: d["time"]), starts
+
+
+# For graph lovers: the "Graph lab" of the page. All of it looks at the home loop, where every place leads to every other.
+def fastest(H, names):
+    """Seconds by the fastest way between all places of H, as a matrix."""
+    at = {n: i for i, n in enumerate(names)}
+    i, j, t = zip(*((at[u], at[v], min(d["time"] for d in H[u][v].values())) for u, v in set(H.edges()) if u != v))
+    return csgraph.dijkstra(csr_array((t, (i, j)), shape=(len(names),) * 2))
+
+
+def sectors(H):
+    """Louvain communities of runs and lifts, where a quick link ties two places closer: [(longest lift or run, places)], most runs first, and their modularity.
+
+    The low resolution asks for few, large sectors. Runs and lifts alone decide; the algorithm knows neither valleys nor villages.
+    """
+    U = nx.Graph()
+    U.add_nodes_from(sorted(H))
+    for u, v, d in sorted(H.edges(data=True), key=lambda e: e[:2]):
+        if u != v:
+            U.add_edge(u, v, weight=U.get_edge_data(u, v, {"weight": 0})["weight"] + 1 / max(d["time"], 20))
+    parts = nx.community.louvain_communities(U, weight="weight", seed=1, resolution=.05)
+    out = []
+    for c in parts:
+        inside = [d for u, v, d in H.edges(data=True) if u in c and v in c and d.get("label", d["name"])]
+        named = [d for d in inside if d["type"] == "lift"] or [d for d in inside if d["type"] == "run"]
+        if named:
+            best = max(named, key=lambda d: d["length"])
+            out.append((best.get("label") or best["name"], c, sum(d["length"] for u, v, d in H.edges(data=True) if u in c and v in c and d["type"] == "run")))
+    return [x[:2] for x in sorted(out, key=lambda x: -x[2])], nx.community.modularity(U, parts, weight="weight")
+
+
+def random_skier(H, names):
+    """Someone who picks the next piste, lift or walk by chance at every junction, each as likely: a Markov chain.
+
+    Returns the share of their time spent on each edge, in the long run, and the seconds they need on average between all places, as a matrix.
+    """
+    at, n = {x: i for i, x in enumerate(names)}, len(names)
+    ways = [e for e in H.edges(keys=True) if e[0] != e[1]]
+    out = Counter(u for u, _, _ in ways)
+    P, step = np.zeros((n, n)), np.zeros(n)
+    for u, v, k in ways:
+        P[at[u], at[v]] += 1 / out[u]
+        step[at[u]] += 1 / out[u] * H.edges[u, v, k]["time"]
+    A = np.eye(n) - P.T
+    A[0] = 1
+    pi = np.linalg.solve(A, np.eye(n)[0])
+    Z = np.linalg.inv(np.eye(n) - P + pi)  # the fundamental matrix
+    mu, toward = pi @ step, Z @ step
+    wait = toward[:, None] - toward[None] + mu * (np.diag(Z)[None] - Z) / pi[None]
+    return {e: pi[at[e[0]]] / out[e[0]] * H.edges[e]["time"] / mu for e in ways}, wait
+
+
+def so_near(G, names, T, near=(50, 200)):
+    """The two places at most 200 m apart in a straight line that take longest to ski between, in whichever direction is quicker: (from, to, metres)."""
+    lat, lon, ele = (np.array([G.nodes[n][k] for n in names]) for k in ("lat", "lon", "ele"))
+    k = 111195
+    D = np.sqrt((k * (lat[:, None] - lat[None])) ** 2 + (k * np.cos(np.radians(lat.mean())) * (lon[:, None] - lon[None])) ** 2 + (ele[:, None] - ele[None]) ** 2)
+    S = np.where((D >= near[0]) & (D <= near[1]), np.minimum(T, T.T), 0)
+    a, b = np.unravel_index(S.argmax(), S.shape)
+    return (*((a, b) if T[a, b] <= T[b, a] else (b, a)), float(D[a, b]))
+
+
+def lab(G, base):
+    H = home_loop(G, base)
+    names, upper = sorted(H), np.triu_indices(len(H), 1)
+    T = fastest(H, names)
+    parts, q = sectors(H)
+    share, wait = random_skier(H, names)
+    a, b, m = so_near(G, names, T)
+    p = nx.shortest_path(H, names[a], names[b], weight="time")
+    off = ~np.eye(len(H), dtype=bool)
+    U = nx.Graph((u, v) for u, v in H.edges() if u != v)
+    hops = csgraph.shortest_path(csr_array(nx.to_scipy_sparse_array(H, nodelist=names, weight=None)), unweighted=True)
+    return dict(sectors=parts, q=q, walk=share, lost=float(np.median(wait[off])), best=float(np.median(T[off])),
+                near=[(u, v, min(H[u][v], key=lambda k: H[u][v][k]["time"])) for u, v in zip(p, p[1:])], apart=m, back=float(T[b, a]),
+                oneway=float(np.median((np.maximum(T, T.T) / np.maximum(np.minimum(T, T.T), 1))[upper])), hops=float(hops[off].mean()),
+                n=len(H), ways=sorted(Counter(d for _, d in U.degree()).items()))
