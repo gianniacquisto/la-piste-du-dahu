@@ -15,9 +15,13 @@ COUNTRIES = ("Andorra", "Austria", "Bosnia and Herzegovina", "Bulgaria", "Czechi
              "Monaco", "Montenegro", "Netherlands", "North Macedonia", "Portugal", "San Marino", "United Kingdom", "Vatican")  # and those between or beside them, which would be holes
 REGION, REGION_ZOOM = (30.5, -26, 73.5, 46), 5  # all the ground that map can show: those countries and what fades out around them
 WITHIN = (34.2, -12, 71.6, 33)  # islands outside this are left out: the Canaries, the Azores, Svalbard and overseas France. So is Jan Mayen
-TOWN_M = 1000  # how far past the resort toilets, restaurants and bars are looked for
-AMENITIES = ('nwr["amenity"~"^(toilets|restaurant|cafe|fast_food|bar|pub|biergarten)$"]', 'nwr["tourism"="alpine_hut"]')
-AMENITY_TAGS = ("amenity", "tourism", "name", "access", "fee", "wheelchair", "opening_hours", "phone", "contact:phone", "website", "contact:website")
+TOWN_M = 1000  # how far past the resort places such as toilets, restaurants and shops are looked for
+AMENITIES = ('nwr["amenity"~"^(toilets|restaurant|cafe|fast_food|bar|pub|biergarten|pharmacy|ski_rental)$"]', 'nwr["tourism"="alpine_hut"]',
+             'nwr["shop"~"^(ski|ski_rental|rental|sports|outdoor|supermarket|convenience|grocery|general|greengrocer|deli|cheese|butcher|farm|dairy|bakery|pastry|chemist)$"]')
+AMENITY_TAGS = ("amenity", "tourism", "name", "access", "fee", "wheelchair", "opening_hours", "phone", "contact:phone", "website", "contact:website",
+                "website:menu", "cuisine", "outdoor_seating", "reservation", "takeaway", "diet:vegetarian", "diet:vegan", "diet:gluten_free", "payment:cards", "payment:credit_cards",
+                "internet_access", "changing_table", "capacity", "toilets", "toilets:access", "description", "description:fr", "description:en", "level", "microbrewery", "live_music",
+                "shop", "rental", "ski_rental", "ski:rental", "service:ski:rental", "ski:repair", "service:ski:repair", "sport", "brand")
 NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_{}.geojson"
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
@@ -124,14 +128,14 @@ def fetch_villages(key, force=False):
 
 
 def nearby(key):
-    """Where toilets, restaurants and bars are looked for: the resort and the villages at its foot."""
+    """Where places such as toilets, restaurants and shops are looked for: the resort and the villages at its foot."""
     s, w, n, e = extent(key)
     k = math.cos(math.radians((s + n) / 2))
     return s - TOWN_M / 111195, w - TOWN_M / 111195 / k, n + TOWN_M / 111195, e + TOWN_M / 111195 / k
 
 
 def amenity_rows(elements, box):
-    """What the build reads of the toilets, restaurants and bars inside box. A building counts as its middle."""
+    """What the build reads of the toilets, restaurants, bars and shops inside box. A building counts as its middle."""
     rows = []
     for e in sorted(elements, key=lambda e: (e["type"], e["id"])):
         c, t = e.get("center", e), e["tags"]
