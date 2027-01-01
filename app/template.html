@@ -50,6 +50,7 @@ h1{flex:1;margin:0;font-size:39px;line-height:1;font-weight:800}
 aside{grid-area:3/1;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:12px 0 24px}
 aside>.scope{margin:0 16px 10px}
 #crumb{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin-bottom:6px;padding:4px 16px 8px;background:var(--bg)}#crumb[hidden]{display:none}#crumb h2{margin:0;font-size:18px;line-height:1.25}#up{flex:none;background:var(--sec)}
+.took strong{font-size:22px}
 .perks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.perks span{padding:5px 12px;border-radius:16px;background:var(--sec);font-size:14px;font-weight:600}
 .kinds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.kinds button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:0;border-radius:22px;background:var(--sec);font-weight:700;font-size:15px}.kinds button[aria-pressed=true]{background:var(--seg);color:var(--segi)}
 .row .ic{display:inline-flex;vertical-align:middle;margin-right:10px}
@@ -573,23 +574,26 @@ function snaps(f,q,r){const{cells,comp}=footNet(f),best=new Map(),R=Math.ceil(r/
   return[...best.values()]}
 /* A stretch on foot along p. Heights come with the points; without them the ground counts as flat. */
 function leg(p,n,k){let len=0,up=0,down=0;for(let i=1;i<p.length;i++){len+=gap(p[i-1],p[i]);const z=(p[i][2]-p[i-1][2])||0;if(z>0)up+=z;else down-=z}return{p,n,k,len,up,down,s:pace(len,up,down)}}
-function approach(w,f,from,goal,lv,cl){
-  const n=w.nodes.length,m=f?f.nodes.length:0,A=n+m,B=A+1,more=new Map(),add=(a,b,l,c)=>{if(!more.has(a))more.set(a,[]);more.get(a).push([b,l,c??l.s*(l.k===BUSY?4:1)])};
+/* near: how far from a path, a piste or a station the two ends may be. cross: how many times its time a stretch with no mapped path costs, so that streets and paths are kept to where there are some */
+const KEEP_TO=3;
+function approach(w,f,from,goal,lv,cl,near=NEAR_M,cross=1){
+  const cost=l=>l.legs?l.legs.reduce((a,x)=>a+cost(x),0):l.s*(l.k===BUSY?4:l.k===-1?cross:1);
+  const n=w.nodes.length,m=f?f.nodes.length:0,A=n+m,B=A+1,more=new Map(),add=(a,b,l,c)=>{if(!more.has(a))more.set(a,[]);more.get(a).push([b,l,c??cost(l)])};
   const line=(e,h,back)=>{const p=back?[...e.p.slice(h[1]).reverse(),h[3]]:[...e.p.slice(0,h[1]),h[3]];return p},flat=(a,b)=>leg([a,b],null,-1);
   /* Ties point q to the footpaths: out leaves it, in arrives there */
   const tie=(id,q,r,out,inn)=>{if(!f)return[];const l=snaps(f,q,r);for(const{e:i,h}of l){const e=f.edges[i],off=[q.slice(0,2),h[3].slice(0,2)];
       for(const[v,back]of[[e.u,0],[e.v,1]]){const p=line(e,h,back);const go=(p,rev)=>{const a=leg(p,e.n,e.k),o=flat(...rev?off:[off[1],off[0]]);return{legs:rev?[o,a]:[a,o],s:a.s+o.s,k:e.k}};
         if(out)add(id,n+v,go([...p].reverse(),1));if(inn)add(n+v,id,go(p,0))}}return l};
   const start=typeof from==='number'?w.nodes[from]:from;
-  const a1=tie(A,start,typeof from==='number'?LINK_UP_M:NEAR_M,1,0),b1=tie(B,goal,NEAR_M,0,1);
+  const a1=tie(A,start,typeof from==='number'?LINK_UP_M:near,1,0),b1=tie(B,goal,near,0,1);
   for(const x of a1)for(const y of b1)if(x.e===y.e){const e=f.edges[x.e],[i,j]=[x.h,y.h],fw=i[1]<j[1]||i[1]===j[1]&&i[2]<=j[2],[lo,hi]=fw?[i,j]:[j,i],p=[lo[3],...e.p.slice(lo[1],hi[1]),hi[3]],l=leg(fw?p:p.reverse(),e.n,e.k),o=flat(start,i[3]),q=flat(j[3],goal);add(A,B,{legs:[o,l,q],s:o.s+l.s+q.s,k:e.k})}
-  if(gap(start,goal)<=NEAR_M)add(A,B,flat(start,goal));
+  if(gap(start,goal)<=near)add(A,B,flat(start,goal));
   if(typeof from==='number')add(A,from,{legs:[],s:0});
-  w.nodes.forEach((q,i)=>{if(typeof from!=='number'&&gap(q,from)<=NEAR_M)add(A,i,flat(from,q));if(gap(q,goal)<=NEAR_M)add(i,B,flat(q,goal))});
+  w.nodes.forEach((q,i)=>{if(typeof from!=='number'&&gap(q,from)<=near)add(A,i,flat(from,q));if(gap(q,goal)<=near)add(i,B,flat(q,goal))});
   /* Joining or leaving a run partway */
   w.edges.forEach((e,i)=>{if(e.t!=='run')return;const share=h=>(e.p.slice(1,h[1]).reduce((a,q,k)=>a+gap(q,e.p[k]),0)+gap(e.p[h[1]-1],h[3]))/(e.p.slice(1).reduce((a,q,k)=>a+gap(q,e.p[k]),0)||1);
-    const g=nearestOn(e.p,goal);if(g[0]<=NEAR_M){const c=share(g),o=flat(g[3],goal);add(e.u,B,{legs:[{i,p:line(e,g,0),part:c,s:e.s*c},o],s:e.s*c+o.s,i})}
-    if(typeof from!=='number'){const g=nearestOn(e.p,from);if(g[0]<=NEAR_M){const c=1-share(g),o=flat(from,g[3]);add(A,e.v,{legs:[o,{i,p:line(e,g,1).reverse(),part:c,s:e.s*c}],s:e.s*c+o.s,i})}}});
+    const g=nearestOn(e.p,goal);if(g[0]<=near){const c=share(g),o=flat(g[3],goal);add(e.u,B,{legs:[{i,p:line(e,g,0),part:c,s:e.s*c},o],s:e.s*c+o.s,i},e.s*c+cost(o))}
+    if(typeof from!=='number'){const g=nearestOn(e.p,from);if(g[0]<=near){const c=1-share(g),o=flat(from,g[3]);add(A,e.v,{legs:[o,{i,p:line(e,g,1).reverse(),part:c,s:e.s*c}],s:e.s*c+o.s,i},e.s*c+cost(o))}}});
   if(f)w.nodes.forEach((q,i)=>{if(w.nodes[i][4]||OUT[i].length)tie(i,q,LINK_UP_M,1,1)});
   const d=new Float64Array(B+1).fill(1/0),via=[],done=[],{q,push,pop}=heap(A);d[A]=0;
   const relax=(u,v,c,l)=>{if(d[u]+c<d[v]){d[v]=d[u]+c;via[v]=[u,l];push([d[v],v])}};
@@ -796,9 +800,11 @@ let way={};
 function wayTo(goal,id){
   const me=atMe()&&mine();if(atMe()&&!me)return{};
   const from=me?[me.x,me.y]:S.s<N.length?S.s:spots()[S.s-N.length],f=TRAILS[S.key]||null,key=[S.key,id,me?`${Math.round(me.x/20)},${Math.round(me.y/20)}`:S.s,S.lv,S.skip.join(),[...closed()].join(),!!f].join('|');
-  if(way.key===key)return way;const go=f=>{let r=approach(D,f,from,goal,S.lv,closed());if(!r&&S.lv<4)r=approach(D,f,from,goal,4,closed());return r};
-  const at=f?go(f):typeof from==='number'?go(null):null;
-  if(!f&&(!at||at.foot>400)&&ALL.resorts[S.key].summer&&!S.noPaths){loadPaths(S.key);return way={key,wait:1}}
+  if(way.key===key)return way;
+  /* On the colours skied, then on all. To a toilet or a shop there is always a way: first along what is mapped, else across to the nearest path, however far */
+  const eat=S.q==='eat',go=f=>{for(const near of eat?[NEAR_M,1000,3000]:[NEAR_M])for(const lv of S.lv<4?[S.lv,4]:[4]){const r=approach(D,f,from,goal,lv,closed(),near,eat?KEEP_TO:1);if(r)return r}return null};
+  const load=!f&&ALL.resorts[S.key].summer&&!S.noPaths,at=load&&typeof from!=='number'?null:go(f);
+  if(load&&(!at||at.foot>(eat?60:400))){loadPaths(S.key);return way={key,wait:1}}
   return way={key,r:at}}
 function loadPaths(k){if(loadPaths.now===k)return;loadPaths.now=k;script(`summer/${k}.js?${ALL.resorts[k].summer.v}`,()=>{loadPaths.now=null;if(S.key!==k||S.summer)return;if(!TRAILS[k])S.noPaths=1;if(afoot()){const y=panelEl.scrollTop;if(!document.activeElement?.classList.contains('find'))panel();panelEl.scrollTop=y;glide(1,500)}})}
 /* Consecutive legs as lines to follow: lifts and pistes as everywhere else, walks by road or path name */
@@ -932,14 +938,16 @@ function stopFacts(o,i){const x=o[5],link=(u,t,k)=>`<a class="act alt" style="te
   const acts=[x.p&&link('tel:'+x.p.replace(/\(0\)|[^+\d]/g,''),tr('Call','Appeler'),1),x.m&&link(x.m,tr('Menu','Carte')),x.w&&link(x.w,tr('Website','Site web')),o[3]&&link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o[3]+', '+townOf(o)),tr('Photos and reviews','Photos et avis'))].filter(Boolean).join('');
   return p([kindOf(o)+(food.length?' : '.slice(lang==='fr'?0:1)+[...new Set(food)].join(', '):''),`${ht(height(o[0],o[1]))}`].map(esc).join(', ')+'.')+(o[2]===7?`<p class="note">${tr('The map does not say whether it rents skis, so ask first.','La carte ne dit pas si ce magasin loue des skis : demandez d’abord.')}</p>`:'')+(perks?`<div class="perks">${perks}</div>`:'')
     +(x.h?p(`<b>${tr('Hours on the map:','Horaires sur la carte :')}</b> ${esc(hoursOf(x.h))}`):o[2]?`<p class="note">${tr('No opening hours on the map. Call or check before a long way there.','Pas d’horaires sur la carte. Appelez ou vérifiez avant un long trajet.')}</p>`:'')+(acts?`<div class="acts">${acts}</div>`:'')}
-function eatThere(o,w){const r=w.r;return h3(tr('Getting there','Y aller'))+(w.wait?p(tr('Looking for paths and roads…','Recherche des chemins et des routes…')):atMe()&&!mine()?p(tr('Pick where you start from above.','Choisissez votre départ ci-dessus.')):!r||r.foot>FAR_FOOT?p(tr('No way there on lifts, pistes, roads or easy paths from this place.','Pas d’accès depuis ce lieu par les remontées, les pistes, les routes ou des sentiers faciles.')):!r.legs.length||r.time<60?p(tr('It is right here.','C’est juste ici.')):`<p><strong>${mins(r.time)}</strong>${r.foot>=50?tr(`, with ${metres(r.foot)} on foot`,`, dont ${metres(r.foot)} à pied`):''}</p>`+vouch(r.legs.flatMap(l=>l.i!=null?[l.i]:[]))+wayList(r.legs)+(r.hard>S.lv?`<p class="note">${tr('This uses harder pistes than the colours you ski.','Ce trajet emprunte des pistes plus difficiles que vos couleurs.')}</p>`:''))}
+/* How long it takes, right under the name */
+const eatTime=({r,wait})=>wait?p(tr('Looking for the way there…','Recherche de l’itinéraire…')):r&&r.foot<=FAR_FOOT&&r.legs.length&&r.time>=20?`<p class="took"><strong>${mins(r.time)}</strong> ${atMe()?tr('from you','depuis votre position'):tr(`from ${esc(called('s'))}`,`depuis ${esc(called('s'))}`)}${r.foot>=50?tr(`, with ${metres(r.foot)} on foot`,`, dont ${metres(r.foot)} à pied`):''}</p>`:'';
+function eatThere(o,w){const r=w.r;return h3(tr('Getting there','Y aller'))+(w.wait?p(tr('Looking for paths and roads…','Recherche des chemins et des routes…')):atMe()&&!mine()?p(tr('Pick where you start from above.','Choisissez votre départ ci-dessus.')):!r||r.foot>FAR_FOOT?p(tr('No way there on lifts, pistes, roads or easy paths from this place.','Pas d’accès depuis ce lieu par les remontées, les pistes, les routes ou des sentiers faciles.')):!r.legs.length||r.time<20?p(tr('It is right here.','C’est juste ici.')):vouch(r.legs.flatMap(l=>l.i!=null?[l.i]:[]))+wayList(r.legs)+(r.off>=200?`<p class="note">${tr(`The map has no path for ${metres(r.off)} of this. Look for a street or a cleared way rather than crossing open snow.`,`La carte n’a pas de chemin sur ${metres(r.off)}. Cherchez une rue ou un passage déneigé plutôt que de couper dans la neige.`)}</p>`:'')+(r.hard>S.lv?`<p class="note">${tr('This uses harder pistes than the colours you ski.','Ce trajet emprunte des pistes plus difficiles que vos couleurs.')}</p>`:''))+`<div class="acts">${mapsTo(o,tr('Directions in Google Maps','Itinéraire dans Google Maps'))}</div>`}
 /* The kinds of places, without those this area has none of */
 const kinds=()=>{const has=new Set(D.amenities.map(groupOf));return`<div class="kinds" role="group" aria-label="${tr('What to look for','Que chercher')}">${GROUP().map((t,g)=>has.has(g)||S.q==='eat'&&g===S.group?`<button data-kind="${g}" id="kind${g}"${S.q==='eat'?` aria-pressed="${g===S.group}"`:''}>${icon(GLYPH[g])}${t}</button>`:'').join('')}</div>`};
 const fromBox=()=>`<div class="from">${finder('s',tr('From','Depuis'))}<button id="from-me" class="rnd" style="background:var(--sec)" title="${tr('Start from my location','Partir de ma position')}" aria-label="${tr('Start from my location','Partir de ma position')}">${icon('here')}</button></div><p class="note" id="from-note" role="status">${esc(meNote())}</p>`;
 /* One toilet, restaurant or bar: what is known of it, the way there and what is around it */
 function onePlace(o){const i=S.eat,way=eatWay(o),legs=way.r&&way.r.foot<=FAR_FOOT?way.r.legs:[],near=around(i);
   const see=[...legs.flatMap(l=>l.p),...[-1,1].flatMap(d=>[[o[0]+d*350,o[1]],[o[0],o[1]+d*350]])].map(q=>[q[0],q[1],height(q[0],q[1])]);
-  return{pts:[[o[0],o[1],height(o[0],o[1])]],see,lead:legs,html:`<div class="top"><p class="big">${esc(stopName(o))}</p><button class="rnd" id="uneat" aria-label="${tr('Close','Fermer')}">${icon('close')}</button></div>`+stopFacts(o,i)+besideOf(i)+eatThere(o,way)+fromBox()
+  return{pts:[[o[0],o[1],height(o[0],o[1])]],see,lead:legs,html:`<div class="top"><p class="big">${esc(stopName(o))}</p><button class="rnd" id="uneat" aria-label="${tr('Close','Fermer')}">${icon('close')}</button></div>`+eatTime(way)+stopFacts(o,i)+besideOf(i)+eatThere(o,way)+fromBox()
     +(near.length?h3(tr('Nearby','À proximité'))+near.map(([x,k,m])=>`<button class="row vs" data-eat="${k}"><span><span class="ic">${icon(GLYPH[groupOf(x)])}</span>${esc(stopName(x))}</span><span>${metres(Math.max(10,m))}</span></button>`).join('')+`<p class="note">${tr('Distances in a straight line.','Distances à vol d’oiseau.')}</p>`:'')}}
 /* The tabs of a resort are activities. Each opens on its first question, and tiles there lead to the others. */
 const ACTS=()=>{const d=ALL.resorts[S.key];return[['level',tr('Ski','Ski'),'level'],SLOPES[S.key].tours?.length&&['touring',tr('Touring','Ski de rando'),'skin'],(d.summer||S.summer)&&['hike',tr('Hike','Randonnée'),'sign']].filter(Boolean)};
@@ -1267,7 +1275,7 @@ function play(){const all=D.tour,speed=Math.max(1,Math.round(all.length/450))/11
   const go=t=>{playing=requestAnimationFrame(go);at=Math.min(all.length,at+Math.min(100,Math.max(0,t-last))*speed);last=t;const k=Math.floor(at),next=k!==S.step;S.step=k;if(k>=all.length)stop();if(next){$('step').value=k;answer(playing)}
     if(playing&&!calm()){view.part=[all[k],at-k];draw(1)}};playing=requestAnimationFrame(go)}
 let stepped=0;
-function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route')useMe();if((q==='eat'||q==='go')&&S.s==null&&mine())S.s='me';panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat')glide(0,500)}
+function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route')useMe();if(q==='eat'||q==='go')fromHere();panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat')glide(0,500)}
 $('nav').onclick=()=>{if(S.q!=='go')ask('go')};
 $('crumb').onclick=e=>{if(!e.target.closest('button'))return;const back=stepped;stepped=0;ask(above(),back);if(back)history.back()};
 $('scope').onclick=e=>{const{key:k}=e.target.closest('button')?.dataset||{};if(k&&k!==S.key)go(k)};
@@ -1300,7 +1308,9 @@ $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)
 for(const t of['click','pointermove'])$('qs').addEventListener(t,ev=>{const g=ev.target.closest?.('#dots');if(!g)return;const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(g.getScreenCTM().inverse()),c=[...g.querySelectorAll('circle')],d=c.map(x=>Math.hypot(x.cx.baseVal.value-q.x,x.cy.baseVal.value-q.y)),i=d.indexOf(Math.min(...d));if(d[i]>25)return;
   c.forEach((x,k)=>x.classList.toggle('on',k===i));const x=table.find(x=>x.k===c[i].dataset.dot);$('dotname').textContent=tr(`${ALL.resorts[x.k].name}: ${num(x.n)} junctions, ${num(x.hops,1)} hops on average`,`${ALL.resorts[x.k].name} : ${num(x.n)} jonctions, ${num(x.hops,1)} étapes en moyenne`)});
 $('qs').addEventListener('change',ev=>{if(ev.target.id==='by'){S.by=ev.target.value;panel()}});
-function pickStop(i){S.eat=i;S.group=groupOf(D.amenities[i]);if(S.q!=='eat')return ask('eat');panel();panelEl.scrollTop=0;glide(1,500)}
+/* Places are looked for from the visitor once their location is on, unless they chose another start */
+const fromHere=()=>{if((S.s==null||S.s===D.base)&&mine())S.s='me'};
+function pickStop(i){fromHere();S.eat=i;S.group=groupOf(D.amenities[i]);if(S.q!=='eat')return ask('eat');panel();panelEl.scrollTop=0;glide(1,500)}
 /* Buttons of the summer questions. Returns whether it was one of them. */
 function hiking(b,d){
   if(d.back)S.back=+d.back;else if(d.grade)S.grade=+d.grade;
