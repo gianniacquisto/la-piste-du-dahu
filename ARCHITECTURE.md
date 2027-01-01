@@ -41,7 +41,7 @@ flowchart TD
 
 Most of `build.py` repairs the map data: joining runs that nearly touch, turning runs that point uphill, merging lifts split in pieces, and dropping what is cut off from the rest.
 
-Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants, bars and shops (`amenities.py`) are drawn on the map but are in neither graph.
+Touring routes (`tours.py`, which also works out climbs beside the pistes from the ski graph), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants, bars and shops (`amenities.py`) are drawn on the map but are in neither graph.
 
 `analyze.py` holds one function per precomputed question. `terrain.py` looks up heights in the cached tiles. `latin.py` writes Bulgarian and Serbian names (and Greek) in Latin letters.
 
