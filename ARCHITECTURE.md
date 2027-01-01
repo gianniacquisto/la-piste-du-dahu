@@ -107,7 +107,7 @@ A few lines go by position and must move along with the stops: `i===6` in `stage
 
 **The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops.
 
-**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes three kinds of outside request: its fonts (Google Fonts), today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection.
+**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. So are the favourites (`ski-favourites`, a list): an area by its key, a route by its area and name, because its place in the list can change when the map data is updated. Touring routes that share a name are told apart by start and length (`sameRoute()`). The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes three kinds of outside request: its fonts (Google Fonts), today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection.
 
 ## Checks
 
@@ -125,6 +125,7 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | A precomputed answer | `skigraph/analyze.py`, `payload()` in `skigraph/export.py`, and `Q` in the template |
 | A live answer | the `Graph` section and `Q` in the template |
 | The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
+| Favourites | the `Favourites` section in the template, and `sameRoute()` in `Graph` |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |

@@ -112,6 +112,8 @@ A first visitor at the bare address gets the **welcome page**: a film of about a
 
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
 
+**Favourites** are kept in the browser, on that device only. The star in the top bar saves the open area; the star beside the name of a waymarked or ski touring route saves that route. They are listed at the top of the home page, above the areas saved offline, and a route opens straight on its map.
+
 **Save for offline** keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
 
 The relief is shaded per pixel with WebGL 2, with a coarser ring of mountains around each resort (`AROUND` in `fetch.py`) for the skyline. Without WebGL 2 the map is drawn with flat shades and no ring.
