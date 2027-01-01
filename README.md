@@ -118,7 +118,7 @@ A first visitor at the bare address gets the **welcome page**: a film of about a
 
 **Ways from A to B** (`ways()`): up to three to choose from. The others take at most 35% and four minutes longer than the fastest, are no harder, and differ by their lifts and pistes for at least 30% of the time on them. Drag lifts, or any lift or piste of the route shown, can be left out for that area until it is closed.
 
-On a phone the home page opens on the map of all areas, with two more tabs: the list of areas, highest first (`#list`), and the comparison (`#stats`). Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. In **How do I get from A to B?**, Start shows the directions one step at a time in large type.
+On a phone the home page opens on the map of all areas, with two more tabs: the list of areas, highest first (`#list`), and the comparison (`#stats`). Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it. In **How do I get from A to B?**, Start shows the directions one step at a time in large type.
 
 **Favourites** are kept in the browser, on that device only. The star in the top bar saves the open area; the star beside the name of a waymarked or ski touring route saves that route. They are listed at the top of the home page, above the areas saved offline, and a route opens straight on its map.
 

@@ -1595,10 +1595,11 @@ const VS=`#version 300 es
 uniform vec3 o,sz;uniform vec4 v;uniform vec2 m,t;uniform float gain;in vec3 p;in vec2 g;in float f;out vec3 w;out vec2 s;out float d,off;
 void main(){vec3 q=p-o;float x=sz.x/2.+m.x+(q.x*v.x-q.y*v.y)*sz.z,y=sz.y/2.+m.y-((q.x*v.y+q.y*v.x)*v.z+q.z*v.w)*sz.z;d=q.x*v.y+q.y*v.x;
 gl_Position=vec4(x/sz.x*2.-1.,1.-y/sz.y*2.,(d*t.x-q.z*t.y)/2e6,1);w=p;s=g*gain;off=f;}`,
-/* k: dark, summer, whole region, pixels per point. box: the fine grid, which the rough one leaves free. R: how far the ground is shown. off: metres outside the countries of the whole region, over which it fades away.
+/* look: 1 for the colours of the map of all areas, 0 for those of an open one.
+   k: dark, summer, whole region, pixels per point. box: the fine grid, which the rough one leaves free. R: how far the ground is shown. off: metres outside the countries of the whole region, over which it fades away.
    far: 1 for rough ground, 2 for a tile of finer ground over it. show: how much of a tile is there yet */
 FS=`#version 300 es
-precision highp float;uniform vec3 o,sun;uniform vec4 k,box;uniform vec2 R;uniform vec3 sea;uniform float far,show;in vec3 w;in vec2 s;in float d,off;out vec4 c;
+precision highp float;uniform vec3 o,sun;uniform vec4 k,box;uniform vec2 R;uniform vec3 sea;uniform float far,show,look;in vec3 w;in vec2 s;in float d,off;out vec4 c;
 float h(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float line(float st,float wd){float e=max(fwidth(w.z),1e-3);return clamp(wd*k.w+.5-abs(fract(w.z/st+.5)-.5)*st/e,0.,1.)*smoothstep(5.,14.,st/e/k.w);}
@@ -1612,20 +1613,19 @@ if(k.z>.5&&z<=1.){if(far<1.5)discard;c=vec4(sea,1)*show;return;} /* the sea is t
 /* Fine grain fades out before it gets smaller than a pixel */
 float e=length(dFdx(w.xy)),u=k.z>.5||k.x<.5?0.:n(w.xy/420.)*.6+mix(n(w.xy/150.),.5,S(25.,60.,e))*.4,f=k.z>.5||k.x<.5?0.:mix(n(w.xy/45.),.5,S(8.,20.,e));
 if(k.x<.5){
- vec3 hi=vec3(1),lo=vec3(.64,.725,.812);
- if(k.z>.5)lo=vec3(.74,.81,.88);
+ vec3 hi=vec3(1),lo=mix(vec3(.64,.725,.812),vec3(.74,.81,.88),look);
  if(k.y>.5){float x=S(1500.,3100.,z);hi=mix(vec3(.86,.93,.72),vec3(.97,.95,.90),x);lo=mix(vec3(.52,.66,.47),vec3(.72,.69,.66),x);hi=mix(hi,vec3(1),S(3200.,3400.,z));}
- if(k.z>.5){float x=S(1700.,600.,z);hi=mix(hi,vec3(.74,.88,.60),x);lo=mix(lo,vec3(.47,.67,.42),x);}
- b=mix(lo,hi,S(.12,.62,L));b=mix(b,lo*vec3(.7,.76,.83),S(.2,-.35,L)*(k.z>.5?.25:.8));
- if(k.z<.5){b=mix(b,vec3(.55,.63,.7),line(200.,.35)*.5);b=mix(b,vec3(.42,.5,.58),line(1000.,.6)*.7);}
+ if(look>0.){float x=S(1700.,600.,z)*look;hi=mix(hi,vec3(.74,.88,.60),x);lo=mix(lo,vec3(.47,.67,.42),x);}
+ b=mix(lo,hi,S(.12,.62,L));b=mix(b,lo*vec3(.7,.76,.83),S(.2,-.35,L)*mix(.8,.25,look));
+ if(k.z<.5){b=mix(b,vec3(.55,.63,.7),line(200.,.35)*.5*(1.-look));b=mix(b,vec3(.42,.5,.58),line(1000.,.6)*.7*(1.-look));}
  b=mix(b,vec3(.9,.93,.97),S(.25,1.05,d/R.y)*.5);
 }else{
- b=mix(k.z>.5?vec3(.47,.42,.66):vec3(.224,.251,.498),vec3(1,.71,.604),S(.02,.62,L));b=mix(b,vec3(1,.89,.77),S(.62,.95,L));b=mix(b,vec3(.11,.137,.376),S(.05,-.45,L)*(k.z>.5?.12:.8));
+ b=mix(mix(vec3(.224,.251,.498),vec3(.47,.42,.66),look),vec3(1,.71,.604),S(.02,.62,L));b=mix(b,vec3(1,.89,.77),S(.62,.95,L));b=mix(b,vec3(.11,.137,.376),S(.05,-.45,L)*mix(.8,.12,look));
  if(k.y>.5)b=mix(b,b*vec3(.62,.86,.72),S(2900.,2100.,z)*.75);
- if(k.z>.5)b=mix(b,mix(vec3(.10,.27,.22),vec3(.27,.53,.38),S(.02,.8,L)),S(1600.,600.,z));
- float low=S(1900.,1250.,z);if(k.z<.5)b=mix(b,vec3(.169,.196,.459),low*.72);
- float rk=S(.85,1.25,sl+(f-.5)*.5)*S(1700.,2300.,z);if(k.z<.5)b=mix(b,mix(vec3(.106,.122,.322),vec3(.69,.376,.478),S(.02,.62,L)),rk*.7);
- if(k.z<.5){float tr=S(2230.,1980.,z+(u-.5)*420.)*S(.95,.75,sl)*S(850.,1050.,z)*S(.34,.62,u*.6+f*.4);b=mix(b,mix(vec3(.07,.094,.247),vec3(.36,.25,.44),S(.1,.8,L+(f-.5)*.8)*(1.-low*.7)),tr*.72);}
+ b=mix(b,mix(vec3(.10,.27,.22),vec3(.27,.53,.38),S(.02,.8,L)),S(1600.,600.,z)*look);
+ float low=S(1900.,1250.,z);b=mix(b,vec3(.169,.196,.459),low*.72*(1.-look));
+ float rk=S(.85,1.25,sl+(f-.5)*.5)*S(1700.,2300.,z);if(k.z<.5)b=mix(b,mix(vec3(.106,.122,.322),vec3(.69,.376,.478),S(.02,.62,L)),rk*.7*(1.-look));
+ if(k.z<.5){float tr=S(2230.,1980.,z+(u-.5)*420.)*S(.95,.75,sl)*S(850.,1050.,z)*S(.34,.62,u*.6+f*.4);b=mix(b,mix(vec3(.07,.094,.247),vec3(.36,.25,.44),S(.1,.8,L+(f-.5)*.8)*(1.-low*.7)),tr*.72*(1.-look));}
  b=mix(b,vec3(.64,.45,.66),S(.2,1.05,d/R.y)*.6);
 }
 c=vec4(b*a,a)*show;}`,
@@ -1638,10 +1638,12 @@ s+=d*q.x+vec2(-d.y,d.x)*q.y;gl_Position=vec4(s.x/sz.x*2.-1.,1.-s.y/sz.y*2.,0,1);
 FL=`#version 300 es
 precision highp float;uniform vec4 col;uniform float wd,px;in vec2 q;in float len;out vec4 c;
 void main(){float a=clamp((wd/2.-length(vec2(q.x-clamp(q.x,0.,len),q.y)))*px+.5,0.,1.)*col.a;if(a<=0.)discard;c=vec4(col.rgb*a,a);}`;
-let G=land.getContext('webgl2',{antialias:true}),L,U,UL,GROUND,LINES,MESH=[];
+let G=land.getContext('webgl2',{antialias:true}),L,U,UL,GROUND,LINES,VEIL,MESH=[];
 function program(){const make=(v,f,ins,names)=>{const p=G.createProgram(),u={};for(const[t,c]of[[G.VERTEX_SHADER,v],[G.FRAGMENT_SHADER,f]]){const h=G.createShader(t);G.shaderSource(h,c);G.compileShader(h);G.attachShader(p,h)}
     ins.forEach((n,i)=>G.bindAttribLocation(p,i,n));G.linkProgram(p);for(const n of names)u[n]=G.getUniformLocation(p,n);return[p,u]};
-  [GROUND,U]=make(VS,FS,['p','g','f'],['o','sz','v','m','t','k','box','R','far','sun','gain','sea','show']);[LINES,UL]=make(VL,FL,['a','b'],['o','sz','v','m','wd','col','px']);
+  [GROUND,U]=make(VS,FS,['p','g','f'],['o','sz','v','m','t','k','box','R','far','sun','gain','sea','show','look']);[VEIL]=make(`#version 300 es
+void main(){gl_Position=vec4(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1,0,1);}`,`#version 300 es
+precision highp float;out vec4 c;void main(){c=vec4(0);}`,[],[]);[LINES,UL]=make(VL,FL,['a','b'],['o','sz','v','m','wd','col','px']);
   G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);G.blendFunc(G.ONE,G.ONE_MINUS_SRC_ALPHA);MESH=[];GRID=null;if(LANDS)LANDS.mesh=null;for(const t of TILES.values())t.mesh=null;for(const k in SKETCH)SKETCH[k].buf=SKETCH[k].was=null}
 if(G){program();land.addEventListener('webglcontextlost',e=>e.preventDefault());land.addEventListener('webglcontextrestored',()=>{program();if(T){upload();all()}})}else L=land.getContext('2d');
 let W=0,H=0,dpr=1,full=1,cam={az:0,k:.2,x:0,y:0},fitk=.2,held=0,T,SH,RAD=1e9,SUN,X0,Y0,Z0,EX,TILT,FLOOR,LINE=[],scr=[];
@@ -1649,7 +1651,7 @@ const zg=(i,j)=>T.z[j*T.w+i];let TOURS=[],FLATS=[];
 /* Phones show the name of the resort over the top of the map: the part below it is free */
 const lid=()=>S.key&&innerWidth<=800?Math.round($('head').getBoundingClientRect().height):innerWidth<=800&&S.all===2?Math.round($('head').getBoundingClientRect().height):60;
 /* Touring routes and summits can lie past the fine grid: beyond it the rough ground around the resort gives the height */
-function height(x,y){if(!S.key&&TILES.size){const t=TILES.get(Math.floor(x/ALL.region.ground.size)+'_'+Math.floor(y/ALL.region.ground.size));if(t)return level(t,x,y)}const r=S.key&&D.around;return r&&(x<T.x||y<T.y||x>T.x+(T.w-1)*T.step||y>T.y+(T.h-1)*T.step)?level(r,x,y):level(T,x,y)}
+function height(x,y){if(!S.key&&TILES.size){const{size,parts}=ALL.region.ground,e=size/parts,t=TILES.get('n'+Math.floor(x/e)+'_'+Math.floor(y/e))||TILES.get(Math.floor(x/size)+'_'+Math.floor(y/size));if(t)return level(t,x,y)}const r=S.key&&D.around;return r&&(x<T.x||y<T.y||x>T.x+(T.w-1)*T.step||y>T.y+(T.h-1)*T.step)?level(r,x,y):level(T,x,y)}
 function level(T,x,y){const zg=(i,j)=>T.z[j*T.w+i],fx=Math.min(Math.max((x-T.x)/T.step,0),T.w-1.001),fy=Math.min(Math.max((y-T.y)/T.step,0),T.h-1.001),i=fx|0,j=fy|0,a=fx-i,b=fy-j;return(zg(i,j)*(1-a)+zg(i+1,j)*a)*(1-b)+(zg(i,j+1)*(1-a)+zg(i+1,j+1)*a)*b}
 /* From high up the map of all areas shows its heights 17 times over, from steeply above. On the way in this turns into the view an open area has, so that one map can take over from the other under the fingers.
    GAIN: how much steeper the ground is shaded than it is */
@@ -1680,7 +1682,9 @@ function scene(){
   TOURS=[];if(!wide&&!S.summer)D.tours.forEach((t,k)=>{const q=tourPts(t);let at=0;for(const[hard,f]of t.segs){const n=f.length/3;LINE.push(drape(q.slice(at,at+n),25,4));TOURS.push([k,hard]);at+=n-1}});
   /* Then the flat stretches, for a snowboarder: FLATS holds the run each is part of */
   FLATS=[];if(board&&!wide&&!S.summer)E.forEach((e,i)=>{for(const[a,b]of e.f||[]){LINE.push(drape(cut(e.p,a/e.len,b/e.len),25,5));FLATS.push(i)}});
-  LINE=LINE.map(l=>Float64Array.from(l.flat()));scr=LINE.map(l=>new Float64Array(l.length/3*2));moving=laid=0;
+  LINE=LINE.map(l=>Float64Array.from(l.flat()));scr=LINE.map(l=>new Float64Array(l.length/3*2));moving=laid=veil=0;
+  /* The land around it is made ready in two idle moments, so that the first drag does not wait for it */
+  if(!wide&&G&&!LANDS?.mesh){const idle=f=>setTimeout(()=>self.requestIdleCallback?requestIdleCallback(f,{timeout:2e3}):f(),900);idle(()=>{countries();idle(()=>ready())})}
 }
 /* Without a graphics card each square gets one flat shade */
 function shades(){if(G)return;const g=S.key?1:11,[lo,hi]=TH.shade;SH=new Uint8Array((T.w-1)*(T.h-1)*3);
@@ -1703,19 +1707,23 @@ function wide(){const t=countries();if(t.mesh)return t.mesh;const{w,h,step,z,off
     for(let j=J;j<j1;j++)for(let i=K;i<i1;i++){const q=j*w+i,c=[q,q+1,q+w,q+w+1];if(c.every(n=>z[n]<=1)||c.every(n=>off[n]>=175e3))continue;I.push(q,q+1,q+w,q+1,q+w+1,q+w)}
     if(I.length>s)blocks.push({s,n:I.length-s,box:[t.x+K*step,t.y+J*step,t.x+i1*step,t.y+j1*step]})}
   return t.mesh={...buffers(F,off,Uint32Array.from(I)),blocks}}
+const ready=()=>{if(!G.isContextLost())wide()};
 /* Whether any of the ground in a box, however high, is on the screen */
 const insight=([x0,y0,x1,y1])=>{const q=[x0,x1].flatMap(x=>[y0,y1].flatMap(y=>[P(x,y,0),P(x,y,4600)])),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);return Math.max(...xs)>0&&Math.min(...xs)<W&&Math.max(...ys)>0&&Math.min(...ys)<H};
 /* Finer ground around the areas (skigraph/ground.py), asked for once the map is close enough to show it, what is in the middle first. Their heights also carry the pins and the pistes */
-const loading=new Map;self.skiGround=(id,s)=>{const{size,n}=ALL.region.ground,step=size/(n-3),[i,j]=id.split('_').map(Number),v=levels(s),z=new Int16Array(n*n),off=new Float32Array(n*n),x=i*size-step,y=j*size-step,c=countries(),far={...c,z:c.off};
+const loading=new Map,spot=id=>{const{size,parts}=ALL.region.ground,near=+(id[0]==='n'),e=near?size/parts:size,[i,j]=id.slice(near).split('_');return{near,e,x:i*e,y:j*e,box:[i*e,j*e,(+i+1)*e,(+j+1)*e]}};
+self.skiGround=(id,s)=>{const{n}=ALL.region.ground,{near,e,box,x:x0,y:y0}=spot(id),step=e/(n-3),v=levels(s),z=new Int16Array(n*n),off=new Float32Array(n*n),x=x0-step,y=y0-step,c=countries(),far={...c,z:c.off};
   for(let q=0;q<n*n;q++){z[q]=v[2*q]*90+v[2*q+1]-25;off[q]=level(far,x+q%n*step,y+(q/n|0)*step)}
-  TILES.set(id,{x,y,step,w:n,h:n,z,off,box:[i*size,j*size,(i+1)*size,(j+1)*size],t0:0});for(const k in SKETCH){const[a,b]=seat(k);if(a>x-2e4&&a<x+size+2e4&&b>y-2e4&&b<y+size+2e4)SKETCH[k].buf=null}};
-function finer(){const g=ALL.region.ground;if(!g||!G||WEL||cam.k<.0018||navigator.connection?.saveData)return;const{size}=g,now=Date.now(),[mx,my]=middle();
-  const l=g.at.filter(id=>!TILES.has(id)&&!(now-loading.get(id)<3e4)).map(id=>{const[i,j]=id.split('_').map(Number),q=P((i+.5)*size,(j+.5)*size,0);return[id,[i*size,j*size,(i+1)*size,(j+1)*size],Math.hypot(q[0]-mx,q[1]-my)]}).filter(a=>insight(a[1])).sort((a,b)=>a[2]-b[2]);
-  let busy=0;for(const[id,t]of loading)if(!TILES.has(id)&&now-t<3e4)busy++;
-  for(const[id]of l.slice(0,Math.max(0,4-busy))){loading.set(id,now);script(`ground/${id}.js?${g.v}`,()=>{if(!S.key&&T&&W)all()})}}
+  TILES.set(id,{x,y,step,w:n,h:n,z,off,box,near,t0:0});for(const k in SKETCH){const[a,b]=seat(k);if(a>x-2e4&&a<x+e+2e4&&b>y-2e4&&b<y+e+2e4)SKETCH[k].buf=null}};
+function finer(){const g=ALL.region.ground;if(!g||!G||WEL||cam.k<.0018||navigator.connection?.saveData)return;const now=Date.now(),[mx,my]=middle(),{x,y}=Object.fromEntries(under(mx,my).map((v,i)=>['xyz'[i],v]));
+  let busy=0;for(const[id,t]of loading)if(!TILES.has(id)&&now-t<3e4)busy++;if(busy>5)return;
+  const l=[...g.at,...cam.k>.005?g.close:[]].filter(id=>!TILES.has(id)&&!(now-loading.get(id)<3e4)).map(id=>{const q=spot(id);return[id,q,Math.hypot(Math.max(q.x-x,0,x-q.x-q.e),Math.max(q.y-y,0,y-q.y-q.e))]}).filter(a=>a[2]*cam.k<W+H&&insight(a[1].box)).sort((a,b)=>a[1].near-b[1].near||a[2]-b[2]);
+  for(const[id]of l.slice(0,6-busy)){loading.set(id,now);script(`ground/${id}.js?${g.v}`,()=>{if(T&&W)S.key?again():all()})}
+  /* The small ones from long ago make room */
+  const old=[...TILES].filter(([,t])=>t.near);if(old.length>90)for(const[id,t]of old.filter(([,t])=>!insight(t.box)).slice(0,30)){if(t.mesh){G.deleteVertexArray(t.mesh.a);G.deleteBuffer(t.mesh.v);G.deleteBuffer(t.mesh.f)}TILES.delete(id);loading.delete(id)}}
 function tileMesh(t){const{w,step,z}=t,m=w-2,F=new Float32Array(m*m*5),off=new Float32Array(m*m);let k=0;
   for(let j=1;j<=m;j++)for(let i=1;i<=m;i++){const q=j*w+i;off[(j-1)*m+i-1]=t.off[q];F[k++]=t.x+i*step;F[k++]=t.y+j*step;F[k++]=z[q];F[k++]=(z[q+1]-z[q-1])/2/step;F[k++]=(z[q+w]-z[q-w])/2/step}
-  if(!GRID){GRID={};for(const d of[1,2]){const I=[];for(let j=0;j<m-1;j+=d)for(let i=0;i<m-1;i+=d){const q=j*m+i;I.push(q,q+d,q+d*m,q+d,q+d*m+d,q+d*m)}const e=G.createBuffer();G.bindVertexArray(null);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,e);G.bufferData(G.ELEMENT_ARRAY_BUFFER,Uint16Array.from(I),G.STATIC_DRAW);GRID[d]=[e,I.length]}}
+  if(!GRID){GRID={};for(const d of[1,2]){const I=[],{parts}=ALL.region.ground,B=(m-1)/parts;for(let J=0;J<m-1;J+=B)for(let K=0;K<m-1;K+=B)for(let j=J;j<J+B;j+=d)for(let i=K;i<K+B;i+=d){const q=j*m+i;I.push(q,q+d,q+d*m,q+d,q+d*m+d,q+d*m)}const e=G.createBuffer();G.bindVertexArray(null);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,e);G.bufferData(G.ELEMENT_ARRAY_BUFFER,Uint16Array.from(I),G.STATIC_DRAW);GRID[d]=[e,I.length]}}
   t.t0=performance.now();return t.mesh=buffers(F,off,GRID[1][0])}
 function upload(){
   for(const m of MESH){G.deleteVertexArray(m.a);G.deleteBuffer(m.v);G.deleteBuffer(m.e);G.deleteBuffer(m.f)}MESH=[];if(!S.key)return void wide();
@@ -1725,20 +1733,46 @@ function upload(){
   MESH=[mesh(T,z),mesh(r,r.z)]}
 /* The ground ends in a skyline: near the top of the view when the map is framed, and never in front of a run */
 let skylineAt=0;function edge(){const s=Math.sin(cam.az),c=Math.cos(cam.az);let m=0;for(const q of N)m=Math.max(m,(q[0]-X0)*s+(q[1]-Y0)*c);for(const q of view.pts||view.see||[])m=Math.max(m,(q[0]-X0)*s+(q[1]-Y0)*c);return Math.max(skylineAt,m+700)}
-function relief(){lens();G.useProgram(GROUND);
-  const s=Math.sin(cam.az),c=Math.cos(cam.az),x1=T.x+(T.w-1)*T.step,y1=T.y+(T.h-1)*T.step;
-  G.viewport(0,0,land.width,land.height);G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
+/* How much of the land around an open area still shows, as on the map of all areas: all of it where the area opens, none once it is framed. Its own ground takes on the colours and the light of that map by the same share */
+const REGION_SUN=[Math.sin(-150*Math.PI/180)*.78,Math.cos(-150*Math.PI/180)*.78,.42];
+function lands(){if(!S.key||!G||WEL)return 0;const k=whole(S.key),hi=Math.log(fitk*.95),lo=Math.min(Math.log(openK(k)),hi-.35),t=Math.min(1,Math.max(0,(hi-Math.log(cam.k))/(hi-lo)));return t*t*(3-2*t)}
+/* ...and how much of it to show. The sky belongs to the view the page frames by itself: once the visitor moves the map the land goes on all around, with the other areas on it. veil: how much there is now */
+let veil=0,veilAt=0;
+function spread(near){if(!S.key||!G||WEL)return veil=0;const to=held&&!seam?1:near,now=performance.now(),d=to-veil;veil=calm()||Math.abs(d)<.02?to:veil+d*(1-Math.exp(-Math.min(50,now-veilAt)/170));veilAt=now;if(veil!==to)requestAnimationFrame(()=>moving?all():again());return Math.max(veil,near)}
+/* How far the middle of the free screen is past the box around the pistes, in metres to the east and the north */
+function afield(){const b=SKETCH?.[whole(S.key)]?.b;if(!b)return[0,0];const[mx,my]=middle(),h=height(0,0),c=Math.cos(cam.az),s=Math.sin(cam.az),u=(mx-W/2-cam.x)/cam.k,v=((H/2+cam.y-my)/cam.k-(h-Z0)*EX*Math.cos(TILT))/Math.sin(TILT),x=X0+u*c+v*s,y=Y0-u*s+v*c;return[Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-y,0,y-b[3])]}
+const spun=([x,y,z],a)=>{const c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c,z]};
+/* Runs f with the map of all areas in place of the open one, lined up with it at its base: the two differ in where north is */
+let abroad=null;
+function elsewhere(f){const k=whole(S.key),o=P(0,0,height(0,0)),h=height(0,0),a=lean(k),was=[S,T,cam,X0,Y0,Z0,EX,TILT,GAIN,lensed];
+  try{abroad=k;S={...S,key:null};T=countries();cam={...cam,az:cam.az-a};const[x,y]=seat(k);X0=x;Y0=y;Z0=0;lensed=cam.k;GAIN=1.8;cam.x=cam.y=0;const q=P(x,y,h);cam.x=o[0]-q[0];cam.y=o[1]-q[1];return f(a)}
+  finally{[S,T,cam,X0,Y0,Z0,EX,TILT,GAIN,lensed]=was;abroad=null}}
+function relief(){lens();const near=lands(),show=spread(near),sea=TH.sea.map(v=>v/255);
+  let sun=SUN;G.viewport(0,0,land.width,land.height);
+  if(show){const a=lean(whole(S.key)),r=spun(REGION_SUN,-a),v=SUN.map((x,i)=>x+(r[i]-x)*near),l=Math.hypot(v[0],v[1])/.78||1;sun=[v[0]/l,v[1]/l,v[2]];
+    G.clearColor(...sea,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);elsewhere(a=>{ground(spun(sun,a),near);region()});
+    /* The sky comes in over it */
+    G.useProgram(VEIL);G.disable(G.DEPTH_TEST);G.enable(G.BLEND);G.blendColor(0,0,0,show);G.blendFunc(G.ZERO,G.CONSTANT_ALPHA);G.bindVertexArray(null);G.drawArrays(G.TRIANGLES,0,3);G.blendFunc(G.ONE,G.ONE_MINUS_SRC_ALPHA);G.enable(G.DEPTH_TEST);G.clear(G.DEPTH_BUFFER_BIT)}
+  else{G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT)}
+  ground(sun,S.key?near:1,show);if(!S.key)return region();
+  MESH.forEach((m,i)=>{G.uniform1f(U.far,i);G.bindVertexArray(m.a);G.drawElements(G.TRIANGLES,m.n,G.UNSIGNED_INT,0)});G.disable(G.BLEND);
+  if(show>.02)elsewhere(()=>sketches(show)); /* the pistes of the other areas go over the ground of this one too, as some are that close */
+}
+/* What the shader has to know. look: how much like the map of all areas the ground is coloured */
+function ground(sun,look,all=0){const s=Math.sin(cam.az),c=Math.cos(cam.az),x1=T.x+(T.w-1)*T.step,y1=T.y+(T.h-1)*T.step;G.useProgram(GROUND);
   G.uniform3f(U.o,X0,Y0,Z0);G.uniform3f(U.sz,land.width/dpr,land.height/dpr,cam.k);G.uniform4f(U.v,c,s,Math.sin(TILT),EX*Math.cos(TILT));G.uniform2f(U.m,cam.x+(W-land.width/dpr)/2,cam.y+(H-land.height/dpr)/2);
-  G.uniform2f(U.t,Math.cos(TILT),EX*Math.sin(TILT));G.uniform4f(U.k,+(mode==='dark'),+!!S.summer,+!S.key,dpr);G.uniform4f(U.box,T.x,T.y,x1,y1);G.uniform2f(U.R,RAD,S.key?edge():1e9);G.uniform3f(U.sun,...SUN);G.uniform1f(U.gain,GAIN);G.uniform1f(U.show,1);G.uniform3f(U.sea,...TH.sea.map(v=>v/255));
-  if(!S.key)return region();
-  MESH.forEach((m,i)=>{G.uniform1f(U.far,i);G.bindVertexArray(m.a);G.drawElements(G.TRIANGLES,m.n,G.UNSIGNED_INT,0)});
+  G.uniform2f(U.t,Math.cos(TILT),EX*Math.sin(TILT));G.uniform4f(U.k,+(mode==='dark'),+!!S.summer,+!S.key,dpr);G.uniform4f(U.box,T.x,T.y,x1,y1);G.uniform2f(U.R,RAD,S.key?edge()/Math.max(1e-4,1-all):1e9);G.uniform3f(U.sun,...sun);G.uniform1f(U.gain,GAIN);G.uniform1f(U.show,1);G.uniform1f(U.look,look);G.uniform3f(U.sea,...TH.sea.map(v=>v/255));
 }
 function region(){const m=wide();G.uniform1f(U.far,1);G.bindVertexArray(m.a);
   for(let i=0;i<m.blocks.length;){if(!insight(m.blocks[i].box)){i++;continue}const s=m.blocks[i].s;let n=0;while(i<m.blocks.length&&insight(m.blocks[i].box))n+=m.blocks[i++].n;G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,4*s)}
-  /* A tile covers the rough ground under it, also where that is higher. One new tile a frame, each fading in */
-  const now=performance.now();let more=0;if(cam.k>.0012){G.clear(G.DEPTH_BUFFER_BIT);G.uniform1f(U.far,2);const d=cam.k*ALL.region.ground.size/(ALL.region.ground.n-3)<2?2:1;
-    for(const t of TILES.values()){if(!insight(t.box))continue;if(!t.mesh){if(more++)continue;tileMesh(t)}const a=calm()?1:Math.min(1,(now-t.t0)/350+.05);if(a<1){more++;G.enable(G.BLEND)}G.uniform1f(U.show,a);G.bindVertexArray(t.mesh.a);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,GRID[d][0]);G.drawElements(G.TRIANGLES,GRID[d][1],G.UNSIGNED_SHORT,0);G.disable(G.BLEND)}}
-  finer();sketches();if(more)requestAnimationFrame(()=>{if(!S.key)moving?all():again()})}
+  /* A tile covers the rough ground under it, also where that is higher. A small tile takes the place of a part of the large one around it. One new tile a frame, each fading in */
+  const now=performance.now();let more=0;if(cam.k>.0012){G.clear(G.DEPTH_BUFFER_BIT);G.uniform1f(U.far,2);const{size,n,parts}=ALL.region.ground,d=cam.k*size/(n-3)<2?2:1,e=size/parts,close=cam.k>.004,late=[];
+    const draw=(t,a,d,from,to)=>{const[b,n]=GRID[d],u=n/parts/parts;G.uniform1f(U.show,a);G.bindVertexArray(t.mesh.a);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,b);G.drawElements(G.TRIANGLES,(to-from)*u,G.UNSIGNED_SHORT,from*u*2)},all=parts*parts;
+    const show=t=>calm()?1:Math.min(1,(now-t.t0)/350+.05),seen=[...TILES.values()].filter(t=>(!t.near||close)&&insight(t.box)).filter(t=>t.mesh||(more++?0:tileMesh(t))),full=t=>t&&t.mesh&&show(t)===1;
+    for(const t of seen){const a=show(t);if(a<1){more++;late.push([t,a]);continue}if(t.near){draw(t,1,1,0,all);continue}
+      let from=0;const[x,y]=t.box;for(let q=0;q<all;q++)if(close&&full(TILES.get(`n${Math.round(x/e)+q%parts}_${Math.round(y/e)+(q/parts|0)}`))){if(q>from)draw(t,1,d,from,q);from=q+1}if(from<all)draw(t,1,d,from,all)}
+    if(late.length){G.clear(G.DEPTH_BUFFER_BIT);G.enable(G.BLEND);late.sort((a,b)=>a[0].near-b[0].near);for(const[t,a]of late)draw(t,a,t.near?1:d,0,all);G.disable(G.BLEND)}}
+  finer();if(!abroad)sketches();if(more)requestAnimationFrame(()=>moving?all():again())}
 /* Only the ground: what is written over it stays */
 const again=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(T&&W)terrain()})};
 function terrain(){
@@ -1788,6 +1822,7 @@ function paintQuick(z){
 const width=(s,font)=>SIZES[font+s]??=(C.font=font,C.measureText(s).width);
 /* Returns whether there was room for it */
 function text(s,x,y,col,boxes,size=14,wt=600,force){if(S.key)size*=Math.min(textSize,1.3);if(!force&&(x<0||x>W||y<TOP||y>H-hid))return;const font=`${wt} ${size}px Barlow,sans-serif`,w=width(s,font),b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<TOP-10||b[3]>H-hid-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.font=font;C.lineWidth=4;C.lineJoin='round';C.strokeStyle=TH.halo;C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y);return 1}
+function disc1(q,r){C.beginPath();C.arc(...q,r-1,0,7);C.fillStyle=TH.pin[1];C.fill();C.lineWidth=2;C.strokeStyle=TH.pin[0];C.stroke()}
 function disc(p,r,l){C.beginPath();C.arc(...p,r,0,7);C.fillStyle=TH.pin[0];C.fill();C.lineWidth=3;C.strokeStyle=TH.pin[1];C.stroke();if(l){C.fillStyle=TH.pin[2];C.font='700 15px Barlow,sans-serif';C.textAlign='center';C.fillText(l,p[0],p[1]+5)}}
 /* The way to the start of a tour: a line along lifts and pistes, dots on foot */
 function lead(legs,z){for(const l of legs){l.h??=(l.i!=null&&E[l.i].t==='lift'?[l.p[0],l.p.at(-1)]:l.p).flatMap((q,k,a)=>{const o=k?a[k-1]:q,n=l.i!=null&&E[l.i].t==='lift'?1:Math.ceil(gap(o,q)/40)||1;return Array.from({length:n},(_,t)=>[o[0]+(q[0]-o[0])*(t+1)/n,o[1]+(q[1]-o[1])*(t+1)/n])}).map(q=>[...q,height(...q)+4])}
@@ -1820,9 +1855,10 @@ function draw(quick){
           if(put([q[0]+x-w-4,q[1]+y-size,q[0]+x+w+4,q[1]+y+5],far>R+16?[x-c*w,y-size*.35-v*size/2]:null))break spot}}
       TOWNS=ALL.region.cities.filter(([x,y,n])=>{const q=P(x,y,height(x,y)),w=width(n,'600 14px Barlow,sans-serif')/2,b=[q[0]-w-4,q[1]-22,q[0]+w+4,q[1]-3];return free(b)&&boxes.push(b)})}
     TAGS={};for(const[k,q]of ps){const o=NAMES.get(k);if(!o)continue;TAGS[k]=o.b.map((v,i)=>v+q[i%2]);if(o.line){C.beginPath();C.moveTo(...q);C.lineTo(q[0]+o.line[0],q[1]+o.line[1]);C.lineWidth=1.3;C.strokeStyle=INK;C.stroke()}}
-    for(const[,q]of ps){C.beginPath();C.arc(...q,R-1,0,7);C.fillStyle=TH.pin[1];C.fill();C.lineWidth=2;C.strokeStyle=TH.pin[0];C.stroke()}
+    for(const[,q]of ps)disc1(q,R)
     for(const[k]of ps)if(TAGS[k]){const b=TAGS[k];text(ALL.resorts[k].name,(b[0]+b[2])/2,b[3]-5,INK,[],size,800,1)}
     for(const[x,y,n]of TOWNS){const q=P(x,y,height(x,y));text(n,q[0],q[1]-8,TH.grey,[],14,600,1);C.beginPath();C.arc(...q,3,0,7);C.fillStyle=TH.grey;C.fill()}return}
+  NEXT={};if(veil>.3){const size=W<500?14:17,l=neighbours();for(const[k,q]of l){disc1(q,W<700?6:9);const w=width(ALL.resorts[k].name,`800 ${size*Math.min(textSize,1.3)}px Barlow,sans-serif`)/2,x=Math.max(w+6,Math.min(W-w-6,q[0]));if(q[0]>0&&q[0]<W&&q[1]>TOP+24&&text(ALL.resorts[k].name,x,q[1]-13,INK,boxes,size,800))NEXT[k]=boxes.at(-1);boxes.push([q[0]-9,q[1]-9,q[0]+9,q[1]+9])}}
   const on=new Set(view.on||[]),z=Math.min(1.6,Math.max(.6,cam.k/fitk*Math.min(1,W/700)));
   if(quick)paintQuick(z);else{PAINT=paint(on);GROUPED=null;if(!WEL?.flying)WORDS=[];laid=1;paintAll(z)}
   const tip=view.part&&growing(z);
@@ -1938,7 +1974,7 @@ function pixels(d){if(d===dpr)return;dpr=d;for(const c of[land,top]){c.width=W*d
 function all(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;if(!T)return;pixels(moving>1&&slow>2?1:full);terrain();draw(moving);
   if(moving&&slow<3)requestAnimationFrame(u=>{slow=u-t>40?slow+1:0})})}
 /* Quick frames now, one full redraw when things stop changing (later if a finger is still down) */
-const settle=()=>{clearTimeout(rest);rest=setTimeout(()=>{moving=0;if(landed&&!pt.size&&land1())return;if(dpr===full)draw();else all()},pt.size?400:160)};
+const settle=()=>{clearTimeout(rest);rest=setTimeout(()=>{moving=0;if(!pt.size&&(landed?land1():slip()))return;if(dpr===full)draw();else all()},pt.size?400:160)};
 const redraw=()=>{if(!laid)return draw();PAINT=paint(new Set(view.on||[]));GROUPED=null;draw(1);settle()};
 /* how: 1 for a button, 2 for a drag, pinch or wheel */
 const move=how=>{moving=how;all();settle()};
@@ -2016,53 +2052,59 @@ function voyage(o,to,ms,ease,each,end){const a={k:cam.k,az:cam.az,p:P(...o)},me=
     cam.az=t<1?a.az+d*e:g.az;cam.k=a.k*(g.k/a.k)**e;pinned(o,a.p.map((v,i)=>v+(g.p[i]-v)*e));each?.(t);if(t<1){move(1);requestAnimationFrame(go)}else{moving=0;end?.();all()}};go()}
 function swoop(key){const o=seat(key),k=Math.max(cam.k,openK(key));held=1;voyage(o,()=>({k,az:cam.az,p:middle()}),SWOOP,t=>t*t*(3-t)/2)}
 /* What is on the screen now, before open() replaces it. Null when the other map is not in view before or after */
-function crossing(key){const out=S.key;veiled=null;if(!!key===!!out||!T||!W||!laid&&out||!(out?!phone()||read().all===2:mapUp()))return null;
-  const k=out||key,o=out?[0,0,height(0,0)]:seat(k),r=top.getBoundingClientRect(),p=P(...o),e=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('i'),st=getComputedStyle(land.parentNode);
+function crossing(key){const slid=key&&S.key&&key!==S.key&&past==='near',out=slid?null:S.key;veiled=null;if(!T||!W||!slid&&(!!key===!!out||!laid&&out||!(out?!phone()||read().all===2:mapUp())))return null;
+  const k=out||key,r=top.getBoundingClientRect(),p=slid?elsewhere(()=>P(...seat(k))):P(...(out?[0,0,height(0,0)]:seat(k))),e=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('i'),st=getComputedStyle(land.parentNode);
   $('tip').style.display='none';if(!calm()){terrain();c.width=land.width;c.height=land.height;const g=c.getContext('2d');g.drawImage(land,0,0);if(out)g.drawImage(top,0,0); /* going in, names would be blown up */b.style.background=st.background;e.className='seam';e.append(b,c)}
-  return{k,out,e,c,p,x:r.left+p[0],y:r.top+p[1],r,at:{k:cam.k,az:cam.az+(out?-1:1)*(out?0:lean(k))}}}
+  return{k,out,e,c,p,x:r.left+p[0],y:r.top+p[1],r,at:{k:cam.k,az:cam.az+(out?0:lean(k)-(slid?lean(whole(S.key)):0))}}}
 function cross(l,walk){const o=l.out?seat(l.k):[0,0,height(0,0)],az=l.at.az-(l.out?lean(l.k):0),box=land.parentNode,still=calm(),ms=still?300:l.out?750:900,by=past;let size,g;
   const r=box.getBoundingClientRect(),here0=[l.x-r.left,l.y-r.top],set=()=>{cam.k=l.at.k;cam.az=az;pinned(o,here0)};
   if(!still){Object.assign(l.e.style,{width:l.r.width+'px',height:l.r.height+'px'});if(l.out)l.c.style.maskImage='radial-gradient(closest-side,#000 70%,transparent)';l.c.style.transformOrigin=`${l.p[0]}px ${l.p[1]}px`;top.after(l.e)}
-  const k0=l.at.k,veil=(t,ms)=>{const q=P(...o),b=box.getBoundingClientRect();l.e.style.left=l.r.left-b.left+'px';l.e.style.top=l.r.top-b.top+'px';l.c.style.transform=`translate(${q[0]+b.left-l.x}px,${q[1]+b.top-l.y}px) scale(${cam.k/k0})`;l.e.style.opacity=Math.max(0,1-t/ms)};
+  const k0=l.at.k,film=(t,ms)=>{const q=P(...o),b=box.getBoundingClientRect();l.e.style.left=l.r.left-b.left+'px';l.e.style.top=l.r.top-b.top+'px';l.c.style.transform=`translate(${q[0]+b.left-l.x}px,${q[1]+b.top-l.y}px) scale(${cam.k/k0})`;l.e.style.opacity=Math.max(0,1-t/ms)};
   /* By hand: the other map takes over where it is, and stays under the fingers. Back on the map of all areas north turns up again meanwhile */
-  if(by==='near'){past=null;fit(walk);set();held=1;coast=0;landed=l.out?null:{key:l.k,walk};top.parentNode.classList.add('moved');const t0=performance.now(),me=veiled={w:W,h:H},turn=l.out?Math.atan2(Math.sin(-az),Math.cos(-az)):0;let done=0;
+  if(by==='near'){past=null;veil=+!!G;fit(walk);set();held=1;coast=0;landed=l.out?null:{key:l.k,walk,sure};sure=0;top.parentNode.classList.add('moved');const t0=performance.now(),me=veiled={w:W,h:H},turn=l.out?Math.atan2(Math.sin(-az),Math.cos(-az)):0;let done=0;
     const go=()=>{const t=performance.now()-t0,e=still?1:Math.min(1,t/450),s=1-(1-e)**3;if(veiled!==me||!!S.key===l.out){l.e.remove();return}
-      if(turn){const m=middle(),u=under(...m);cam.az+=turn*(s-done);done=s;if(u)pinned(u,m)}veil(t,420);if(e<1){move(2);requestAnimationFrame(go)}else{veiled=null;l.e.remove();all();settle()}};return go()}
+      if(turn){const m=middle(),u=under(...m);cam.az+=turn*(s-done);done=s;if(u)pinned(u,m)}film(t,420);if(e<1){move(2);requestAnimationFrame(go)}else{veiled=null;l.e.remove();all();settle()}};return go()}
   /* Where it ends: as fit() frames it, or where the map of all areas was before */
   const to=()=>{const now=[W,H,hid].join();if(now===size)return g;size=now;const c={...cam},n=gliding,me=seam;seam=null;fit(walk);if(l.out&&by&&by.W===W&&by.H===H)Object.assign(cam,by.cam);
       g={k:cam.k,az:cam.az,p:P(...o)};Object.assign(cam,c);gliding=n;seam=me;return g};
   to();set();const me=seam={anew(){size=''},end(){if(seam!==me)return;seam=null;l.e.remove()}};coast=performance.now()+ms+900;held=0;
-  voyage(o,to,ms,still?()=>1:t=>1-(1-t)**3,t=>veil(t*ms,480),()=>{me.end();if(l.out){held=+!!by;top.parentNode.classList.toggle('moved',!!held);past=null}else spin(walk,1)})}
-let veiled=null,landed=null;
+  voyage(o,to,ms,still?()=>1:t=>1-(1-t)**3,t=>film(t*ms,480),()=>{me.end();if(l.out){held=+!!by;top.parentNode.classList.toggle('moved',!!held);past=null}else spin(walk,1)})}
+let veiled=null,landed=null,sure=0;
+/* Across to an area next to the open one: by moving the map until its pistes are in the middle and those of the open one are not (but not while a way is drawn there, which would be lost), or by a tap on its name. tapped: then it is framed however close the map is */
+function across(k,tapped){past='near';sure=tapped;flight={key:k,done:1};enter(k)}
+function slip(){if(!S.key||!held||WEL||playing||GPS.follow||awaited||view.on?.length||veil<.5||!SKETCH||!Math.hypot(...afield()))return 0;const m=middle(),k=elsewhere(()=>{const k=nearSketch(...m,1);return k===abroad?null:k});if(!k)return 0;across(k,0);return 1}
+/* The areas around the open one that are on the screen: [key, where its pin is, how far its pistes are from the middle]. Those close by are fetched ahead */
+let NEXT={};const neighbours=()=>elsewhere(()=>{const m=middle(),l=[];for(const k of new Set(shown().map(whole))){if(k===abroad)continue;const q=P(...seat(k));if(q[0]>-80&&q[0]<W+80&&q[1]>-40&&q[1]<H+40)l.push([k,q]);
+  if(SKETCH&&!SLOPES[k]&&!ahead.has(k)&&!navigator.connection?.saveData&&offSketch(k,...m)<Math.min(W,H)*.4){ahead.add(k);script(`winter/${k}.js?${ALL.resorts[k].v}`,()=>{})}}return l});
 /* Once the fingers let go of an area they zoomed into, it moves to the free part of the screen, unless they were already on their way to one corner of it */
-function land1(){const l=landed;landed=null;if(S.key!==l.key||cam.k>wholeK()*1.5||calm()||view.on?.length)return 0;top.parentNode.classList.remove('moved');jerky?glide(l.walk,700):spin(l.walk,1);return 1}
+function land1(){const l=landed;landed=null;if(S.key!==l.key||!l.sure&&cam.k>wholeK()*2||calm()||view.on?.length)return 0;top.parentNode.classList.remove('moved');jerky?glide(l.walk,700):spin(l.walk,1);return 1}
 /* A pinch, a turn of the wheel or a button that goes past the end of one map leads into the other. Says whether it did */
 function through(f,x,y){if(seam||flight&&!flight.done)return 1;
   if(S.key){if(f>=1||cam.k*f>leaveK())return 0;flight={key:null};past='near';write(null,lang,2*phone());kept1={key:S.key,S:{...S,q:asked(),all:0},hash:location.hash};return 1}
-  const t=cam.k*f;if(f<=1){if(flight?.was&&t<openK(flight.key)*.6){history.replaceState(null,'',flight.was);flight=null;busy(null)}return 0} /* turned back before it was there */
+  const t=cam.k*f;if(f<=1){if(flight?.was&&t<openK(flight.key)*.6){history.replaceState(null,'',flight.was);flight=past=null;busy(null)}return 0} /* turned back before it was there */
   if(t<.003||!mapUp())return 0;let k=nearSketch(x,y,Math.min(W,H)*.25);if(!k||t<openK(k))k=t>closeUp()?nearSketch(x,y,1e9,1):null;if(!k||awaited===k||flight?.key===k)return 0;past='near';flight={key:k,done:1,was:location.hash||'#'};enter(k);return 1}
 /* Back into the area that was left by zooming out: on the same question */
 function enter(k){if(kept1?.key===k&&!!kept1.S.summer===!!S.summer){write(k,lang,0,S.summer,kept1.S.q);kept1.hash=location.hash}else go(k)}
 /* The sketches of skigraph/prints.py, asked for once the map is zoomed in: for each area its box in metres around the base, and a path for each colour and for the lifts */
 let asked1=0;self.skiPistes=l=>{SKETCH={};for(const[k,rows]of Object.entries(l)){const b=[0,0,0,0];
   SKETCH[k]={b,raw:rows,rows:rows.map(row=>{const o=new Path2D;for(const l of row){let x=0,y=0;for(let i=0;i<l.length;i+=2){x+=l[i]*30;y+=l[i+1]*30;o[i?'lineTo':'moveTo'](x,y);b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}}return o})}}};
-function sketches(){const z=cam.k/widek;if(z<7||WEL)return;if(!SKETCH){if(Date.now()-asked1>3e4){asked1=Date.now();script(`pistes.js?${ALL.region.pistes}`,()=>{if(SKETCH&&!S.key&&T&&W)all()})}return}
-  const a=Math.min(1,(z-7)/7),w=Math.min(2.6,.8+z/26),st=Math.sin(TILT);
-  const near=[];for(const k of new Set(shown().map(whole))){const s=SKETCH[k];if(!s)continue;const q=P(...seat(k)),far=Math.hypot(Math.max(-s.b[0],s.b[2]),Math.max(-s.b[1],s.b[3]))*cam.k;if(q[0]>-far&&q[0]<W+far&&q[1]>-far-60&&q[1]<H+far+60)near.push([k,s,q])}
+function sketches(part=1){const z=cam.k/widek;if(z<7||WEL)return;if(!SKETCH){if(Date.now()-asked1>3e4){asked1=Date.now();script(`pistes.js?${ALL.region.pistes}`,()=>{if(SKETCH&&T&&W)S.key?again():all()})}return}
+  const a=Math.min(1,(z-7)/7)*part,w=Math.min(2.6,.8+z/26),st=Math.sin(TILT);
+  const near=[];for(const k of new Set(shown().map(whole))){const s=SKETCH[k];if(!s||k===abroad)continue;const q=P(...seat(k)),far=Math.hypot(Math.max(-s.b[0],s.b[2]),Math.max(-s.b[1],s.b[3]))*cam.k;if(q[0]>-far&&q[0]<W+far&&q[1]>-far-60&&q[1]<H+far+60)near.push([k,s,q])}
   const lines=[];if(!S.summer&&z>14)for(let i=0;i<5;i++)lines.push([i,w+2.2,TH.halo.slice(0,7),1]);for(const i of[4,0,3,2,1])lines.push([i,w,S.summer?TH.grey:COL[i],S.summer?.6:1]);if(z>26)lines.push([5,Math.max(.7,w*.45),INK,Math.min(1,(z-26)/20)*(S.summer?.4:.7)]);
-  if(G){const t0=performance.now();let late=0;for(const o of near){if(!o[1].buf){if(performance.now()-t0<4)strokes(o[0],o[1]);else late=1}}if(late)requestAnimationFrame(()=>{if(!S.key)moving?all():again()}); /* a few a frame, so that none takes long */
-    G.useProgram(LINES);G.enable(G.BLEND);G.disable(G.DEPTH_TEST);G.uniform3f(UL.o,0,0,Z0);G.uniform3f(UL.sz,land.width/dpr,land.height/dpr,cam.k);G.uniform4f(UL.v,Math.cos(cam.az),Math.sin(cam.az),st,EX*Math.cos(TILT));G.uniform2f(UL.m,cam.x+(W-land.width/dpr)/2,cam.y+(H-land.height/dpr)/2);G.uniform1f(UL.px,dpr);
-    for(const[i,wd,col,al]of lines){const c=parseInt(col.slice(1),16);G.uniform1f(UL.wd,wd);G.uniform4f(UL.col,(c>>16)/255,(c>>8&255)/255,(c&255)/255,al*a);for(const[,s]of near){const b=s.buf||s.was;if(b?.n[i]){G.bindVertexArray(b.a[i]);G.drawArraysInstanced(G.TRIANGLE_STRIP,0,4,b.n[i])}}}
+  if(G){const t0=performance.now();let late=0;for(const o of near){if(!o[1].buf){if(performance.now()-t0<4)strokes(o[0],o[1]);else late=1}}if(late)requestAnimationFrame(()=>moving?all():again()); /* a few a frame, so that none takes long */
+    G.useProgram(LINES);G.enable(G.BLEND);G.disable(G.DEPTH_TEST);G.uniform3f(UL.sz,land.width/dpr,land.height/dpr,cam.k);G.uniform4f(UL.v,Math.cos(cam.az),Math.sin(cam.az),st,EX*Math.cos(TILT));G.uniform2f(UL.m,cam.x+(W-land.width/dpr)/2,cam.y+(H-land.height/dpr)/2);G.uniform1f(UL.px,dpr);
+    for(const[i,wd,col,al]of lines){const c=parseInt(col.slice(1),16);G.uniform1f(UL.wd,wd);G.uniform4f(UL.col,(c>>16)/255,(c>>8&255)/255,(c&255)/255,al*a);for(const[,s]of near){const b=s.buf||s.was;if(b?.n[i]){G.uniform3f(UL.o,X0-b.at[0],Y0-b.at[1],Z0);G.bindVertexArray(b.a[i]);G.drawArraysInstanced(G.TRIANGLE_STRIP,0,4,b.n[i])}}}
     G.disable(G.BLEND);G.enable(G.DEPTH_TEST)}
   else for(const[k,s,q]of near){const t=cam.az+lean(k),c=Math.cos(t)*cam.k,v=Math.sin(t)*cam.k;C.save();C.transform(c,-v*st,-v,-c*st,...q);for(const[i,wd,col,al]of lines){C.globalAlpha=al*a;C.lineWidth=wd/cam.k;C.strokeStyle=col;C.stroke(s.rows[i])}C.restore()}
   /* The one in the middle is fetched ahead, as it is the likely next one */
-  if(!navigator.connection?.saveData){const k=cam.k>.002&&areaAt(...middle());if(k&&cam.k>openK(k)*.25&&!SLOPES[k]&&!ahead.has(k)){ahead.add(k);script(`winter/${k}.js?${ALL.resorts[k].v}`,()=>{})}}}
+  if(!abroad&&!navigator.connection?.saveData){const k=cam.k>.002&&areaAt(...middle());if(k&&cam.k>openK(k)*.25&&!SLOPES[k]&&!ahead.has(k)){ahead.add(k);script(`winter/${k}.js?${ALL.resorts[k].v}`,()=>{})}}}
 const ahead=new Set;
 /* The stretches of a sketch on the graphics card, each colour in turn, lying on the ground as it is now */
 function strokes(k,s){if(s.was)for(const a of s.was.a)G.deleteVertexArray(a);if(s.was)G.deleteBuffer(s.was.v);const[x0,y0]=seat(k),t=lean(k),c=Math.cos(t),d=Math.sin(t),F=[],at=[],n=[];
-  for(const row of s.raw){at.push(F.length);for(const l of row){let x=0,y=0,o=null;for(let i=0;i<l.length;i+=2){x+=l[i]*30;y+=l[i+1]*30;const u=x0+x*c-y*d,v=y0+x*d+y*c,q=[u-X0,v-Y0,height(u,v)];if(o)F.push(...o,...q);o=q}}n.push((F.length-at.at(-1))/6)}
+  for(const row of s.raw){at.push(F.length);for(const l of row){let x=0,y=0,o=null;for(let i=0;i<l.length;i+=2){x+=l[i]*30;y+=l[i+1]*30;const u=x0+x*c-y*d,v=y0+x*d+y*c,q=[u-x0,v-y0,height(u,v)];if(o)F.push(...o,...q);o=q}}n.push((F.length-at.at(-1))/6)}
   const v=G.createBuffer();G.bindVertexArray(null);G.bindBuffer(G.ARRAY_BUFFER,v);G.bufferData(G.ARRAY_BUFFER,Float32Array.from(F),G.STATIC_DRAW);
-  const a=at.map(f=>{const a=G.createVertexArray();G.bindVertexArray(a);G.bindBuffer(G.ARRAY_BUFFER,v);for(const i of[0,1]){G.enableVertexAttribArray(i);G.vertexAttribPointer(i,3,G.FLOAT,false,24,f*4+i*12);G.vertexAttribDivisor(i,1)}return a});return s.buf=s.was={a,v,n}}
+  const a=at.map(f=>{const a=G.createVertexArray();G.bindVertexArray(a);G.bindBuffer(G.ARRAY_BUFFER,v);for(const i of[0,1]){G.enableVertexAttribArray(i);G.vertexAttribPointer(i,3,G.FLOAT,false,24,f*4+i*12);G.vertexAttribDivisor(i,1)}return a});return s.buf=s.was={a,v,n,at:[x0,y0]}}
 /* How far a point of the screen is from the pistes of an area, in pixels: 0 within the box around them */
 function offSketch(k,x,y){const q=P(...seat(k)),b=SKETCH?.[k]?.b||[0,0,0,0],t=cam.az+lean(k),u=x-q[0],v=(q[1]-y)/Math.sin(TILT),c=Math.cos(t),s=Math.sin(t),e=(u*c+v*s)/cam.k,n=(v*c-u*s)/cam.k;return Math.hypot(Math.max(b[0]-e,0,e-b[2]),Math.max(b[1]-n,0,n-b[3]))*cam.k}
 /* The area closest to a point, at most r pixels away. inView: only those whose pin is on the screen */
@@ -2083,6 +2125,7 @@ top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
   else{GPS.follow=0;top.parentNode.classList.add('moved');const q=[...pt].find(([k])=>k!==e.pointerId)[1],ang=p=>Math.atan2(p[1]-q[1],p[0]-q[0]);let da=ang(now)-ang(o);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;/* a pinch is never quite straight: the map turns once the fingers clearly do */if(Math.abs(twist)>.22)cam.az-=da;else twist+=da;cam.x+=(now[0]-o[0])/2;cam.y+=(now[1]-o[1])/2;const f=Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),x=(now[0]+q[0])/2,y=(now[1]+q[1])/2;through(f,x,y)||zoom(f,x,y)}
   pt.set(e.pointerId,now)});
 top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moving||landed)settle();if(moved>6||pt.size||seam)return;
+  if(S.key){const k=Object.keys(NEXT).find(k=>{const b=NEXT[k];return e.offsetX>b[0]-4&&e.offsetX<b[2]+4&&e.offsetY>b[1]-6&&e.offsetY<b[3]+18});if(k)return across(k,1)}
   if(S.q==='touring'){const k=tourAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(k!=null&&k!==S.touring)pick(k);return}
   if(S.q==='trail'){const l=trailAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(l&&(l.length>1||l[0]!==S.trail))pick(l[(l.indexOf(S.trail)+1)%l.length],l);return}
   if(S.key&&!S.summer&&S.q!=='route'){const b=badgeAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(b!=null)return pickStop(b);const i=edgeAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(i!=null){if(S.q!=='it')S.from=S.q;S.it=i;ask('it')}return}
