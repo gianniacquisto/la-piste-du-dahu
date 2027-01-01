@@ -20,10 +20,12 @@ SHARED_M = 100   # longest stretch two crossing runs are taken to share
 START_M = 200    # longest shared start below a lift
 REACH_M = 250    # last resort for a station that no run touches
 FLAT_M = 150     # unnamed connectors up to this length can be skated both ways
-# Average speeds in m/s, short stops included. Set between an average skier's recorded day at Avoriaz and the means
-# of 1,259 skiers tracked at La Plagne (Poulhès and Mirial, arXiv 2011.11976, table 3).
-SKI = {"novice": 3.0, "easy": 5.0, "intermediate": 5.5, "advanced": 5.5, "expert": 5.0, "extreme": 5.0}
-FALL = [(.30, 1.5), (.45, .8)]  # on steep ground turns and stops set the pace: metres of height lost a second, up to the first gradient and from the second
+# Average speeds in m/s of an intermediate skier, stops on the piste included. From the GPS tracks of 1,259 skiers at La Plagne
+# (Poulhès and Mirial, arXiv 2011.11976, table 3): the mean of each colour over the medium, good and expert skiers, brought to
+# the medium level by the blue pistes (3.18 of 3.80), the one colour where the study has every level and each is faster than the last.
+# Cell by cell the table is too uneven to use. PACES in the template turns these into the other levels.
+SKI = {"novice": 2.3, "easy": 3.2, "intermediate": 3.8, "advanced": 2.4, "expert": 2.4, "extreme": 2.4}
+LINK = 3.2       # connectors without a colour
 LIFT = {"chair_lift": 2.5, "platter": 3.0, "rope_tow": 1.0, "magic_carpet": .7,
         "gondola": 5.0, "cable_car": 8.0, "t-bar": 3.0, "drag_lift": 3.0, "j-bar": 3.0, "mixed_lift": 5.0, "funicular": 8.0,
         "unmapped": 1.0}  # both stations are in OSM but the line is not
@@ -42,13 +44,6 @@ def dist(a, b):
 
 def length(pts):
     return sum(dist(a, b) for a, b in zip(pts, pts[1:]))
-
-
-def ski_time(kind, length, drop):
-    """Seconds to ski a run for an average visitor: by its length, or by its height where it is steep."""
-    (a, fast), (b, slow) = FALL
-    steep = min(max((drop / length - a) / (b - a), 0), 1) if length else 0
-    return max(length / SKI.get(kind, 4.0), drop / (fast + steep * (slow - fast)))
 
 
 def project(p, a, b):
@@ -225,7 +220,7 @@ def ease_shared(G):
         through = min(came & goes, key=lambda x: x[1], default=None)
         if through and through[1] < d["rank"]:
             done.append((d["name"], through[0], round(d["length"])))
-            d.update(rank=through[1], kind=through[2], time=ski_time(through[2], d["length"], d["drop"]))
+            d.update(rank=through[1], kind=through[2], time=d["length"] / SKI.get(through[2], LINK))
     # Likewise at the top of a lift: if its only way off is a short harder section and an easier run begins
     # where that ends, the easier run really starts at the lift.
     for u in {v for _, v, d in G.edges(data=True) if d["type"] == "lift" and d["drop"] < 0}:
@@ -238,7 +233,7 @@ def ease_shared(G):
         first = min(starts, key=lambda e: e["rank"], default=d)
         if first["rank"] < d["rank"]:
             done.append((d["name"], first["name"], round(d["length"])))
-            d.update(rank=first["rank"], kind=first["kind"], time=ski_time(first["kind"], d["length"], d["drop"]))
+            d.update(rank=first["rank"], kind=first["kind"], time=d["length"] / SKI.get(first["kind"], LINK))
     return done
 
 
@@ -285,7 +280,7 @@ def build(key):
                 u, v, pts = v, u, pts[::-1]
             L = length(pts)
             d = dict(type="run", kind=w["kind"], name=w["name"], osm=w["id"], length=L,
-                     drop=(fall := G.nodes[u]["ele"] - G.nodes[v]["ele"]), time=ski_time(w["kind"], L, fall), rank=RANK[w["kind"]], pts=pts)
+                     drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / SKI.get(w["kind"], LINK), rank=RANK[w["kind"]], pts=pts)
             G.add_edge(u, v, **d)
             if flat:
                 G.add_edge(v, u, **{**d, "type": "walk", "kind": "walk", "rank": 0, "drop": -d["drop"],

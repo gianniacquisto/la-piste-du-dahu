@@ -49,7 +49,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 | So near, yet so far | all-pairs `dijkstra`, over places 50 to 200 m apart |
 | Graph lab, under *Compare* | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas |
 
-Default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`. So are the ski speeds, which were checked against one recorded day at Avoriaz and the [GPS tracks of 1,259 skiers at La Plagne](https://arxiv.org/abs/2011.11976), short stops included. A run takes its length at the speed of its colour, or its height at 1.5 m a second where that is longer, falling to 0.8 from a gradient of 30% to 45%: on steep ground turns and stops set the pace.
+Default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`. Ski speeds come from the [GPS tracks of 1,259 skiers at La Plagne](https://arxiv.org/abs/2011.11976), stops on the piste included: one for each colour, where black is slower than blue and red. "Your level" in the settings (beginner, intermediate or advanced) makes every ski time longer or shorter.
 
 Each colour can be switched on or off. Nothing harder than the hardest one chosen is ever used; an easier colour that is off costs eight times its time, so it only serves as a link. The longest run, the steepest runs and the laps with the most vertical are stricter: they use the chosen colours alone, and say how much of the way has no colour on the map.
 

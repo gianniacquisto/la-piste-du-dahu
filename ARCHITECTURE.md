@@ -92,6 +92,8 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
 
+**Level.** Run times in the data are for an intermediate skier. `strap()` divides them by `skill`, one of `PACES`, kept as `ski-pace`. Answers worked out at export keep their choice of way; the ones that also keep a time say so (`onSkis()`).
+
 **Snowboard.** `board` and `shy` are outside `S`, as they hold for every area. `strap()` adds the time to push to `e.s` of the runs with flats, and `toll()` is what a section counts for when comparing ways. `saddle()` applies a change of either, and has to clear any answer kept from before.
 
 **Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. `#stats` compares the areas and `#stats-lab` opens the graph lab, drawn by `labs()` from `stats()` and `laws()` in `export.py`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work. What the address does not say, such as which route or piste to pick, waits in `wish` until the area has loaded (`wished()`): a favourite route, or the piste or lift of a tapped Compare row.
