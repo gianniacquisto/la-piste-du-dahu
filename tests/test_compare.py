@@ -22,6 +22,7 @@ const fs=require('fs'),dir={json.dumps(str(ROOT / "docs" / "winter"))};let S;
 {re.search(r"^function first[(].*?(?=^[$])", src, re.M | re.S)[0]}
 const bad=[];let n=0;
 for(const f of fs.readdirSync(dir)){{fs.readFileSync(dir+'/'+f,'utf8').replace(/^skiWinter\\((".*?"),(.*)\\)\\s*$/s,(_,k,d)=>{{use(JSON.parse(d))}});
+  for(const c of['1234','12'])D.peak.forEach((p,i)=>{{S={{q:'steep',steep:0,...colours(c)}};first({{q:'steep',peak:1,n:i}});const y=records().peak[S.steep];n++;if(y.run!==p.run||y.most!==p.most)bad.push([f,c,'link',i])}}); /* links from the plain pages */
   for(const c of['1234','12'])for(const[q,peak,name]of[['steep',1,D.peak[0].run],['steep',0,D.steep[0].run],['laps',null,D.laps[0].lift],['longest']]){{
     S={{q,steep:0,laps:0,...colours(c)}};first({{q,peak}});const r=records();n++;
     const got=q==='steep'?(S.peak?r.peak:r.steep)[S.steep].run:q==='laps'?r.laps[0].lift:Math.round(r.longest.reduce((a,e)=>a+(E[e]??e).len,0));

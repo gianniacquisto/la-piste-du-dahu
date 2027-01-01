@@ -20,7 +20,7 @@ def gathered(all_, read):
         E = d["edges"]
         names = [E[i]["n"] for i in d["longest"] if E[i]["n"]]
         ends[k] = (names[0], names[-1]) if names else None
-        runs += [dict(r, key=k, len=sum(E[i]["len"] for i in r["edges"])) for r in d["peak"] if r["most"] <= JUMP * r["percent"] and not SPEED.search(r["run"])]
+        runs += [dict(r, key=k, nth=i, len=sum(E[j]["len"] for j in r["edges"])) for i, r in enumerate(d["peak"]) if r["most"] <= JUMP * r["percent"] and not SPEED.search(r["run"])]
     return A, sorted(runs, key=lambda r: (-r["most"], -r["percent"], r["key"])), ends
 
 
@@ -72,7 +72,7 @@ def topics(l, A, runs, ends):
              how=t("We slide a 100 metre window down every marked run and keep the steepest. The terrain model has a point about every 30 metres, so a short wall comes out gentler than it is, and a figure can be wrong by about ten points: read this as a list of very steep runs rather than an exact order. Runs that seem to be drawn across a cliff and speed skiing tracks are left out. Many of these are left ungroomed or open only in good snow.",
                    "Nous faisons glisser une fenêtre de 100 mètres le long de chaque piste balisée et gardons la plus raide. Le modèle de relief a un point tous les 30 mètres environ : un mur court y paraît moins raide qu’en vrai, et un chiffre peut se tromper d’une dizaine de points. Lisez donc cette page comme une liste de pistes très raides plutôt que comme un ordre exact. Les pistes qui semblent tracées à travers une falaise et les pistes de kilomètre lancé sont écartées. Beaucoup ne sont pas damées ou n’ouvrent que par bon enneigement."),
              heads=[t("Run", "Piste"), t("Steepest 100 m", "100 m les plus raides"), t("Average", "Moyenne"), t("Length", "Longueur")], rows=runs, key=lambda r: r["key"], first=r0["key"],
-             row=lambda i, r: [f'{i}. <i class="dot c{r["level"]}" role="img" aria-label="{ONE[l][r["level"]]}"></i> <a href="../../../#{r["key"]}-steep-{l}">{esc(r["run"])}</a><small><a href="../../{slug(A[r["key"]]["name"])}/">{name(r["key"])}</a></small>', percent(r["most"], l), percent(r["percent"], l), km(r["len"], l)],
+             row=lambda i, r: [f'{i}. <i class="dot c{r["level"]}" role="img" aria-label="{ONE[l][r["level"]]}"></i> <a href="../../../#{r["key"]}-steep-peak{r["nth"]}-{l}">{esc(r["run"])}</a><small><a href="../../{slug(A[r["key"]]["name"])}/">{name(r["key"])}</a></small>', percent(r["most"], l), percent(r["percent"], l), km(r["len"], l)],
              brief=lambda r: (esc(r["run"]), percent(r["most"], l))),
         dict(**named("longest"),
              title=t("The 20 longest ski descents in Europe without a lift", "Les 20 plus longues descentes à ski d’Europe"),
