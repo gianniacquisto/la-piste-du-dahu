@@ -916,5 +916,12 @@
  "from you": "no jums",
  "from {0}": "no: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kartē {0} garumā nav takas. Meklējiet ielu vai notīrītu eju, nevis ejiet pāri atklātam sniegam.",
- "Directions in Google Maps": "Norādes pakalpojumā Google Maps"
+ "Directions in Google Maps": "Norādes pakalpojumā Google Maps",
+ "Ski passes": "Slēpošanas biļetes",
+ "Cash machines": "Bankomāti",
+ "Closest place to buy a ski pass": "Tuvākā slēpošanas biļešu tirdzniecības vieta",
+ "Closest cash machine": "Tuvākais bankomāts",
+ "Ski pass office": "Slēpošanas biļešu kase",
+ "Ski pass machine": "Slēpošanas biļešu automāts",
+ "Cash machine": "Bankomāts"
 }

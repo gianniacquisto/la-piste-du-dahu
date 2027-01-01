@@ -916,5 +916,12 @@
  "from you": "da te",
  "from {0}": "da {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "La mappa non ha un sentiero per {0} di questo percorso. Cerca una strada o un passaggio sgombro invece di attraversare la neve.",
- "Directions in Google Maps": "Indicazioni in Google Maps"
+ "Directions in Google Maps": "Indicazioni in Google Maps",
+ "Ski passes": "Skipass",
+ "Cash machines": "Bancomat",
+ "Closest place to buy a ski pass": "Punto vendita skipass più vicino",
+ "Closest cash machine": "Bancomat più vicino",
+ "Ski pass office": "Biglietteria skipass",
+ "Ski pass machine": "Distributore di skipass",
+ "Cash machine": "Bancomat"
 }

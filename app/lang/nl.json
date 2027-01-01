@@ -916,5 +916,12 @@
  "from you": "vanaf jouw locatie",
  "from {0}": "vanaf {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "De kaart heeft voor {0} hiervan geen pad. Zoek een straat of een vrijgemaakte weg in plaats van door de sneeuw over te steken.",
- "Directions in Google Maps": "Route in Google Maps"
+ "Directions in Google Maps": "Route in Google Maps",
+ "Ski passes": "Skipassen",
+ "Cash machines": "Geldautomaten",
+ "Closest place to buy a ski pass": "Dichtstbijzijnde verkooppunt voor skipassen",
+ "Closest cash machine": "Dichtstbijzijnde geldautomaat",
+ "Ski pass office": "Skipaskassa",
+ "Ski pass machine": "Skipasautomaat",
+ "Cash machine": "Geldautomaat"
 }

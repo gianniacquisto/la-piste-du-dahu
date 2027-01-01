@@ -15,6 +15,7 @@
 {"id": "n1618992818", "at": [66.16737, 29.13811], "name": "K-Market", "opening_hours": "Mo-Sa 09:00-21:00; Su 10:00-21:00", "contact:phone": "+358 40 674 8900", "contact:website": "https://www.k-ruoka.fi/kauppa/k-market-rukankyla", "shop": "convenience", "brand": "K-Market"},
 {"id": "n1618992823", "at": [66.16709, 29.13959], "name": "RukaStore", "website": "https://www.ruka.fi/rukastore", "shop": "sports"},
 {"id": "n1618992831", "at": [66.16711, 29.13805], "amenity": "fast_food", "name": "Subway", "opening_hours": "11:00-18:00; Fr,Sa 11:00-20:00", "contact:phone": "+358 40 073 7550", "contact:website": "https://restaurants.subway.com/fi/suomi/rukatunturi/rukatunturintie-9", "cuisine": "sandwich", "takeaway": "yes", "diet:vegetarian": "yes", "diet:vegan": "yes", "brand": "Subway"},
+{"id": "n1618992857", "at": [66.16706, 29.13819], "amenity": "atm", "operator": "Otto"},
 {"id": "n3041580142", "at": [66.16691, 29.13998], "amenity": "cafe", "name": "Pitäjän Pirtti"},
 {"id": "n4559329208", "at": [66.16993, 29.17066], "amenity": "restaurant", "name": "SkiBistro"},
 {"id": "n6002573083", "at": [66.16657, 29.14018], "amenity": "restaurant", "name": "Rukan Kuksa", "contact:phone": "+358 20 781 0530", "contact:website": "https://www.rukankuksa.fi/", "cuisine": "regional"},

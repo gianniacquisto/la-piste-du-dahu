@@ -1,4 +1,6 @@
-[{"id": "n886273824", "at": [60.53406, 8.20806], "name": "Rema 1000 Geilo", "opening_hours": "Mo-Fr 07:00-23:00; Sa 08:00-21:00; Su 09:00-21:00", "phone": "+47 32089900", "shop": "supermarket", "brand": "Rema 1000"},
+[{"id": "n886273118", "at": [60.53409, 8.20769], "amenity": "atm"},
+{"id": "n886273374", "at": [60.53354, 8.20598], "amenity": "atm"},
+{"id": "n886273824", "at": [60.53406, 8.20806], "name": "Rema 1000 Geilo", "opening_hours": "Mo-Fr 07:00-23:00; Sa 08:00-21:00; Su 09:00-21:00", "phone": "+47 32089900", "shop": "supermarket", "brand": "Rema 1000"},
 {"id": "n1152953414", "at": [60.53446, 8.19933], "amenity": "cafe", "name": "Taubanekroa"},
 {"id": "n1641918598", "at": [60.53391, 8.20562], "name": "Intersport Geilo AS", "opening_hours": "Mo-Th 09:00-17:00; Fr-Sa 09:00-18:00", "shop": "sports"},
 {"id": "n3079117384", "at": [60.52543, 8.18142], "amenity": "toilets"},

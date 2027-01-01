@@ -14,6 +14,7 @@
 {"id": "n10024025784", "at": [45.57821, 6.89372], "amenity": "ski_school", "name": "École de ski à Sainte-Foy-Tarentaise | Snocool", "phone": "+33 6 15 34 54 63", "website": "https://www.snocool.com/en/sainte-foy-tarentaise/"},
 {"id": "n10024025785", "at": [45.57856, 6.89352], "amenity": "ski_school", "name": "Evolution 2 Sainte-Foy", "website": "https://evolution2.com/sainte-foy-tarentaise"},
 {"id": "n10024025794", "at": [45.57569, 6.89655], "amenity": "restaurant", "name": "1580m", "phone": "+33 6 26 06 82 03", "website": "https://1580m.fr/"},
+{"id": "n10024025795", "at": [45.57509, 6.89408], "amenity": "atm"},
 {"id": "n10025351905", "at": [45.60197, 6.8878], "amenity": "restaurant", "name": "Chez Mérie", "phone": "+33 4 79 06 90 16", "website": "https://www.saintefoy-tarentaise.com/en/restaurant/chez-merie-5/"},
 {"id": "n10028294231", "at": [45.58849, 6.9116], "amenity": "restaurant", "name": "Les Marquises", "phone": "+33763790808", "website": "https://www.saintefoy-tarentaise.com/restauration/les-marquises-2/"},
 {"id": "n11107985902", "at": [45.59305, 6.86672], "amenity": "restaurant", "name": "Goyet", "wheelchair": "yes", "opening_hours": "Tu-Sa 12:00-14:30, Tu-Sa 19:00-21:00, Su 12:00-14:30", "phone": "+33 6 82 10 95 71", "website": "https://www.restaurantgoyet.com", "website:menu": "https://www.restaurantgoyet.com/menu", "cuisine": "local;regional", "diet:vegetarian": "yes", "diet:vegan": "no", "payment:credit_cards": "yes", "level": "0"},
