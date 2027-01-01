@@ -1,0 +1,30 @@
+"""The zoom limits of the map of all areas, with the template's own code run in Node."""
+import json, re, shutil, subprocess
+from pathlib import Path
+import pytest
+
+APP = Path(__file__).resolve().parent.parent / "app"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize("w,h", [(412, 789), (1440, 900)])
+def test_zoom_limits_of_all_areas(w, h, tmp_path):
+    """A small pinch must change the scale a little, not jump to a limit far from where the map is."""
+    src = (APP / "template.html").read_text()
+    line = lambda start: re.search(rf"^{re.escape(start)}.*$", src, re.M)[0]
+    fit = re.search(r"^let widek=.*?(?=^/\* Every move)", src, re.M | re.S)[0]
+    js = tmp_path / "zoom.js"
+    js.write_text(f"""
+const W={w},H={h},T={{}},GPS={{}},S={{key:null}},view={{}},ALL={{region:{{frame:[-2e6,-2e6,2e6,2e6]}}}},X0=0,Y0=0,Z0=0,EX=17,TILT=.98,hid=0;
+let held,moving,fitk,skylineAt,cam={{az:0,k:.2,x:0,y:0}};
+const halt=()=>0,all=()=>0,move=()=>0,lid=()=>60,sifted=()=>false;
+{line("function P(")}
+{fit}
+{line("const closeUp=")}
+{line("function zoom(")}
+fit();const out=[cam.k];zoom(1.1);out.push(cam.k);zoom(1e9);out.push(cam.k);zoom(1e-9);out.push(cam.k);console.log(JSON.stringify(out));
+""")
+    start, pinched, closest, furthest = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    assert pinched == pytest.approx(start * 1.1)
+    assert closest == pytest.approx(start * 28)
+    assert furthest == pytest.approx(start * .4)
