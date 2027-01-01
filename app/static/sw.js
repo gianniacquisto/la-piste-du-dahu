@@ -34,7 +34,7 @@ self.addEventListener('fetch', e => {
   if (request.mode === 'navigate') {
     if (at === ROOT || at === ROOT + 'index.html') e.respondWith(app(request));
     else e.respondWith(fetch(request).catch(async () => await kept(ROOT) ? Response.redirect(ROOT) : Response.error())); // the plain pages are not saved: back to the app, as an installed app has no back button
-  } else if (at.startsWith(ROOT + 'winter/') || at.startsWith(ROOT + 'summer/')) e.respondWith(data(request));
+  } else if (at.startsWith(ROOT + 'winter/') || at.startsWith(ROOT + 'summer/') || at.startsWith(ROOT + 'lang/')) e.respondWith(data(request));
   else if (at.startsWith(ROOT + 'fonts/')) e.respondWith(font(request));
   else if (href.startsWith('https://fonts.googleapis.com/') || href.startsWith('https://fonts.gstatic.com/')) e.respondWith(oldFont(request));
 });

@@ -165,6 +165,9 @@ def test_rankings_are_in_order_and_leave_out_what_would_count_twice():
     found = gathered(all_, read)
     assert "avoriaz" not in found[0] and all(r["most"] <= JUMP * r["percent"] for r in found[1])
     assert len(RANKS) == 6
+    for r in found[1]:  # the link of a piste names its place in the area's own list
+        p = read(r["key"])["peak"][r["nth"]]
+        assert (p["run"], p["most"]) == (r["run"], r["most"])
     for l in LANGS:
         for x in topics(l, *found):
             t = PAGES[f"{l}/{RANKING[l]}/{x['at'][l]}/"]

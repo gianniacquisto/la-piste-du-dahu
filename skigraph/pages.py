@@ -25,7 +25,7 @@ RANKS = {
     "longest": ({"fr": "plus-longues-descentes", "en": "longest-ski-runs"}, ("Longest descents", "Plus longues descentes"), lambda d: d["stats"]["long"]),
     "vertical": ({"fr": "plus-grands-deniveles", "en": "biggest-vertical-drop"}, ("Biggest vertical drop", "Plus grands dénivelés"), lambda d: d["stats"]["span"]),
     "easy": ({"fr": "meilleures-stations-debutants", "en": "best-ski-areas-for-beginners"}, ("Most easy skiing", "Ski facile et débutants"), lambda d: (d["stats"]["by"][1] + d["stats"]["by"][2]) / d["stats"]["km"] if d["total"] >= LARGE else None)}
-CONTACT = "https://github.com/gianniacquisto/ski-graph/issues"  # where the privacy note sends questions. The page is public, and the note says so
+CONTACT = "https://github.com/gianniacquisto/la-piste-du-dahu/issues"  # where the privacy note sends questions. The page is public, and the note says so
 REVISED = {"fr": "1er janvier 2027", "en": "1 January 2027"}  # of the privacy note: change it with the text
 COLOURS = {"en": ["Other runs and snow parks", "Green", "Blue", "Red", "Black"], "fr": ["Autres pistes et snowparks", "Vertes", "Bleues", "Rouges", "Noires"]}
 ONE = {"en": ["ungraded", "green", "blue", "red", "black"], "fr": ["non classée", "verte", "bleue", "rouge", "noire"]}
@@ -276,7 +276,7 @@ def ski(k, l, d, all_, site, brand):
                       t(f"{km(S['long'], l)} and {metres(S['fall'], l)} of drop, {way}.", f"{km(S['long'], l)} et {metres(S['fall'], l)} de dénivelé, {way}."), app("longest")))
     if peak:
         known.append((t("Steepest piste", "Piste la plus raide"),
-                      t(f"{esc(peak['run'])} ({ONE[l][peak['level']]}), with about {percent(peak['most'], l)} over its steepest 100 m.", f"{esc(peak['run'])} ({ONE[l][peak['level']]}), environ {percent(peak['most'], l)} sur ses 100 m les plus raides."), app("steep")))
+                      t(f"{esc(peak['run'])} ({ONE[l][peak['level']]}), with about {percent(peak['most'], l)} over its steepest 100 m.", f"{esc(peak['run'])} ({ONE[l][peak['level']]}), environ {percent(peak['most'], l)} sur ses 100 m les plus raides."), app("steep-peak0")))
     known.append((t("Most vertical", "Le plus de dénivelé"),
                   t(f"The {esc(lift_name(lap['lift'], l))} lift: {metres(lap['vertical'], l)} of climb and about {metres(lap['per_hour'], l)} skied per hour without queues.",
                     f"La remontée {esc(lift_name(lap['lift'], l))} : {metres(lap['vertical'], l)} de montée et environ {metres(lap['per_hour'], l)} skiés par heure sans file d’attente."), app("laps")))
