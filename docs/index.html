@@ -221,15 +221,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  #grip::after{content:"";position:absolute;inset:-18px 0 -6px} /* a taller handle to grab than the one you see */
  #grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--edge);margin:auto}
  #zin,#zout{display:none}
- .key #fold{display:grid;place-items:center;position:sticky;top:0;z-index:3;width:56px;height:28px;margin:-28px 4px 6px auto;padding:0;border:0;background:none;color:var(--soft)}
+ .key #fold{display:grid;place-items:center;position:sticky;top:0;z-index:3;width:72px;height:28px;margin:-28px 4px 6px auto;padding:0;border:0;background:none;color:var(--soft)}
  #fold::after{content:"";position:absolute;inset:-14px 0 -6px}
- /* On a phone the tab only shows once the panel of an area is put away, as a pill above the sections */
+ /* On a phone the tab only shows once the panel of an area is put away: a bar the width of the screen above the sections, where a thumb rests */
  #side{display:none}
- .stowed .key #side{display:flex;left:50%;top:auto;bottom:calc(51px*var(--z) + env(safe-area-inset-bottom) + 10px);height:44px;margin:0;transform:translateX(-50%);padding:0 18px 0 14px;border-radius:22px;white-space:nowrap;box-shadow:0 1px 8px #0005;zoom:var(--z)}
+ .stowed .key #side{display:flex;left:0;right:0;top:auto;bottom:calc(51px*var(--z) + env(safe-area-inset-bottom));height:calc(52px*var(--z));margin:0;padding:8px 0 0;border-radius:20px 20px 0 0;font-size:calc(15px*var(--z));box-shadow:0 -2px 10px #0003;touch-action:none}
+ .stowed .key #side::before{content:"";position:absolute;top:7px;left:calc(50% - 22px);width:44px;height:5px;border-radius:3px;background:var(--edge)}
  .stowed .key #side svg{transform:rotate(-90deg)}
  .stowed .key main{height:calc(100dvh - 51px*var(--z) - env(safe-area-inset-bottom))}.stowed .key:has(#tabs[hidden]) main{height:100dvh}
  .stowed .key aside,.stowed .key #fade{visibility:hidden}.stowed .key aside{transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility 0s .28s}
- .stowed .key .tools{bottom:96px}.stowed .key #info{bottom:56px}.stowed .key #cred{bottom:100px}
+ .stowed .key .tools{bottom:calc(52px*var(--z) + 46px)}.stowed .key #info{bottom:calc(52px*var(--z) + 2px)}.stowed .key #cred{bottom:calc(52px*var(--z) + 46px)}
  .key .tools{top:auto;bottom:calc(var(--hid,0px) + 76px);right:10px;z-index:1}.home .tools{top:auto;bottom:48px;right:10px}.home #cred{bottom:96px}
  .key .tools{left:10px;flex-wrap:wrap-reverse;justify-content:flex-end;pointer-events:none}.tools button{pointer-events:auto}.key main:not(.moved) .tools>:not(#me,#nav){display:none}
  .key #hail{top:calc(60px*var(--z) + 8px)}
@@ -1539,6 +1540,8 @@ function tab(){const t=stowed?tr('Show panel','Afficher le panneau','b694a'):tr(
 function stow(v){if(stowed===+v)return;stowed=+v;root.classList.toggle('stowed',!!stowed);tab();rise(stowed?snap:snap||1)}
 $('fold').onclick=()=>{stow(1);$('side').focus({preventScroll:true})};
 $('side').onclick=()=>{stow(!stowed);if(!stowed&&phone())$('fold').focus({preventScroll:true})};
+/* A swipe up on the bar opens the panel too. A finger that moves gives no click, so this does not answer twice */
+{let y;$('side').onpointerdown=e=>{y=e.clientY};$('side').onpointerup=e=>{if(e.pointerType==='touch'&&y-e.clientY>20)stow(0)}}
 {const g=$('grip');let y0=null,h0,h,was=0,last,v;
  const grab=y=>{y0=y;h0=h=SNAP()[snap];was=v=0;last=[y,performance.now()]};
  const pull=y=>{if(!was&&Math.abs(y-y0)<5)return;was=1;root.classList.add('drag');h=Math.min(SNAP()[2],Math.max(0,h0+y0-y));slide(h);const t=performance.now();if(t-last[1]>8){v=.6*(last[0]-y)/(t-last[1])+.4*v;last=[y,t]}};
@@ -1711,7 +1714,7 @@ function lead(legs,z){for(const l of legs){l.h??=(l.i!=null&&E[l.i].t==='lift'?[
   path(()=>1);pen(8*z,TH.halo,1,SOLID);C.stroke();path(l=>!foot(l));pen(4*z,INK,1,SOLID);C.stroke();path(foot);pen(5*z,INK,1,[.1,9*z]);C.stroke();C.setLineDash(SOLID);C.globalAlpha=1}
 let TAGS={},TOP=60;
 const pinAt=k=>{const[x,y]=ALL.region.pins[k];return P(x,y,height(x,y))};
-function north(){if(WEL)return;const x=30,y=H-hid-(innerWidth<=800?S.key?62:48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='700 13px Barlow,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
+function north(){if(WEL)return;const x=30,y=H-hid-(innerWidth<=800?S.key?62+(stowed?14:0):48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='700 13px Barlow,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
 /* The marker of the visitor's position, moved with the map. Returns the box to keep free of names */
 const onMap=m=>m.acc<=VAGUE&&(m.d<=2000||Math.hypot(m.x-X0,m.y-Y0)<RAD*.8);
 function place(){const e=$('you'),b=$('me'),m=T&&W&&placed(here()),on=!!m&&onMap(m),known=!!GPS.fix;b.setAttribute('aria-pressed',on&&!!GPS.follow);if(b.dataset.known!==lang+known){b.dataset.known=lang+known;b.innerHTML=icon('here')+(known?'':tr('Where am I?','Où suis-je ?','f9782'));b.setAttribute('aria-label',known?tr('Show where I am','Montrer où je suis','b52a9'):tr('Where am I?','Où suis-je ?','f9782'));e.lastChild.textContent=tr('You','Vous','cae8d')}
