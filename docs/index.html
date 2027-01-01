@@ -1037,7 +1037,7 @@ const panelEl=$('panel');let view={},playing=0;
 const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreetmap.org/copyright">'+tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')+'</a>. '+tr('Terrain:','Relief :')+' <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. '+tr('Borders:','Frontières :')+' <a href="https://www.naturalearthdata.com/">Natural Earth</a>. '+tr('Open today:','Ouvertures du jour :')+' <a href="https://liftradar.eu/">LiftRadar</a> (CC BY 4.0).'
   +(S.summer||S.key&&!D.tours.some(t=>t.camp)?'':' '+tr('Some touring routes:','Certains itinéraires de ski de rando :')+' <a href="https://www.camptocamp.org">'+tr('Camptocamp contributors','les contributeurs de Camptocamp')+'</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.');
 /* A plain link to the author's page, so nothing is loaded from there before a tap. Nothing at all while COFFEE in skigraph/export.py is empty */
-const coffee=()=>''&&`<a class="act alt tip" href="" target="_blank" rel="noopener">${icon('coffee')}${tr('Buy me a coffee','Offrez-moi un café')}</a>`;
+const coffee=()=>'https://buymeacoffee.com/gianniacquisto'&&`<a class="act alt tip" href="https://buymeacoffee.com/gianniacquisto" target="_blank" rel="noopener">${icon('coffee')}${tr('Buy me a coffee','Offrez-moi un café')}</a>`;
 function words(){
   document.documentElement.lang=lang;
   title();document.title=S.key?`${D.name}, ${S.summer?tr('hiking map','carte de randonnée'):tr('3D ski map','plan des pistes en 3D')}`:tr('La Piste du Dahu: 3D ski maps, plan des pistes and hiking','La Piste du Dahu : plan des pistes, ski de rando et randonnée');

@@ -18,7 +18,7 @@ from . import amenities, live, pages, peaks, places, tours, trails, trails_fetch
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
-COFFEE = ""  # the whole https address of the author's Buy Me a Coffee page. Empty: the app shows no button
+COFFEE = "https://buymeacoffee.com/gianniacquisto"  # the whole https address of the author's Buy Me a Coffee page. Empty: the app shows no button
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
