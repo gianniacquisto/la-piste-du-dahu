@@ -101,3 +101,28 @@ def test_roadside_is_the_nearest_point():
     at, d = tours.roadside([road], np.array((45.001, 6.004)))
     assert at == pytest.approx((45, 6.004), abs=1e-6) and d == pytest.approx(111, abs=1)
     assert tours.roadside([road], np.array((45.03, 6.004))) is None
+
+
+@pytest.mark.parametrize("key", ["piau", "avoriaz", "superbagneres", "evasionmontblanc"])
+def test_every_route_starts_at_the_resort(key):
+    G, data = payload(key)
+    lines = [np.array(e["p"], float) for e in data["edges"] if e["t"] != "walk"]
+    runs = [np.array(e["p"], float) for e in data["edges"] if e["t"] in ("run", "walk") and e["r"] < 4]
+
+    def away(p, lines):
+        a, v = np.concatenate([l[:-1] for l in lines]), np.concatenate([np.diff(l, axis=0) for l in lines])
+        t = np.clip(((p - a) * v).sum(1) / np.maximum((v * v).sum(1), 1e-9), 0, 1)
+        return np.hypot(*(a + t[:, None] * v - p).T).min()
+
+    assert all(away(np.array(t["segs"][0][1][:2]), lines) <= tours.START_M + 5 for t in data["tours"])
+    climbs = [t for t in data["tours"] if "beside" in t]
+    assert 0 < len(climbs) <= tours.CLIMB_MOST and len({t["name"] for t in climbs}) == len(climbs)
+    for t in climbs:
+        assert t["color"] < 4 and not t["marked"] and t["up"] >= tours.CLIMB_SMALL * .8 and t["down"] < t["up"] * .2
+        for _, f in t["segs"]:  # on pistes all the way, apart from the steps across a junction
+            p = np.cumsum(np.array(f).reshape(-1, 3), axis=0)[:, :2]
+            assert np.median([away(q, runs) for q in p]) < 12 and max(away(q, runs) for q in p) < 80
+
+
+def test_no_climbs_where_they_are_forbidden():
+    assert tours.beside(None, "livigno") == [] == tours.beside(None, "lelioran")
