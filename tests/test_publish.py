@@ -109,7 +109,7 @@ def test_pages_hold_enough_and_agree_with_the_map():
         assert sum(x["len"] for x in P) <= sum(e["len"] for e in d["edges"] if e["t"] == "run")
         for l in LANGS:
             t = PAGES[f"{l}/{s}/"]
-            assert t.count("<tr>") >= len(P) + len(L) and f'#{k}-{l}"' in t
+            assert t.count("<tr>") >= len(P) + len(L) and f'#{k}-winter-{l}"' in t
             assert ("<details>" in t) == (len(P) > FOLD)
             assert (f"{l}/{s}/{TOURING[l]}/" in PAGES) == (len(d["tours"]) >= TOURS)
 

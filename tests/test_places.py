@@ -28,5 +28,5 @@ def test_every_area_is_in_its_country_and_range(key, borders):
 
 
 def test_words_in_the_address_mean_one_thing():
-    words = [*places.COUNTRIES, *places.RANGES, *RESORTS, "en", "fr", "map", "stats", "summer"]
+    words = [*places.COUNTRIES, *places.RANGES, *RESORTS, "en", "fr", "map", "stats", "summer", "winter"]
     assert len(words) == len(set(words)) and not any("-" in w for w in words)

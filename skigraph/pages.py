@@ -263,7 +263,7 @@ def ski(k, l, d, all_, site, brand):
     from .parts import PARTS  # which itself needs this file
     t = say(l)
     name, E, S = d["name"], d["edges"], all_[k]["stats"]
-    app = lambda q="": f"../../#{'-'.join(x for x in (k, q, l) if x)}"
+    app = lambda q="winter": f"../../#{'-'.join(x for x in (k, q, l) if x)}"  # a page about pistes opens them in summer too
     P, L = pistes(d), lifts(d)
     n, total = len(P), d["total"]
     by = S["by"]
