@@ -291,7 +291,7 @@ h1{text-wrap:balance}
 #welbar button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
 #welbar .act{background:var(--seg);color:var(--segi)}#welbar .rnd{width:44px;padding:0;display:grid;place-items:center}
 #welbar .reel{position:absolute;left:16px;right:16px;top:10px;display:flex;gap:4px;height:4px}#welbar .reel i{flex:1;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--ink) 22%,transparent)}
-#foot .tip{margin:8px 0 4px}@media(min-width:801px){#foot>:is(#coffee,#listing,.again){margin-left:16px}}#look .tip{width:100%;margin-top:18px}.tip{text-decoration:none}
+#foot .tip{margin:8px 0 4px}#foot .thanks{margin:12px 0 0}#look .thanks{margin-top:18px}@media(min-width:801px){#foot>:is(#coffee,#listing,.again){margin-left:16px}#coffee{margin-right:16px}}#look .tip{width:100%;margin-top:8px}.tip{text-decoration:none}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
 @media(max-width:800px){
  .welcome #sky{font-size:min(27vw,12.5dvh/var(--z))}.welcome #sky i{display:block}
@@ -1062,7 +1062,7 @@ const panelEl=$('panel');let view={},playing=0;
 const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreetmap.org/copyright">'+tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')+'</a>. '+tr('Terrain:','Relief :')+' <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. '+tr('Borders:','Frontières :')+' <a href="https://www.naturalearthdata.com/">Natural Earth</a>. '+tr('Open today:','Ouvertures du jour :')+' <a href="https://liftradar.eu/">LiftRadar</a> (CC BY 4.0).'
   +(S.summer||S.key&&!D.tours.some(t=>t.camp)?'':' '+tr('Some touring routes:','Certains itinéraires de ski de rando :')+' <a href="https://www.camptocamp.org">'+tr('Camptocamp contributors','les contributeurs de Camptocamp')+'</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.');
 /* A plain link to the author's page, so nothing is loaded from there before a tap. Nothing at all while COFFEE in skigraph/export.py is empty */
-const coffee=()=>'https://buymeacoffee.com/gianniacquisto'&&`<a class="act alt tip" href="https://buymeacoffee.com/gianniacquisto" target="_blank" rel="noopener">${icon('coffee')}${tr('Buy me a coffee','Offrez-moi un café')}</a>`;
+const coffee=()=>'https://buymeacoffee.com/gianniacquisto'&&`<p class="thanks">${tr('Enjoying the app and finding it useful? You can support it here.','L’application vous plaît et vous est utile ? Vous pouvez la soutenir ici.')}</p><a class="act alt tip" href="https://buymeacoffee.com/gianniacquisto" target="_blank" rel="noopener">${icon('coffee')}${tr('Buy me a coffee','Offrez-moi un café')}</a>`;
 function words(){
   document.documentElement.lang=lang;
   title();document.title=S.key?`${D.name}, ${S.summer?tr('hiking map','carte de randonnée'):tr('3D ski map','plan des pistes en 3D')}`:tr('La Piste du Dahu: 3D ski maps, plan des pistes and hiking','La Piste du Dahu : plan des pistes, ski de rando et randonnée');
