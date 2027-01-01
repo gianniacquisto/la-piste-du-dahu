@@ -90,6 +90,7 @@ def payload(key):
     steep = [{**r, "at": xy(*r["at"]), "edges": lst(r["edges"])} for r in steepness(G, z)]
     places = [[*xy(*p), n] for n, p in cfg.get("places", {}).items()]
     nodes = [[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)]
+    towns = villages.payload(key, xy, places, nodes)
     data = dict(
         name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
         low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
@@ -102,7 +103,7 @@ def payload(key):
         picks=picks,
         steep=steepest(steep), peak=steepest(steep, "most"),
         wider=cfg.get("wider"), places=places, joined=G.graph["joined"],
-        tours=tours.payload(key, xy), peaks=peaks.payload(key, xy), villages=villages.payload(key, xy, places, nodes),
+        tours=tours.payload(key, xy, G, [(lat0 + y / ky, lon0 + x / kx) for x, y, *_ in places + [v for v in towns if v[3]]]), peaks=peaks.payload(key, xy), villages=towns,
         amenities=amenities.payload(key, xy, [e["p"] for e in edges if e["t"] == "run"], [q for q in nodes if q[4]]),
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
