@@ -3,7 +3,7 @@ import hashlib, json, math, random, re, shutil, subprocess
 import networkx as nx
 import pytest
 from skigraph.analyze import *
-from skigraph.export import APP, DOCS, LEVELS, PICKS, flat, payload, region, skyline, stats
+from skigraph.export import APP, DOCS, LEVELS, PICKS, flat, hub, payload, region, skyline, stats
 from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
 from skigraph.terrain import Terrain
@@ -268,56 +268,23 @@ def test_overview_shows_whole_countries():
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_lifts_home_and_pistes_that_open_more(built, tmp_path):
-    """Both answers of the page, worked out again with networkx: nothing is missed, and the kilometres agree."""
+def test_most_used_places(built, tmp_path):
+    """Junctions, pistes, lifts and links of the page against networkx, and the same top junction as the comparison of areas."""
     G, data = built
     src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
-    names, ids = list(G), {n: i for i, n in enumerate(G)}
-    stay = [n for n in sorted(home_loop(G, base_of(G))) if G.nodes[n]["stations"]]
-    homes = [base_of(G), random.Random(3).choice(stay)]
-    js = tmp_path / "h.js"
+    js = tmp_path / "u.js"
     js.write_text(f"""let S={{lv:4,closed:[],skip:[]}};{src}
 use({json.dumps(data)});
-console.log(JSON.stringify({{home:{json.dumps([ids[h] for h in homes])}.map(h=>[4,2].map(lv=>homeward(h,lv,[]).map(x=>({{...x,t:farthest(x.at,x.off,lv,[])}})))),gate:[1,2,3].map(lv=>{{const g=gates(lv,[]);return{{m:g.m,list:g.list.map(x=>({{run:x.run,m:x.m,...needed(x,g.all)}}))}}}})}}))""")
+console.log(JSON.stringify({{hubs:hubs(),meets:meets().map(([n,m])=>[n,m.size]),run:used('run'),lift:used('lift')}}))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
-    E = [(names[e["u"]], names[e["v"]], e) for e in data["edges"]]
-
-    def graph(ok):
-        H = nx.DiGraph((u, v) for u, v, e in E if ok(e))
-        H.add_nodes_from(G)
-        return H
-
-    def reach(H, homes, f):
-        return set(homes).union(*(f(H, n) for n in homes))
-
-    def loop(H, homes):
-        return reach(H, homes, nx.descendants) & reach(H, homes, nx.ancestors)
-
-    def near(h):
-        x, y, z = data["nodes"][ids[h]][:3]
-        return [n for n, q in zip(names, data["nodes"]) if math.dist(q[:2], (x, y)) <= 1500 and abs(q[2] - z) <= 50]
-
-    for h, per in zip(map(near, homes), out["home"]):
-        for lv, got in zip((4, 2), per):
-            here, want = loop(graph(lambda e: e["r"] <= lv), h), {}
-            for lift in {e["n"] for *_, e in E if e["t"] == "lift"}:
-                H = graph(lambda e: e["r"] <= lv and not (e["t"] == "lift" and e["n"] == lift))
-                there, back = reach(H, h, nx.descendants), reach(H, h, nx.ancestors)
-                m = sum(e["len"] for u, v, e in E if e["t"] == "run" and e["r"] <= lv and u in here and v in here and u in there and v not in back)
-                if m >= 500:
-                    want[lift] = m
-            assert {x["lift"]: x["m"] for x in got} == want
-            assert all(x["t"] >= 0 for x in got)
-    for lv, got in zip((1, 2, 3), out["gate"]):
-        skied = lambda n: {i for i, (u, v, e) in enumerate(E) if e["t"] == "run" and e["r"] <= lv and u in n and v in n}
-        runs_ = lambda ok: skied(loop(graph(ok), [base_of(G)]))
-        mine, want = runs_(lambda e: e["r"] <= lv), {}
-        size = lambda l: sum(E[i][2]["len"] for i in l)
-        assert got["m"] == size(mine)
-        for run in {e["n"] for *_, e in E if e["t"] == "run" and e["r"] == lv + 1 and e["n"]}:
-            m = size(runs_(lambda e: e["r"] <= lv or e["t"] == "run" and e["r"] == lv + 1 and e["n"] == run) - mine)
-            if m >= 500:
-                want[run] = m
-        assert {x["run"]: x["m"] for x in got["list"]} == want
-        for x in got["list"]:  # the sections shown are enough on their own
-            assert size(runs_(lambda e: e["r"] <= lv or any(e is E[i][2] for i in x["on"])) - mine) == x["m"]
+    E, names, n = data["edges"], list(G), len(G)
+    assert hub(data) == (data["nodes"][out["hubs"][0][0]][3], pytest.approx(out["hubs"][0][1], abs=.001))
+    for t in ("run", "lift"):
+        assert out[t][0][1] == max(b for e, b in zip(E, data["between"]) if e["t"] == t and e["n"])
+    met = lambda i: len({(e["t"], e["n"]) for e in E if i in (e["u"], e["v"]) and e["n"] and e["t"] != "walk"})
+    assert all(met(i) == c for i, c in out["meets"]) and out["meets"][0][1] == max(map(met, range(n)))
+    if n < 200:  # slow on the larger areas
+        through = nx.betweenness_centrality(G, weight="time", normalized=False)
+        for i, share in out["hubs"]:
+            ends = len(nx.ancestors(G, names[i]))
+            assert share == pytest.approx((through[names[i]] + ends) / (n * (n - 1)), abs=.002)

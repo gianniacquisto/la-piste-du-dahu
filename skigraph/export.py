@@ -3,6 +3,7 @@
     python -m skigraph.export [resort ...]     # with names, only those are built again; the others are read back from docs/
 """
 import hashlib, html, json, math, shutil, sys
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -88,6 +89,8 @@ def payload(key):
     steep = [{**r, "at": xy(*r["at"]), "edges": lst(r["edges"])} for r in steepness(G, z)]
     places = [[*xy(*p), n] for n, p in cfg.get("places", {}).items()]
     nodes = [[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)]
+    nerd = lab(G, base)
+    of = {n: i for i, (_, c) in enumerate(nerd["sectors"]) for n in c}
     data = dict(
         name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
         low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
@@ -99,6 +102,8 @@ def payload(key):
         meet=[{**m, "node": ids[m["node"]]} for m in meeting_points(G, base)], far=lst(farthest_pair(G, base)),
         picks=picks,
         steep=steepest(steep), peak=steepest(steep, "most"),
+        lab=dict(sect=[x for x, _ in nerd["sectors"]], of=[of.get(n, -1) for n in G], q=round(nerd["q"], 2), stray=[round(nerd["walk"].get(x, 0), 4) for x in E],
+                 near=lst(nerd["near"]), **{k: round(nerd[k]) for k in ("lost", "best", "apart", "back")}, oneway=round(nerd["oneway"], 2), hops=round(nerd["hops"], 1), n=nerd["n"], ways=nerd["ways"]),
         wider=cfg.get("wider"), places=places, joined=G.graph["joined"],
         tours=tours.payload(key, xy), peaks=peaks.payload(key, xy), villages=villages.payload(key, xy, places, nodes),
         amenities=amenities.payload(key, xy, [e["p"] for e in edges if e["t"] == "run"], [q for q in nodes if q[4]]),
@@ -240,6 +245,39 @@ def skyline(data):
     return [round(3 + (max(z) - v) * 26 / span, 1) for v in z]
 
 
+def hub(data):
+    """The place most of the fastest routes go through, and their share: each route that reaches a place comes in by one of its edges."""
+    t = Counter()
+    for e, b in zip(data["edges"], data["between"]):
+        if e["u"] != e["v"]:
+            t[e["v"]] += b
+    n = max(t, key=t.get)
+    return data["nodes"][n][3], round(t[n], 3)
+
+
+def common_names(all_, top=8):
+    """The names that the most areas give a piste, with how many areas do. Numbers do not count, nor does a resort inside a linked area."""
+    seen, said = defaultdict(set), defaultdict(Counter)
+    for key, data in all_:
+        for e in data["edges"]:
+            if e["t"] == "run" and e["n"] and sum(c.isalpha() for c in e["n"]) > 2 and not data["wider"]:
+                seen[e["n"].casefold()].add(key)
+                said[e["n"].casefold()][e["n"]] += 1  # the usual spelling is shown
+    return [[said[n].most_common(1)[0][0], len(k)] for n, k in sorted(seen.items(), key=lambda x: (-len(x[1]), x[0]))[:top]]
+
+
+def laws(all_):
+    """Across all areas: the share of junctions with 1, 2, 3... ways to neighbours (the last counts that many or more), and of piste sections whose length in metres starts with 1 to 9."""
+    ways, first = Counter(), Counter()
+    for data in all_:
+        if not data["wider"]:
+            for d, n in data["lab"]["ways"]:
+                ways[min(d, 8)] += n
+            first.update(int(str(e["len"])[0]) for e in data["edges"] if e["t"] == "run" and e["len"] > 0)
+    share = lambda c, top: [round(c[i] / c.total(), 3) for i in range(1, top + 1)]
+    return dict(ways=share(ways, 8), first=share(first, 9))
+
+
 def stats(data):
     """What the page compares areas by. Lengths in metres, times in seconds."""
     E = data["edges"]
@@ -249,7 +287,9 @@ def stats(data):
         if e["t"] == "run":
             by[e["r"]] += e["len"]
     peak, steep, lap = data["peak"][0], data["steep"][0], data["laps"][0]
-    return dict(by=by, km=data["total"] * 1000, lifts=data["nlifts"], high=data["high"], span=data["high"] - data["low"],
+    on, share = hub(data)
+    L = data["lab"]
+    return dict({k: L[k] for k in ("lost", "best", "apart", "oneway", "hops", "n")}, near=round(sum(E[i]["s"] for i in L["near"]), 1), hub=share, hubOn=on, nodes=len(data["nodes"]), edges=len(E), by=by, km=data["total"] * 1000, lifts=data["nlifts"], high=data["high"], span=data["high"] - data["low"],
                 long=add(data["longest"], "len"), fall=add(data["longest"], "drop"), most=peak["most"], mostOn=peak["run"],
                 mean=steep["percent"], meanOn=steep["run"], lap=lap["per_hour"], lapOn=lap["lift"], tour=add(data["tour"], "s"))
 
@@ -309,7 +349,7 @@ if __name__ == "__main__":
     world["pins"] = {k: flat(*d["at"]) for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
     world.update(places.names())
-    blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
+    blob = pack(dict(resorts=data, region=world, names=common_names((k, read(k)) for k in RESORTS), laws=laws(read(k) for k in RESORTS))).replace("</", "<\\/")
     page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
     publish(pages.write(DOCS, SITE, NAME, data, read))
