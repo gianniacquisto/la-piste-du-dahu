@@ -15,7 +15,7 @@ from .build import build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import amenities, live, pages, parts, peaks, places, ranks, tours, trails, trails_fetch, villages
+from . import amenities, langs, live, pages, parts, peaks, places, ranks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -212,7 +212,7 @@ def publish(urls):
     shutil.copytree(APP / "static", DOCS, dirs_exist_ok=True)
     icon = lambda n, **more: dict(src=f"icon-{n}.png", sizes=f"{n}x{n}", type="image/png", **more)
     (DOCS / "site.webmanifest").write_text(json.dumps(dict(
-        name=NAME, short_name="Le Dahu", id="./", start_url="./", scope="./", display="standalone", background_color="#ffffff", theme_color="#ffd200",
+        name=NAME, short_name=NAME, id="./", start_url="./", scope="./", display="standalone", background_color="#ffffff", theme_color="#ffd200",
         icons=[icon(192), icon(512), icon(512, purpose="maskable")]), indent=1) + "\n")
     (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
     (DOCS / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
@@ -351,7 +351,15 @@ if __name__ == "__main__":
                      if k not in {d["wider"] for d in data.values()}}
     world.update(places.names())
     blob = pack(dict(resorts=data, region=world, names=common_names((k, read(k)) for k in RESORTS), laws=laws(read(k) for k in RESORTS))).replace("</", "<\\/")
-    page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
+    source = (APP / "template.html").read_text()
+    shutil.rmtree(DOCS / "lang", ignore_errors=True)
+    (DOCS / "lang").mkdir()
+    spoken = {}
+    for l in langs.have():
+        js = langs.built(l, source, NAME)
+        (DOCS / "lang" / f"{l}.js").write_text(js)
+        spoken[l] = [langs.name(l), version(js)]
+    page = langs.prepare(source).replace("/*TONGUES*/{}", pack(spoken)).replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
     publish([u for made in (pages, parts, ranks) for u in made.write(DOCS, SITE, NAME, data, read)])
     print("docs/index.html", len(page) // 1024, "KB")
