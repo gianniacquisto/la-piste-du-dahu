@@ -147,7 +147,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 /* Following a route, one step at a time */
 #look{width:min(400px,calc(100vw/var(--z) - 24px));max-height:calc(100dvh/var(--z) - 24px);margin:auto;padding:14px 16px 18px;border:0;border-radius:24px;background:var(--bg);color:var(--ink);overflow-y:auto}#look::backdrop{background:#0009}
 #look header{display:flex;align-items:center;justify-content:space-between}#look h2{margin:0;font-size:20px}#look .rnd{background:var(--sec)}#look h3{margin:14px 0 6px;font-size:16px}#look .scope{margin:0}#look .scope button{min-height:48px;padding:0 6px;font-size:15px}#look p{margin:6px 0 0;font-size:14px}#aa{font-size:20px;font-weight:700;line-height:1}
-.keyc{display:flex;gap:6px;margin-top:8px}.keyc i{flex:1;height:14px;border-radius:7px;background:var(--c);border:1px solid var(--rim)}
+.keyc{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:6px}.keyc i{flex:0 1 20px;aspect-ratio:1;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px #0006}#look .scope button:has(.keyc){padding:8px 6px}
 #trip{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--s);color:#fff;overflow:hidden}
 #trip{transition:background-color .5s}#trip.on :is(h2,.sub,footer>p,ul){animation:onward .45s cubic-bezier(.2,.7,.2,1)}#trip.back{--from:-28px}@keyframes onward{from{opacity:0;transform:translateX(var(--from,28px))}}
 @media(prefers-reduced-motion:reduce){#trip{transition:none}#trip.on :is(h2,.sub,footer>p,ul){animation:none}}
@@ -1264,11 +1264,13 @@ addEventListener('resize',()=>legmap());
 function redress(){dress();room();if(WEL)return WEL.dress();if(!S.key||T){shades();words();const y=panelEl.scrollTop;panel();panelEl.scrollTop=y;laid=0;if(S.key&&phone())rise(snap);held?all():fit()}if(trip){$('trip').classList.remove('on');stepOut();legmap()}}
 function flip(to=mode==='dark'?'light':'dark'){choose1('theme',to===(phoneDark.matches?'dark':'light')?null:to);redress()}
 /* Text size, light or dark, piste colours and language, in one place */
+/* Each set of piste colours is shown on its own button, to compare before picking */
+const dots=c=>`<span class="keyc" aria-hidden="true">${c.slice(1).map(x=>`<i style="--c:${x}"></i>`).join('')}</span>`;
 function look(){const seg=(k,t,l,on)=>`<h3 id="l-${k}">${t}</h3><div class="scope" role="group" aria-labelledby="l-${k}">${l.map(([v,x,st],i)=>`<button id="${k}${i}" data-look="${k}" data-v="${v}" aria-pressed="${on===i}"${st?` style="${st}"`:''}${k==='language'?` lang="${v}"`:''}>${x}</button>`).join('')}</div>`,near=SIZES3.reduce((b,x,i)=>Math.abs(x-textSize)<Math.abs(SIZES3[b]-textSize)?i:b,0);
   $('look').innerHTML=`<header><h2 id="looktitle">${tr('Display','Affichage')}</h2><button class="rnd" id="lookoff" aria-label="${tr('Close','Fermer')}">${icon('close')}</button></header>`
   +seg('text',tr('Text size','Taille du texte'),[[1,tr('Normal','Normal')],[1.2,tr('Large','Grand'),'font-size:18px'],[1.4,tr('Largest','Très grand'),'font-size:20px']],near)
   +seg('theme',tr('Background','Fond'),[['light',tr('Light','Clair')],['dark',tr('Dark','Sombre')]],+(mode==='dark'))
-  +seg('apart',tr('Piste colours','Couleurs des pistes'),[['',tr('Usual','Habituelles')],[1,tr('Easier to tell apart','Plus distinctes')]],+!!chose('apart'))+`<div class="keyc" aria-hidden="true">${[1,2,3,4].map(r=>`<i style="--c:${COL[r]}"></i>`).join('')}</div><p>${tr('The second set helps with red-green colour blindness.','Le second jeu aide en cas de daltonisme rouge-vert.')}</p>`
+  +seg('apart',tr('Piste colours','Couleurs des pistes'),[['',tr('Usual','Habituelles')+dots(THEMES[mode].col)],[1,tr('Easier to tell apart','Plus distinctes')+dots(APART[mode])]],+!!chose('apart'))+`<p>${tr('The second set helps with red-green colour blindness.','Le second jeu aide en cas de daltonisme rouge-vert.')}</p>`
   +seg('gps',tr('My location','Ma position'),[[1,tr('Show','Afficher')],['',tr('Off','Désactivée')]],chose('gps')?0:1)+`<p>${GPS.why?whereabouts([GPS.why]):tr('It is used on this page only and not sent anywhere.','Elle ne sert que sur cette page et n’est envoyée nulle part.')}</p>`
   +seg('language','Language / Langue',[['en','English'],['fr','Français']],+(lang==='fr'))+coffee()}
 $('theme').onclick=()=>{look();$('look').showModal()};
