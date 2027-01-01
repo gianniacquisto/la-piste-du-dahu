@@ -19,6 +19,7 @@
 {"id": "n4016695243", "at": [47.34619, 9.88853], "name": "Sport Natter", "wheelchair": "yes", "phone": "+43 5518 2262", "website": "https://www.sportnatter.com/", "payment:credit_cards": "yes", "level": "0", "shop": "sports", "brand": "Sport 2000"},
 {"id": "n4145057513", "at": [47.35259, 9.95032], "name": "Spar", "opening_hours": "Mo-Fr 07:30-12:00,15:00-18:00; Th 07:30-12:00; Sa 07:00-12:00", "contact:phone": "+43 55182117", "contact:website": "https://www.spar.at/standorte/spar-schnepfau-6882-schnepfau-15", "shop": "supermarket", "brand": "Spar"},
 {"id": "n4235320689", "at": [47.35093, 9.8823], "amenity": "cafe", "name": "Café Deli", "phone": "+43 5518 2207", "website": "https://www.baerenmellau.at/", "cuisine": "coffee_shop", "outdoor_seating": "yes", "internet_access": "wlan"},
+{"id": "n4644228826", "at": [47.28695, 9.88848], "amenity": "ski_school", "name": "Skischule Damüls", "contact:website": "https://www.skischule-damuels.at"},
 {"id": "n4729434538", "at": [47.28086, 9.86959], "amenity": "restaurant", "tourism": "hotel", "name": "Sonnenalm", "contact:phone": "+43 5510 257", "website": "https://www.sonnenalm-damuels.at/", "cuisine": "regional"},
 {"id": "n4730192939", "at": [47.3458, 9.88849], "amenity": "bar", "name": "M1 Bar Restaurant", "wheelchair": "yes", "opening_hours": "09:00-21:00", "contact:phone": "+43 5518 20095", "website": "https://www.m1-mellau.at/", "outdoor_seating": "terrace", "payment:credit_cards": "no", "toilets": "yes"},
 {"id": "n4942379753", "at": [47.32848, 9.88525], "name": "Sport Natter", "shop": "sports"},
@@ -59,6 +60,7 @@
 {"id": "w200950819", "at": [47.29493, 9.88569], "amenity": "bar", "name": "Heike`s Schirmbar"},
 {"id": "w222887611", "at": [47.32359, 9.93058], "amenity": "restaurant", "name": "Alpengasthof Edelweiss", "phone": "+43 664 4324840", "website": "https://www.alpengasthaus-edelweiss.at/"},
 {"id": "w227238927", "at": [47.27271, 9.90742], "amenity": "restaurant", "name": "Lari Fari", "opening_hours": "Mo-Su,PH 10:00-22:00", "contact:phone": "+43 5510 585", "website": "https://www.lari-fari.at/"},
+{"id": "w227238941", "at": [47.27243, 9.90745], "amenity": "ski_school", "name": "Schischule Faschina", "contact:phone": "+43 5510 388", "website": "https://faschina.skischool.shop/"},
 {"id": "w227238957", "at": [47.27199, 9.90628], "name": "Sennerei Faschina", "shop": "cheese"},
 {"id": "w255198284", "at": [47.26641, 9.83315], "amenity": "fast_food", "name": "Zum Charly", "wheelchair": "yes", "cuisine": "snack", "outdoor_seating": "street", "payment:credit_cards": "no"},
 {"id": "w255198287", "at": [47.2797, 9.83929], "amenity": "restaurant", "name": "Alpe Portla", "capacity": "20"},
@@ -77,4 +79,5 @@
 {"id": "w356982242", "at": [47.25051, 9.87642], "amenity": "restaurant", "name": "Türtschalpe", "opening_hours": "\"Während der Alpzeit\"", "cuisine": "regional", "outdoor_seating": "yes"},
 {"id": "w399478124", "at": [47.27381, 9.85585], "amenity": "restaurant", "name": "Alpe Unterdamüls", "cuisine": "regional", "outdoor_seating": "yes"},
 {"id": "w402855470", "at": [47.26926, 9.89092], "amenity": "restaurant", "tourism": "alpine_hut", "name": "Franz Josef Hütte", "website": "https://www.franzjosefhuette.com"},
+{"id": "w772892709", "at": [47.27226, 9.90693], "amenity": "ski_school", "name": "Schischule Faschina"},
 {"id": "w846008381", "at": [47.2793, 9.8898], "amenity": "toilets"}]

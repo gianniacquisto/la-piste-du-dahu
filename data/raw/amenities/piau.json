@@ -11,7 +11,11 @@
 {"id": "n9611576044", "at": [42.78444, 0.15824], "amenity": "pharmacy", "opening_hours": "Aug 15 16:00-19:00; Aug 16-19 08:00-10:00,15:00-19:00; Aug 20 05:00-09:00,14:00-19:00; Aug 21 06:30-09:00,15:00-19:00; Aug 22 08:00-10:00,15:00-19:00", "phone": "+33 6 36 09 19 29"},
 {"id": "n9611576045", "at": [42.78414, 0.15848], "name": "Sherpa Supermarché", "opening_hours": "Jul-Aug 08:00-13:00,16:00-19:00; Dec-Apr 08:00-13:00,16:00-19:00; SH 08:30-19:00", "phone": "+33 5 62 39 36 51", "website": "https://www.sherpa.net/magasins/piau-engaly", "shop": "supermarket"},
 {"id": "n11150680067", "at": [42.78357, 0.15818], "amenity": "restaurant", "name": "L'ours brun", "phone": "+33 9 67 45 62 94"},
+{"id": "n11492031136", "at": [42.7835, 0.15807], "name": "ESF"},
 {"id": "n11492031137", "at": [42.78392, 0.15791], "name": "Intersport", "opening_hours": "Mo-Su 09:00-18:00", "phone": "+33 5 62 39 66 00", "website": "https://www.intersport.fr/Hautes-Pyrénées-65/Aragnouet-65170/INTERSPORTMONTAGNE-PIAUENGALY/00778_008/", "shop": "sports", "brand": "Intersport"},
+{"id": "n11492031138", "at": [42.78363, 0.1571], "name": "ESF - Jardin des neiges"},
+{"id": "n11492031139", "at": [42.78348, 0.15711], "name": "ESF - RDV Cours collectifs"},
+{"id": "n11492031140", "at": [42.78342, 0.15805], "name": "ESF - RDV Cours Particuliers"},
 {"id": "n13132835803", "at": [42.82172, 0.15758], "amenity": "toilets"},
 {"id": "n13404756213", "at": [42.78454, 0.15829], "amenity": "restaurant", "name": "Le Refuge du Lys", "phone": "+33 5 62 39 61 98"},
 {"id": "n13404756214", "at": [42.78345, 0.15859], "amenity": "restaurant", "name": "Cafétéria L'Engaly", "phone": "+33 5 62 39 61 33"},
@@ -24,5 +28,6 @@
 {"id": "w323988937", "at": [42.78692, 0.1539], "amenity": "toilets", "fee": "no"},
 {"id": "w324442934", "at": [42.82438, 0.20755], "tourism": "alpine_hut", "name": "Refuge de l'Oule", "website": "http://saintlary-vacances.com/oule/ncadre-accueil.htm", "capacity": "28", "description": "2013-06 : - 2 dortoirs de 10 lits superposés, - 4 chambres doubles avec lits superposés. Des couvertures, ainsi que des draps sont disponibles à la demande."},
 {"id": "w324442935", "at": [42.82449, 0.20737], "amenity": "restaurant", "name": "L'Oule"},
+{"id": "w335864351", "at": [42.78361, 0.15815], "name": "ESF", "website": "https://www.esf.net/ecole-de-ski/piau-engaly"},
 {"id": "w487492700", "at": [42.78628, 0.15594], "amenity": "toilets"},
 {"id": "w1238903253", "at": [42.78341, 0.15875], "amenity": "biergarten"}]

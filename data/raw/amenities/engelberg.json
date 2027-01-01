@@ -53,6 +53,7 @@
 {"id": "n7177687183", "at": [46.79694, 8.38868], "amenity": "toilets"},
 {"id": "n7177715286", "at": [46.79461, 8.38586], "amenity": "toilets"},
 {"id": "n7748320614", "at": [46.75173, 8.47116], "amenity": "toilets"},
+{"id": "n7959702246", "at": [46.82077, 8.4055], "amenity": "ski_school", "name": "Schweizer Skischule Engelberg"},
 {"id": "n8357700804", "at": [46.81681, 8.41169], "amenity": "toilets", "access": "yes", "fee": "no", "wheelchair": "yes"},
 {"id": "n8531583232", "at": [46.82056, 8.40343], "name": "4 Seasons Sport Shop", "shop": "sports"},
 {"id": "n8980217584", "at": [46.82009, 8.40148], "amenity": "restaurant", "name": "Spice Bazaar", "cuisine": "indian"},

@@ -55,9 +55,12 @@
 {"id": "n7643802175", "at": [49.16457, 20.27699], "amenity": "restaurant", "name": "Encián"},
 {"id": "n7643825591", "at": [49.16343, 20.27313], "amenity": "restaurant", "name": "Koliba Kamzík", "phone": "+421 903 864 757", "website": "https://lomnica.kamzik.sk/", "cuisine": "regional"},
 {"id": "n7660980888", "at": [49.17394, 20.21952], "amenity": "fast_food", "name": "Zamkovského chata", "opening_hours": "Mo-Su 07:00-22:00", "outdoor_seating": "yes", "diet:vegetarian": "no"},
+{"id": "n7801106488", "at": [49.16636, 20.26945], "amenity": "ski_school", "name": "Lyžiarska škola/požičovna lyží PREMIERE", "opening_hours": "Mo-Su 08:30-16:00", "phone": "+421905276764", "website": "https://www.premiere-group.sk/", "internet_access": "wlan", "rental": "ski", "brand": "Premiere"},
 {"id": "n8308554005", "at": [49.16678, 20.27056], "amenity": "ski_rental", "rental": "ski"},
 {"id": "n8314753649", "at": [49.16679, 20.27557], "name": "T-SKI rent", "opening_hours": "Mo-Su 08:30-16:30", "website": "http://www.slovakiatravel.sk/index.php?lang=sk&menu=pozicovne", "shop": "rental", "rental": "ski"},
+{"id": "n8314753650", "at": [49.16685, 20.27539], "amenity": "ski_school", "name": "T-SKI school", "opening_hours": "Mo-Su 08:30-16:30", "website": "http://www.slovakiatravel.sk/index.php?lang=sk&menu=lyziarska_a_snowboardova_skola"},
 {"id": "n8975041936", "at": [49.16362, 20.27698], "amenity": "pub", "name": "BeerPoint", "opening_hours": "Mo-Su 17:00-23:00"},
+{"id": "n9417493983", "at": [49.16642, 20.27041], "amenity": "prep_school", "name": "Lyžiarska škola"},
 {"id": "n10695854077", "at": [49.16472, 20.27885], "amenity": "cafe", "name": "DON PAPA", "opening_hours": "Fr,Sa 08:30-20:00; Su 08:30-18:00"},
 {"id": "n10698163027", "at": [49.15994, 20.2244], "amenity": "restaurant", "name": "Bilíkova chata", "opening_hours": "Mo-Su 07:00-20:00", "outdoor_seating": "yes"},
 {"id": "n10700349952", "at": [49.1669, 20.21868], "amenity": "fast_food", "name": "Rainerova chata", "opening_hours": "Mo-Su 09:00-16:00"},
@@ -83,4 +86,5 @@
 {"id": "w508139151", "at": [49.16663, 20.26963], "amenity": "bar", "name": "Aprés-ski bar", "opening_hours": "Mo-Su 08:30-17:00", "website": "https://www.vt.sk/stredisko/gastronomia-a-obchody/restauracie/apres-ski-bar", "outdoor_seating": "yes"},
 {"id": "w508139163", "at": [49.1653, 20.27843], "amenity": "ski_rental", "name": "Renner šport", "rental": "ski"},
 {"id": "w668367343", "at": [49.16583, 20.28096], "amenity": "fast_food", "name": "Bufet Breza", "opening_hours": "Mo-Fr 07:00-18:30; Sa,Su 07:30-18:30", "cuisine": "burger;kebab;regional;langos", "outdoor_seating": "yes", "takeaway": "yes"},
-{"id": "w820436020", "at": [49.15886, 20.22476], "amenity": "fast_food", "name": "Hrebienok terasa", "opening_hours": "Mo-Su 09:00-17:00", "takeaway": "only", "payment:credit_cards": "yes"}]
+{"id": "w820436020", "at": [49.15886, 20.22476], "amenity": "fast_food", "name": "Hrebienok terasa", "opening_hours": "Mo-Su 09:00-17:00", "takeaway": "only", "payment:credit_cards": "yes"},
+{"id": "w893931783", "at": [49.16717, 20.2691], "amenity": "ski_school", "name": "Maxiland"}]

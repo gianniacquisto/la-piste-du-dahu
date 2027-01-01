@@ -37,6 +37,7 @@
 {"id": "n9128856059", "at": [44.2248, 6.93298], "name": "Sport 2000 Auron", "shop": "sports"},
 {"id": "n9520340212", "at": [44.22686, 6.92971], "amenity": "restaurant", "name": "Au Refuge"},
 {"id": "n9520390016", "at": [44.2262, 6.92936], "amenity": "cafe", "name": "Le Squat"},
+{"id": "n9520391195", "at": [44.22478, 6.93237], "amenity": "ski_school", "name": "ESF", "website": "www.esfauron.com"},
 {"id": "n9520391620", "at": [44.22696, 6.92906], "name": "Sherpa", "opening_hours": "Mo-Su 08:00-20:00", "website": "https://www.sherpa.net/magasins/auron", "shop": "convenience"},
 {"id": "n9520394568", "at": [44.25648, 6.92252], "amenity": "ski_rental"},
 {"id": "n9520395717", "at": [44.22584, 6.92986], "amenity": "restaurant", "name": "Le Galion"},

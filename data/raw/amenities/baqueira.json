@@ -53,6 +53,7 @@
 {"id": "n11059718461", "at": [42.70593, 0.89063], "amenity": "restaurant", "name": "Casa Rufus", "opening_hours": "Mo, We-Su 13:00-15:00, 20:00-22:00", "phone": "+34 973645246"},
 {"id": "n11955754169", "at": [42.69767, 0.93417], "name": "Ski URGENT", "opening_hours": "Mo-Su 08:00-14:00", "shop": "outdoor"},
 {"id": "n13184344965", "at": [42.70292, 0.93864], "name": "Cota1700", "website": "https://cota1700.com/", "shop": "sports", "sport": "skiing"},
+{"id": "n13350696165", "at": [42.69535, 0.93664], "amenity": "ski_school", "name": "Escuela de Esquí Val de Ruda", "website": "https://www.valderudaskischool.com/", "rental": "ski"},
 {"id": "w275348879", "at": [42.73862, 0.91119], "amenity": "restaurant", "name": "Bòrda des de Peró - Borda dera Lana", "cuisine": "regional"},
 {"id": "w278716591", "at": [42.65617, 0.92775], "amenity": "toilets"},
 {"id": "w366918600", "at": [42.75868, 0.99718], "amenity": "restaurant", "name": "Casa Vall de Montgarri"},

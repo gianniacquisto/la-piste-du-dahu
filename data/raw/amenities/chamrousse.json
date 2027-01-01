@@ -79,6 +79,7 @@
 {"id": "w63068980", "at": [45.10186, 5.87801], "amenity": "restaurant", "name": "Le Bachat", "contact:phone": "+33 4 76 54 07 19"},
 {"id": "w63068988", "at": [45.12486, 5.87409], "amenity": "restaurant", "tourism": "hotel", "name": "La Datcha"},
 {"id": "w63069034", "at": [45.10134, 5.87777], "amenity": "restaurant", "name": "Le Chalet", "outdoor_seating": "yes"},
+{"id": "w63069045", "at": [45.11012, 5.87668], "amenity": "ski_school", "name": "École du ski français"},
 {"id": "w63069287", "at": [45.09899, 5.87679], "amenity": "restaurant", "name": "La Salinière", "contact:phone": "+33 4 76 89 95 94", "cuisine": "regional"},
 {"id": "w63069311", "at": [45.12578, 5.87561], "amenity": "restaurant", "name": "Le Virage"},
 {"id": "w63069513", "at": [45.10153, 5.87688], "amenity": "restaurant", "outdoor_seating": "yes"},
@@ -86,5 +87,6 @@
 {"id": "w63086184", "at": [45.1416, 5.86749], "tourism": "alpine_hut", "name": "Refuge du Marais", "phone": "+33 4 76 09 02 99", "website": "https://amis-nature.org/spip.php?article246"},
 {"id": "w523383844", "at": [45.11204, 5.87889], "amenity": "toilets", "fee": "no", "wheelchair": "yes"},
 {"id": "w523383895", "at": [45.12388, 5.87669], "amenity": "toilets"},
+{"id": "w1079051091", "at": [45.1027, 5.87544], "name": "École de ski"},
 {"id": "w1079053198", "at": [45.10239, 5.87562], "amenity": "toilets"},
 {"id": "w1491436027", "at": [45.11129, 5.8761], "amenity": "toilets", "access": "yes", "fee": "no", "wheelchair": "yes", "changing_table": "no", "capacity": "2"}]

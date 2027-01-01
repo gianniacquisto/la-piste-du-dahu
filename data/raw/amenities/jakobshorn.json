@@ -51,6 +51,7 @@
 {"id": "n4617951386", "at": [46.79878, 9.82762], "amenity": "toilets"},
 {"id": "n4823879790", "at": [46.80086, 9.83021], "amenity": "restaurant", "name": "Extrablatt", "website": "https://www.hotelkongress.ch/de/42/restaurant-extrablatt.aspx"},
 {"id": "n4926229360", "at": [46.77172, 9.80163], "amenity": "toilets"},
+{"id": "n5321744209", "at": [46.79041, 9.82297], "amenity": "ski_school", "name": "Schweizerische Schneesportschule Davos;Büro Bolgen", "phone": "+41 81 416 24 54", "website": "https://www.ssd.ch/"},
 {"id": "n5324573076", "at": [46.80463, 9.83714], "amenity": "bar", "name": "Dorfkeller", "phone": "+41 81 410 1250", "website": "https://www.restaurantdavos.ch/keller/"},
 {"id": "n5324586821", "at": [46.80143, 9.83402], "name": "Gourmet Käch GmbH", "opening_hours": "Tu-Fr 20:00-12:15,14:00-18:30, Sa 08:00-12:15,13:30-16:00", "shop": "cheese"},
 {"id": "n5324597814", "at": [46.7921, 9.82133], "name": "swissrent Paarsenn Sports", "opening_hours": "Nov-Apr Mo-Th 08:00-12:30,14:00-17:30; Fr-Su 08:00-17:30", "phone": "+41 81 410 10 17", "website": "https://www.swissrent.com/", "shop": "ski", "ski:rental": "yes"},
@@ -115,6 +116,8 @@
 {"id": "n13956852214", "at": [46.74186, 9.78492], "amenity": "restaurant", "name": "Restaurant Spina", "opening_hours": "10:00-17:00", "phone": "+41 81 420 31 01", "website": "https://www.restaurant-spina.ch", "cuisine": "regional", "outdoor_seating": "yes"},
 {"id": "n14129412996", "at": [46.7814, 9.79944], "amenity": "restaurant", "name": "Erbalp", "cuisine": "swiss"},
 {"id": "w263294567", "at": [46.77235, 9.8819], "amenity": "restaurant", "name": "Teufi", "phone": "+41 81 416 35 82", "website": "https://www.teufi.ch/"},
+{"id": "w551030697", "at": [46.78822, 9.8206], "amenity": "ski_school", "name": "Kinderland Schweizerische Schneesportschule Davos"},
+{"id": "w551031036", "at": [46.80401, 9.84228], "amenity": "ski_school", "name": "Kinderland Schweizerische Schneesportschule Davos;Büela", "opening_hours": "24/7"},
 {"id": "w852782936", "at": [46.79184, 9.82094], "amenity": "toilets", "access": "yes", "fee": "no"},
 {"id": "w852782937", "at": [46.79179, 9.82089], "amenity": "toilets", "access": "yes", "fee": "no", "wheelchair": "yes"},
 {"id": "w852782938", "at": [46.79177, 9.82087], "amenity": "toilets", "access": "yes", "fee": "no"}]

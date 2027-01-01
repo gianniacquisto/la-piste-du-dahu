@@ -29,6 +29,8 @@
 {"id": "n13506090227", "at": [42.33634, 1.94002], "amenity": "ski_rental", "name": "Pic Negre", "contact:website": "https://lamolina.picnegre.com"},
 {"id": "n13506644199", "at": [42.33685, 1.9411], "amenity": "restaurant", "name": "Pista Llarga Cafeteria Restaurant"},
 {"id": "n13506696867", "at": [42.33683, 1.94124], "amenity": "fast_food", "name": "La Creperia"},
+{"id": "n13506833070", "at": [42.33786, 1.94267], "amenity": "school", "name": "Escola d'esquí RACC", "website": "https://descens.es", "education": "school"},
+{"id": "n13506833071", "at": [42.33779, 1.94264], "amenity": "school", "name": "Escola d'esquí i snowboard Sotazero", "website": "https://www.escolasotazero.com", "education": "school"},
 {"id": "n13511649388", "at": [42.3366, 1.93628], "amenity": "restaurant", "name": "Rustik", "contact:website": "https://www.tripadvisor.it/Restaurant_Review-g1070535-d33540000-Reviews-Rustik-La_Molina_Alp_Province_of_Girona_Catalonia.html"},
 {"id": "n13511649390", "at": [42.33702, 1.93605], "amenity": "restaurant", "name": "El Bodegon"},
 {"id": "n13523620168", "at": [42.33688, 1.94106], "amenity": "ski_rental", "name": "Eustaqui"},
@@ -40,4 +42,5 @@
 {"id": "w232261184", "at": [42.37491, 1.89232], "amenity": "restaurant", "name": "Les Lloses"},
 {"id": "w234965086", "at": [42.37247, 1.88181], "name": "Caprabo", "opening_hours": "Mo-Sa 09:00-21:00; Su 09:00-14:30", "shop": "supermarket", "brand": "Caprabo"},
 {"id": "w234976042", "at": [42.37146, 1.88174], "amenity": "bar", "name": "Bar David's", "phone": "+34 972144132"},
-{"id": "w234976043", "at": [42.37143, 1.88202], "amenity": "restaurant", "name": "David's"}]
+{"id": "w234976043", "at": [42.37143, 1.88202], "amenity": "restaurant", "name": "David's"},
+{"id": "w390905975", "at": [42.33683, 1.94071], "amenity": "ski_school", "education": "ski_school"}]
