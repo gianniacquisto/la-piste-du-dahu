@@ -116,7 +116,7 @@ def links(l, T, up, but=None):
 def ranking(l, x, T, A, site, brand):
     t = say(l)
     k0 = x["first"]
-    app = f"../../../#{k0}-{l}"
+    app = f"../../../#{k0}-winter-{l}"
     n = len(A)
     out = [f"<h1>{x['title'].split(',')[0]}</h1>", f"<p>{x['lead']}</p>", table(x["heads"], [x["row"](i + 1, r) for i, r in enumerate(x["rows"][:TOP])], x["name"]),
            f'<p class="note">{t("Measured on the {n} ski areas of our map, which has the best known of Europe but not every one.", "Mesuré sur les {n} domaines de notre carte, qui a les plus connus d’Europe mais pas tous.", n=n)}</p>',

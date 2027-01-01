@@ -98,7 +98,7 @@ Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resor
 
 ## Summer
 
-A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly.
+A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly. From May to October the app opens on summer, and the rest of the year on winter, by the device's date (`WARM`). An address that names a season (`#piau-winter`) or a question about pistes opens that one whatever the date.
 
 - **Map a hike**: up to eight stops, one way, there and back, or as a loop that avoids the way out (paths already used cost three times their time). It gives distance, climb, time, difficulty, a height profile, directions and a GPX file.
 - **Waymarked routes**: the signed walking routes in OpenStreetMap that cross the map, drawn in the colour of their difficulty and picked there or from a list. Where several share a path, a tap opens the shortest and lists the others. The open route shows its length, climb, descent, walking time, difficulty, height profile, kinds of path, the landmarks along it with the time to each, a link to drive to its start and a GPX file, and can be turned round. OpenStreetMap gives its paths in no order, so `tread()` works out how to walk them: branches and variants stay on the map but out of the figures, and gaps are named.

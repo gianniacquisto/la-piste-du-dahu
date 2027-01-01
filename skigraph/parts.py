@@ -112,7 +112,7 @@ def resort(key, l, name, p, d, trips, site, brand):
     total = sum(e["len"] for e in runs)
     by = [sum(e["len"] for e in runs if e["r"] == r) for r in range(5)]
     z = [d["nodes"][e[k]][2] for e in E for k in "uv"]
-    app = lambda q="": f"../../#{'-'.join(x for x in (key, q, l) if x)}"
+    app = lambda q="winter": f"../../#{'-'.join(x for x in (key, q, l) if x)}"
     n = len(P)
     title = t("{a} ski map in 3D: {n} pistes, {m} lifts", "Plan des pistes {a} en 3D : {n} pistes, {m} remontées", a=name, n=n, m=len(L))
     if len(title) > 65:
