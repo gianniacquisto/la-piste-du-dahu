@@ -898,5 +898,10 @@
  "{0}: removed from your favourites.": "{0}: odstránené z obľúbených.",
  "{0}: {1} junctions, {2} hops on average": "{0}: križovatky: {1}, priemerne krokov: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: 3D mapy zjazdoviek, skialpy a turistika",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, všetky zdroje mapy"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, všetky zdroje mapy",
+ "Looking for the way there…": "Hľadá sa cesta…",
+ "from you": "od vás",
+ "from {0}": "odkiaľ: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Na mape chýba cesta pre {0} trasy. Hľadajte ulicu alebo odpratený prechod, nechoďte cez voľný sneh.",
+ "Directions in Google Maps": "Trasa v Mapách Google"
 }

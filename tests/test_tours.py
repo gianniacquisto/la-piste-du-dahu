@@ -96,6 +96,27 @@ console.log(JSON.stringify(out))""")
         assert all(x[k] for x in got), (k, sum(not x[k] for x in got), len(got))
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize("key", ["piau", "saintlary", "zermatt"])
+def test_there_is_a_way_to_every_kind_of_place(key, tmp_path):
+    """From anywhere around the resort, along streets and paths where there are some."""
+    data = payload(key)[1]
+    paths = summer(key, data)[1]
+    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
+    js = tmp_path / "a.js"
+    js.write_text(f"""let S={{lv:4,closed:[],skip:[]}};{src}
+const w={json.dumps(data)},f=unpack({json.dumps(paths)},{{}});use(w);const out=[],lifts=w.nodes.filter(n=>n[4]);
+for(let k=0;k<24;k++){{const n=lifts[k%lifts.length],a=k*2.4,d=80+k*25,from=[n[0]+d*Math.cos(a),n[1]+d*Math.sin(a)];
+  const t=w.amenities.filter(o=>o[2]===(k%2?0:1)).sort((x,y)=>gap(x,from)-gap(y,from))[0],goal=[t[0],t[1],0];
+  const go=c=>{{for(const near of[NEAR_M,1000,3000]){{const r=approach(w,f,from,goal,4,[],near,c);if(r)return r}}}},r=go(KEEP_TO),plain=go(1);
+  out.push(r?{{off:r.off,plain:plain.off,ends:gap(r.legs[0].p[0],from)+gap(r.legs.at(-1).p.at(-1),goal)}}:null)}}
+console.log(JSON.stringify(out))""")
+    got = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    assert len(got) == 24 and all(got)
+    assert all(x["ends"] < 5 for x in got)
+    assert sum(x["off"] for x in got) < .9 * sum(x["plain"] for x in got)
+
+
 def test_roadside_is_the_nearest_point():
     road = np.array([(45, 6), (45, 6.01)])
     at, d = tours.roadside([road], np.array((45.001, 6.004)))
