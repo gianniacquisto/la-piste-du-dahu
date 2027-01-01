@@ -75,6 +75,7 @@
 {"id": "n11116298034", "at": [47.02383, 9.97046], "name": "Spona Schrenkli", "shop": "farm"},
 {"id": "n11648684396", "at": [47.06875, 9.92965], "amenity": "toilets", "fee": "no", "wheelchair": "yes", "changing_table": "yes"},
 {"id": "n11681492473", "at": [46.97157, 9.91843], "name": "Spar", "opening_hours": "Mo-Sa 08:00-11:00,15:00-18:00; Su off", "phone": "+4355576309", "website": "https://www.spar.at/standorte/spar-gargellen-6787-haus-nr-28a", "contact:website": "https://dorfladen-vorarlberg.at/gargellener-dorfladen/", "shop": "convenience", "brand": "Spar"},
+{"id": "n11681492475", "at": [46.97185, 9.91852], "amenity": "ski_school"},
 {"id": "n11740651859", "at": [47.07976, 9.91807], "name": "Mamma Terra", "opening_hours": "Mo-Fr 08:00-12:00,14:00-18:00; Sa 08:00-12:00,14:00-17:00", "level": "0", "shop": "chemist"},
 {"id": "n11860290584", "at": [47.08049, 9.91863], "name": "Käsekeller", "opening_hours": "Mo-Fr 09:00-12:00, Mo-Fr 14:00-18:00, Sa 09:30-15:30", "shop": "cheese"},
 {"id": "n12132192355", "at": [46.98634, 10.02567], "amenity": "fast_food", "name": "Platzhirsch Imbis"},

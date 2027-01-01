@@ -41,6 +41,7 @@
 {"id": "n9331389317", "at": [44.71662, 5.86152], "tourism": "alpine_hut", "name": "Cabane du Camarguier"},
 {"id": "n9743286649", "at": [44.68761, 5.89256], "name": "VS Shop", "description": "VS Shop. Location ski et VTT", "shop": "sports", "ski:rental": "yes"},
 {"id": "n9749056609", "at": [44.66605, 5.85753], "amenity": "restaurant", "name": "Maison du Col du Frestre"},
+{"id": "n9761698080", "at": [44.68783, 5.89154], "amenity": "ski_school", "name": "École de Ski Internationale - Dévoluy", "level": "1"},
 {"id": "n10677214637", "at": [44.6882, 5.8918], "amenity": "fast_food", "name": "Snowdi Pizza", "opening_hours": "Tu-Su 18:00-21:30", "cuisine": "pizza;panini", "outdoor_seating": "yes", "payment:credit_cards": "yes"},
 {"id": "n10677217224", "at": [44.68813, 5.89163], "amenity": "fast_food", "name": "Snack", "cuisine": "burger;kebab", "outdoor_seating": "yes"},
 {"id": "n10678780210", "at": [44.66162, 5.91286], "amenity": "toilets", "fee": "no", "wheelchair": "no", "description": "Toilettes sèches"},

@@ -39,6 +39,8 @@
 {"id": "n6432671485", "at": [37.09354, -3.40032], "amenity": "cafe", "name": "Cafetería Vertical"},
 {"id": "n6432671487", "at": [37.09351, -3.40009], "name": "Monitor Tecno", "phone": "+34 958 480 906", "website": "https://monitortecno.com/", "shop": "sports"},
 {"id": "n6432671488", "at": [37.09317, -3.39976], "name": "White World", "phone": "+34 858 104 541", "website": "https://whiteworld.es/", "shop": "sports", "sport": "ski;skiing"},
+{"id": "n6432675785", "at": [37.09383, -3.39907], "amenity": "ski_school", "name": "Frostrice", "website": "https://www.frostrice.es", "rental": "ski", "education": "ski_school"},
+{"id": "n6432691985", "at": [37.094, -3.39868], "amenity": "ski_school", "name": "Río Sport", "rental": "ski", "education": "ski_school"},
 {"id": "n6432692085", "at": [37.09414, -3.40012], "name": "Mulhacén Ski", "phone": "+34 620 99 10 00", "website": "https://mulhacenski.com/", "shop": "sports", "sport": "skiing;ski"},
 {"id": "n6432692185", "at": [37.09396, -3.40037], "name": "Skisol", "phone": "+34 958 480 857", "website": "http://www.skisol.net/", "shop": "sports"},
 {"id": "n6432692285", "at": [37.09311, -3.39967], "amenity": "fast_food", "name": "Pans & Company", "cuisine": "sandwich", "takeaway": "yes", "brand": "Pans & Company"},

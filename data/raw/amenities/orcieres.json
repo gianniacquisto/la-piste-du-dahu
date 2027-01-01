@@ -70,6 +70,7 @@
 {"id": "n13066535562", "at": [44.69695, 6.32413], "amenity": "restaurant", "name": "Le Kiff", "phone": "+33 4 92 57 73 15", "website": "https://www.instagram.com/chez_francis_orcieres", "cuisine": "kebab;tacos;burger", "level": "1"},
 {"id": "n13071440875", "at": [44.69591, 6.32053], "amenity": "pub", "name": "The New Guest Pub", "opening_hours": "Mo-Su 10:00-02:00", "outdoor_seating": "yes"},
 {"id": "w69595135", "at": [44.73018, 6.34503], "tourism": "alpine_hut", "name": "Refuge des Estaris"},
+{"id": "w69596845", "at": [44.69708, 6.32321], "name": "ESF Ecole du Ski Français"},
 {"id": "w69596928", "at": [44.69607, 6.31888], "amenity": "restaurant", "name": "Le Cro-Magnon", "phone": "+33492557346", "website": "https://www.lecromagnon-orcieres.fr/", "cuisine": "french;local;european"},
 {"id": "w69597740", "at": [44.68363, 6.31042], "amenity": "toilets", "access": "yes", "wheelchair": "limited"},
 {"id": "w69597792", "at": [44.70873, 6.31677], "amenity": "restaurant"},

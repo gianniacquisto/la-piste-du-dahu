@@ -65,6 +65,7 @@
 {"id": "n5324630215", "at": [46.45629, 7.50797], "amenity": "bar", "name": "Wunderbar", "opening_hours": "\"winter\"", "website": "https://www.wunderbar.ch/"},
 {"id": "n5368463347", "at": [46.49325, 7.55961], "name": "Michel", "opening_hours": "Mo-Fr 06:00-19:00; Sa-Su 07:00-17:00", "shop": "bakery"},
 {"id": "n5368463348", "at": [46.49322, 7.55956], "name": "Michel", "shop": "convenience"},
+{"id": "n5368547545", "at": [46.49244, 7.55857], "amenity": "ski_school", "name": "Crazy Sports Ltd - Snowboardschule"},
 {"id": "n5368555980", "at": [46.49261, 7.55903], "name": "Käsespezialitäten Schmid Manfred", "shop": "cheese"},
 {"id": "n5371116844", "at": [46.49035, 7.56617], "name": "Oester", "opening_hours": "Mo-Fr 06:00-18:30; Sa 06:30-17:00", "shop": "convenience"},
 {"id": "n5371182330", "at": [46.49355, 7.56062], "amenity": "restaurant", "name": "Alpenblick"},

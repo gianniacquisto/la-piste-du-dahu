@@ -28,6 +28,7 @@
 {"id": "n3541857014", "at": [46.59536, 7.90728], "amenity": "cafe", "name": "Flavours", "opening_hours": "09:00-18:00", "phone": "+41 33 855 36 52", "website": "https://www.flavours.ch/"},
 {"id": "n3546129767", "at": [46.60516, 7.92185], "amenity": "bar", "name": "Hasenstall", "opening_hours": "Su-Th 17:00-02:30;Fr-Sa 17:00-04:30", "phone": "+41 79 332 61 67", "outdoor_seating": "no", "level": "-1"},
 {"id": "n3547489690", "at": [46.56092, 7.89635], "amenity": "fast_food", "name": "Tham's Snack & Asia Shop", "opening_hours": "Mo-Su 12:00-15:00,17:30-20:30", "cuisine": "asian", "shop": "convenience"},
+{"id": "n4029981939", "at": [46.56139, 7.89428], "amenity": "school", "name": "Ski- und Snowboardschule Mürren"},
 {"id": "n4049055531", "at": [46.56179, 7.8955], "name": "Intersport", "phone": "+41 33 855 23 55", "shop": "sports", "sport": "skiing", "brand": "Intersport"},
 {"id": "n4380796755", "at": [46.55969, 7.89323], "amenity": "restaurant", "name": "La Grotte", "wheelchair": "no", "outdoor_seating": "yes", "changing_table": "no"},
 {"id": "n4493872294", "at": [46.58876, 7.90891], "amenity": "restaurant", "name": "Weidstübli", "wheelchair": "limited", "opening_hours": "We-Fr 15:00-22:30; Sa-Su 12:00-22:30"},

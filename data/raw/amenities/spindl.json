@@ -64,6 +64,7 @@
 {"id": "n7203179952", "at": [50.73394, 15.60672], "amenity": "cafe", "name": "Bistro", "opening_hours": "10:00-16:00", "cuisine": "hot_dog", "outdoor_seating": "yes", "internet_access": "wlan"},
 {"id": "n7813819447", "at": [50.72079, 15.61309], "amenity": "toilets", "fee": "no"},
 {"id": "n10222474519", "at": [50.73592, 15.60781], "amenity": "toilets", "access": "customers"},
+{"id": "n10666325135", "at": [50.72004, 15.61559], "amenity": "ski_school", "name": "Skol Max"},
 {"id": "n10669255267", "at": [50.72085, 15.61251], "amenity": "ski_rental", "level": "1"},
 {"id": "n11592745930", "at": [50.73361, 15.56801], "amenity": "ski_rental"},
 {"id": "n12106827298", "at": [50.73585, 15.60741], "amenity": "toilets", "access": "customers"},
@@ -97,4 +98,5 @@
 {"id": "w203855009", "at": [50.724, 15.61046], "name": "Sun Ski CZ", "shop": "sports"},
 {"id": "w205990694", "at": [50.7002, 15.64602], "amenity": "restaurant", "tourism": "guest_house", "name": "Andula", "wheelchair": "yes", "phone": "+420 499 434 135", "website": "https://penzionandula.cz/", "cuisine": "regional", "internet_access": "wlan", "microbrewery": "yes"},
 {"id": "w225909476", "at": [50.70299, 15.62504], "amenity": "fast_food", "tourism": "alpine_hut", "name": "Chata na Pláni", "cuisine": "regional"},
-{"id": "w772387993", "at": [50.72424, 15.59677], "amenity": "cafe", "name": "Stop Cafe", "wheelchair": "yes", "opening_hours": "Mo-Su 05:00-23:00", "cuisine": "coffee_shop", "takeaway": "yes", "internet_access": "wlan", "toilets": "yes", "level": "0", "shop": "convenience", "brand": "Stop Cafe"}]
+{"id": "w772387993", "at": [50.72424, 15.59677], "amenity": "cafe", "name": "Stop Cafe", "wheelchair": "yes", "opening_hours": "Mo-Su 05:00-23:00", "cuisine": "coffee_shop", "takeaway": "yes", "internet_access": "wlan", "toilets": "yes", "level": "0", "shop": "convenience", "brand": "Stop Cafe"},
+{"id": "w1146179298", "at": [50.71967, 15.6153], "amenity": "ski_school", "name": "Skol Max"}]

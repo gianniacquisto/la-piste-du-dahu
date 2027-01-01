@@ -10,6 +10,7 @@ SHOP = {"ski_rental": RENTAL, "ski": SPORTS, "sports": SPORTS, "supermarket": GR
 # Sports shops in resorts mostly rent skis, and few say so on the map. These chains all do
 RENTS = re.compile(r"skiset|intersport|sport ?2000|ski ?republic|skimium|netski|pr[eé]cision ski|rent|location|verleih|noleggi|alquiler|lloguer", re.I)
 TEACHES = re.compile(SCHOOL_NAME, re.I)
+NO_SCHOOL = re.compile(r"^(dae|aed)\b|haltestelle|\bensa\b", re.I)  # a defibrillator, a bus stop and the training centre for guides, by their names
 # What a place cooks, as OpenStreetMap writes it. The template has the words for each
 CUISINES = set("""regional local french italian swiss austrian german bavarian spanish international mediterranean asian chinese japanese thai indian mexican american turkish greek pizza pasta burger
     sandwich savoyard savoyarde alpine fondue raclette cheese crepe steak_house grill barbecue kebab coffee_shop cake pastry ice_cream tapas seafood fish sushi bistro breakfast friture sausage soup
@@ -26,7 +27,7 @@ def kind_of(t):
         return HUT
     if t.get("amenity") in KIND:
         return KIND[t["amenity"]]
-    if "ski_school" in (t.get("leisure"), t.get("education"), t.get("shop"), t.get("office")) or TEACHES.search(t.get("name", "")):
+    if "ski_school" in (t.get("leisure"), t.get("education"), t.get("shop"), t.get("office")) or TEACHES.search(t.get("name", "")) and not NO_SCHOOL.search(t["name"]):
         return SCHOOL
     said = ";".join(t.get(k, "") for k in ("rental", "ski_rental", "ski:rental", "service:ski:rental"))
     if t.get("shop") in ("ski", "ski_rental", "rental", "sports", "outdoor"):
