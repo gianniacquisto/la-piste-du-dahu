@@ -16,7 +16,7 @@ flowchart TD
   DATA --> B["2. Build and analyse<br>build.py, analyze.py, trails.py, tours.py, peaks.py, villages.py, amenities.py"]
   R["resorts.py<br>the list of areas"] --> F
   R --> B
-  B --> X["3. Write<br>export.py, pages.py"]
+  B --> X["3. Write<br>export.py, pages.py,<br>parts.py, ranks.py"]
   T["app/template.html"] --> X
   X --> DOCS[("docs/<br>committed site")]
   DOCS -->|GitHub Pages, from main| BR["4. Browser<br>draws the map, answers live questions"]
@@ -55,7 +55,7 @@ Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and 
 | `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars, shops and precomputed answers (130 KB to 1.1 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
-| `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |
+| `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py`, `parts.py` (resorts inside a linked area) and `ranks.py` (rankings) | on their own |
 | `docs/fonts/` | Barlow, the typeface, from `app/static/fonts/` | with the page |
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
 | `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
@@ -129,6 +129,8 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | Favourites | the `Favourites` section in the template, and `sameRoute()` in `Graph` |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
+| A resort inside a linked area that gets its own page | `PARTS` in `skigraph/parts.py`, then `bench/pictures.js <area>` |
+| The rankings | `skigraph/ranks.py`, and `RANKS` in `skigraph/pages.py` |
 | The privacy note, or its contact | `privacy()` and `CONTACT` in `skigraph/pages.py` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
 | The Buy Me a Coffee button | `COFFEE` in `skigraph/export.py` for its address, `coffee()` in the template for its looks |
