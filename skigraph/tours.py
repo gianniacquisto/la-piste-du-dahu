@@ -2,13 +2,17 @@
 
     python -m skigraph.tours [--force]     # download them, cached in data/tours.json and data/tours_camptocamp.json
 
-Camptocamp's routes are under CC BY-SA 3.0: each one keeps its link and its credit, and the two sources stay in separate files. Only routes somebody mapped are shown. None are worked out here: which slope is safe to cross depends on the snow of the day.
+Camptocamp's routes are under CC BY-SA 3.0: each one keeps its link and its credit, and the two sources stay in separate files. Away from the pistes only routes somebody mapped are shown, and only those that start by a lift or piste: which slope is safe to cross depends on the snow of the day.
+
+Climbs beside the pistes are worked out here, as few are mapped. They follow the easiest pistes from the bottom of the area to the top of a lift, and the page says they are ours.
 """
 import json, math, re, sys, time, urllib.parse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import networkx as nx
 import numpy as np
 from .fetch import DATA, OVERPASS, get
+from .places import lands
 from .resorts import RESORTS
 from .terrain import Terrain
 from . import trails
@@ -30,6 +34,20 @@ SCRAP_M = 40      # shorter changes between steep and not steep are ignored
 MARK_M = 150      # an unnamed route is called after a landmark this close to its top, else after the nearest one
 PAD = .001
 DRIVE_M = 3000   # how far from the start a road is still worth naming
+START_M = 500    # a route starting further than this from every lift and piste is not one to do from the resort
+# Climbs beside the pistes
+NO_CLIMB = {"italy"}         # countries whose law forbids climbing on pistes, unless the resort allows it
+NO_CLIMB_AREAS = {"lelioran"}  # areas known to forbid it by a by-law
+CLIMB = 250, 1200            # least and most height gained
+CLIMB_SMALL = 120            # the least where no climb reaches that
+CLIMB_USUAL = 700            # the climbs nearest to this are picked first
+CLIMB_LONG = 9000            # metres
+CLIMB_MOST = 8               # per area
+CLIMB_FEW = 4                # with fewer than this from the valley, climbs that start higher up are added
+CLIMB_PITCH = .45            # a stretch steeper than this, as rise over length, is not for skins
+CLIMB_ON = {0: 1, 1: 1, 2: 1.1, 3: 1.5}  # how much longer each colour may be made to feel; black pistes are never used
+CLIMB_NEW = .5               # a climb shares at most this much of its way with the ones picked before it
+VALLEY_M = 400               # a lift this close to a village is a place to start
 
 
 def fetch(force=False):
@@ -220,8 +238,8 @@ def measure(t):
     return dict(t, time=up_s, trip=int(trip), fine=fine, h=h, slopes=s, runs=kept, up=up, down=down, len=sum(d), steep=sum(sum(d[a:b]) for x, a, b in kept if x), max=max(s))
 
 
-def roadside(roads, p):
-    """The nearest point on a road within DRIVE_M of p, and how far it is."""
+def roadside(roads, p, most=DRIVE_M):
+    """The nearest point on a road within `most` metres of p, and how far it is."""
     k, best = math.cos(math.radians(p[0])), None
     for q in roads:
         a, b = (q[:-1] - p) * (111195, 111195 * k), (q[1:] - p) * (111195, 111195 * k)
@@ -229,21 +247,74 @@ def roadside(roads, p):
         t = np.clip(-(a * v).sum(1) / np.maximum((v * v).sum(1), 1e-9), 0, 1)
         d = np.hypot(*(a + t[:, None] * v).T)
         i = int(d.argmin())
-        if d[i] <= DRIVE_M and (not best or d[i] < best[1]):
+        if d[i] <= most and (not best or d[i] < best[1]):
             best = q[i] + t[i] * (q[i + 1] - q[i]), float(d[i])
     return best
 
 
-def payload(key, xy):
-    """Routes that lie mostly on the walking map of this resort, waymarked ones first."""
+def beside(G, key, villages=()):
+    """Climbs beside the pistes, from the base or a lift near a village up to the top of a lift, as routes for measure(). villages: [(lat, lon), ...]"""
+    if NO_CLIMB & set(lands(key)) or key in NO_CLIMB_AREAS:
+        return []
+    at = lambda n: (G.nodes[n]["lat"], G.nodes[n]["lon"])
+    H = nx.DiGraph()
+    for u, v, k, d in G.edges(keys=True, data=True):
+        if d["type"] == "lift" or d["rank"] not in CLIMB_ON or d["type"] == "run" and d["drop"] > CLIMB_PITCH * d["length"]:
+            continue
+        cost = (d["length"] / 1000 + max(d["drop"], 0) / 100) * CLIMB_ON[d["rank"]]
+        if not H.has_edge(v, u) or cost < H.edges[v, u]["cost"]:
+            H.add_edge(v, u, cost=cost, key=k)
+    foot = lambda n: any(x.endswith(" bottom") for x in G.nodes[n]["stations"])
+    valley = lambda n: G.graph["base"] in G.nodes[n]["stations"] or foot(n) and any(dist(at(n), p) <= VALLEY_M for p in villages)
+    out, used, ends = [], set(), set()
+    # From the valley first, then from any lift; on a small hill, shorter climbs too.
+    for start, least in (valley, CLIMB[0]), (foot, CLIMB[0]), (foot, CLIMB_SMALL):
+        if len(out) >= (CLIMB_FEW if least == CLIMB[0] else 1):
+            break
+        found_ = []
+        for a in filter(start, sorted(H)):
+            for b, way in nx.single_source_dijkstra_path(H, a, weight="cost").items():
+                tops = [x[:-4] for x in G.nodes[b]["stations"] if x.endswith(" top")]
+                gain = G.nodes[b]["ele"] - G.nodes[a]["ele"]
+                if not tops or not least <= gain <= CLIMB[1]:
+                    continue
+                es = [(v, u, H.edges[u, v]["key"]) for u, v in zip(way, way[1:])]
+                rise = sum(max(G.edges[x]["drop"], 0) for x in es)
+                if sum(G.edges[x]["length"] for x in es) <= CLIMB_LONG and rise <= gain * 1.15:
+                    found_.append((abs(gain - CLIMB_USUAL), b, a, tops[0], es))
+        for _, b, a, top, es in sorted(found_, key=lambda x: x[:4]):
+            size = lambda l: sum(G.edges[x]["length"] for x in l)
+            if top in ends or size([x for x in es if x in used]) > CLIMB_NEW * size(es):
+                continue
+            ends.add(top)
+            used |= set(es)
+            runs = Counter()
+            for x in es:
+                if G.edges[x]["type"] == "run" and G.edges[x]["name"]:
+                    runs[G.edges[x]["name"]] += G.edges[x]["length"]
+            pts = [at(es[0][1])]
+            for x in es:
+                pts += [tuple(p) for p in G.edges[x]["pts"][::-1]]
+            out.append(dict(name=top, short=top, grade=0, marked=False, web="", fork=0, way=1, pts=[p for p, q in zip(pts, [None] + pts) if p != q],
+                            beside=[n for n in runs if n in dict(runs.most_common(3))], color=max(G.edges[x]["rank"] for x in es)))
+            if len(out) == CLIMB_MOST:
+                break
+    return out
+
+
+def payload(key, xy, G=None, villages=()):
+    """Routes that lie mostly on the walking map of this resort: waymarked ones, then climbs beside the pistes of G, then the others. With G, routes that start far from its lifts and pistes are left out."""
     s, w, n, e = area(key)
+    slopes_ = [np.array(d["pts"]) for *_, d in G.edges(data=True) if d["type"] != "walk"] if G else []
     marks = roads = None
     out = []
-    for t in found() + (camptocamp(key) if key in CAMP_AREAS else []):
+    for t in found() + (camptocamp(key) if key in CAMP_AREAS else []) + (beside(G, key, villages) if G else []):
         if sum(s < p[0] < n and w < p[1] < e for p in t["pts"]) * 2 < len(t["pts"]):
             continue
         t = measure(t)
-        name, place = t["name"], 0
+        if G and not roadside(slopes_, np.array(t["fine"][0]), START_M):
+            continue
+        name, place = t["name"], 3 if "beside" in t else 0
         if not name or re.fullmatch(r"itinéraire ski de randonnée", name, re.I):
             if marks is None:
                 marks = [m for m in load(key, (s, w, n, e))[2] if m["kind"] != "view"]
@@ -259,8 +330,8 @@ def payload(key, xy):
             p = simplify([(*xy(*q), round(v)) for q, v in zip(t["fine"][a:b + 1], t["h"][a:b + 1])], SIMPLE_M)
             segs.append([int(steep), [int(c) for c in p[0]] + [int(v - u) for q, r in zip(p, p[1:]) for u, v in zip(q, r)]])
         out.append(dict(name=name, short=t.get("short", name), rating=t.get("rating", ""), camp=int("rating" in t), time=round(t["time"]), trip=t["trip"], place=place, grade=t["grade"], marked=int(t["marked"]), web=t["web"], fork=t["fork"], len=round(t["len"]), up=round(t["up"]),
-                        down=round(t["down"]), steep=round(t["steep"]), max=round(t["max"]), road=road and [*xy(*road[0]), round(road[1])], segs=segs))
-    return sorted(out, key=lambda t: (-t["marked"], t["rating"], t["place"] > 0, t["fork"], -t["len"]))
+                        down=round(t["down"]), steep=round(t["steep"]), max=round(t["max"]), road=road and [*xy(*road[0]), round(road[1])], segs=segs, **{k: t[k] for k in ("beside", "color") if k in t}))
+    return sorted(out, key=lambda t: (-t["marked"], "beside" not in t, t["rating"], t["place"] in (1, 2), t["fork"], -t["len"]))
 
 
 if __name__ == "__main__":

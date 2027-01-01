@@ -25,7 +25,7 @@ RANKS = {
     "longest": ({"fr": "plus-longues-descentes", "en": "longest-ski-runs"}, ("Longest descents", "Plus longues descentes"), lambda d: d["stats"]["long"]),
     "vertical": ({"fr": "plus-grands-deniveles", "en": "biggest-vertical-drop"}, ("Biggest vertical drop", "Plus grands dénivelés"), lambda d: d["stats"]["span"]),
     "easy": ({"fr": "meilleures-stations-debutants", "en": "best-ski-areas-for-beginners"}, ("Most easy skiing", "Ski facile et débutants"), lambda d: (d["stats"]["by"][1] + d["stats"]["by"][2]) / d["stats"]["km"] if d["total"] >= LARGE else None)}
-CONTACT = "https://github.com/gianniacquisto/ski-graph/issues"  # where the privacy note sends questions. The page is public, and the note says so
+CONTACT = "https://github.com/gianniacquisto/la-piste-du-dahu/issues"  # where the privacy note sends questions. The page is public, and the note says so
 REVISED = {"fr": "1er janvier 2027", "en": "1 January 2027"}  # of the privacy note: change it with the text
 COLOURS = {"en": ["Other runs and snow parks", "Green", "Blue", "Red", "Black"], "fr": ["Autres pistes et snowparks", "Vertes", "Bleues", "Rouges", "Noires"]}
 ONE = {"en": ["ungraded", "green", "blue", "red", "black"], "fr": ["non classée", "verte", "bleue", "rouge", "noire"]}
@@ -318,11 +318,13 @@ def touring(k, l, d, all_, site, brand):
               f"{n} itinéraires de ski de randonnée autour du domaine {name} : longueur, dénivelé, temps de montée et passages à 30° ou plus. Carte 3D, profil et trace GPX pour chacun.")
 
     def called(x):
+        if x["place"] == 3:
+            return t(f"Climb to {x['name']}", f"Montée : {x['name']}")
         return t(f"Route to {x['name']}", f"Itinéraire : {x['name']}") if x["place"] == 1 else t(f"Route near {x['name']}", f"Itinéraire près de : {x['name']}") if x["place"] else x["name"]
 
     def row(x):
         down = not x["trip"] and x["down"] > x["up"] * 1.2
-        sub = [t("waymarked", "balisé") if x["marked"] else "", t("side branch", "variante") if x["fork"] else "", t("mapped downhill", "tracé à la descente") if down else "", t("there and back", "aller-retour") if x["trip"] else "",
+        sub = [t("beside ", "le long de : ") + ", ".join(x["beside"]) if x.get("beside") else "", t("waymarked", "balisé") if x["marked"] else "", t("side branch", "variante") if x["fork"] else "", t("mapped downhill", "tracé à la descente") if down else "", t("there and back", "aller-retour") if x["trip"] else "",
                t(f"ski rating {x['rating']}", f"cotation ski {x['rating']}") if x["rating"] else "", GRADES[l][x["grade"] - 1] if x["grade"] else ""]
         label = esc(called(x))
         if x["camp"] and x["web"]:
@@ -340,7 +342,7 @@ def touring(k, l, d, all_, site, brand):
     out = [f"<h1>{t(f'Ski touring, {esc(name)}', f'Ski de rando {esc(name)}')}</h1>",
            f"<p>{t(f'{n} ski touring routes around the ski area, with climbs or descents of {metres(min(ups), l)} to {metres(max(ups), l)}. Each opens on the 3D map with its height profile, its steep stretches in red and a GPX file.', f'{n} itinéraires de ski de randonnée autour du domaine, de {metres(min(ups), l)} à {metres(max(ups), l)} de dénivelé. Chacun s’ouvre sur la carte 3D avec son profil, ses passages raides en rouge et une trace GPX.')}</p>",
            picture(k, l, name, app).replace("../../img", "../../../img"),
-           f'<div class="warn"><strong>{t("This is not a safety check", "Ceci n’évalue pas le danger")}</strong><p>{t("This page does not know today’s snow or avalanche risk, or whether the resort allows climbing on skis. Steepness comes from terrain data that misses short steep pitches, and slopes above a route are not looked at. Read the avalanche bulletin first, and carry a transceiver, shovel and probe.", "Cette page ne connaît ni la neige ni le risque d’avalanche du jour, ni les règles de la station pour la montée à ski. La pente vient d’un relief qui ignore les passages raides courts, et les versants au-dessus de l’itinéraire ne sont pas examinés. Lisez d’abord le bulletin d’avalanche et emportez DVA, pelle et sonde.")}</p><a href="https://www.avalanches.org/">{t("Find today’s avalanche bulletin", "Trouver le bulletin d’avalanche du jour")}</a></div>',
+           f'<div class="warn"><strong>{t("This is not a safety check", "Ceci n’évalue pas le danger")}</strong><p>{t("This page does not know today’s snow or avalanche risk, or whether the resort allows climbing on skis. Steepness comes from terrain data that misses short steep pitches, and slopes above a route are not looked at. Climbs beside the pistes are worked out from the piste map: many resorts only allow climbing on marked routes or at set hours, and some forbid it, so ask first. Read the avalanche bulletin first, and carry a transceiver, shovel and probe.", "Cette page ne connaît ni la neige ni le risque d’avalanche du jour, ni les règles de la station pour la montée à ski. La pente vient d’un relief qui ignore les passages raides courts, et les versants au-dessus de l’itinéraire ne sont pas examinés. Les montées le long des pistes sont calculées d’après le plan des pistes : beaucoup de stations n’autorisent la montée que sur des itinéraires balisés ou à certaines heures, et certaines l’interdisent. Renseignez-vous avant. Lisez d’abord le bulletin d’avalanche et emportez DVA, pelle et sonde.")}</p><a href="https://www.avalanches.org/">{t("Find today’s avalanche bulletin", "Trouver le bulletin d’avalanche du jour")}</a></div>',
            f"<h2>{t('The routes', 'Les itinéraires')}</h2>",
            f"<ul>{''.join(row(x) for x in T)}</ul>",
            f'<p class="note">{t("Time up follows Munter’s rule at an ordinary pace, without breaks.", "Le temps de montée suit la règle de Munter, à allure moyenne et sans les pauses.")}</p>',

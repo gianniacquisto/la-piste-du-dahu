@@ -3,6 +3,7 @@
 {"id": "n248973324", "at": [47.2015, 9.33987], "name": "Drogerie Abderhalden", "opening_hours": "Mo-Fr 08:00-12:00,14:00-18:30; Sa 08:00-12:00,14:00-16:00; Th off", "contact:phone": "+41 71 999 17 17", "website": "https://www.drogerie-wildhaus.ch/", "shop": "chemist"},
 {"id": "n248973330", "at": [47.20361, 9.35034], "name": "Spar", "opening_hours": "Mo-Fr 07:00-18:30; Sa 07:00-17:00", "phone": "+41 71 999 31 66", "contact:website": "https://www.spar.ch/standorte/detail/sm-wildhaus", "shop": "supermarket", "brand": "Spar"},
 {"id": "n248973345", "at": [47.20043, 9.32644], "amenity": "restaurant", "name": "Hotel Restaurant Schönau"},
+{"id": "n322575606", "at": [47.20082, 9.34288], "amenity": "ski_school"},
 {"id": "n346266766", "at": [47.17139, 9.37928], "amenity": "restaurant", "name": "Skihaus Gamperfin", "contact:website": "https://skiclub-grabserberg.ch", "cuisine": "regional"},
 {"id": "n346284268", "at": [47.18289, 9.444], "name": "Volg", "opening_hours": "Mo-Fr 06:00-19:00; Sa 06:00-17:00; Su off", "website": "https://www.volg.ch/standorte-oeffnungszeiten/detail/volg-grabs/", "shop": "supermarket", "brand": "Volg"},
 {"id": "n362773316", "at": [47.14577, 9.43489], "amenity": "restaurant", "name": "Berghaus Malbun"},

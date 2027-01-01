@@ -19,6 +19,8 @@
 {"id": "n5316509901", "at": [45.67172, 6.541], "amenity": "toilets", "fee": "no"},
 {"id": "n5316524960", "at": [45.68661, 6.56927], "name": "Boulangerie Pouilloux", "shop": "bakery"},
 {"id": "n5316585031", "at": [45.66872, 6.56551], "amenity": "toilets", "fee": "no", "wheelchair": "no"},
+{"id": "n5319036381", "at": [45.68657, 6.56926], "amenity": "ski_school", "name": "École du Ski Français"},
+{"id": "n5319036382", "at": [45.67169, 6.54097], "amenity": "ski_school", "name": "École du Ski Français"},
 {"id": "n5784082847", "at": [45.68658, 6.56631], "amenity": "restaurant", "name": "Le 1947", "phone": "+33 4 79 38 10 58", "website": "https://www.hotel-areches.com/", "diet:vegetarian": "yes", "diet:vegan": "no", "internet_access": "yes"},
 {"id": "n5841802723", "at": [45.68676, 6.56662], "amenity": "pub", "name": "Café des Sports"},
 {"id": "n5905988968", "at": [45.65145, 6.58135], "amenity": "toilets", "access": "yes", "fee": "no"},

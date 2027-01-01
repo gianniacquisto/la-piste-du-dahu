@@ -67,6 +67,7 @@
 {"id": "n9897577048", "at": [46.47569, 9.82292], "amenity": "restaurant", "name": "Woods"},
 {"id": "n9897577408", "at": [46.48728, 9.84028], "amenity": "restaurant", "name": "Sonne"},
 {"id": "n10313020972", "at": [46.48342, 9.83236], "name": "Skiservice", "website": "https://www.skiservice-corvatsch.com/", "shop": "rental", "rental": "ski"},
+{"id": "n10603507815", "at": [46.43047, 9.76485], "name": "Schweizer Ski- und Snowboardschule", "office": "ski_school"},
 {"id": "n10649572740", "at": [46.41359, 9.76501], "amenity": "toilets", "access": "yes", "fee": "no", "wheelchair": "no", "opening_hours": "24/7", "changing_table": "no", "level": "0", "brand": "Kompotoi"},
 {"id": "n12065809668", "at": [46.42917, 9.75243], "amenity": "toilets", "fee": "no", "wheelchair": "no"},
 {"id": "n12078140133", "at": [46.48361, 9.83847], "amenity": "toilets", "opening_hours": "Mo-Su 06:00-00:00"},
@@ -96,4 +97,5 @@
 {"id": "w257314128", "at": [46.39318, 9.77572], "tourism": "alpine_hut", "name": "Alp da Segl"},
 {"id": "w620080833", "at": [46.4567, 9.79565], "name": "Kite School Silvaplana", "shop": "sports", "sport": "kitesurfing"},
 {"id": "w1081008359", "at": [46.41196, 9.73855], "amenity": "biergarten", "name": "Hotel Ristorante Lagrev"},
-{"id": "w1089676898", "at": [46.44103, 9.77548], "amenity": "restaurant", "name": "Beach Club Sils", "cuisine": "italian;pizza"}]
+{"id": "w1089676898", "at": [46.44103, 9.77548], "amenity": "restaurant", "name": "Beach Club Sils", "cuisine": "italian;pizza"},
+{"id": "w1362029219", "at": [46.43033, 9.76537], "amenity": "ski_school", "name": "Perl", "sport": "cross_country_skiing"}]

@@ -24,6 +24,7 @@
 {"id": "n8696884645", "at": [42.95823, -0.33308], "amenity": "restaurant", "name": "Le Schuss"},
 {"id": "n8696884646", "at": [42.95868, -0.33317], "amenity": "restaurant", "name": "Café Nature"},
 {"id": "n8696884647", "at": [42.95753, -0.33154], "amenity": "restaurant", "name": "Relais de la Maison d'Ossau", "phone": "+33559056106", "cuisine": "pie;salad;regional;frozen_yogurt"},
+{"id": "n8696884649", "at": [42.95739, -0.33235], "amenity": "ski_school", "name": "École du Ski Français"},
 {"id": "n8696884650", "at": [42.95748, -0.33227], "name": "Le Terrier", "shop": "general"},
 {"id": "n9019835497", "at": [42.95711, -0.33219], "amenity": "toilets", "access": "yes", "fee": "no", "wheelchair": "no"},
 {"id": "n9174038392", "at": [42.95878, -0.33255], "name": "Ski Republic", "shop": "sports"},

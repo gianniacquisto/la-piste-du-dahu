@@ -126,6 +126,7 @@
 {"id": "n8206935484", "at": [46.91947, 9.17278], "name": "Vreni Schneider Sport", "shop": "sports"},
 {"id": "n8214447865", "at": [46.91298, 9.16219], "amenity": "bar", "name": "Gitzihimmel Après Skibar", "opening_hours": "Dec-Mar Mo,We,Th 15:00-23:00, Dec-Mar Fr,Sa 15:00-02:00; Dec-Mar Tu off, Dec-Mar Su 15:00-20:00"},
 {"id": "n8214447866", "at": [46.9131, 9.16194], "name": "Vreni Schneider Sportshop", "opening_hours": "Dec-Apr Mo-Su 08:00-17:00", "shop": "ski", "ski:rental": "yes"},
+{"id": "n8214447867", "at": [46.91304, 9.16178], "amenity": "ski_school", "name": "Vreni Schneider Skischulbüro"},
 {"id": "n8278965101", "at": [46.8737, 9.18139], "amenity": "restaurant", "name": "Vorab"},
 {"id": "n8294193695", "at": [46.90538, 9.19161], "amenity": "restaurant", "name": "Tschinglen-Wirtschaft", "website": "https://tschinglen-wirtschaft.ch"},
 {"id": "n8747476892", "at": [46.82608, 9.28922], "name": "Volg", "opening_hours": "Mo-Fr 07:00-19:00; Sa-Su 08:00-18:00", "shop": "supermarket", "brand": "Volg"},
