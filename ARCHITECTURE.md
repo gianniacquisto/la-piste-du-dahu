@@ -128,6 +128,7 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
+| The Buy Me a Coffee button | `COFFEE` in `skigraph/export.py` for its address, `coffee()` in the template for its looks |
 | Anything in `docs/` | not by hand: export overwrites it, and `bench/pictures.js` the pictures |
 
 ### Saved areas

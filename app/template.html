@@ -270,6 +270,7 @@ h1{text-wrap:balance}
 #welbar button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
 #welbar .act{background:var(--seg);color:var(--segi)}#welbar .rnd{width:44px;padding:0;display:grid;place-items:center}
 #welbar .reel{position:absolute;left:16px;right:16px;top:10px;display:flex;gap:4px;height:4px}#welbar .reel i{flex:1;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--ink) 22%,transparent)}
+#foot .tip{margin:8px 0 4px}@media(min-width:801px){#foot>:is(#coffee,#listing,.again){margin-left:16px}}#look .tip{width:100%;margin-top:18px}.tip{text-decoration:none}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
 @media(max-width:800px){
  .welcome #sky{font-size:min(27vw,12.5dvh/var(--z))}.welcome #sky i{display:block}
@@ -299,7 +300,7 @@ h1{text-wrap:balance}
 <div id="scope" class="scope" role="group"></div>
 <div id="crumb" hidden></div>
 <div id="qs"><!--AREAS--></div>
-<div id="foot"><a id="listing"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
+<div id="foot"><div id="coffee"></div><a id="listing"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
 </aside>
 <dialog id="look" aria-labelledby="looktitle"></dialog>
 <dialog id="trip" aria-labelledby="stepname"></dialog>
@@ -338,6 +339,7 @@ ICON.snow='<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.
 ICON.cloud='<path d="M7 18.500a4 4 0 0 1-.4-8 5.500 5.500 0 0 1 10.600-.6A4.300 4.300 0 0 1 17 18.500z"/>';ICON.part='<path d="M8 19.500a3.500 3.500 0 0 1-.3-7 4.800 4.800 0 0 1 9.200-.4 3.700 3.700 0 0 1-.2 7.400zM5.200 9.500a4 4 0 0 1 6.300-3.800M8.500 1.500v1.300M2.500 4l1 1M1.500 10h1.300"/>';
 ICON.rain='<path d="M7 14.500a4 4 0 0 1-.4-8 5.500 5.500 0 0 1 10.600-.6 4.300 4.300 0 0 1-.2 8.600zM8.500 18l-1 3M12.500 18l-1 3M16.500 18l-1 3"/>';ICON.fog='<path d="M7 12.500a4 4 0 0 1-.2-7.400 5.500 5.500 0 0 1 10.500.6 3.500 3.500 0 0 1 .7 6.800zM4 16.500h16M7 20.500h10"/>';ICON.storm='<path d="M7 14.500a4 4 0 0 1-.4-8 5.500 5.500 0 0 1 10.600-.6 4.300 4.300 0 0 1-.2 8.600M13 11l-3 5h4l-3 5"/>';ICON.moon='<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>';
 ICON.wc='<circle cx="7" cy="4.500" r="1.700" fill="currentColor"/><path d="M7 8.500L3.500 16.500h7zM5.700 16.500v4.500M8.300 16.500v4.500" fill="currentColor"/><circle cx="17" cy="4.500" r="1.700" fill="currentColor"/><path d="M14.500 9h5v6h-5zM15.700 15v6M18.300 15v6" fill="currentColor"/>';ICON.food='<path d="M5 3v5a2.500 2.500 0 0 0 5 0V3M7.500 3v18M17 21v-7M17 14h-2.500V8c0-3 1-5 2.500-5z"/>';ICON.bar='<path d="M5 7h10v11a2.500 2.500 0 0 1-2.500 2.500h-5A2.500 2.500 0 0 1 5 18zM15 10h2.500a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H15M8.500 11v5.500M11.500 11v5.500M5 7a2.500 2.500 0 0 1 3-2.500 2.700 2.700 0 0 1 4.500 0A2.500 2.500 0 0 1 15 7"/>';
+ICON.coffee='<path d="M5 9.500h11.500V15a4.500 4.500 0 0 1-4.500 4.500H9.500A4.500 4.500 0 0 1 5 15zM16.500 11H18a2.500 2.500 0 0 1 0 5h-1.700M8.500 3.500v2.500M12.500 3.500v2.500"/>';
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 let S={key:null,q:'level',lv:4,skip:[],closed:[]},WEL=null; /* WEL: the welcome page while it shows */
 
@@ -1015,6 +1017,8 @@ function compare(){
 const panelEl=$('panel');let view={},playing=0;
 const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreetmap.org/copyright">'+tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')+'</a>. '+tr('Terrain:','Relief :')+' <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. '+tr('Borders:','Frontières :')+' <a href="https://www.naturalearthdata.com/">Natural Earth</a>. '+tr('Open today:','Ouvertures du jour :')+' <a href="https://liftradar.eu/">LiftRadar</a> (CC BY 4.0).'
   +(S.summer||S.key&&!D.tours.some(t=>t.camp)?'':' '+tr('Some touring routes:','Certains itinéraires de ski de rando :')+' <a href="https://www.camptocamp.org">'+tr('Camptocamp contributors','les contributeurs de Camptocamp')+'</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.');
+/* A plain link to the author's page, so nothing is loaded from there before a tap. Nothing at all while COFFEE in skigraph/export.py is empty */
+const coffee=()=>'{{COFFEE}}'&&`<a class="act alt tip" href="{{COFFEE}}" target="_blank" rel="noopener">${icon('coffee')}${tr('Buy me a coffee','Offrez-moi un café')}</a>`;
 function words(){
   document.documentElement.lang=lang;
   title();document.title=S.key?`${D.name}, ${S.summer?tr('hiking map','carte de randonnée'):tr('3D ski map','plan des pistes en 3D')}`:tr('{{NAME}}: 3D ski maps, plan des pistes and hiking','{{NAME}} : plan des pistes, ski de rando et randonnée');
@@ -1025,6 +1029,7 @@ function words(){
   {const small=phone();$('under').hidden=!!S.key||small;if(small)$('seek').before($('season'));else $('under').prepend($('season'))}$('me').hidden=!S.key;$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=CRED();
   const aria={back:tr('All resorts','Toutes les stations'),seek:tr('Search ski areas','Chercher un domaine'),hunt:tr('Search ski areas','Chercher un domaine'),theme:tr('Display: text size, colours and language','Affichage : taille du texte, couleurs et langue'),tabs:tr('Sections','Rubriques'),ccw:tr('Turn the map left','Tourner la carte à gauche'),cw:tr('Turn the map right','Tourner la carte à droite'),zin:tr('Zoom in','Zoomer'),zout:tr('Zoom out','Dézoomer'),info:tr('© OpenStreetMap, all map credits','© OpenStreetMap, toutes les sources'),grip:tr('Resize the panel','Redimensionner le panneau'),top:S.key?tr('Relief map of the resort. Use the menus to choose places without the map.','Carte en relief du domaine. Les menus permettent de choisir sans la carte.'):tr('Map of the French Alps and Pyrenees with the resorts. The same resorts are listed in the panel.','Carte des Alpes françaises et des Pyrénées avec les stations. La même liste figure dans le panneau.')};
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
+  $('coffee').innerHTML=coffee();
   $('listing').href=lang+'/'+(S.key?ALL.resorts[S.key].slug+'/':'');$('listing').textContent=S.key?tr('List of all pistes and lifts','Liste des pistes et remontées'):tr('Ski maps, area by area','Plans des pistes, domaine par domaine');
   const wx=S.key?p(tr('The weather comes from Open-Meteo, asked for when you open an area. It receives the area’s position and, like any site, your internet address, but never where you are on the map.','La météo vient d’Open-Meteo, interrogé à l’ouverture d’un domaine. Il reçoit la position du domaine et, comme tout site, votre adresse internet, mais jamais votre position sur la carte.')):'';
   $('again1').textContent=tr('Watch the tour of the app','Voir la visite de l’application');$('again1').hidden=!!S.key;$('how').textContent=tr('How it works','Comment ça marche');
@@ -1267,7 +1272,7 @@ function look(){const seg=(k,t,l,on)=>`<h3 id="l-${k}">${t}</h3><div class="scop
   +seg('theme',tr('Background','Fond'),[['light',tr('Light','Clair')],['dark',tr('Dark','Sombre')]],+(mode==='dark'))
   +seg('apart',tr('Piste colours','Couleurs des pistes'),[['',tr('Usual','Habituelles')+dots(THEMES[mode].col)],[1,tr('Easier to tell apart','Plus distinctes')+dots(APART[mode])]],+!!chose('apart'))+`<p>${tr('The second set helps with red-green colour blindness.','Le second jeu aide en cas de daltonisme rouge-vert.')}</p>`
   +seg('gps',tr('My location','Ma position'),[[1,tr('Show','Afficher')],['',tr('Off','Désactivée')]],chose('gps')?0:1)+`<p>${GPS.why?whereabouts([GPS.why]):tr('It is used on this page only and not sent anywhere.','Elle ne sert que sur cette page et n’est envoyée nulle part.')}</p>`
-  +seg('language','Language / Langue',[['en','English'],['fr','Français']],+(lang==='fr'))}
+  +seg('language','Language / Langue',[['en','English'],['fr','Français']],+(lang==='fr'))+coffee()}
 $('theme').onclick=()=>{look();$('look').showModal()};
 $('look').onclick=e=>{const b=e.target.closest('button'),{look:k,v}=b?.dataset||{};if(b?.id==='lookoff'||e.target===$('look')&&!inside($('look'),e))return $('look').close();if(!k)return;
   if(k==='language')speak(v);else if(k==='theme'){if(v!==mode)flip(v)}else if(k==='gps'){GPS.why='';if(v)track(()=>{if($('look').open)look()});else untrack()}else{choose1(k,v===''?null:v);redress()}look();$(b.id).focus()};
