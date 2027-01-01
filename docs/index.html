@@ -1097,7 +1097,10 @@ addEventListener('storage',e=>{if(e.key&&e.key!=='ski-favourites')return;delete 
 /* Panel */
 const panelEl=$('panel');let view={},playing=0;
 const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreetmap.org/copyright">'+tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')+'</a>. '+tr('Terrain:','Relief :')+' <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. '+tr('Borders:','Frontières :')+' <a href="https://www.naturalearthdata.com/">Natural Earth</a>. '+tr('Open today:','Ouvertures du jour :')+' <a href="https://liftradar.eu/">LiftRadar</a> (CC BY 4.0).'
-  +(S.summer||S.key&&!D.tours.some(t=>t.camp)?'':' '+tr('Some touring routes:','Certains itinéraires de ski de rando :')+' <a href="https://www.camptocamp.org">'+tr('Camptocamp contributors','les contributeurs de Camptocamp')+'</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.');
+  +(S.summer||S.key&&!D.tours.some(t=>t.camp)?'':' '+tr('Some touring routes:','Certains itinéraires de ski de rando :')+' <a href="https://www.camptocamp.org">'+tr('Camptocamp contributors','les contributeurs de Camptocamp')+'</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.')
+  +' '+source();
+/* The code's page and its licence */
+const source=()=>'<a href="https://github.com/gianniacquisto/la-piste-du-dahu">'+tr('Source code','Code source')+'</a> (<a href="https://github.com/gianniacquisto/la-piste-du-dahu/blob/main/LICENSE">AGPL-3.0</a>).';
 /* The privacy note is a plain page for each language (PRIVACY in skigraph/pages.py) */
 const noteAt=()=>tr('en/privacy/','fr/confidentialite/'),noteName=()=>tr('Privacy','Confidentialité'),sources=()=>`${CRED()} <a href="${noteAt()}">${noteName()}</a>`;
 /* A plain link to the author's page, so nothing is loaded from there before a tap. Nothing at all while COFFEE in skigraph/export.py is empty */
