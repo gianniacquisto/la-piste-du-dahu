@@ -130,7 +130,7 @@ def test_page_matches_networkx(built, tmp_path):
     src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
     names, base, lifts = list(G), base_of(G), list(lift_groups(G))
     rnd = random.Random(1)
-    cases, want = [], []
+    cases, want, reach, times = [], [], [], []
     for _ in range(150):
         a, b = rnd.sample(range(len(names)), 2)
         lv, cl = rnd.randint(1, 4), rnd.sample(lifts, rnd.randint(0, 2))
@@ -144,6 +144,10 @@ def test_page_matches_networkx(built, tmp_path):
             t = None
         cases.append([a, b, lv, cl])
         want.append([t, km(H, loop_runs(H, base))])
+        d = nx.single_source_dijkstra_path_length(H, names[a], weight="s")
+        most = rnd.choice([600, 1800, 3600, 7200])
+        reach.append(sum(x["len"] for u, _, x in H.edges(data=True) if x["kind"] == "run" and d.get(u, 1e9) + x["s"] <= most))
+        times.append(most)
     js = tmp_path / "t.js"
     js.write_text(f"""let S={{lv:4,closed:[]}};{src}
 use({json.dumps(data)});
@@ -153,7 +157,8 @@ S.skip=[1];for(const lv of[2,4]){{const r=plan(lv,[],4*3600),q=r.path.map(i=>E[i
   plans.push(r.time<=4*3600+1&&q.every(e=>e.r<=lv)&&q.every((e,i)=>e.v===q[(i+1)%q.length].u))}}
 const greens=(a,b,s)=>{{S.skip=s;const r=route(a,b,4,[]);return r&&r.path.reduce((m,i)=>m+(E[i].t==='run'&&E[i].r===1?E[i].s:0),0)}};
 const skip={json.dumps(cases[:40])}.map(([a,b])=>[greens(a,b,[]),greens(a,b,[1])]);S.skip=[];
-console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
+const reach={json.dumps(cases)}.map(([a,,l,c],i)=>within1(wave(a,l,c),{json.dumps(times)}[i]));
+console.log(JSON.stringify({{plans,skip,reach,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert all(out["plans"])
     s = stats(data)
@@ -164,6 +169,7 @@ console.log(JSON.stringify({{plans,skip,got:{json.dumps(cases)}.map(([a,b,l,c])=
     assert s["tour"] == pytest.approx(sum(G.edges[e]["time"] for e in grand_tour(G, base)), rel=.001)
     # Turning greens off never adds green skiing, and never makes a place unreachable.
     assert all((a is None) == (b is None) and (a is None or b <= a + .01) for a, b in out["skip"])
+    assert out["reach"] == pytest.approx(reach, rel=.001, abs=20)
     assert any(w[0] is None for w in want) and any(w[0] for w in want)
     for g, w in zip(out["got"], want):
         assert g[0] == (None if w[0] is None else pytest.approx(w[0], abs=.01))
