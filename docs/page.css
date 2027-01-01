@@ -9,6 +9,8 @@ a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px max(16px,calc(50vw - 380px));background:var(--sky)}
 header a{display:flex;align-items:center;min-height:44px;font-weight:700}
+.lang{position:relative}.lang summary{display:flex;align-items:center;gap:8px;min-height:44px;border:0;font-weight:700;list-style:none}.lang summary::-webkit-details-marker{display:none}.lang summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.lang nav{position:absolute;right:0;top:100%;z-index:1;display:grid;grid-template-columns:1fr 1fr;width:min(320px,calc(100vw - 32px));padding:8px 16px;border-radius:16px;background:var(--bg);box-shadow:0 4px 24px #0005}
 .name{font:800 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-decoration:none}
 main{max-width:792px;margin:0 auto;padding:4px 16px 48px}
 .crumbs{padding:10px 0 0;color:var(--soft);font-size:15px}

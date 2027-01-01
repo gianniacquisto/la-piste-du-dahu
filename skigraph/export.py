@@ -185,7 +185,7 @@ def share(names):
     title = f"{NAME} : plan des pistes, ski de rando et randonnée"  # in French, as most visitors search; docs/en/ is the start in English
     about = f"Le plan des pistes en 3D de {len(names)} domaines des Alpes, des Pyrénées et du reste de l’Europe. Itinéraires sur les pistes, journées à votre niveau, ski de rando et randonnée. Also in English."
     app = {"@context": "https://schema.org", "@type": "WebApplication", "name": NAME, "url": SITE, "description": about, "image": SITE + "share.jpg",
-           "applicationCategory": "SportsApplication", "operatingSystem": "Any", "inLanguage": ["fr", "en"], "isAccessibleForFree": True}
+           "applicationCategory": "SportsApplication", "operatingSystem": "Any", "inLanguage": [*pages.LANGS], "isAccessibleForFree": True}
     og = {"type": "website", "site_name": NAME, "title": title, "description": about, "url": SITE, "image": SITE + "share.jpg",
           "image:width": 1200, "image:height": 630, "image:alt": "Plan des pistes en 3D, avec des pistes vertes, bleues, rouges et noires", "locale": "fr_FR", "locale:alternate": "en_GB"}
     return "\n".join([f'<meta name="description" content="{html.escape(about)}">', f'<link rel="canonical" href="{SITE}">',
