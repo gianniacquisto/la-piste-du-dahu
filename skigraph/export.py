@@ -91,6 +91,7 @@ def payload(key):
     nodes = [[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)]
     nerd = lab(G, base)
     of = {n: i for i, (_, c) in enumerate(nerd["sectors"]) for n in c}
+    towns = villages.payload(key, xy, places, nodes)
     data = dict(
         name=cfg["name"], area=cfg["area"], note=cfg["note"], view=cfg["view"], at=[lat0, lon0], base=ids[base], demo=[station(x) for x in cfg["demo"]],
         low=min(ele), high=max(ele), nlifts=len(lift_groups(G)),
@@ -105,7 +106,7 @@ def payload(key):
         lab=dict(sect=[x for x, _ in nerd["sectors"]], of=[of.get(n, -1) for n in G], q=round(nerd["q"], 2), stray=[round(nerd["walk"].get(x, 0), 4) for x in E],
                  near=lst(nerd["near"]), **{k: round(nerd[k]) for k in ("lost", "best", "apart", "back")}, oneway=round(nerd["oneway"], 2), hops=round(nerd["hops"], 1), n=nerd["n"], ways=nerd["ways"]),
         wider=cfg.get("wider"), places=places, joined=G.graph["joined"],
-        tours=tours.payload(key, xy), peaks=peaks.payload(key, xy), villages=villages.payload(key, xy, places, nodes),
+        tours=tours.payload(key, xy, G, [(lat0 + y / ky, lon0 + x / kx) for x, y, *_ in places + [v for v in towns if v[3]]]), peaks=peaks.payload(key, xy), villages=towns,
         amenities=amenities.payload(key, xy, [e["p"] for e in edges if e["t"] == "run"], [q for q in nodes if q[4]]),
         total=round(km(G, runs(G)), 1), loop=round(km(G, loop_runs(G, base)), 1))
     return G, data
