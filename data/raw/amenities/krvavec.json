@@ -1,6 +1,8 @@
 [{"id": "n201699240", "at": [46.2937, 14.53557], "amenity": "restaurant"},
 {"id": "n252493393", "at": [46.30116, 14.52638], "amenity": "restaurant", "name": "Plaža"},
+{"id": "n1640530288", "at": [46.28479, 14.49771], "shop": "ticket"},
 {"id": "n1640530586", "at": [46.29591, 14.52152], "amenity": "toilets"},
+{"id": "n1640530589", "at": [46.29594, 14.52177], "shop": "ticket"},
 {"id": "n1640882234", "at": [46.29926, 14.52736], "amenity": "restaurant"},
 {"id": "n6264332922", "at": [46.29598, 14.52163], "shop": "ski", "ski:rental": "yes"},
 {"id": "w237313415", "at": [46.29704, 14.52199], "amenity": "restaurant", "name": "Brunarica Sonček"},

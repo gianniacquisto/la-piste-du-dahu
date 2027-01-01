@@ -5,4 +5,5 @@
 {"id": "n13253718816", "at": [41.83104, 14.04649], "amenity": "restaurant", "name": "La Baita"},
 {"id": "w305869301", "at": [41.82689, 14.0158], "amenity": "bar"},
 {"id": "w490682700", "at": [41.85404, 14.0009], "amenity": "restaurant", "name": "Rifugio \"Il Prato\""},
+{"id": "w1030506663", "at": [41.8534, 14.0257], "shop": "ticket"},
 {"id": "w1197721773", "at": [41.83779, 14.06631], "amenity": "restaurant", "name": "Ristorante Rifugio Campetto degli Alpini"}]

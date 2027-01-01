@@ -9,6 +9,7 @@
 {"id": "n3609000145", "at": [42.72358, -0.00846], "amenity": "bar", "name": "Bar le Pailha", "wheelchair": "limited"},
 {"id": "n4812219291", "at": [42.73521, -0.01021], "amenity": "toilets", "fee": "no", "wheelchair": "limited", "opening_hours": "Mo-Su,PH 09:00-18:30", "changing_table": "yes"},
 {"id": "n5197030739", "at": [42.73134, -0.00885], "amenity": "restaurant", "name": "Claire Montagne", "wheelchair": "yes", "outdoor_seating": "yes"},
+{"id": "n5197030740", "at": [42.73136, -0.00908], "amenity": "atm", "name": "Banque Postale", "wheelchair": "yes", "operator": "La Poste"},
 {"id": "n5198695465", "at": [42.73293, -0.00959], "name": "Vival", "wheelchair": "yes", "opening_hours": "Mo-Su 07:30-19:00", "phone": "+33 5 62 92 46 08", "website": "https://vival.casino.fr/stores/e2116/gavarnie-gedre-17-rue-de-la-cascade", "shop": "convenience", "brand": "Vival"},
 {"id": "n6033743284", "at": [42.73226, -0.00963], "amenity": "restaurant", "name": "Bar Brasserie Pizzeria \"Le Mourgat\"", "wheelchair": "yes", "phone": "+33 6 74 25 40 96", "cuisine": "pizza;local;french"},
 {"id": "n6033743385", "at": [42.73203, -0.00945], "amenity": "fast_food", "name": "Pizzayo'lo", "cuisine": "pizza"},

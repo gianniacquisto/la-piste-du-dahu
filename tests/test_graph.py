@@ -380,3 +380,34 @@ const out=[go()];board=1;strap();out.push(go());shy=1;out.push(go());board=0;str
             path, time = got
             assert time == pytest.approx(sum(ride(E[i]) for i in path), abs=.01)
             assert sum(weigh(E[i], avoid) for i in path) == pytest.approx(nx.shortest_path_length(H, a, b, weight="w"), abs=.01)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_routes_to_choose_from(built, tmp_path):
+    """The first is the fastest. The others are connected, take about as long, are no harder, differ from each other, and leave out what is to be avoided."""
+    _, data = built
+    src = re.search(r"/\* Graph \*/(.*?)/\* Questions \*/", (APP / "template.html").read_text(), re.S)[1]
+    rnd = random.Random(5)
+    cases = [rnd.sample(range(len(data["nodes"])), 2) for _ in range(40)]
+    js = tmp_path / "t.js"
+    js.write_text(f"""let S={{lv:4,closed:[],skip:[]}};{src}
+use({json.dumps(data)});
+console.log(JSON.stringify({json.dumps(cases)}.map(([a,b])=>{{const r=route(a,b,4,[]),l=ways(a,b,4,[]),no=r&&[...new Set(r.path.map(i=>E[i]).filter(e=>e.n&&e.t!=='walk').map(e=>e.id))].slice(0,1);
+  return{{a,b,best:r&&r.path,l,no,without:no&&ways(a,b,4,[],[...no,'drags'])}}}})))""")
+    out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
+    E = data["edges"]
+    ident = lambda e: f'{e["t"]}|{e["n"]}'
+    hardest = lambda p: max((E[i]["r"] for i in p if E[i]["t"] == "run"), default=0)
+    for c in out:
+        if not c["best"]:
+            assert not c["l"]
+            continue
+        assert len(c["l"]) <= 3 and c["l"][0]["path"] == c["best"]
+        assert len({tuple(w["path"]) for w in c["l"]}) == len(c["l"])
+        for w in c["l"] + c["without"]:
+            p = w["path"]
+            assert E[p[0]]["u"] == c["a"] and E[p[-1]]["v"] == c["b"]
+            assert all(E[i]["v"] == E[j]["u"] for i, j in zip(p, p[1:]))
+        for w in c["l"][1:]:
+            assert w["time"] <= c["l"][0]["time"] * 1.35 + 240 and hardest(w["path"]) <= hardest(c["best"])
+        assert not any(ident(E[i]) in c["no"] or E[i].get("g") for w in c["without"] for i in w["path"])

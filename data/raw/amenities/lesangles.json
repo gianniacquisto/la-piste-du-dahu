@@ -5,6 +5,7 @@
 {"id": "n3809920407", "at": [42.56408, 2.06592], "name": "Intersport", "shop": "sports", "brand": "Intersport"},
 {"id": "n4683372254", "at": [42.52917, 2.02022], "amenity": "toilets", "fee": "no", "wheelchair": "no"},
 {"id": "n4706410113", "at": [42.52946, 2.01944], "amenity": "restaurant", "name": "Restaurant de la calme"},
+{"id": "n4706415270", "at": [42.52991, 2.0205], "name": "Accueil - Vente Pyrénées 2000 La Calme", "shop": "ticket"},
 {"id": "n5122915926", "at": [42.57593, 2.06989], "amenity": "restaurant", "name": "Chez Antoine", "cuisine": "catalan", "outdoor_seating": "yes"},
 {"id": "n5122915928", "at": [42.57748, 2.07151], "amenity": "pharmacy"},
 {"id": "n5122915929", "at": [42.57756, 2.07163], "amenity": "restaurant", "name": "La crêperie", "website": "https://lesangles.com/se_restaurer/la-creperie/", "cuisine": "crepe", "outdoor_seating": "yes", "diet:vegetarian": "yes"},
@@ -49,4 +50,5 @@
 {"id": "n13342604823", "at": [42.57748, 2.07299], "name": "Saveurs catalanes", "shop": "farm"},
 {"id": "n14522695484", "at": [42.57902, 2.07388], "amenity": "restaurant", "name": "I Fradelli", "cuisine": "pizza;burger"},
 {"id": "n14522695485", "at": [42.57909, 2.07394], "name": "Chez Nanou", "shop": "butcher"},
+{"id": "w906599339", "at": [42.56326, 2.06516], "shop": "ticket"},
 {"id": "w964325432", "at": [42.57125, 2.07245], "amenity": "restaurant", "name": "La Rocade", "cuisine": "regional"}]

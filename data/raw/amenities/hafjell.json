@@ -25,6 +25,8 @@
 {"id": "n6690850819", "at": [61.22906, 10.42909], "amenity": "cafe", "name": "Bagges landhandleri", "wheelchair": "limited", "cuisine": "coffee_shop", "outdoor_seating": "yes", "payment:credit_cards": "yes"},
 {"id": "n6691930692", "at": [61.22701, 10.4294], "amenity": "toilets", "fee": "no"},
 {"id": "n9348770412", "at": [61.24249, 10.43947], "amenity": "fast_food", "name": "Pizzabakeren", "cuisine": "pizza", "takeaway": "yes", "brand": "Pizzabakeren"},
+{"id": "n9430272190", "at": [61.23453, 10.44794], "amenity": "vending_machine", "vending": "tickets", "operator": "Hafjell Alpinsenter AS"},
+{"id": "n9430272191", "at": [61.23448, 10.44788], "amenity": "vending_machine", "vending": "tickets", "operator": "Hafjell Alpinsenter AS"},
 {"id": "n9667251099", "at": [61.25316, 10.51055], "amenity": "restaurant", "name": "Hev Mosetertoppen", "phone": "+47 90 59 32 15", "website": "https://hevhev.no", "cuisine": "italian_pizza;italian"},
 {"id": "n9667251102", "at": [61.25336, 10.51051], "name": "Sport1 Mosetertoppen", "phone": "+47 46 70 94 94", "shop": "sports"},
 {"id": "n11701889826", "at": [61.2294, 10.43537], "amenity": "toilets", "wheelchair": "yes", "changing_table": "yes"},

@@ -30,7 +30,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Question | Method |
 |---|---|
-| Fastest way from A to B | Dijkstra |
+| Ways from A to B | Dijkstra: the fastest, then again with what it used counting for more, or left out, for up to two others |
 | Best place to meet | `closeness_centrality` |
 | Two places farthest apart | weighted diameter, scipy's all-pairs `dijkstra` |
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
@@ -79,11 +79,11 @@ The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and
 
 ## Navigate: directions, toilets, restaurants, bars and shops
 
-**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search for the way from A to B, and the closest place of each kind. The kinds are toilets, restaurants, bars, ski rental, ski schools, groceries, bakeries and pharmacies (`GROUP`).
+**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search for the way from A to B, and the closest place of each kind. The kinds are toilets, restaurants, bars, places to buy a ski pass, ski rental, ski schools, groceries, bakeries, pharmacies and cash machines (`GROUP`).
 
 Picking a kind (`#avoriaz-eat`) shows those on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, and so on) takes the phone's location and opens the first of the list. A place shows what OpenStreetMap knows of it (food, terrace, hours, phone, website, menu), the piste and lift beside it, how long it takes, the way there (`approach()`, as for ski touring, but keeping to streets and paths where there are some, and searching up to 3 km around when none is near) and the other places around it. The map then shows every kind around it, the chosen kind filled in. **Photos and reviews** opens a Google Maps search for its name and village. Outside Navigate, toilets, restaurants and bars by the pistes show once the map is zoomed in.
 
-`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. A sports shop counts as ski rental if the map says so or its name is that of a rental chain (`RENTS`); the others are listed with a line that says to ask first. Ski schools are found by tag or by name (`SCHOOL_NAME`), as many are mapped as a plain building or office. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
+`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. A sports shop counts as ski rental if the map says so or its name is that of a rental chain (`RENTS`); the others are listed with a line that says to ask first. Ski schools are found by tag or by name (`SCHOOL_NAME`), as many are mapped as a plain building or office. Most ticket counters do not say on the map what they sell: one counts as selling ski passes by its name or the lift company, or, when it has no telling name, within 150 m of a lift (`sells_passes()`). Opening hours are shown as mapped and are not used to hide anything, since few places have them.
 
 ## Ski touring
 
@@ -120,7 +120,9 @@ The tabs of a resort are activities: skiing, ski touring where there are routes,
 
 A first visitor at the bare address gets the **welcome page**: a film of about a minute that plays by itself. The camera goes once around one real area while the app answers its own questions there: a route, colours, a closed lift, a day, the nearest toilet, saving the resort for offline use (shown, not done), touring and summer. It skips like stories: tap the right side for the next stop and the left third for the one before, hold to pause, or use the arrow keys. The other controls are pause, language and the way into the app; with reduced motion set on the device, it cuts between still views. It ends on the map of all areas with a search box. Links to an area, anyone who has used the app on that device, saved areas and the installed app skip it. `#welcome` or "Watch the tour of the app" at the end of the home page opens it again. The area, route and touring route are `GUIDE` in the template; to show a new feature, add an entry to `stops`.
 
-On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
+**Ways from A to B** (`ways()`): up to three to choose from. The others take at most 35% and four minutes longer than the fastest, are no harder, and differ by their lifts and pistes for at least 30% of the time on them. Drag lifts, or any lift or piste of the route shown, can be left out for that area until it is closed.
+
+On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **How do I get from A to B?**, Start shows the directions one step at a time in large type.
 
 **Favourites** are kept in the browser, on that device only. The star in the top bar saves the open area; the star beside the name of a waymarked or ski touring route saves that route. They are listed at the top of the home page, above the areas saved offline, and a route opens straight on its map.
 

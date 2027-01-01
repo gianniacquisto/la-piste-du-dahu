@@ -14,6 +14,7 @@
 {"id": "n10764364320", "at": [61.15652, 13.20443], "name": "Lilla ICA Lindvallen", "website": "https://www.ica.se/butiker/supermarket/malung-salen/lilla-ica-lindvallen-17236/start/", "shop": "supermarket", "brand": "ICA Supermarket"},
 {"id": "n11610597786", "at": [61.15666, 13.20417], "amenity": "restaurant", "name": "Majken's Sylta", "phone": "+46 280 443 00", "website": "https://lrab.se/restauranger/majkens-sylta"},
 {"id": "n11610636746", "at": [61.15613, 13.20293], "amenity": "fast_food", "name": "Majken's Takeaway", "opening_hours": "Mo-Su 11:00-20:00", "phone": "+46 280 443 11", "website": "https://lrab.se/restauranger/majkens-takeaway", "cuisine": "gyros;pizza;waffle", "takeaway": "yes"},
+{"id": "n11663253144", "at": [61.15657, 13.20553], "amenity": "vending_machine", "description": "Liftkort", "vending": "admission_tickets", "operator": "SkiStar"},
 {"id": "n11665293670", "at": [61.1575, 13.20193], "amenity": "toilets", "capacity": "1"},
 {"id": "n11666269755", "at": [61.15716, 13.20342], "amenity": "restaurant", "name": "SkiStar Lodge Bar"},
 {"id": "n11670014342", "at": [61.15953, 13.18902], "amenity": "toilets"},

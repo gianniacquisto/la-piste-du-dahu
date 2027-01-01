@@ -5,6 +5,7 @@
 {"id": "n3115909517", "at": [61.45261, 10.10854], "amenity": "bar", "name": "Fjøset After ski"},
 {"id": "n4506780513", "at": [61.47043, 10.1374], "name": "Sport 1 Kvitfjell", "shop": "sports"},
 {"id": "n4506936229", "at": [61.4702, 10.13742], "amenity": "ski_school"},
+{"id": "n4506936230", "at": [61.47018, 10.13759], "name": "Heiskort", "shop": "ticket"},
 {"id": "n4855438514", "at": [61.4502, 10.10779], "amenity": "cafe", "name": "Gondolen"},
 {"id": "n4855447967", "at": [61.45275, 10.10839], "amenity": "restaurant", "name": "Pizzahuset"},
 {"id": "n5660791243", "at": [61.43476, 10.09184], "amenity": "cafe", "name": "Varden Restaurant", "cuisine": "coffee_shop"},
