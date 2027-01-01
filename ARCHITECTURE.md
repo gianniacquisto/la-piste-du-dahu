@@ -102,7 +102,7 @@ To add a stop to the film, put an entry in the `stops` array of `welcome()`, bef
 - `go(f)`: what the map shows as `f` runs from 0 to 1. Set `S.q` and `view` inside `now(key, …)`, which redraws only when `key` changes. Call the app's own functions for answers; do not type in results.
 - `see()`: the points `[x, y, height]` the camera should fit in view.
 
-A few lines go by position and must move along with the stops: `i===7` in `stage()`, `lay()` and `turnTo()`, `at===7` and `at!==7` (the summer stop), `at===3` (today's lifts and weather), and `cams[6]` and `cams[7]` in `lay()`. Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
+Four marks tie a stop to the rest of the code: `hero` (the first one), `today` (redrawn when today's lifts and weather arrive), `tour` (no horizon) and `summer` (uses the paths, and has to be the last one before the map of all areas). Then open `#welcome` on a phone-sized and a desktop window, in both languages, and run `tests/test_publish.py`.
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 
