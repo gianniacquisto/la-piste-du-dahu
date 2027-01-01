@@ -3,6 +3,7 @@ import hashlib, json, math, random, re, shutil, subprocess
 import networkx as nx
 import pytest
 from skigraph.analyze import *
+from skigraph.build import build, ski_time
 from skigraph.export import APP, DOCS, LEVELS, PICKS, flat, payload, region, skyline, stats
 from skigraph.fetch import extent
 from skigraph.resorts import RESORTS
@@ -265,3 +266,11 @@ def test_overview_shows_whole_countries():
     end = r["terrain"]
     assert min(x0 - end["x"], y0 - end["y"], end["x"] + (end["w"] - 1) * end["step"] - x1, end["y"] + (end["h"] - 1) * end["step"] - y1) > 175000
     assert len(end["z"]) == end["w"] * end["h"] and len(t["z"]) == t["w"] * t["h"]
+
+
+def test_steep_runs_take_time_for_their_height():
+    G = build("piau")
+    piau = sum(d["time"] for *_, d in G.edges(data=True) if d["type"] == "run" and d["name"] == "Piau")
+    assert 150 < piau < 240  # a black of 389 m that falls 207 m
+    assert ski_time("easy", 1000, 100) == 200 and ski_time("easy", 1000, -5) == 200  # gentle ground goes by length
+    assert ski_time("expert", 400, 240) == pytest.approx(200)

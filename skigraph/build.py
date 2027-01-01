@@ -22,6 +22,7 @@ REACH_M = 250    # last resort for a station that no run touches
 FLAT_M = 150     # unnamed connectors up to this length can be skated both ways
 # Assumptions, not measurements: average speeds in m/s, stops included.
 SKI = {"novice": 3.0, "easy": 5.0, "intermediate": 6.5, "advanced": 6.0, "expert": 5.0, "extreme": 5.0}
+FALL = 1.2  # height lost per second at most, about 70 m a minute: on steep ground the turns and stops set the pace, not the distance
 LIFT = {"chair_lift": 2.5, "platter": 3.0, "rope_tow": 1.0, "magic_carpet": .7,
         "gondola": 5.0, "cable_car": 8.0, "t-bar": 3.0, "drag_lift": 3.0, "j-bar": 3.0, "mixed_lift": 5.0, "funicular": 8.0,
         "unmapped": 1.0}  # both stations are in OSM but the line is not
@@ -40,6 +41,11 @@ def dist(a, b):
 
 def length(pts):
     return sum(dist(a, b) for a, b in zip(pts, pts[1:]))
+
+
+def ski_time(kind, length, drop):
+    """Seconds to ski a run for an average visitor: by its length, or by its height where it is steep."""
+    return max(length / SKI.get(kind, 4.0), drop / FALL)
 
 
 def project(p, a, b):
@@ -216,7 +222,7 @@ def ease_shared(G):
         through = min(came & goes, key=lambda x: x[1], default=None)
         if through and through[1] < d["rank"]:
             done.append((d["name"], through[0], round(d["length"])))
-            d.update(rank=through[1], kind=through[2], time=d["length"] / SKI.get(through[2], 4.0))
+            d.update(rank=through[1], kind=through[2], time=ski_time(through[2], d["length"], d["drop"]))
     # Likewise at the top of a lift: if its only way off is a short harder section and an easier run begins
     # where that ends, the easier run really starts at the lift.
     for u in {v for _, v, d in G.edges(data=True) if d["type"] == "lift" and d["drop"] < 0}:
@@ -229,7 +235,7 @@ def ease_shared(G):
         first = min(starts, key=lambda e: e["rank"], default=d)
         if first["rank"] < d["rank"]:
             done.append((d["name"], first["name"], round(d["length"])))
-            d.update(rank=first["rank"], kind=first["kind"], time=d["length"] / SKI.get(first["kind"], 4.0))
+            d.update(rank=first["rank"], kind=first["kind"], time=ski_time(first["kind"], d["length"], d["drop"]))
     return done
 
 
@@ -276,7 +282,7 @@ def build(key):
                 u, v, pts = v, u, pts[::-1]
             L = length(pts)
             d = dict(type="run", kind=w["kind"], name=w["name"], osm=w["id"], length=L,
-                     drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / SKI.get(w["kind"], 4.0), rank=RANK[w["kind"]], pts=pts)
+                     drop=(fall := G.nodes[u]["ele"] - G.nodes[v]["ele"]), time=ski_time(w["kind"], L, fall), rank=RANK[w["kind"]], pts=pts)
             G.add_edge(u, v, **d)
             if flat:
                 G.add_edge(v, u, **{**d, "type": "walk", "kind": "walk", "rank": 0, "drop": -d["drop"],

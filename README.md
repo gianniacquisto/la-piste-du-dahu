@@ -44,7 +44,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 | Most vertical per hour | shortest path back to each lift |
 | Where paths cross | `edge_betweenness_centrality` |
 
-Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`.
+Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`. A run takes its length at the speed of its colour, or its height at 1.2 m a second where that is longer: on steep ground turns and stops set the pace.
 
 Each colour can be switched on or off. Nothing harder than the hardest one chosen is ever used; an easier colour that is off costs eight times its time, so it only serves as a link. The longest run, the steepest runs and the laps with the most vertical are stricter: they use the chosen colours alone, and say how much of the way has no colour on the map.
 
