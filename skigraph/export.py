@@ -207,7 +207,7 @@ def publish(urls):
     shutil.copytree(APP / "static", DOCS, dirs_exist_ok=True)
     icon = lambda n, **more: dict(src=f"icon-{n}.png", sizes=f"{n}x{n}", type="image/png", **more)
     (DOCS / "site.webmanifest").write_text(json.dumps(dict(
-        name=NAME, short_name="Le Dahu", id="./", start_url="./", scope="./", display="standalone", background_color="#ffffff", theme_color="#ffd200",
+        name=NAME, short_name=NAME, id="./", start_url="./", scope="./", display="standalone", background_color="#ffffff", theme_color="#ffd200",
         icons=[icon(192), icon(512), icon(512, purpose="maskable")]), indent=1) + "\n")
     (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
     (DOCS / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
