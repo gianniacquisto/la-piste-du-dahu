@@ -35,6 +35,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 | Two places farthest apart | weighted diameter, scipy's all-pairs `dijkstra` |
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
 | Where could I get stuck | reachable from the base, but not an ancestor of it |
+| Which pistes are flat on a snowboard | stretches of 200 m or more under 3%, from the terrain |
 | Easiest way down from each lift | shortest path on the lowest colour that connects |
 | A recommended day (hidden for now, `PICKS` in `export.py`) | runs picked from guides and reviews, linked by shortest paths |
 | What can I ski in a few hours | greedy: most new skiing per minute, always leaving time to get back |
@@ -48,9 +49,11 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 | So near, yet so far | all-pairs `dijkstra`, over places 50 to 200 m apart |
 | Graph lab, under *Compare* | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas |
 
-Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`. A run takes its length at the speed of its colour, or its height at 1.2 m a second where that is longer: on steep ground turns and stops set the pace.
+Default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`. So are the ski speeds, which were checked against one recorded day at Avoriaz and the [GPS tracks of 1,259 skiers at La Plagne](https://arxiv.org/abs/2011.11976), short stops included. A run takes its length at the speed of its colour, or its height at 1.5 m a second where that is longer, falling to 0.8 from a gradient of 30% to 45%: on steep ground turns and stops set the pace.
 
 Each colour can be switched on or off. Nothing harder than the hardest one chosen is ever used; an easier colour that is off costs eight times its time, so it only serves as a link. The longest run, the steepest runs and the laps with the most vertical are stricter: they use the chosen colours alone, and say how much of the way has no colour on the map.
+
+**On a snowboard.** The settings, and "Where could I get stuck?", switch between ski and snowboard. On a snowboard the flat stretches are dotted on the map, listed by piste and named in directions, and their length is counted at 1.5 m/s, pushing on one foot. That time counts double when looking for a route, so it goes around a flat where that costs less. Drag lifts can be avoided too. `flats()` in `analyze.py` finds the stretches. They are estimates: where a track crosses a steep slope the terrain data is too rough to tell, and nothing is marked. The reference answers worked out ahead of time (where to meet, farthest places, every run) stay those of a skier, and say so.
 
 `#stats` compares all the areas: totals, colours, and a ranking by length, lifts, height, steepness and more. A resort inside a linked area is counted once, with that area.
 
