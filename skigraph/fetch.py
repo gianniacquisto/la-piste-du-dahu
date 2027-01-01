@@ -20,12 +20,17 @@ TOWN_M = 1000  # how far past the resort places such as toilets, restaurants and
 SCHOOL_NAME = ("s(k|ch)i ?-?schul|schneesport ?-?schul|snowboard ?-?schul|ski ?-?school|snow ?(board|sports?)? ?-?school|[eé]cole (d[eu]|internationale de|suisse de|nationale de) (ski|glisse|sports? de neige)|scuola (di |italiana |nazionale )*(sci|snowboard)( |$)|escuela ([a-zñ]+ )*(de )?(ski|esqu)|escola ([a-z]+ )*(d'|de )?esqu|^es[fi]( |$)|skiskol|skidskol|hiihtokoulu|szko[lł]a narciarsk|ly[zž]a[rř]sk[aá] [sš]kol|ly[zž]iarsk[aá] [sš]kol|smu[cč]arska [sš]ola|ski [sš]kola|ски.{0,3}училище")
 SCHOOLS = ('nwr[~"^(amenity|leisure|education|shop|office)$"~"^ski_school$"]',
            f'nwr["name"~"{SCHOOL_NAME}",i][!"highway"][!"public_transport"][!"aerialway"][!"piste:type"][!"railway"][!"route"][!"landuse"][!"place"][!"natural"]["amenity"!~"parking|kindergarten"]["tourism"!~"apartment|hotel|chalet|guest_house|hostel"]')
+# Where ski passes are sold: ticket counters and machines, most of which are mapped without saying what for. amenities.py tells them apart
+TICKETS = ('nwr["shop"="ticket"]', 'nwr["amenity"="vending_machine"]["vending"~"ski|lift|admission|ticket"]["vending"!~"parking"]',
+           'nwr["name"~"ski ?-?pass|lift ?-?pass|forfait|forfet",i][!"highway"][!"public_transport"][!"aerialway"][!"piste:type"][!"railway"][!"route"][!"landuse"][!"place"][!"natural"]["tourism"!~"apartment|hotel|chalet|guest_house|hostel"]["information"!~"map|board"]')
+CASH = ('nwr["amenity"="atm"]', 'nwr["amenity"="bank"]["atm"="yes"]')
 AMENITIES = ('nwr["amenity"~"^(toilets|restaurant|cafe|fast_food|bar|pub|biergarten|pharmacy|ski_rental)$"]', 'nwr["tourism"="alpine_hut"]',
-             'nwr["shop"~"^(ski|ski_rental|rental|sports|outdoor|supermarket|convenience|grocery|general|greengrocer|deli|cheese|butcher|farm|dairy|bakery|pastry|chemist)$"]', *SCHOOLS)
+             'nwr["shop"~"^(ski|ski_rental|rental|sports|outdoor|supermarket|convenience|grocery|general|greengrocer|deli|cheese|butcher|farm|dairy|bakery|pastry|chemist)$"]', *SCHOOLS, *TICKETS, *CASH)
 AMENITY_TAGS = ("amenity", "tourism", "name", "access", "fee", "wheelchair", "opening_hours", "phone", "contact:phone", "website", "contact:website",
                 "website:menu", "cuisine", "outdoor_seating", "reservation", "takeaway", "diet:vegetarian", "diet:vegan", "diet:gluten_free", "payment:cards", "payment:credit_cards",
                 "internet_access", "changing_table", "capacity", "toilets", "toilets:access", "description", "description:fr", "description:en", "level", "microbrewery", "live_music",
-                "shop", "rental", "ski_rental", "ski:rental", "service:ski:rental", "ski:repair", "service:ski:repair", "sport", "brand", "leisure", "education", "office")
+                "shop", "rental", "ski_rental", "ski:rental", "service:ski:rental", "ski:repair", "service:ski:repair", "sport", "brand", "leisure", "education", "office",
+                "vending", "operator", "network", "atm", "information")
 NATURAL_EARTH = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_{}.geojson"
 TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 

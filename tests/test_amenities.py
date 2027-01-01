@@ -34,6 +34,18 @@ def test_shops(tmp_path, monkeypatch):
     assert rows == {"Intersport": A.RENTAL, "Chamois": A.SPORTS, "Glisse": A.RENTAL, "Sport 2000": A.SPORTS, "Spar": A.GROCERY, "Coop": A.FOOD, "Au pain": A.BAKERY, "Centrale": A.PHARMACY}
 
 
+def test_ski_passes_and_cash(tmp_path, monkeypatch):
+    lift, away = [5000, 50], [500, 300]
+    spots = [dict(at=away, shop="ticket", name="Caisse forfaits"), dict(at=lift, shop="ticket"), dict(at=away, shop="ticket"), dict(at=lift, shop="ticket", name="Caisse luge"),
+             dict(at=lift, shop="ticket", name="ÖBB Tickets"), dict(at=away, amenity="vending_machine", vending="ski_pass"), dict(at=away, amenity="vending_machine", vending="public_transport_tickets"),
+             dict(at=[700, 0], amenity="vending_machine", vending="public_transport_tickets", operator="Arlberger Bergbahnen"), dict(at=lift, amenity="bank", name="Sparkasse", atm="yes", opening_hours="Mo 08:00-12:00"),
+             dict(at=away, amenity="bank", name="No machine"), dict(at=away, amenity="atm", operator="BCV"), dict(at=away, name="Ski Pass Office"), dict(at=away, shop="ticket", name="Skidkort"), dict(at=away, shop="ticket", name="Caisse forfaits ski nordique"), dict(at=away, name="Skipass zones", information="map", tourism="information")]
+    rows = place(tmp_path, monkeypatch, *spots)
+    assert sorted((r[2], r[3], r[0]) for r in rows) == [(A.PASS, "", 5000), (A.PASS, "Caisse forfaits", 500), (A.PASS, "Ski Pass Office", 500), (A.PASS, "Skidkort", 500), (A.PASS_MACHINE, "", 500), (A.PASS_MACHINE, "", 700),
+                                                       (A.CASH, "BCV", 500), (A.CASH, "Sparkasse", 5000)]
+    assert next(r for r in rows if r[3] == "Sparkasse")[5] == {}
+
+
 def test_ski_schools(tmp_path, monkeypatch):
     spots = [dict(amenity="ski_school", name="Oxygène"), dict(name="ESF"), dict(name="Scuola Sci Breuil"), dict(shop="rental", name="Skischule Corvara"), dict(amenity="bar", name="ESF Bar"),
              dict(name="Escuela Española de Esquí"), dict(name="Scuola Scienze"), dict(name="DAE - interno scuola sci"), dict(name="Skidskolan", office="yes"), dict(name="Schischule Reith", building="yes")]

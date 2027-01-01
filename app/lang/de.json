@@ -916,5 +916,12 @@
  "from you": "von dir aus",
  "from {0}": "ab {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Für {0} davon kennt die Karte keinen Weg. Such eine Straße oder einen geräumten Weg, statt über offenen Schnee zu gehen.",
- "Directions in Google Maps": "Route in Google Maps"
+ "Directions in Google Maps": "Route in Google Maps",
+ "Ski passes": "Skipässe",
+ "Cash machines": "Geldautomaten",
+ "Closest place to buy a ski pass": "Nächster Skipass-Verkauf",
+ "Closest cash machine": "Nächster Geldautomat",
+ "Ski pass office": "Skipasskasse",
+ "Ski pass machine": "Skipassautomat",
+ "Cash machine": "Geldautomat"
 }

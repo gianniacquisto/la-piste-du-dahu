@@ -916,5 +916,12 @@
  "from you": "od vas",
  "from {0}": "od: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Karta nema put za {0} ove rute. Potražite ulicu ili očišćen prolaz umjesto prelaska preko snijega.",
- "Directions in Google Maps": "Upute u Google kartama"
+ "Directions in Google Maps": "Upute u Google kartama",
+ "Ski passes": "Skijaške karte",
+ "Cash machines": "Bankomati",
+ "Closest place to buy a ski pass": "Najbliže prodajno mjesto skijaških karata",
+ "Closest cash machine": "Najbliži bankomat",
+ "Ski pass office": "Blagajna za skijaške karte",
+ "Ski pass machine": "Automat za skijaške karte",
+ "Cash machine": "Bankomat"
 }

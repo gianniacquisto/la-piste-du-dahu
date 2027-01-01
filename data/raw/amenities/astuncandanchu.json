@@ -16,6 +16,7 @@
 {"id": "n11302063276", "at": [42.78656, -0.53722], "name": "Alquiler Pista Grande", "shop": "rental"},
 {"id": "n11302063277", "at": [42.78672, -0.53752], "amenity": "toilets", "access": "yes"},
 {"id": "n11302063278", "at": [42.78651, -0.53741], "amenity": "restaurant", "name": "Cafetería Pista Grande", "website": "https://astuncandanchu.com/comer-candanchu"},
+{"id": "n11302063300", "at": [42.78721, -0.53725], "tourism": "information", "name": "Forfaits Candanchú", "operator": "Candanchú", "information": "office"},
 {"id": "n13311537872", "at": [42.80499, -0.49705], "amenity": "cafe", "name": "Sarrios"},
 {"id": "n13450178416", "at": [42.79643, -0.5326], "amenity": "restaurant", "name": "Le Somport 1600"},
 {"id": "n14308921944", "at": [42.80989, -0.50688], "name": "Escuela Oficial de Esquí de Astún", "website": "https://astun.com/clases-de-esqui-en-astun/", "sport": "skiing"},

@@ -12,6 +12,7 @@
 {"id": "n4568341198", "at": [42.3446, 1.95652], "amenity": "bar", "name": "El Brezo"},
 {"id": "n5247914221", "at": [42.37391, 1.88696], "amenity": "restaurant", "name": "L'Aixida", "phone": "+34972891719", "cuisine": "bagel;pasta;french;pizza;crepe;italian_pizza"},
 {"id": "n5856758689", "at": [42.3349, 1.93556], "amenity": "toilets", "fee": "no", "wheelchair": "yes", "changing_table": "yes"},
+{"id": "n5856758690", "at": [42.33504, 1.93579], "amenity": "atm", "operator": "Sabadell"},
 {"id": "n5856768488", "at": [42.33474, 1.93499], "amenity": "bar", "name": "Autoservei", "opening_hours": "PH,Sa,Su 08:30-16:30"},
 {"id": "n5858866385", "at": [42.36103, 1.87025], "amenity": "restaurant", "name": "Das 1219"},
 {"id": "n8013820885", "at": [42.3454, 1.95549], "amenity": "cafe", "name": "Bar granja La Molina", "opening_hours": "Mo-Sa 07:00-20:00; Su 07:00-19:00"},
@@ -43,4 +44,5 @@
 {"id": "w234965086", "at": [42.37247, 1.88181], "name": "Caprabo", "opening_hours": "Mo-Sa 09:00-21:00; Su 09:00-14:30", "shop": "supermarket", "brand": "Caprabo"},
 {"id": "w234976042", "at": [42.37146, 1.88174], "amenity": "bar", "name": "Bar David's", "phone": "+34 972144132"},
 {"id": "w234976043", "at": [42.37143, 1.88202], "amenity": "restaurant", "name": "David's"},
-{"id": "w390905975", "at": [42.33683, 1.94071], "amenity": "ski_school", "education": "ski_school"}]
+{"id": "w390905975", "at": [42.33683, 1.94071], "amenity": "ski_school", "education": "ski_school"},
+{"id": "w390905977", "at": [42.3366, 1.94056], "shop": "ticket"}]

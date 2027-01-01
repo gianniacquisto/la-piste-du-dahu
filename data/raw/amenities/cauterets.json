@@ -23,6 +23,7 @@
 {"id": "n3068091964", "at": [42.88786, -0.1139], "amenity": "fast_food", "name": "Pizzeria Giovanni", "cuisine": "pizza", "outdoor_seating": "no"},
 {"id": "n3430035038", "at": [42.89095, -0.11334], "name": "Au Trappeur pyrénéen", "contact:phone": "+33 5 62 92 52 54", "contact:website": "https://www.trappeur-pyreneen.com/", "shop": "sports", "rental": "ski"},
 {"id": "n3430039828", "at": [42.8908, -0.11383], "amenity": "restaurant", "name": "La Pauze Caribou"},
+{"id": "n4662805995", "at": [42.89066, -0.11391], "amenity": "bank", "name": "Banque Populaire", "opening_hours": "We 09:00-12:15,14:00-16:30; Sa 09:00-12:00", "contact:phone": "+33 5 62 92 12 00", "contact:website": "https://agences.banquepopulaire.fr/banque-assurance/agence-cauterets-id1780700227", "brand": "Banque Populaire", "atm": "yes"},
 {"id": "n5242587141", "at": [42.88886, -0.11382], "amenity": "restaurant", "name": "Le Sierra", "cuisine": "local;french"},
 {"id": "n5829047915", "at": [42.88873, -0.11349], "amenity": "restaurant", "name": "Natural takka", "phone": "+33 6 06 44 99 55", "website": "https://facebook.com/Natural-takka-restaurant-387908681546041"},
 {"id": "n5842287991", "at": [42.87234, -0.10836], "amenity": "restaurant", "name": "L'Abri du Benques", "contact:phone": "+33 5 62 92 50 15", "contact:website": "https://www.benques.com/", "outdoor_seating": "yes"},
@@ -53,6 +54,7 @@
 {"id": "n9569476525", "at": [42.89041, -0.1132], "name": "Skilys", "shop": "sports", "rental": "ski"},
 {"id": "n9689847693", "at": [42.88791, -0.11394], "name": "Chez Gillou", "wheelchair": "no", "opening_hours": "Mo, Th-Su 07:30-12:30, 15:00-19:30", "phone": "+33 5 62 92 56 58", "internet_access": "no", "shop": "pastry"},
 {"id": "n10027068555", "at": [42.8885, -0.11384], "amenity": "cafe", "name": "Ski Bar", "opening_hours": "Th-Tu 08:30-20:00; We off", "outdoor_seating": "yes"},
+{"id": "n11030767752", "at": [42.90665, -0.10442], "name": "Je recharge mon forfait ici", "shop": "ticket", "operator": "Intersport"},
 {"id": "n12046491969", "at": [42.8896, -0.11467], "amenity": "restaurant", "name": "Lau Tant'hic", "cuisine": "french", "outdoor_seating": "yes", "diet:vegetarian": "no"},
 {"id": "n12046685896", "at": [42.88968, -0.11439], "amenity": "restaurant", "name": "Garden restaurant", "opening_hours": "Mo-Su 07:30-09:30,12:00-14:00,19:00-22:00", "phone": "+33562926000", "website": "https://www.garden-city.fr/fr/delys-restaurant.html", "outdoor_seating": "yes", "diet:vegetarian": "yes", "diet:vegan": "yes"},
 {"id": "n12050636969", "at": [42.88915, -0.11484], "amenity": "restaurant", "name": "Pintxoak", "cuisine": "regional"},
@@ -83,4 +85,6 @@
 {"id": "n13580195631", "at": [42.89155, -0.12269], "amenity": "restaurant", "name": "La Ferme Basque", "contact:phone": "+33 6 03 44 07 87", "contact:website": "https://fermebasque.com/"},
 {"id": "n14087829662", "at": [42.88889, -0.11403], "name": "Sport 2000", "wheelchair": "no", "shop": "sports", "brand": "Sport 2000"},
 {"id": "n14088159937", "at": [42.88848, -0.11381], "amenity": "restaurant", "name": "Au péché mignon", "outdoor_seating": "no"},
+{"id": "w70177001", "at": [42.89572, -0.1083], "name": "Je recharge mon forfait ici", "shop": "ticket", "operator": "Chalet d'estives"},
+{"id": "w70177468", "at": [42.89195, -0.11321], "name": "Je recharge mon forfait ici", "shop": "ticket", "operator": "Aigle ski"},
 {"id": "w551066684", "at": [42.86621, -0.17349], "tourism": "alpine_hut", "name": "Refuge d'Ilhéou", "phone": "+33 6 85 66 55 96", "website": "https://www.refuge-ilheou.csvss.fr/fr/", "capacity": "22", "description": "Pas de local hivernal"}]

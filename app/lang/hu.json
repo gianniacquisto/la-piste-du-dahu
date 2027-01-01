@@ -916,5 +916,12 @@
  "from you": "tőled",
  "from {0}": "innen: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "A térképen {0} hosszan nincs út. Keress utcát vagy megtisztított járdát, ne a nyílt havon vágj át.",
- "Directions in Google Maps": "Útvonal a Google Térképen"
+ "Directions in Google Maps": "Útvonal a Google Térképen",
+ "Ski passes": "Síbérletek",
+ "Cash machines": "Bankautomaták",
+ "Closest place to buy a ski pass": "Legközelebbi síbérlet-árusítás",
+ "Closest cash machine": "Legközelebbi bankautomata",
+ "Ski pass office": "Síbérletpénztár",
+ "Ski pass machine": "Síbérlet-automata",
+ "Cash machine": "Bankautomata"
 }

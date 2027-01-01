@@ -1,4 +1,5 @@
 [{"id": "n865142116", "at": [46.86925, 11.02522], "name": "Riml Sports", "opening_hours": "Mo-Su 08:30-18:00", "phone": "+43 5256 6528", "shop": "sports"},
+{"id": "n874217544", "at": [46.89985, 11.05191], "amenity": "atm", "operator": "Sparkasse"},
 {"id": "n926680272", "at": [46.90922, 11.0532], "amenity": "toilets", "fee": "no", "wheelchair": "yes", "changing_table": "yes"},
 {"id": "n1411025254", "at": [46.91671, 11.04427], "amenity": "restaurant", "name": "Sahnestüberl"},
 {"id": "n1600576786", "at": [46.86938, 11.02613], "name": "Spar", "opening_hours": "Mo-Sa 08:00-18:00", "contact:phone": "+43 5256 6309", "shop": "supermarket", "brand": "Spar"},
@@ -19,6 +20,7 @@
 {"id": "n2951133981", "at": [46.92228, 11.04002], "amenity": "toilets"},
 {"id": "n3117323165", "at": [46.87054, 11.02718], "amenity": "toilets", "fee": "no"},
 {"id": "n3666572490", "at": [46.86182, 11.01833], "amenity": "restaurant", "name": "Zirben Alm", "opening_hours": "Mo-Su,PH 09:00-17:00", "phone": "+43 5256 6332", "website": "https://www.zirbenalm.at/", "cuisine": "regional", "diet:vegetarian": "yes", "diet:vegan": "no"},
+{"id": "n3685887818", "at": [46.87027, 11.02727], "amenity": "atm"},
 {"id": "n4026971185", "at": [46.90901, 11.05326], "amenity": "restaurant", "name": "Crosspoint", "wheelchair": "yes", "opening_hours": "Mo-Su,PH 09:00-17:00", "website": "https://www.crosspoint.tirol/de-restaurant", "cuisine": "regional", "outdoor_seating": "yes"},
 {"id": "n4525299766", "at": [46.87015, 11.02671], "amenity": "bar", "name": "Schirmbar Edelweiss"},
 {"id": "n5186808880", "at": [46.86953, 11.02669], "amenity": "toilets"},
@@ -29,6 +31,7 @@
 {"id": "n10610318870", "at": [46.89812, 11.04045], "name": "Scheiber S5 Hochgurglbahn", "shop": "sports"},
 {"id": "n10610318872", "at": [46.8695, 11.02659], "name": "Scheiber S1 Roßkarbahn - Hohe Mut Bahn", "opening_hours": "Mo-Su 08:00-18:30", "shop": "sports"},
 {"id": "n10747563964", "at": [46.87216, 11.02867], "amenity": "restaurant", "name": "See You", "opening_hours": "Mo-Su 10:00-22:00", "contact:website": "https://see-you.com/"},
+{"id": "n11480704075", "at": [46.87572, 11.03304], "amenity": "atm"},
 {"id": "n14072214287", "at": [46.87426, 11.03106], "name": "goas | käserei hofladen gurgl", "shop": "cheese"},
 {"id": "n14072214699", "at": [46.87179, 11.02833], "amenity": "bar", "name": "see you"},
 {"id": "w91758749", "at": [46.85963, 11.04468], "amenity": "restaurant", "name": "Festkoglhütte", "cuisine": "regional"},
@@ -45,4 +48,5 @@
 {"id": "w92455415", "at": [46.82865, 10.9919], "tourism": "alpine_hut", "name": "Langtalereckhütte", "fee": "yes", "phone": "+43 664 4245824", "website": "https://www.alpenverein-karlsruhe.de/huetten/langtalereckhuette", "internet_access": "no", "capacity": "93"},
 {"id": "w93240568", "at": [46.90511, 11.09637], "amenity": "restaurant", "name": "Rasthaus Timmelsjoch", "wheelchair": "yes", "outdoor_seating": "yes"},
 {"id": "w122898441", "at": [46.82959, 10.96974], "tourism": "alpine_hut", "name": "Ramolhaus", "contact:phone": "+43 5256 6223", "contact:website": "https://www.dav-hamburg.de/huette/ramolhaus", "internet_access": "yes"},
-{"id": "w148746062", "at": [46.89804, 11.041], "amenity": "restaurant", "name": "Downhill Grill", "opening_hours": "Mo-Su,PH 11:00-20:30", "contact:phone": "+4352566265564"}]
+{"id": "w148746062", "at": [46.89804, 11.041], "amenity": "restaurant", "name": "Downhill Grill", "opening_hours": "Mo-Su,PH 11:00-20:30", "contact:phone": "+4352566265564"},
+{"id": "w359688733", "at": [46.87014, 11.02609], "amenity": "bank", "name": "Raiffeisen", "opening_hours": "24/7", "brand": "Raiffeisen", "atm": "yes"}]

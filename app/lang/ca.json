@@ -916,5 +916,12 @@
  "from you": "des d’on sou",
  "from {0}": "des de: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "El mapa no té cap camí per a {0} d’aquest trajecte. Busqueu un carrer o un pas net de neu en lloc de travessar la neu.",
- "Directions in Google Maps": "Indicacions a Google Maps"
+ "Directions in Google Maps": "Indicacions a Google Maps",
+ "Ski passes": "Forfets",
+ "Cash machines": "Caixers automàtics",
+ "Closest place to buy a ski pass": "Punt de venda de forfets més proper",
+ "Closest cash machine": "Caixer més proper",
+ "Ski pass office": "Taquilla de forfets",
+ "Ski pass machine": "Màquina de forfets",
+ "Cash machine": "Caixer automàtic"
 }
