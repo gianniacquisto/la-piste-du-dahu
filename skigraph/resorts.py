@@ -11,6 +11,8 @@ wider: the linked area this resort belongs to, itself an entry here; the page of
 places: villages to name on the map. links: pairs of a station and a station or run, joined by a walk
        at their closest points, for example across a village.
 skip: lifts to leave out, by name or OSM id, because the map shows no way back from them, or only off-piste.
+outlines: True where pistes, or their names, are only mapped as outlines; outlines.py then draws the lines.
+join: lifts mapped in pieces that build.py cannot put together by itself, as the OSM ids from one end to the other.
 clip: optional outline (lat, lon) of the resort's own ski area, for resorts joined to
       neighbours. Runs count when their midpoint is inside, lifts when both ends are.
 """
@@ -1554,4 +1556,247 @@ RESORTS = {
         "places": {"Métabief": (46.772, 6.351), "Jougne": (46.763, 6.388)},
         "note": ("Covers Morond, Berche and Super-Longevilles. Piquemiette, whose lifts are closed, is left out.",
                  "Couvre le Morond, la Berche et Super-Longevilles. Piquemiette, dont les remontées sont fermées, n’est pas inclus.")},
+    # Scotland. Glenshee and Cairngorm are mapped as outlines, or have their names there.
+    "glencoe": {
+        "name": "Glencoe", "base": "Access Chairlift bottom", "demo": ("Access Chairlift bottom", "Main Basin T-Bar Tow top"),
+        "links": [("Access Chairlift bottom", "Blue Ski Descent Route"), ("Access Chairlift bottom", "Black Downhill Ski Route")],
+        "bbox": (56.611, -4.853, 56.633, -4.82), "view": 210, "area": ("Highlands, Scotland", "Highlands, Écosse"),
+        "note": ("Covers all of Glencoe, on the slopes of Meall a’ Bhùiridh.",
+                 "Couvre tout Glencoe, sur les pentes du Meall a’ Bhùiridh.")},
+    "nevisrange": {
+        "name": "Nevis Range", "base": "Nevis Range Gondola bottom", "demo": ("Nevis Range Gondola bottom", "Summit Button top"),
+        "bbox": (56.821, -5.0, 56.853, -4.953), "view": 165, "area": ("Highlands, Scotland", "Highlands, Écosse"),
+        "note": ("Covers the slopes of Aonach Mòr near Fort William. The Back Corries are off-piste and left out.",
+                 "Couvre les pentes de l’Aonach Mòr, près de Fort William. Les Back Corries sont hors-piste et ne sont pas inclus.")},
+    "glenshee": {
+        "name": "Glenshee", "base": "Sunnyside Chairlift bottom", "demo": ("Sunnyside Chairlift bottom", "Glas Maol Poma top"), "outlines": True,
+        "bbox": (56.876, -3.434, 56.897, -3.364), "view": 90, "area": ("Cairngorms, Scotland", "Cairngorms, Écosse"),
+        "note": ("Covers both sides of the A93 road, the largest ski area in Scotland. Many of its runs have no name on the map.",
+                 "Couvre les deux côtés de la route A93, le plus grand domaine skiable d’Écosse. Beaucoup de pistes n’ont pas de nom sur la carte.")},
+    "cairngorm": {
+        "name": "Cairngorm Mountain", "base": "Cairngorm Funicular bottom", "demo": ("Car Park T-Bar bottom", "Ptarmigan T-Bar top"), "outlines": True,
+        "join": {"Cairngorm Funicular": [93277985, 900738547, 900738546, 1546606278, 1546606279, 93277983, 93277979, 23497502]}, "skip": [1546606280, 93277980],
+        "bbox": (57.118, -3.674, 57.139, -3.639), "view": 150, "area": ("Cairngorms, Scotland", "Cairngorms, Écosse"),
+        "note": ("Covers Coire Cas and Coire na Ciste. OpenStreetMap has these runs as outlines, so the lines here follow the middle of each one.",
+                 "Couvre Coire Cas et Coire na Ciste. OpenStreetMap donne ces pistes sous forme de contours : les tracés suivent ici le milieu de chacun.")},
+    # More of Europe, where a well-known area was missing.
+    "valmorel": {
+        "name": "Valmorel – Saint-François-Longchamp", "base": "Rocher bottom", "demo": ("Combelouvière bottom", "Lauzière top"),
+        "bbox": (45.402, 6.346, 45.5, 6.458), "view": 165, "area": ("Northern French Alps", "Alpes du Nord"),
+        "places": {"Valmorel": (45.46, 6.443), "Saint-François-Longchamp": (45.408, 6.347), "Doucy": (45.503, 6.47)},
+        "note": ("Covers the Grand Domaine: Valmorel, Doucy-Combelouvière, Celliers and Saint-François-Longchamp, linked over the Col de la Madeleine.",
+                 "Couvre le Grand Domaine : Valmorel, Doucy-Combelouvière, Celliers et Saint-François-Longchamp, reliés par le col de la Madeleine.")},
+    "grandserre": {
+        "name": "L'Alpe du Grand Serre", "base": "Blache bottom", "demo": ("Bambins 2 bottom", "Perollier top"),
+        "bbox": (44.988, 5.826, 45.028, 5.864), "view": 195, "area": ("Northern French Alps", "Alpes du Nord"),
+        "places": {"L'Alpe du Grand Serre": (45.021, 5.861)},
+        "note": ("Covers the whole resort, above La Morte.",
+                 "Couvre toute la station, au-dessus de La Morte.")},
+    "aprica": {
+        "name": "Aprica", "base": "Baradello - Piana Galli bottom", "demo": ("Magnolta bottom", "Dosso Pasò top"),
+        "bbox": (46.123, 10.137, 46.156, 10.18), "view": 165, "area": ("Lombardy, Italy", "Lombardie, Italie"),
+        "places": {"Aprica": (46.154, 10.153)},
+        "note": ("Covers Baradello, Palabione and Magnolta, which are linked.",
+                 "Couvre le Baradello, le Palabione et la Magnolta, qui sont reliés.")},
+    "skijuwel": {
+        "name": "Ski Juwel Alpbachtal Wildschönau", "base": "Wiedersbergerhornbahn (Sektion I) bottom", "demo": ("Schatzbergbahn II bottom", "Hornbahn 2000 top"),
+        "bbox": (47.351, 11.92, 47.423, 12.038), "view": 225, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Alpbach": (47.399, 11.943), "Auffach": (47.411, 12.034), "Inneralpbach": (47.375, 11.959)},
+        "note": ("Covers Wiedersberger Horn and Schatzberg, which are linked. Reith, Markbachjoch and the village lifts are separate, and the ski route to Thierbach ends away from the lifts.",
+                 "Couvre le Wiedersberger Horn et le Schatzberg, qui sont reliés. Reith, le Markbachjoch et les téléskis des villages sont séparés, et l’itinéraire vers Thierbach finit loin des remontées.")},
+    "obersaxen": {
+        "name": "Obersaxen Mundaun", "base": "Valata - Cuolm Sura bottom", "demo": ("Valata bottom", "Wali - Piz Sezner top"),
+        "bbox": (46.684, 9.087, 46.767, 9.179), "view": 165, "area": ("Grisons, Switzerland", "Grisons, Suisse"),
+        "places": {"Obersaxen": (46.747, 9.098), "Cumbel": (46.725, 9.191), "Vella": (46.719, 9.173)},
+        "note": ("Covers Obersaxen and Val Lumnezia. Several long runs end in villages away from the lifts.",
+                 "Couvre Obersaxen et le Val Lumnezia. Plusieurs longues pistes finissent dans des villages, loin des remontées.")},
+    "kitzsteinhorn": {
+        "name": "Kitzsteinhorn – Kaprun", "base": "MK Maiskogelbahn bottom", "demo": ("Maisilift I bottom", "Gipfelbahn top"),
+        "bbox": (47.188, 12.672, 47.275, 12.758), "view": 210, "area": ("Salzburg, Austria", "Salzbourg, Autriche"),
+        "places": {"Kaprun": (47.271, 12.757)},
+        "note": ("Covers the Kitzsteinhorn glacier and Maiskogel, linked by the K-onnection cable car. The Lechnerberg is separate.",
+                 "Couvre le glacier du Kitzsteinhorn et le Maiskogel, reliés par le téléphérique K-onnection. Le Lechnerberg est séparé.")},
+    "glacier3000": {
+        "name": "Glacier 3000", "base": "Oldenegg bottom", "demo": ("Chair lift bottom", "Dôme top"),
+        "bbox": (46.309, 7.203, 46.368, 7.249), "view": 225, "area": ("Vaud, Switzerland", "Vaud, Suisse"),
+        "places": {"Col du Pillon": (46.354, 7.207)},
+        "note": ("Covers the glacier above the Col du Pillon, with Oldenegg and the long run down to Reusch. Les Diablerets is on the map of Villars.",
+                 "Couvre le glacier au-dessus du col du Pillon, avec Oldenegg et la longue piste vers Reusch. Les Diablerets sont sur la carte de Villars.")},
+    "carezza": {
+        "name": "Carezza", "base": "Tiers am Rosengarten - Frommeralm bottom", "demo": ("Welschnofen Laurin 1 - Nova Levante Laurino 1 bottom", "König Laurin II - Re Laurino II top"),
+        "bbox": (46.395, 11.545, 46.472, 11.616), "view": 90, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "places": {"Nova Levante": (46.43, 11.539)},
+        "note": ("Covers Carezza, below the Rosengarten and Latemar, with the lifts from Tiers and Nova Levante.",
+                 "Couvre Carezza, au pied du Catinaccio et du Latemar, avec les remontées de Tires et de Nova Levante.")},
+    "pradelys": {
+        "name": "Praz de Lys – Sommand", "base": "Praz l'Évèque bottom", "demo": ("Hôtel bottom", "Haut Fleury top"),
+        "bbox": (46.128, 6.537, 46.167, 6.605), "view": 210, "area": ("Northern French Alps", "Alpes du Nord"),
+        "places": {"Praz de Lys": (46.143, 6.596), "Sommand": (46.158, 6.547)},
+        "note": ("Covers Praz de Lys and Sommand, which are linked. Les Gets and Morillon are on other maps.",
+                 "Couvre le Praz de Lys et Sommand, qui sont reliés. Les Gets et Morillon sont sur d’autres cartes.")},
+    "branas": {
+        "name": "Branäs", "base": "Gondolen bottom", "demo": ("Medvinden bottom", "Gondolen top"),
+        "bbox": (60.639, 12.927, 60.661, 12.972), "view": 225, "area": ("Värmland, Sweden", "Värmland, Suède"),
+        "places": {"Branäs": (60.659, 12.965)},
+        "note": ("Covers all of Branäs, from the valley to the cabins on top.",
+                 "Couvre tout Branäs, de la vallée aux chalets du sommet.")},
+    "klappen": {
+        "name": "Kläppen", "base": "Gladan bottom", "demo": ("Lommen bottom", "Falken (gamla) top"),
+        "bbox": (61.019, 13.339, 61.042, 13.374), "view": 135, "area": ("Dalarna, Sweden", "Dalécarlie, Suède"),
+        "note": ("Covers all of Kläppen, the southernmost ski area of Sälen.",
+                 "Couvre tout Kläppen, le plus au sud des domaines de Sälen.")},
+    "limone": {
+        "name": "Limone – Riserva Bianca", "base": "Severino Bottero bottom", "demo": ("Campo Principe bottom", "Pian del Leone - Pancani top"),
+        "bbox": (44.151, 7.548, 44.199, 7.605), "view": 150, "area": ("Piedmont, Italy", "Piémont, Italie"),
+        "places": {"Limone Piemonte": (44.203, 7.576), "Limonetto": (44.173, 7.557)},
+        "note": ("Covers the three linked sectors, Limone, Limone 1400 and Limonetto, up to the Colle di Tenda.",
+                 "Couvre les trois secteurs reliés, Limone, Limone 1400 et Limonetto, jusqu’au col de Tende.")},
+    "nauders": {
+        "name": "Nauders am Reschenpass", "base": "Bergkastelbahn bottom", "demo": ("Almlift bottom", "Panoramalift top"),
+        "bbox": (46.85, 10.501, 46.889, 10.578), "view": 120, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "skip": ["Winterwunderwelt Nauders"],
+        "places": {"Nauders": (46.892, 10.503)},
+        "note": ("Covers Bergkastel and Tscheyeck. Mutzkopf is separate, and the track down to the village ends away from the lifts.",
+                 "Couvre Bergkastel et Tscheyeck. Le Mutzkopf est séparé, et la piste vers le village finit loin des remontées.")},
+    "folgaria": {
+        "name": "Folgaria – Fiorentini", "base": "Francolini - Sommo Alto bottom", "demo": ("Costa - Dosso della Madonna bottom", "Val delle Lanze - Costa d'Agra top"),
+        "bbox": (45.873, 11.156, 45.919, 11.265), "view": 165, "area": ("Trentino, Italy", "Trentin, Italie"),
+        "places": {"Serrada": (45.893, 11.154), "Fondo Piccolo": (45.882, 11.198)},
+        "note": ("Covers the linked carousel from Serrada and Costa to Passo Coe and Fiorentini. Lavarone is separate.",
+                 "Couvre le carrousel relié de Serrada et Costa au Passo Coe et à Fiorentini. Lavarone est séparé.")},
+    "plose": {
+        "name": "Plose – Brixen", "base": "Plosebahn I bottom", "demo": ("Schönbodenbahn bottom", "Rossalm top"),
+        "bbox": (46.675, 11.679, 46.701, 11.748), "view": 60, "area": ("South Tyrol, Italy", "Haut-Adige, Italie"),
+        "links": [("Plosebahn II top", "Schönbodenbahn bottom")],
+        "places": {"St. Andrä": (46.698, 11.676)},
+        "note": ("Covers all of the Plose above Brixen, with the long Trametsch run to the foot of the gondola.",
+                 "Couvre toute la Plose au-dessus de Bressanone, avec la longue piste Trametsch jusqu’au pied de la télécabine.")},
+    "sanmartino": {
+        "name": "San Martino di Castrozza", "base": "Tognola bottom", "demo": ("Colbricon Express bottom", "Valcigolera top"),
+        "bbox": (46.234, 11.751, 46.275, 11.8), "view": 240, "area": ("Dolomites, Italy", "Dolomites, Italie"),
+        "places": {"San Martino di Castrozza": (46.262, 11.803)},
+        "note": ("Covers Tognola, Valcigolera and Ces. Passo Rolle and Colverde are separate.",
+                 "Couvre la Tognola, Valcigolera et Ces. Le Passo Rolle et Colverde sont séparés.")},
+    "madesimo": {
+        "name": "Madesimo", "base": "Lago Azzurro bottom", "demo": ("Arlecchino bottom", "Serenissima top"),
+        "bbox": (46.415, 9.354, 46.442, 9.386), "view": 120, "area": ("Lombardy, Italy", "Lombardie, Italie"),
+        "places": {"Madesimo": (46.436, 9.358)},
+        "note": ("Covers Madesimo up to the slopes below Pizzo Groppera. The lifts in Val di Lei are left out.",
+                 "Couvre Madesimo jusqu’aux pentes sous le Pizzo Groppera. Les remontées du Val di Lei ne sont pas incluses.")},
+    "sulden": {
+        "name": "Sulden am Ortler", "base": "Seilbahn Sulden - Funivia Solda I bottom", "demo": ("Langenstein - Orso bottom", "Schöntauf II - Beltovo II top"),
+        "bbox": (46.486, 10.562, 46.537, 10.629), "view": 105, "area": ("South Tyrol, Italy", "Haut-Adige, Italie"),
+        "links": [("Seilbahn Sulden - Funivia Solda II top", "Madritsch - Madriccio bottom")],
+        "places": {"Sulden": (46.528, 10.584)},
+        "note": ("Covers both sides of the valley: Madritsch, Rosim, Langenstein and Kanzel.",
+                 "Couvre les deux versants de la vallée : Madritsch, Rosim, Langenstein et Kanzel.")},
+    "gerlitzen": {
+        "name": "Gerlitzen Alpe", "base": "Kanzelbahn bottom", "demo": ("Übungslift Klösterle A bottom", "Klösterlebahn II top"),
+        "bbox": (46.659, 13.895, 46.731, 13.958), "view": 45, "area": ("Carinthia, Austria", "Carinthie, Autriche"),
+        "places": {"Annenheim": (46.66, 13.901), "Arriach": (46.73, 13.851), "Bodensdorf": (46.686, 13.973)},
+        "note": ("Covers all of the Gerlitzen, above Lake Ossiach. Two long ski routes end away from the lifts.",
+                 "Couvre toute la Gerlitzen, au-dessus du lac d’Ossiach. Deux longs itinéraires finissent loin des remontées.")},
+    "schoeneben": {
+        "name": "Schöneben – Haideralm", "base": "Bergbahn Haideralm bottom", "demo": ("Haideralm – Schöneben bottom", "Rojensesselbahn - Seggiovia Rojen top"),
+        "bbox": (46.758, 10.475, 46.823, 10.533), "view": 240, "area": ("South Tyrol, Italy", "Haut-Adige, Italie"),
+        "places": {"Reschen": (46.83, 10.518), "St. Valentin auf der Haide": (46.766, 10.532)},
+        "note": ("Covers Schöneben and Haideralm, linked above Lake Reschen. Nauders has a map of its own.",
+                 "Couvre Schöneben et la Haideralm, reliés au-dessus du lac de Resia. Nauders a sa propre carte.")},
+    "brandnertal": {
+        "name": "Brandnertal", "base": "Einhornbahn I bottom", "demo": ("Loischkopfbahn bottom", "Glattjochbahn top"),
+        "bbox": (47.094, 9.693, 47.15, 9.776), "view": 270, "area": ("Vorarlberg, Austria", "Vorarlberg, Autriche"),
+        "places": {"Brand": (47.104, 9.738), "Bürserberg": (47.143, 9.775)},
+        "note": ("Covers Brand and Bürserberg, linked by the Panoramabahn. Golm has lifts of its own.",
+                 "Couvre Brand et Bürserberg, reliés par la Panoramabahn. Golm a ses propres remontées.")},
+    "gitschberg": {
+        "name": "Gitschberg – Jochtal", "base": "Tasa bottom", "demo": ("Manovia Restaurant bottom", "Gitschberg - Monte Cuzzo top"),
+        "bbox": (46.81, 11.59, 46.86, 11.69), "view": 345, "area": ("South Tyrol, Italy", "Haut-Adige, Italie"),
+        "skip": ["Pobist"],
+        "places": {"Meransen": (46.813, 11.662), "Vals": (46.842, 11.627)},
+        "note": ("Covers Gitschberg above Meransen and Jochtal above Vals, linked by the Ski Express. The small Pobist lift is left out.",
+                 "Couvre le Gitschberg au-dessus de Maranza et Jochtal au-dessus de Valles, reliés par le Ski Express. Le petit téléski Pobist n’est pas inclus.")},
+    "kalsmatrei": {
+        "name": "Kals – Matrei", "base": "Goldried I bottom", "demo": ("Goldried I bottom", "Cimaross top"),
+        "bbox": (46.986, 12.542, 47.019, 12.642), "view": 240, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Matrei in Osttirol": (47.001, 12.539), "Kals am Großglockner": (47.002, 12.646)},
+        "note": ("Covers both sides of the mountain between Matrei and Kals, in East Tyrol.",
+                 "Couvre les deux versants de la montagne entre Matrei et Kals, au Tyrol oriental.")},
+    "schnals": {
+        "name": "Schnalstal Glacier", "base": "Lazaun bottom", "demo": ("Glocken 1 bottom", "Grawand top"),
+        "bbox": (46.751, 10.763, 46.794, 10.81), "view": 315, "area": ("South Tyrol, Italy", "Haut-Adige, Italie"),
+        "places": {"Kurzras": (46.757, 10.783)},
+        "note": ("Covers the glacier and Lazaun, both above Kurzras.",
+                 "Couvre le glacier et Lazaun, tous deux au-dessus de Maso Corto.")},
+    "valberg": {
+        "name": "Valberg", "base": "Condamine bottom", "demo": ("Bellecombe bottom", "Raton top"),
+        "bbox": (44.049, 6.92, 44.096, 6.986), "view": 195, "area": ("Southern French Alps", "Alpes du Sud"),
+        "places": {"Valberg": (44.095, 6.93), "Beuil": (44.094, 6.99)},
+        "note": ("Covers Valberg and Beuil-les-Launes, which are linked.",
+                 "Couvre Valberg et Beuil-les-Launes, qui sont reliés.")},
+    "kreischberg": {
+        "name": "Kreischberg", "base": "Kreischberg 10er I bottom", "demo": ("Vierersesselbahn Schopfart bottom", "Rosenkranz 8er top"),
+        "bbox": (47.055, 14.023, 47.1, 14.087), "view": 210, "area": ("Styria, Austria", "Styrie, Autriche"),
+        "skip": ["Tubinglift"],
+        "places": {"St. Georgen am Kreischberg": (47.105, 14.099)},
+        "note": ("Covers all of Kreischberg, near Murau. The lifts at Lachtal are separate.",
+                 "Couvre tout le Kreischberg, près de Murau. Les remontées de Lachtal sont séparées.")},
+    "klausberg": {
+        "name": "Klausberg", "base": "K-Express bottom", "demo": ("Steinhaus bottom", "Klaussee 2 top"),
+        "bbox": (46.962, 11.97, 46.995, 12.008), "view": 150, "area": ("South Tyrol, Italy", "Haut-Adige, Italie"),
+        "places": {"Steinhaus im Ahrntal": (46.996, 11.981)},
+        "note": ("Covers all of Klausberg in the Ahrntal. Speikboden, on the same pass, is separate.",
+                 "Couvre tout le Klausberg dans la vallée d’Aurina. Speikboden, sur le même forfait, est séparé.")},
+    "hovden": {
+        "name": "Hovden", "base": "Breive-expressen bottom", "demo": ("Tussebåndet bottom", "Hovden-expressen top"),
+        "bbox": (59.564, 7.301, 59.585, 7.355), "view": 0, "area": ("Agder, Norway", "Agder, Norvège"),
+        "places": {"Hovden": (59.563, 7.356)},
+        "note": ("Covers all of Hovden, at the top of the Setesdal valley.",
+                 "Couvre tout Hovden, en haut de la vallée de Setesdal.")},
+    "hochzeiger": {
+        "name": "Hochzeiger – Pitztal", "base": "Hochzeigerbahn bottom", "demo": ("Zirbenbahn bottom", "Hochzeiger 2.5 top"),
+        "bbox": (47.143, 10.758, 47.175, 10.796), "view": 90, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Jerzens": (47.151, 10.747)},
+        "note": ("Covers all of Hochzeiger, above Jerzens. The Pitztal Glacier is separate.",
+                 "Couvre tout le Hochzeiger, au-dessus de Jerzens. Le glacier du Pitztal est séparé.")},
+    "hochybrig": {
+        "name": "Hoch-Ybrig", "base": "TRI-Line Weglosen-Seebli bottom", "demo": ("Sesselbahn Laucheren bottom", "Sesselbahn Hesisbol top"),
+        "bbox": (46.991, 8.729, 47.035, 8.81), "view": 195, "area": ("Central Switzerland", "Suisse centrale"),
+        "places": {"Oberiberg": (47.039, 8.783), "Weglosen": (47.02, 8.809)},
+        "note": ("Covers Hoch-Ybrig and its ski safari runs, several of which end in villages away from the lifts. Ibergeregg is separate.",
+                 "Couvre Hoch-Ybrig et ses pistes du ski safari, dont plusieurs finissent dans des villages, loin des remontées. L’Ibergeregg est séparé.")},
+    "tauplitz": {
+        "name": "Tauplitz – Bad Mitterndorf", "base": "Bergbahn Tauplitz I bottom", "demo": ("Grafenwiesenlift bottom", "Gipfellift II top"),
+        "bbox": (47.554, 13.949, 47.602, 14.014), "view": 330, "area": ("Styria, Austria", "Styrie, Autriche"),
+        "places": {"Tauplitz": (47.561, 14.012), "Bad Mitterndorf": (47.555, 13.932)},
+        "note": ("Covers the Tauplitzalm with the lifts from Tauplitz and Bad Mitterndorf.",
+                 "Couvre la Tauplitzalm avec les remontées depuis Tauplitz et Bad Mitterndorf.")},
+    "turracher": {
+        "name": "Turracher Höhe", "base": "Turrachbahn bottom", "demo": ("Weitentallift bottom", "Kornockbahn top"),
+        "bbox": (46.914, 13.849, 46.943, 13.896), "view": 195, "area": ("Carinthia and Styria, Austria", "Carinthie et Styrie, Autriche"),
+        "places": {"Turracher Höhe": (46.916, 13.875)},
+        "note": ("Covers both sides of the pass, Kornock and Schafalm, with the Turrachbahn from the valley.",
+                 "Couvre les deux côtés du col, le Kornock et la Schafalm, avec la Turrachbahn depuis la vallée.")},
+    "pizol": {
+        "name": "Pizol", "base": "Bad Ragaz-Pardiel bottom", "demo": ("Wangs-Maienberg-Furt bottom", "Laufböden - Pizolhütte top"),
+        "bbox": (46.978, 9.409, 47.03, 9.474), "view": 210, "area": ("St. Gallen, Switzerland", "Saint-Gall, Suisse"),
+        "places": {"Bad Ragaz": (47.003, 9.502), "Wangs": (47.033, 9.433)},
+        "note": ("Covers Pizol with the gondolas from Bad Ragaz and Wangs.",
+                 "Couvre le Pizol avec les télécabines depuis Bad Ragaz et Wangs.")},
+    "leukerbad": {
+        "name": "Leukerbad – Torrent", "base": "Leukerbad - Rinderhütte bottom", "demo": ("Flaschen - Torrentalp bottom", "Schwalbennest top"),
+        "bbox": (46.356, 7.622, 46.383, 7.664), "view": 75, "area": ("Valais, Switzerland", "Valais, Suisse"),
+        "places": {"Leukerbad": (46.379, 7.627), "Albinen": (46.341, 7.634)},
+        "note": ("Covers Torrent, above Leukerbad and Albinen. The Gemmi is separate.",
+                 "Couvre Torrent, au-dessus de Loèche-les-Bains et d’Albinen. La Gemmi est séparée.")},
+    "kuhtai": {
+        "name": "Kühtai", "base": "KaiserBahn bottom", "demo": ("Sonnenlift bottom", "HochAlterBahn top"),
+        "bbox": (47.2, 11.009, 47.231, 11.041), "view": 75, "area": ("Tyrol, Austria", "Tyrol, Autriche"),
+        "places": {"Kühtai": (47.214, 11.023)},
+        "note": ("Covers all of Kühtai, one of the highest ski villages in Austria. Hochoetz, on the same pass, is separate.",
+                 "Couvre tout Kühtai, l’un des plus hauts villages de ski d’Autriche. Hochoetz, sur le même forfait, est séparé.")},
+    "boitaull": {
+        "name": "Boí Taüll", "base": "Telecadira Resort Exprés bottom", "demo": ("Edelweis bottom", "Telecadira Puig Falcó top"),
+        "bbox": (42.459, 0.859, 42.487, 0.894), "view": 165, "area": ("Spanish Pyrenees", "Pyrénées espagnoles"),
+        "note": ("Covers all of Boí Taüll, whose top is at about 2,750 m.",
+                 "Couvre tout Boí Taüll, dont le sommet est à environ 2 750 m.")},
 }

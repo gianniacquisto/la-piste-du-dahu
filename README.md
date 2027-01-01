@@ -2,7 +2,7 @@
 
 Interactive 3D maps for skiing and hiking in the Alps, the Pyrenees and the rest of Europe, from the `la-piste-du-dahu` repository.
 
-Turns ski resorts into directed graphs and answers questions about them with networkx. There are 177 areas in 18 countries so far: the largest of the Alps and of both sides of the Pyrenees, and well-known ones from Trysil, Åre and Levi to Jasná, Bansko and Sierra Nevada. `skigraph/resorts.py` lists them all.
+Turns ski resorts into directed graphs and answers questions about them with networkx. There are 217 areas in 19 countries so far: the largest of the Alps and of both sides of the Pyrenees, and well-known ones from Trysil, Åre, Levi and Glenshee to Jasná, Bansko and Sierra Nevada. `skigraph/resorts.py` lists them all.
 
 Linked resorts are one graph, so every answer can use the pistes of all of them. Avoriaz and Montgenèvre open on their whole linked area; a switch narrows the map to the resort alone.
 
@@ -20,6 +20,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 - `skigraph/resorts.py`: the resorts, their outlines and the runs recommended for a day.
 - `skigraph/build.py`: OSM ways to `nx.MultiDiGraph`. Nodes are junctions, edges are runs, lifts and short walks.
+- `skigraph/outlines.py`: lines for pistes that are only mapped as outlines, as at Cairngorm.
 - `skigraph/analyze.py`: one function per question.
 - `skigraph/trails.py`: footpaths to the summer walking graph.
 - `skigraph/peaks.py`: the summits named on the map.
@@ -134,7 +135,7 @@ The map of all areas shows every country with an area whole (`COUNTRIES` in `fet
 
 Two menus narrow that map to a country, a mountain range or both, and move it there; on wide screens the list beside it follows. The choice is in the address, as in `#map-france-alps`. An area on a border counts in both countries. `skigraph/places.py` reads both from the label of the area (`area` in `resorts.py`), so a label in a new country or range needs a line there; the tests check it against the borders.
 
-To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste): names, split lifts and missing links differ from place to place.
+To add a resort, add an entry to `skigraph/resorts.py` and its lift count to the tests, run both downloads, then check the graph (`wider` ties a resort to its linked area, `links` adds a walk across a village or between two runs, `picks` are the runs recommended for a day, left out where no guide to them was found, `skip` leaves out a lift the map shows no way back from, or only off-piste, `join` puts together a lift mapped in pieces, `outlines` draws the pistes, or takes their names, from outlines): names, split lifts and missing links differ from place to place.
 
 The home page is one address in all languages. What search engines and link previews read there (`share`, `areas`) is in French, with "plan des pistes" beside the name, since that is what most people type; in English they search for "ski map". Avoid "carte des pistes", which mostly brings up cycle paths.
 
@@ -163,4 +164,4 @@ Routes from Camptocamp (`data/tours_camptocamp.json`, and those built into `docs
 
 The typeface is [Barlow](https://github.com/jpt/barlow), © The Barlow Project Authors, under the SIL Open Font License (`app/static/fonts/OFL.txt`).
 
-The code is © 2026 Gianni Acquisto, under the [GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only): anyone may use and change it, but whoever runs a changed version as a website must offer its visitors that version's source under the same licence. Versions published before this change were under the MIT licence. The rest of the map data is not under the AGPL: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, except in six areas in Sweden and Finland, where it is Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved), and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
+The code is © 2026 Gianni Acquisto, under the [GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only): anyone may use and change it, but whoever runs a changed version as a website must offer its visitors that version's source under the same licence. Versions published before this change were under the MIT licence. The rest of the map data is not under the AGPL: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, except in seven areas in Sweden and Finland, where it is Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved), and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.

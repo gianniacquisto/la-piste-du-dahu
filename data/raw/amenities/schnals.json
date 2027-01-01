@@ -1,0 +1,10 @@
+[{"id": "n1569781505", "at": [46.77685, 10.80116], "amenity": "cafe", "name": "Schutzhütte"},
+{"id": "n3684673664", "at": [46.75701, 10.78228], "amenity": "restaurant", "name": "Piccolo Hotel Gurschler"},
+{"id": "n3684678120", "at": [46.75727, 10.78199], "shop": "sports"},
+{"id": "n3684678121", "at": [46.75727, 10.78181], "shop": "convenience"},
+{"id": "n3684678122", "at": [46.75726, 10.78178], "amenity": "bar"},
+{"id": "n11200001718", "at": [46.75549, 10.78123], "amenity": "toilets", "access": "yes", "fee": "no"},
+{"id": "n12056657218", "at": [46.76998, 10.79738], "amenity": "toilets"},
+{"id": "w153701640", "at": [46.75251, 10.76602], "amenity": "restaurant", "name": "Lazaun Hütte", "opening_hours": "Tu-Su 09:30-17:00"},
+{"id": "w153702844", "at": [46.7744, 10.78316], "amenity": "bar", "name": "Teufelsegg Hütte", "outdoor_seating": "yes"},
+{"id": "w153705216", "at": [46.78341, 10.79218], "tourism": "alpine_hut", "name": "Schöne Aussicht Hütte - Rifugio Bella Vista", "phone": "+39 0473 662140", "website": "https://www.schoeneaussicht.it/", "internet_access": "wlan", "operator": "Paul Grüner"}]

@@ -27,7 +27,7 @@ def test_a_summit_stands_out_by_its_distance_to_higher_ground():
 
 
 # Fells far apart, and the volcanoes of the Sancy
-FEW = {"hemsedal": 39, "geilo": 30, "kvitfjell": 24, "are": 28, "idre": 36, "levi": 16, "ruka": 10, "superbesse": 34}
+FEW = {"hemsedal": 39, "geilo": 30, "kvitfjell": 24, "are": 28, "idre": 36, "levi": 16, "ruka": 10, "superbesse": 34, "hovden": 31}
 
 
 @pytest.mark.parametrize("key", RESORTS)

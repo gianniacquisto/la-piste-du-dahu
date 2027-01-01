@@ -7,6 +7,7 @@ lifts (uphill) and short links on foot.
 import json, math, re
 from collections import defaultdict
 import networkx as nx
+from . import outlines
 from .fetch import DATA, extent
 from .latin import latin
 from .resorts import RESORTS
@@ -96,7 +97,7 @@ def load(key):
         e["tags"] = latin(e.get("tags", {}), RESORTS[key]["bbox"][1])
     stations = {e["id"]: e["tags"].get("name") for e in els if e["type"] == "node"}
     whole = {m["ref"]: e["tags"]["name"] for e in els if e["type"] == "relation" and e["tags"].get("type") == "route" and "name" in e["tags"] and e["tags"].get("piste:grooming") != "backcountry" for m in e["members"] if m["type"] == "way"}  # runs mapped in parts and named as one
-    runs, lifts, skipped = [], [], []
+    runs, lifts, skipped, rings = [], [], [], []
     clip = RESORTS[key].get("clip")
     for e in els:
         if e["type"] != "way":
@@ -122,11 +123,24 @@ def load(key):
             elif kind not in ("station", "pylon"):
                 skipped.append((w["name"], kind, "not a passenger lift"))
         elif w["nodes"][0] == w["nodes"][-1]:
-            skipped.append((w["name"], "area", "mapped as an area, not a line"))
+            if RESORTS[key].get("outlines") and t.get("surface") != "plastic" and t.get("piste:type") == "downhill":
+                rings.append({**w, "kind": t.get("piste:difficulty") if t.get("piste:difficulty") in RANK else "link"})
+            else:
+                skipped.append((w["name"], "area", "mapped as an area, not a line"))
         elif t.get("piste:difficulty") == "freeride":
             skipped.append((w["name"], "freeride", "off-piste"))
         else:
             runs.append({**w, "kind": next((x for x in (TYPO.get(t.get("piste:difficulty"), t.get("piste:difficulty")),) if x in RANK), "link")})
+    if rings:
+        runs = outlines.add(runs, rings, Terrain(extent(key)))
+    for name, ids in RESORTS[key].get("join", {}).items():
+        parts = [next(w for w in lifts if w["id"] == i) for i in ids]
+        line = {**parts[0], "name": name, "nodes": parts[0]["nodes"], "pts": parts[0]["pts"]}
+        for w in parts[1:]:
+            d = 1 if w["nodes"][0] == line["nodes"][-1] else -1
+            assert w["nodes"][::d][0] == line["nodes"][-1], (key, name, w["id"])
+            line.update(nodes=line["nodes"] + w["nodes"][::d][1:], pts=line["pts"] + w["pts"][::d][1:])
+        lifts = [w for w in lifts if w["id"] not in ids] + [line]
     join_pieces(lifts, runs)
     # Two same-named stations that belong to no lift: the line itself is missing from OSM, so infer it,
     # unless a lift of that name is mapped and only its stations are drawn apart from it.
