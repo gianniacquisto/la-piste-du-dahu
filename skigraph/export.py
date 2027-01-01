@@ -202,8 +202,8 @@ def areas(data):
 
 def publish(urls):
     """The files beside the page. urls: every address to tell search engines about, from the root of the site. A domain of its own also needs CNAME, which GitHub Pages reads."""
-    for f in (APP / "static").iterdir():
-        shutil.copyfile(f, DOCS / f.name)
+    shutil.rmtree(DOCS / "fonts", ignore_errors=True)
+    shutil.copytree(APP / "static", DOCS, dirs_exist_ok=True)
     icon = lambda n, **more: dict(src=f"icon-{n}.png", sizes=f"{n}x{n}", type="image/png", **more)
     (DOCS / "site.webmanifest").write_text(json.dumps(dict(
         name=NAME, short_name="Le Dahu", id="./", start_url="./", scope="./", display="standalone", background_color="#ffffff", theme_color="#ffd200",

@@ -5,8 +5,7 @@
 <meta name="claude:search" content="Interactive 3D relief maps of ski resorts as directed graphs. Pick a resort on a map of Europe, then ask questions: fastest route, what each level can ski, where you could get stuck, a day plan, lift closures. White snow relief with green, blue, red and black pistes. In English and French.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" id="skin" content="#ffd200">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <script>/* Light or dark before the first paint: the phone's setting, unless the visitor chose otherwise */
 {let t;try{t=localStorage.getItem('ski-theme')}catch{}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}</script>
 <style>
@@ -122,7 +121,7 @@ body:not(.key):not(.stats) aside{background:linear-gradient(var(--sky) 60px,var(
 .peak .u{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 .bar4{display:flex;height:18px;padding:3px;border-radius:3px;background:var(--k)}.bar4 i{height:12px;box-shadow:inset 0 0 0 1px var(--rim)}.bar4 i:not(:last-child){box-shadow:none}
 .none{padding:30px 16px;background:var(--bg)}
-#foot{position:relative;padding-bottom:12px}#listing{display:flex;align-items:center;min-height:44px;font-weight:600;color:inherit}body:not(.key):not(.stats) #foot{background:var(--bg);margin-top:0;padding-top:2px}
+#foot{position:relative;padding-bottom:12px}#listing,#privacy{display:flex;align-items:center;min-height:44px;font-weight:600;color:inherit}body:not(.key):not(.stats) #foot{background:var(--bg);margin-top:0;padding-top:2px}
 
 main{grid-area:1/2/4/2;position:relative;overflow:hidden;background:var(--sea)}
 .key main{background:linear-gradient(var(--sky) 60%,var(--bg) 0)}
@@ -275,7 +274,7 @@ h1{text-wrap:balance}
 #welbar button{pointer-events:auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
 #welbar .act{background:var(--seg);color:var(--segi)}#welbar .rnd{width:44px;padding:0;display:grid;place-items:center}
 #welbar .reel{position:absolute;left:16px;right:16px;top:10px;display:flex;gap:4px;height:4px}#welbar .reel i{flex:1;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--ink) 22%,transparent)}
-#foot .tip{margin:8px 0 4px}#foot .thanks{margin:12px 0 0}#look .thanks{margin-top:18px}@media(min-width:801px){#foot>:is(#coffee,#listing,.again){margin-left:16px}#coffee{margin-right:16px}}#look .tip{width:100%;margin-top:8px}.tip{text-decoration:none}
+#foot .tip{margin:8px 0 4px}#foot .thanks{margin:12px 0 0}#look .thanks{margin-top:18px}@media(min-width:801px){#foot>:is(#coffee,#listing,#privacy,.again){margin-left:16px}#coffee{margin-right:16px}}#look .tip{width:100%;margin-top:8px}.tip{text-decoration:none}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
 @media(max-width:800px){
  .welcome #sky{font-size:min(27vw,12.5dvh/var(--z))}.welcome #sky i{display:block}
@@ -305,7 +304,7 @@ h1{text-wrap:balance}
 <div id="scope" class="scope" role="group"></div>
 <div id="crumb" hidden></div>
 <div id="qs"><!--AREAS--></div>
-<div id="foot"><div id="coffee"></div><a id="listing"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
+<div id="foot"><div id="coffee"></div><a id="listing"></a><a id="privacy"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
 </aside>
 <dialog id="look" aria-labelledby="looktitle"></dialog>
 <dialog id="trip" aria-labelledby="stepname"></dialog>
@@ -1079,6 +1078,8 @@ addEventListener('storage',e=>{if(e.key&&e.key!=='ski-favourites')return;delete 
 const panelEl=$('panel');let view={},playing=0;
 const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreetmap.org/copyright">'+tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')+'</a>. '+tr('Terrain:','Relief :')+' <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. '+tr('Borders:','Frontières :')+' <a href="https://www.naturalearthdata.com/">Natural Earth</a>. '+tr('Open today:','Ouvertures du jour :')+' <a href="https://liftradar.eu/">LiftRadar</a> (CC BY 4.0).'
   +(S.summer||S.key&&!D.tours.some(t=>t.camp)?'':' '+tr('Some touring routes:','Certains itinéraires de ski de rando :')+' <a href="https://www.camptocamp.org">'+tr('Camptocamp contributors','les contributeurs de Camptocamp')+'</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.');
+/* The privacy note is a plain page for each language (PRIVACY in skigraph/pages.py) */
+const noteAt=()=>tr('en/privacy/','fr/confidentialite/'),noteName=()=>tr('Privacy','Confidentialité'),sources=()=>`${CRED()} <a href="${noteAt()}">${noteName()}</a>`;
 /* A plain link to the author's page, so nothing is loaded from there before a tap. Nothing at all while COFFEE in skigraph/export.py is empty */
 const coffee=()=>'{{COFFEE}}'&&`<p class="thanks">${tr('Enjoying the app and finding it useful? You can support it here.','L’application vous plaît et vous est utile ? Vous pouvez la soutenir ici.')}</p><a class="act alt tip" href="{{COFFEE}}" target="_blank" rel="noopener">${icon('coffee')}${tr('Buy me a coffee','Offrez-moi un café')}</a>`;
 function words(){
@@ -1088,10 +1089,11 @@ function words(){
   $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?S.land||S.range?(n=>tr(n===1?'1 ski area':`${n} ski areas`,n===1?'1 domaine':`${n} domaines`))(shown().length):tr('Zoom in for more names.','Zoomez pour plus de noms.'):S.key?`${num(D.total,1)} km, ${lifts(D.nlifts)}`+(phone()&&textSize>1.1?'':`, ${num(D.low)} ${tr('to','à')} ${num(D.high)}\u00a0m`):S.all?tr('Totals and rankings, all over Europe','Totaux et classements dans toute l’Europe'):(n=>n===1?S.summer?tr('1 hiking map','1 carte de rando'):tr('1 ski map','1 plan des pistes'):S.summer?tr(`${n} hiking maps, highest first`,`${n} cartes de rando`+(phone()?'':'nnée, par altitude')):tr(`${n} ski maps, highest first`,`${n} plans des pistes`+(phone()?'':', par altitude')))(shown().length);sieve();
   $('back').innerHTML=icon('back');$('back').hidden=!S.key;$('seek').innerHTML=icon('search');$('seek').hidden=!!S.key||S.all;$('theme').innerHTML='<span id="aa" aria-hidden="true">Aa</span>';$('hunt').placeholder=tr('Name or region','Nom ou région');if(S.key||S.all)hunt(0);
   document.body.className=S.key?'key'+(S.summer?' hike':''):['home','home stats','home map'][+S.all||0];
-  {const small=phone();$('under').hidden=!!S.key||small;if(small)$('seek').before($('season'));else $('under').prepend($('season'))}$('me').hidden=!S.key;$('nav').hidden=!S.key||!!S.summer;$('nav').innerHTML=icon('route')+tr('Navigate','Navigation');$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=CRED();
+  {const small=phone();$('under').hidden=!!S.key||small;if(small)$('seek').before($('season'));else $('under').prepend($('season'))}$('me').hidden=!S.key;$('nav').hidden=!S.key||!!S.summer;$('nav').innerHTML=icon('route')+tr('Navigate','Navigation');$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=sources();
   const aria={back:tr('All resorts','Toutes les stations'),seek:tr('Search ski areas','Chercher un domaine'),hunt:tr('Search ski areas','Chercher un domaine'),theme:tr('Display: text size, colours and language','Affichage : taille du texte, couleurs et langue'),tabs:tr('Sections','Rubriques'),ccw:tr('Turn the map left','Tourner la carte à gauche'),cw:tr('Turn the map right','Tourner la carte à droite'),zin:tr('Zoom in','Zoomer'),zout:tr('Zoom out','Dézoomer'),info:tr('© OpenStreetMap, all map credits','© OpenStreetMap, toutes les sources'),grip:tr('Resize the panel','Redimensionner le panneau'),top:S.key?tr('Relief map of the resort. Use the menus to choose places without the map.','Carte en relief du domaine. Les menus permettent de choisir sans la carte.'):tr('Map of the French Alps and Pyrenees with the resorts. The same resorts are listed in the panel.','Carte des Alpes françaises et des Pyrénées avec les stations. La même liste figure dans le panneau.')};
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
   starred();$('coffee').innerHTML=coffee();
+  $('privacy').href=noteAt();$('privacy').textContent=noteName();
   $('listing').href=lang+'/'+(S.key?ALL.resorts[S.key].slug+'/':'');$('listing').textContent=S.key?tr('List of all pistes and lifts','Liste des pistes et remontées'):tr('Ski maps, area by area','Plans des pistes, domaine par domaine');
   const wx=S.key?p(tr('The weather comes from Open-Meteo, asked for when you open an area. It receives the area’s position and, like any site, your internet address, but never where you are on the map.','La météo vient d’Open-Meteo, interrogé à l’ouverture d’un domaine. Il reçoit la position du domaine et, comme tout site, votre adresse internet, mais jamais votre position sur la carte.')):'';
   $('again1').textContent=tr('Watch the tour of the app','Voir la visite de l’application');$('again1').hidden=!!S.key;$('how').textContent=tr('How it works','Comment ça marche');
@@ -1737,7 +1739,7 @@ const dataFiles=k=>{const r=ALL.resorts[k];return[r.summer&&`summer/${k}.js?${r.
 const load=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw Error(r.status);return r};
 /* Keeps the page as it is online now, unless it wants other data than what is saved */
 async function keepPage(c,keys){const t=await(await load(ROOT,{cache:'no-cache'})).text();if(!keys.flatMap(dataFiles).every(u=>t.includes(`"v":"${u.split('?')[1]}"`)))return 0;await c.put(ROOT,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}));return 1}
-async function keepFonts(c){try{const u=document.querySelector('link[href^="https://fonts.googleapis.com/"]').href;if(await c.match(u,{ignoreVary:true}))return;const r=await load(u),t=await r.clone().text();await Promise.all([...new Set(t.match(/https:\/\/fonts\.gstatic\.com[^)"']+/g))].map(async f=>c.put(f,await load(f))));await c.put(u,r)}catch{}}
+async function keepFonts(c){try{const u=ROOT+'fonts/fonts.css';if(await c.match(u))return;const r=await load(u),t=await r.clone().text();await Promise.all([...new Set(t.match(/[\w-]+\.woff2/g))].map(async f=>c.put(ROOT+'fonts/'+f,await load(ROOT+'fonts/'+f))));await c.put(u,r)}catch{}}
 async function forget(){await caches.delete(CACHE);const r=await navigator.serviceWorker.getRegistration(ROOT);if(r?.scope===ROOT)await r.unregister()}
 async function save(k){if(typeof KEEP[k]==='number')return;KEEP[k]=0;kept();
   try{await navigator.serviceWorker.register('sw.js');
@@ -1754,8 +1756,8 @@ async function sync(listed){if(!CAN||!await caches.has(CACHE))return;const c=awa
   keys.forEach(k=>SAVED.add(k));listed();if(!keys.length)return;S.key?kept():S.all||panel();
   const want=keys.flatMap(dataFiles),need=want.filter(u=>!old.includes(u));if(need.length&&navigator.connection?.saveData)return;
   for(const u of need)await c.put(u,await load(u));
-  if(await keepPage(c,keys))for(const u of old)if(keys.includes(areaOf(u))&&!want.includes(u))await c.delete(u);
-  await keepFonts(c)}
+  await keepFonts(c);
+  if(await keepPage(c,keys))for(const u of old)if(keys.includes(areaOf(u))&&!want.includes(u)||/^https:\/\/fonts\.g/.test(u))await c.delete(u)} /* the last: fonts of pages saved before they moved here */
 const APPLE=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,INSTALLED=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 function keeping(){const k=S.key,v=KEEP[k],size=num(ALL.resorts[k].size/1e6,1)+tr(' MB',' Mo');
   if(SAVED.has(k))return`<p class="has">${icon('check')}<strong>${tr('Saved, works offline','Prêt hors connexion')}</strong>${navigator.onLine?`<button id="unsave">${tr('Remove','Supprimer')}</button>`:''}</p>`;
@@ -1824,7 +1826,7 @@ function welcome(){
     out('live',`<p><b>${tr(`Today at ${hourOf(t.at)}: ${c('open')} lifts open, ${c('closed')} closed`,`Aujourd’hui à ${hourOf(t.at)} : ${c('open')} remontées ouvertes, ${c('closed')} fermées`)}</b> <span class="note">(<a href="https://liftradar.eu/" style="color:inherit">LiftRadar</a>, CC BY 4.0)</span></p>`)}
   /* The words wait for the area, except the first and the last, which only need the page itself */
   function words1(){document.documentElement.lang=lang;document.title=tr('{{NAME}}: 3D ski maps, plan des pistes and hiking','{{NAME}} : plan des pistes, ski de rando et randonnée');$('sky').innerHTML='{{NAME}}'.replace(/^(.*) (\S+ \S+)$/,'<span><i>$1</i> <i>$2</i></span>');
-    $('cred').innerHTML=CRED();$('info').setAttribute('aria-label',tr('© OpenStreetMap, all map credits','© OpenStreetMap, toutes les sources'));
+    $('cred').innerHTML=sources();$('info').setAttribute('aria-label',tr('© OpenStreetMap, all map credits','© OpenStreetMap, toutes les sources'));
     box.setAttribute('aria-label',tr('About the app','Présentation de l’application'));box.innerHTML=stops.map((s,i)=>`<div class="card${s.hero?' hero':''}${i===at?'':' off'}">${ready||s.hero||s.lands?s.html():''}</div>`).join('');
     bar.innerHTML=`<div class="reel" aria-hidden="true">${stops.slice(0,-1).map(()=>'<i></i>').join('')}</div><button class="rnd hop" id="wback" aria-label="${tr('Previous','Précédent')}">${icon('back')}</button><button class="rnd" id="wpause"></button><button class="rnd hop" id="wfwd" aria-label="${tr('Next','Suivant')}">${icon('fwd')}</button><button id="wlang" lang="${lang==='fr'?'en':'fr'}">${lang==='fr'?'English':'Français'}</button><button class="act" id="wskip">${tr('Open the app','Ouvrir l’appli')}</button>`;knob()}
   function knob(){const b=$('wpause');if(!b)return;b.innerHTML=icon(done?'replay':paused?'play':'pause');b.setAttribute('aria-label',done?tr('Watch again','Revoir'):paused?tr('Play','Lecture'):tr('Pause','Pause'))}
