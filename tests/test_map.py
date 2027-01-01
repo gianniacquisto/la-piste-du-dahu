@@ -15,17 +15,20 @@ def test_zoom_limits_of_all_areas(w, h, tmp_path):
     fit = re.search(r"^let widek=.*?(?=^/\* Every move)", src, re.M | re.S)[0]
     js = tmp_path / "zoom.js"
     js.write_text(f"""
-const W={w},H={h},T={{}},GPS={{}},S={{key:null}},view={{}},ALL={{region:{{frame:[-2e6,-2e6,2e6,2e6]}}}},X0=0,Y0=0,Z0=0,EX=17,TILT=.98,hid=0;
+const W={w},H={h},T={{}},GPS={{}},S={{key:null}},view={{}},ALL={{region:{{frame:[-2e6,-2e6,2e6,2e6]}}}},X0=0,Y0=0,Z0=0,hid=0;
+let EX=17,TILT=.98;
 let held,moving,fitk,skylineAt,cam={{az:0,k:.2,x:0,y:0}};
 const halt=()=>0,all=()=>0,move=()=>0,lid=()=>60,sifted=()=>false;
+{line("let GAIN=")}
+{line("function lens(")}
 {line("function P(")}
 {fit}
 {line("const closeUp=")}
-const wholeK=()=>0;
+const leaveK=()=>0,under=()=>null;
 {line("function zoom(")}
 fit();const out=[cam.k];zoom(1.1);out.push(cam.k);zoom(1e9);out.push(cam.k);zoom(1e-9);out.push(cam.k);console.log(JSON.stringify(out));
 """)
     start, pinched, closest, furthest = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert pinched == pytest.approx(start * 1.1)
-    assert closest == pytest.approx(start * 72)
+    assert closest == pytest.approx(.07)  # 70 pixels for a kilometre, on every screen
     assert furthest == pytest.approx(start * .4)
