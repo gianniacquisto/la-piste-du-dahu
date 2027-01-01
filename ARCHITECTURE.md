@@ -74,7 +74,7 @@ Each file is a script that makes one call, `skiWinter("piau", {…})` or `skiTra
 Positions are whole metres east and north of the area's base station. Nodes and edges refer to each other by index:
 
 - node: `[x, y, height, label, is a station]`
-- winter edge: `u`, `v` (from, to), `t` (`run`, `lift` or `walk`), `r` (colour, 0 to 4), `n` (name), `len`, `drop`, `s` (seconds), `p` (points)
+- winter edge: `u`, `v` (from, to), `t` (`run`, `lift` or `walk`), `r` (colour, 0 to 4), `n` (name), `len`, `drop`, `s` (seconds), `p` (points), and where they apply `f` (flat stretches as `[from, to]` in metres along the run) and `g` (1 for a drag lift)
 - summer edges are packed tighter; `unpack()` in the template opens them
 
 A change to this format has to be made in `export.py` or `trails.py`, in the template, and in `pages.py`, which reads the winter files too.
@@ -91,6 +91,8 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 | hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants, bars and shops | longest and steepest runs and laps on every colour, easiest way down, recommended day, how much each lift matters |
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
+
+**Snowboard.** `board` and `shy` are outside `S`, as they hold for every area. `strap()` adds the time to push to `e.s` of the runs with flats, and `toll()` is what a section counts for when comparing ways. `saddle()` applies a change of either, and has to clear any answer kept from before.
 
 **Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. `#stats` compares the areas and `#stats-lab` opens the graph lab, drawn by `labs()` from `stats()` and `laws()` in `export.py`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work. What the address does not say, such as which route or piste to pick, waits in `wish` until the area has loaded (`wished()`): a favourite route, or the piste or lift of a tapped Compare row.
 
@@ -113,7 +115,7 @@ The plain pages are made in Python, where `t(English, French, x=…)` does the s
 
 **The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops. An area that has just been opened turns slowly (`spin()`) until the visitor touches the map or picks something; any other move of the camera ends it through `halt()` or `sail()`.
 
-**Kept on the device.** Display settings, units (`ski-units`, `ski-degrees`), pistes to include (`ski-pistes`), language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. So are the favourites (`ski-favourites`, a list): an area by its key, a route by its area and name, because its place in the list can change when the map data is updated. Touring routes that share a name are told apart by start and length (`sameRoute()`). The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes two kinds of outside request: today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection. The privacy note (`privacy()` in `pages.py`) tells visitors all this in both languages: a change to what is kept or contacted changes the note and its date (`REVISED`) too.
+**Kept on the device.** Display settings, units (`ski-units`, `ski-degrees`), pistes to include (`ski-pistes`), language, colours, ski or snowboard (`ski-board`), avoiding drag lifts (`ski-drags`), whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. So are the favourites (`ski-favourites`, a list): an area by its key, a route by its area and name, because its place in the list can change when the map data is updated. Touring routes that share a name are told apart by start and length (`sameRoute()`). The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes two kinds of outside request: today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection. The privacy note (`privacy()` in `pages.py`) tells visitors all this in both languages: a change to what is kept or contacted changes the note and its date (`REVISED`) too.
 
 ## Checks
 
