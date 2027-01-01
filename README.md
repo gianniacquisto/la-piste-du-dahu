@@ -30,7 +30,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Question | Method |
 |---|---|
-| Fastest way from A to B | Dijkstra |
+| Ways from A to B | Dijkstra: the fastest, then again with what it used counting for more, or left out, for up to two others |
 | Best place to meet | `closeness_centrality` |
 | Two places farthest apart | weighted diameter, scipy's all-pairs `dijkstra` |
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
@@ -120,7 +120,9 @@ The tabs of a resort are activities: skiing, ski touring where there are routes,
 
 A first visitor at the bare address gets the **welcome page**: a film of about a minute that plays by itself. The camera goes once around one real area while the app answers its own questions there: a route, colours, a closed lift, a day, the nearest toilet, saving the resort for offline use (shown, not done), touring and summer. It skips like stories: tap the right side for the next stop and the left third for the one before, hold to pause, or use the arrow keys. The other controls are pause, language and the way into the app; with reduced motion set on the device, it cuts between still views. It ends on the map of all areas with a search box. Links to an area, anyone who has used the app on that device, saved areas and the installed app skip it. `#welcome` or "Watch the tour of the app" at the end of the home page opens it again. The area, route and touring route are `GUIDE` in the template; to show a new feature, add an entry to `stops`.
 
-On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
+**Ways from A to B** (`ways()`): up to three to choose from. The others take at most 35% and four minutes longer than the fastest, are no harder, and differ by their lifts and pistes for at least 30% of the time on them. Drag lifts, or any lift or piste of the route shown, can be left out for that area until it is closed.
+
+On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **How do I get from A to B?**, Start shows the directions one step at a time in large type.
 
 **Favourites** are kept in the browser, on that device only. The star in the top bar saves the open area; the star beside the name of a waymarked or ski touring route saves that route. They are listed at the top of the home page, above the areas saved offline, and a route opens straight on its map.
 
