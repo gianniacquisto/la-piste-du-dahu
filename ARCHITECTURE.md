@@ -86,12 +86,12 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 | Live | Precomputed |
 |---|---|
-| routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing, and the longest run, steepest runs and laps once a colour is off or something is closed | ski every run, meeting points, farthest places, busiest crossing |
+| routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing, and the longest run, steepest runs and laps once a colour is off or something is closed | ski every run, meeting points, farthest places, most-used links, and the questions for graph nerds: random skier, sectors, near but far (`lab()` in `analyze.py`) |
 | hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants, bars and shops | longest and steepest runs and laps on every colour, easiest way down, recommended day, how much each lift matters |
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
 
-**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work. What the address does not say, such as which route or piste to pick, waits in `wish` until the area has loaded (`wished()`): a favourite route, or the piste or lift of a tapped Compare row.
+**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. `#stats` compares the areas and `#stats-lab` opens the graph lab, drawn by `labs()` from `stats()` and `laws()` in `export.py`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work. What the address does not say, such as which route or piste to pick, waits in `wish` until the area has loaded (`wished()`): a favourite route, or the piste or lift of a tapped Compare row.
 
 **Welcome page.** `welcome()` shows it to first visitors (see `known()`), over the same map and with the same functions as the app; `WEL` is set while it is open, and `leave()` hands the page back. Its numbers are computed on the spot, so none is written down.
 

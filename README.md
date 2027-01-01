@@ -42,7 +42,11 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 | Longest run without a lift | `dag_longest_path` |
 | Steepest runs | average gradient, and the steepest 100 m in a row along the run (red and black only) |
 | Most vertical per hour | shortest path back to each lift |
-| Where paths cross | `edge_betweenness_centrality` |
+| What is used the most | `edge_betweenness_centrality`, summed over the edges into a junction; *Hubs* counts the named pistes and lifts that meet there |
+| The random skier | a Markov chain that picks each way on with equal chance: its stationary distribution, and expected hitting times from the fundamental matrix |
+| Natural sectors | `louvain_communities`, on links weighted by speed; the map is coloured with DSATUR |
+| So near, yet so far | all-pairs `dijkstra`, over places 50 to 200 m apart |
+| Graph lab, under *Compare* | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas |
 
 Ski speeds, default lift speeds, the 90 second boarding time and walking limits are assumptions, set at the top of `build.py`.
 
