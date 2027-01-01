@@ -903,5 +903,12 @@
  "from you": "от вас",
  "from {0}": "от: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "На картата няма пътека за {0} от маршрута. Търсете улица или почистен проход, вместо да пресичате през снега.",
- "Directions in Google Maps": "Упътвания в Google Maps"
+ "Directions in Google Maps": "Упътвания в Google Maps",
+ "Ski passes": "Ски карти",
+ "Cash machines": "Банкомати",
+ "Closest place to buy a ski pass": "Най-близко място за ски карти",
+ "Closest cash machine": "Най-близък банкомат",
+ "Ski pass office": "Каса за ски карти",
+ "Ski pass machine": "Автомат за ски карти",
+ "Cash machine": "Банкомат"
 }

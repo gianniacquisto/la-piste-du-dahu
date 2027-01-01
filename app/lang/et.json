@@ -903,5 +903,12 @@
  "from you": "sinu asukohast",
  "from {0}": "algus: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kaardil pole rada {0} ulatuses. Otsi tänav või puhastatud käik, ära mine üle lahtise lume.",
- "Directions in Google Maps": "Juhised Google Mapsis"
+ "Directions in Google Maps": "Juhised Google Mapsis",
+ "Ski passes": "Suusapiletid",
+ "Cash machines": "Sularahaautomaadid",
+ "Closest place to buy a ski pass": "Lähim suusapiletite müügikoht",
+ "Closest cash machine": "Lähim sularahaautomaat",
+ "Ski pass office": "Suusapiletite kassa",
+ "Ski pass machine": "Suusapiletite automaat",
+ "Cash machine": "Sularahaautomaat"
 }

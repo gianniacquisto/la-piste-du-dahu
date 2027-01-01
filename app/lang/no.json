@@ -903,5 +903,12 @@
  "from you": "fra deg",
  "from {0}": "fra {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kartet har ingen sti for {0} av ruten. Finn en gate eller en ryddet vei i stedet for å krysse åpen snø.",
- "Directions in Google Maps": "Veibeskrivelse i Google Maps"
+ "Directions in Google Maps": "Veibeskrivelse i Google Maps",
+ "Ski passes": "Heiskort",
+ "Cash machines": "Minibanker",
+ "Closest place to buy a ski pass": "Nærmeste salg av heiskort",
+ "Closest cash machine": "Nærmeste minibank",
+ "Ski pass office": "Salg av heiskort",
+ "Ski pass machine": "Heiskortautomat",
+ "Cash machine": "Minibank"
 }

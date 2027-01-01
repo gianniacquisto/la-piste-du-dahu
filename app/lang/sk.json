@@ -903,5 +903,12 @@
  "from you": "od vás",
  "from {0}": "odkiaľ: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Na mape chýba cesta pre {0} trasy. Hľadajte ulicu alebo odpratený prechod, nechoďte cez voľný sneh.",
- "Directions in Google Maps": "Trasa v Mapách Google"
+ "Directions in Google Maps": "Trasa v Mapách Google",
+ "Ski passes": "Skipasy",
+ "Cash machines": "Bankomaty",
+ "Closest place to buy a ski pass": "Najbližší predaj skipasov",
+ "Closest cash machine": "Najbližší bankomat",
+ "Ski pass office": "Pokladňa so skipasmi",
+ "Ski pass machine": "Automat na skipasy",
+ "Cash machine": "Bankomat"
 }

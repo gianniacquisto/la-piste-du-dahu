@@ -903,5 +903,12 @@
  "from you": "de la tine",
  "from {0}": "de la: {0}",
  "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Harta nu are potecă pentru {0} din traseu. Caută o stradă sau o trecere curățată, în loc să traversezi zăpada.",
- "Directions in Google Maps": "Indicații în Google Maps"
+ "Directions in Google Maps": "Indicații în Google Maps",
+ "Ski passes": "Skipassuri",
+ "Cash machines": "Bancomate",
+ "Closest place to buy a ski pass": "Cel mai apropiat punct de vânzare skipass",
+ "Closest cash machine": "Cel mai apropiat bancomat",
+ "Ski pass office": "Casă de skipass",
+ "Ski pass machine": "Automat de skipass",
+ "Cash machine": "Bancomat"
 }
