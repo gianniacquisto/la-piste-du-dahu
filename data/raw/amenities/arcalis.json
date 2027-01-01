@@ -1,6 +1,8 @@
 [{"id": "n7947465364", "at": [42.63208, 1.48163], "amenity": "restaurant", "name": "Borda de la Coma", "phone": "+376 739 639"},
 {"id": "n7947465365", "at": [42.62909, 1.49794], "amenity": "restaurant", "name": "Restaurant Planells", "phone": "+376 739 600"},
 {"id": "n9125340623", "at": [42.63203, 1.49965], "amenity": "toilets"},
+{"id": "n12033519175", "at": [42.62865, 1.49793], "name": "Viladomat Arcalís Planells", "phone": "+376800942", "shop": "sports", "sport": "skiing"},
+{"id": "n12033523224", "at": [42.63172, 1.49988], "name": "Viladomat Arcalís Hortell", "phone": "+376800941", "shop": "sports", "sport": "skiing"},
 {"id": "n12060628469", "at": [42.65698, 1.44844], "amenity": "toilets"},
 {"id": "w371473042", "at": [42.63208, 1.48159], "amenity": "restaurant", "name": "Borda de la Coma", "phone": "+376 739 639"},
 {"id": "w371694552", "at": [42.65683, 1.44846], "amenity": "toilets"}]

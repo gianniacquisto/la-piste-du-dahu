@@ -1,6 +1,7 @@
-[{"id": "n336104561", "at": [60.22017, 9.59894], "amenity": "fast_food", "name": "Alpinstua (M)"},
-{"id": "n336104567", "at": [60.21759, 9.56665], "amenity": "fast_food", "name": "Skistua"},
-{"id": "n5482682872", "at": [60.21814, 9.57366], "amenity": "restaurant", "tourism": "hotel", "name": "NorefjellHytta"},
+[{"id": "n336104561", "at": [60.22017, 9.59894], "amenity": "fast_food", "name": "Alpinstua (M)", "cuisine": "burger"},
+{"id": "n336104567", "at": [60.21759, 9.56665], "amenity": "fast_food", "name": "Skistua", "cuisine": "burger;italian;pizza", "outdoor_seating": "yes", "toilets": "yes"},
+{"id": "n5482682872", "at": [60.21814, 9.57366], "amenity": "restaurant", "tourism": "hotel", "name": "NorefjellHytta", "internet_access": "yes"},
 {"id": "n10160391594", "at": [60.22672, 9.52056], "amenity": "restaurant", "name": "Restaurant 815"},
-{"id": "n11760909795", "at": [60.22243, 9.56609], "amenity": "restaurant", "name": "Olympique", "website": "https://www.olympique.no"},
-{"id": "w257732564", "at": [60.21145, 9.57265], "tourism": "alpine_hut", "name": "Sandumseter"}]
+{"id": "n11760909795", "at": [60.22243, 9.56609], "amenity": "restaurant", "name": "Olympique", "website": "https://www.olympique.no", "cuisine": "pizza", "toilets": "yes"},
+{"id": "n14026319332", "at": [60.21271, 9.56818], "name": "Joker Norefjell", "opening_hours": "24/7", "phone": "+47 32123310", "shop": "supermarket", "brand": "Joker"},
+{"id": "w257732564", "at": [60.21145, 9.57265], "tourism": "alpine_hut", "name": "Sandumseter", "capacity": "80"}]
