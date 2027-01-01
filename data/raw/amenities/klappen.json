@@ -1,0 +1,6 @@
+[{"id": "n11734015301", "at": [61.03634, 13.34975], "amenity": "toilets"},
+{"id": "n13108784737", "at": [61.04446, 13.32887], "amenity": "toilets"},
+{"id": "w842853786", "at": [61.02913, 13.36218], "amenity": "restaurant", "name": "Kläppen Toppstuga", "website": "https://www.klappen.se/mat/toppstugan/"},
+{"id": "w843220648", "at": [61.03633, 13.35003], "amenity": "cafe", "name": "Persgården", "website": "https://www.klappen.se/mat/persgarden/", "cuisine": "waffle"},
+{"id": "w843238232", "at": [61.03014, 13.37241], "amenity": "toilets"},
+{"id": "w1249128188", "at": [61.03428, 13.33959], "name": "ICA Nära Kläppen", "opening_hours": "10:00-18:00", "website": "https://www.ica.se/butiker/nara/malung-salen/ica-klappen-1060001/", "shop": "supermarket", "brand": "ICA Nära"}]

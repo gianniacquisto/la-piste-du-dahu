@@ -10,9 +10,9 @@ AROUND, AROUND_ZOOM = 15, 10  # km of rougher ground shown past each resort, so 
 UA = {"User-Agent": "la-piste-du-dahu/0.1"}
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")  # tried in turn
 COUNTRIES = ("Andorra", "Austria", "Bosnia and Herzegovina", "Bulgaria", "Czechia", "Finland", "France", "Germany", "Italy", "Norway", "Poland",
-             "Romania", "Republic of Serbia", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland",  # every country with an area is shown whole on the map of all areas
+             "Romania", "Republic of Serbia", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland", "United Kingdom",  # every country with an area is shown whole on the map of all areas
              "Albania", "Belgium", "Croatia", "Denmark", "Estonia", "Greece", "Hungary", "Ireland", "Kosovo", "Latvia", "Liechtenstein", "Lithuania", "Luxembourg",
-             "Monaco", "Montenegro", "Netherlands", "North Macedonia", "Portugal", "San Marino", "United Kingdom", "Vatican")  # and those between or beside them, which would be holes
+             "Monaco", "Montenegro", "Netherlands", "North Macedonia", "Portugal", "San Marino", "Vatican")  # and those between or beside them, which would be holes
 REGION, REGION_ZOOM = (30.5, -26, 73.5, 46), 5  # all the ground that map can show: those countries and what fades out around them
 WITHIN = (34.2, -12, 71.6, 33)  # islands outside this are left out: the Canaries, the Azores, Svalbard and overseas France. So is Jan Mayen
 TOWN_M = 1000  # how far past the resort places such as toilets, restaurants and shops are looked for

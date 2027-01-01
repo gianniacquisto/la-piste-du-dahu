@@ -1,0 +1,13 @@
+[{"id": "n1175690875", "at": [45.02391, 5.86208], "amenity": "restaurant", "name": "L'Éterlou Branché", "opening_hours": "Tu-Sa 10:00-22:00; Su 10:00-17:00", "cuisine": "regional", "outdoor_seating": "yes"},
+{"id": "n1175691126", "at": [45.02407, 5.86188], "name": "Vincent Sports", "shop": "outdoor"},
+{"id": "n1175691148", "at": [45.02373, 5.86158], "name": "Sherpa", "opening_hours": "Mo-Su 07:30-13:00, 16:30-19:00", "phone": "+33 4 76 72 13 85", "website": "https://www.sherpa.net/en/stores/alpe-du-grand-serre-l", "shop": "convenience", "brand": "Sherpa", "operator": "Sherpa"},
+{"id": "n1542788831", "at": [45.03086, 5.85694], "tourism": "alpine_hut", "name": "Gite de l'Alpe du Grand Serre"},
+{"id": "n3883656038", "at": [45.02251, 5.86173], "opening_hours": "Fr 08:30-18:00; Sa 08:30-19:00; Su 08:30-18:00", "website": "https://www.intersport.fr/Isère-38/LAMORTE-38350/INTERSPORTMONTAGNE-ALPEDUGRANDSERRE/00017_000/", "shop": "sports", "brand": "Intersport"},
+{"id": "n4893492753", "at": [45.00792, 5.8757], "amenity": "restaurant", "name": "Auberge La Roizonne"},
+{"id": "n4905604923", "at": [45.02752, 5.84691], "amenity": "restaurant", "name": "La Chaumière"},
+{"id": "n4906145805", "at": [45.02331, 5.8631], "name": "Sport 2000", "opening_hours": "Mo-Fr 09:00-13:00,14:00-18:00; Sa,Su 09:00-18:00", "phone": "+33 4 76 78 36 86", "website": "https://location-ski.sport2000.fr/magasins/365-sport-2000-loulou-sports", "shop": "sports", "brand": "Sport 2000"},
+{"id": "n4909352559", "at": [45.02362, 5.86298], "amenity": "toilets", "access": "yes"},
+{"id": "n9358901725", "at": [45.02465, 5.86096], "amenity": "restaurant", "name": "Les Mélèzes", "opening_hours": "Mo-Su 09:00-00:00", "contact:phone": "+33 4 76 72 13 33", "cuisine": "burger;crepe;fish_and_chips;french;pizza"},
+{"id": "n9810805056", "at": [45.02876, 5.85687], "amenity": "toilets", "fee": "yes", "changing_table": "no"},
+{"id": "n10572411653", "at": [45.03001, 5.84979], "name": "La Ferme du Grand Rif", "phone": "+33 6 27 15 83 04", "shop": "cheese"},
+{"id": "w996138172", "at": [45.02261, 5.86229], "amenity": "toilets", "access": "yes", "fee": "no"}]

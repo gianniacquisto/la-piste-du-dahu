@@ -1,0 +1,9 @@
+[{"id": "n11331589670", "at": [42.47788, 0.86898], "amenity": "cafe", "name": "La Guineu"},
+{"id": "n11331589681", "at": [42.4778, 0.86928], "amenity": "restaurant", "name": "L'Isard"},
+{"id": "n11331589682", "at": [42.47812, 0.86855], "amenity": "fast_food", "name": "Pla de Vaques"},
+{"id": "n11331589683", "at": [42.47817, 0.8683], "amenity": "toilets"},
+{"id": "n11331589684", "at": [42.47805, 0.86933], "amenity": "atm"},
+{"id": "n11331589727", "at": [42.47767, 0.86946], "amenity": "atm"},
+{"id": "n11331597206", "at": [42.47183, 0.87335], "amenity": "toilets"},
+{"id": "n11331597207", "at": [42.47204, 0.87325], "amenity": "restaurant", "name": "La Carlina", "phone": "+34 973 297 085"},
+{"id": "n11331597212", "at": [42.47299, 0.85984], "amenity": "cafe", "name": "Mirador del Pirineu", "phone": "+34 973 297 085"}]

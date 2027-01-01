@@ -1,0 +1,1 @@
+skiLive("sulden",[["json/it/sulden.details.json","Sulden - Solda",{"L_33650":["Chairlift Langenstein-Orso","Langenstein - Orso"],"L_33653":["Des Alpes","Des Alpes"],"L_33657":["Cevedale","Cevedale"],"L_33665":["Sole","Sole"]},{"R_33658":["16 Rosim","Rosim"],"R_34210":["Marlet","11 Marlet"]}]])

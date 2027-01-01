@@ -19,6 +19,9 @@ def test_two_names_for_one_place():
     assert not alike("Oz", "Ozein") and not alike("Morillon", "Samoëns")
 
 
+FEW = {"yllas": 8, "glencoe": 7, "hovden": 5}  # empty country
+
+
 @pytest.mark.parametrize("key", RESORTS)
 def test_every_map_names_its_villages(key):
     s, w, n, e = extent(key)
@@ -27,7 +30,7 @@ def test_every_map_names_its_villages(key):
     xy = lambda lat, lon: [round((lon - lon0) * kx), round((lat - lat0) * 111195)]
     known = [[*xy(*p), name] for name, p in RESORTS[key].get("places", {}).items()]
     rows, b = payload(key, xy, known), around(key)
-    assert len(rows) >= (8 if key == "yllas" else 10) and len({tuple(r[:2]) for r in rows}) == len(rows)
+    assert len(rows) >= FEW.get(key, 10) and len({tuple(r[:2]) for r in rows}) == len(rows)
     for x, y, name, big in rows:
         assert name and "\ufffd" not in name and big in (0, 1)
         assert b[0] <= lat0 + y / 111195 <= b[2] and b[1] <= lon0 + x / kx <= b[3]
