@@ -24,7 +24,9 @@ async function data(request) {
   return older ? prefer(fetch(request), older) : fetch(request);
 }
 
-const font = async request => await kept(request.url) || prefer(fetch(request), Response.error());
+const font = async request => await kept(request.url) || fetch(request);
+/* Pages saved before the fonts moved here ask Google for them: the saved copy or nothing, never the network */
+const oldFont = async request => await kept(request.url) || Response.error();
 
 self.addEventListener('fetch', e => {
   const { request } = e, { origin, pathname, href } = new URL(request.url), at = origin + pathname;
@@ -33,5 +35,6 @@ self.addEventListener('fetch', e => {
     if (at === ROOT || at === ROOT + 'index.html') e.respondWith(app(request));
     else e.respondWith(fetch(request).catch(async () => await kept(ROOT) ? Response.redirect(ROOT) : Response.error())); // the plain pages are not saved: back to the app, as an installed app has no back button
   } else if (at.startsWith(ROOT + 'winter/') || at.startsWith(ROOT + 'summer/')) e.respondWith(data(request));
-  else if (href.startsWith('https://fonts.googleapis.com/') || href.startsWith('https://fonts.gstatic.com/')) e.respondWith(font(request));
+  else if (at.startsWith(ROOT + 'fonts/')) e.respondWith(font(request));
+  else if (href.startsWith('https://fonts.googleapis.com/') || href.startsWith('https://fonts.gstatic.com/')) e.respondWith(oldFont(request));
 });

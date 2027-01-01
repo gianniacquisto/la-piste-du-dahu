@@ -1,5 +1,5 @@
-"""Checks on the toilets, restaurants and bars shown on the map."""
-import json, math
+"""Checks on the toilets, restaurants, bars and shops shown on the map."""
+import inspect, json, re
 import pytest
 from skigraph import amenities as A
 from skigraph.fetch import DATA, amenity_rows, nearby
@@ -24,7 +24,26 @@ def test_private_closed_and_double_ones_are_left_out(tmp_path, monkeypatch):
                  dict(at=[100, 0], amenity="restaurant", name="Chalet"), dict(at=[130, 0], tourism="alpine_hut", name="Chalet"),
                  dict(at=[900, 0], amenity="restaurant", name="Chalet"), dict(at=[300, 0], amenity="toilets", access="customers", fee="yes"))
     assert [(r[0], r[2]) for r in rows] == [(300, A.TOILETS), (100, A.RESTAURANT), (900, A.RESTAURANT)]
-    assert rows[0][5] == dict(fee=1, own=1)
+    assert rows[0][5] == dict(f=["fee", "own"])
+
+
+def test_shops(tmp_path, monkeypatch):
+    shops = [dict(shop="sports", name="Intersport"), dict(shop="sports", name="Chamois"), dict(shop="sports", name="Glisse", rental="ski;snowboard"), dict(shop="rental", name="Bikes", rental="mtb"),
+             dict(shop="sports", name="Sport 2000", **{"ski:rental": "no"}), dict(shop="outdoor", name="Jackets"), dict(shop="supermarket", brand="Spar"), dict(shop="cheese", name="Coop"), dict(shop="bakery", name="Au pain"), dict(amenity="pharmacy", name="Centrale")]
+    rows = {r[3]: r[2] for r in place(tmp_path, monkeypatch, *(dict(at=[100 * i, 0], **s) for i, s in enumerate(shops)))}
+    assert rows == {"Intersport": A.RENTAL, "Chamois": A.SPORTS, "Glisse": A.RENTAL, "Sport 2000": A.SPORTS, "Spar": A.GROCERY, "Coop": A.FOOD, "Au pain": A.BAKERY, "Centrale": A.PHARMACY}
+
+
+def test_what_is_told_of_a_restaurant(tmp_path, monkeypatch):
+    t = {"cuisine": "pizza; regional;unheard_of", "outdoor_seating": "yes", "diet:vegan": "no", "reservation": "recommended", "payment:cards": "no", "toilets": "yes", "website:menu": "www.a.fr/menu"}
+    assert place(tmp_path, monkeypatch, dict(at=[1, 0], amenity="restaurant", name="A", **t))[0][5] == dict(m="https://www.a.fr/menu", c=["pizza", "regional"], f=["out", "book", "loo", "cash"])
+
+
+def test_the_page_has_words_for_all_of_it():
+    page = (DATA.parent / "app" / "template.html").read_text()
+    words = lambda name: set(re.findall(r"(\w+):\[", re.search(rf"const {name}={{(.*?)}};", page)[1]))
+    assert words("CUISINE") == A.CUISINES
+    assert words("PERK") == set(re.findall(r"\b(\w+)=", re.search(r"dict\((.*?)\)\.items", inspect.getsource(A.perks), re.S)[1]))
 
 
 def test_names_in_latin_letters(tmp_path, monkeypatch):

@@ -11,7 +11,7 @@ Linked resorts are one graph, so every answer can use the pistes of all of them.
 How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages, toilets, restaurants, bars and terrain (cached in data/)
+    .venv/bin/python -m skigraph.fetch     # download pistes, lifts, summits, villages, toilets, restaurants, bars, shops and terrain (cached in data/)
     .venv/bin/python -m skigraph.trails_fetch  # download footpaths for the summer map (also cached; slow when Overpass is busy)
     .venv/bin/python -m skigraph.tours     # download ski touring routes (also cached)
     .venv/bin/python -m skigraph.live      # download the names LiftRadar uses for lifts and pistes (also cached)
@@ -25,7 +25,7 @@ How the parts fit together: [ARCHITECTURE.md](ARCHITECTURE.md).
 - `skigraph/peaks.py`: the summits named on the map.
 - `skigraph/places.py`: the country and mountain range of each area.
 - `skigraph/villages.py`: the towns, villages and hamlets named on the map.
-- `skigraph/amenities.py`: the toilets, restaurants and bars.
+- `skigraph/amenities.py`: the toilets, restaurants, bars and shops.
 - `app/template.html`: the page. Routes, levels, closures and day plans are computed live in the browser; the tests check routes and closures against networkx.
 
 | Question | Method |
@@ -70,11 +70,13 @@ Each area opens with a line of weather: the temperature at its highest lift, and
 
 The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and no server. It is free for non-commercial use only, up to 10,000 calls a day, under CC BY 4.0, so the credit under the forecast has to stay. Its terms count voluntary donations as non-commercial, which covers the Buy Me a Coffee button. Check them again before adding adverts or anything paid. A forecast is asked for again after half an hour (`FRESH`). The last six areas are kept in the browser for a day (`KEPT`), so there is something to read without signal; the page then says how old it is. These are model estimates, not the resort's own measurements, and snow depth is left out on purpose because models are poor at it in mountains. The welcome film shows Zermatt's weather beside its lifts.
 
-## Toilets, restaurants and bars
+## Navigate: directions, toilets, restaurants, bars and shops
 
-**Toilets, food and bars** (`#avoriaz-eat`) shows one of the three on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, or bar) takes the phone's location and opens the first of the list. Picking one gives the way there (`approach()`, as for ski touring), its opening hours, phone and website where OpenStreetMap has them. Elsewhere, those by the pistes show once the map is zoomed in.
+**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search for the way from A to B, and the closest place of each kind. The kinds are toilets, restaurants, bars, ski rental, groceries, bakeries and pharmacies (`GROUP`).
 
-`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
+Picking a kind (`#avoriaz-eat`) shows those on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, and so on) takes the phone's location and opens the first of the list. A place shows what OpenStreetMap knows of it (food, terrace, hours, phone, website, menu), the piste and lift beside it, the way there (`approach()`, as for ski touring) and the other places around it. The map then shows every kind around it, the chosen kind filled in. **Photos and reviews** opens a Google Maps search for its name and village. Outside Navigate, toilets, restaurants and bars by the pistes show once the map is zoomed in.
+
+`skigraph/amenities.py` keeps what lies within 1 km of a piste or lift station and leaves out private toilets. "By the pistes" means within 120 m (`PISTE_M`). Cafés, fast food and staffed mountain huts count as restaurants, pubs as bars. A sports shop counts as ski rental if the map says so or its name is that of a rental chain (`RENTS`); the others are listed with a line that says to ask first. Opening hours are shown as mapped and are not used to hide anything, since few places have them.
 
 ## Ski touring
 
@@ -106,11 +108,13 @@ The page is in English and French: it follows the browser language, and addresse
 
 It opens light or dark to match the device and changes with it. The half-filled circle picks the other look, which is kept in the browser until the device's own look is picked again. Colours used by the page are the CSS variables at the top of the template; colours drawn on the map are in `THEMES`.
 
-The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on a search box, the four colours and a tile for each question (`NAME`, `GIST`). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. Tapping a piste or lift on the map shows its details, except while choosing a start and finish. On phones the panel slides over the map and rests at one of three heights (`SNAP`). The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the Aa button opens the display settings: text size, light or dark, piste colours that stay apart with red-green colour blindness (`APART`), and language. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high.
+The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on the four colours and a tile for each question (`NAME`, `GIST`). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. Tapping a piste or lift on the map shows its details, except while choosing a start and finish. On phones the panel slides over the map and rests at one of three heights (`SNAP`). The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the Aa button opens the display settings: text size, light or dark, piste colours that stay apart with red-green colour blindness (`APART`), and language. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high.
 
 A first visitor at the bare address gets the **welcome page**: a film of about a minute that plays by itself. The camera goes once around one real area while the app answers its own questions there: a route, colours, a closed lift, a day, touring and summer. It skips like stories: tap the right side for the next stop and the left third for the one before, hold to pause, or use the arrow keys. The other controls are pause, language and the way into the app; with reduced motion set on the device, it cuts between still views. It ends on the map of all areas with a search box. Links to an area, anyone who has used the app on that device, saved areas and the installed app skip it. `#welcome` or "Watch the tour of the app" at the end of the home page opens it again. The area, route and touring route are `GUIDE` in the template; to show a new feature, add an entry to `stops`.
 
 On a phone the home page has three tabs: the list of areas, highest first, a map (`#map`) and the comparison (`#stats`). In **Fastest way from A to B**, Start shows the directions one step at a time in large type.
+
+**Favourites** are kept in the browser, on that device only. The star in the top bar saves the open area; the star beside the name of a waymarked or ski touring route saves that route. They are listed at the top of the home page, above the areas saved offline, and a route opens straight on its map.
 
 **Save for offline** keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
 
@@ -138,10 +142,14 @@ To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, t
 
 The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area and language, from the same data: `docs/fr/cauterets/` and `docs/en/cauterets/`, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and `docs/fr/` and `docs/en/` list everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.
 
+The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the foot of the app.
+
 They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks.
 
 ## Licence
 
 Routes from Camptocamp (`data/tours_camptocamp.json`, and those built into `docs/`) are © its contributors under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), simplified; each one links to its page.
+
+The typeface is [Barlow](https://github.com/jpt/barlow), © The Barlow Project Authors, under the SIL Open Font License (`app/static/fonts/OFL.txt`).
 
 The code is © 2026 Gianni Acquisto, under the [GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only): anyone may use and change it, but whoever runs a changed version as a website must offer its visitors that version's source under the same licence. Versions published before this change were under the MIT licence. The rest of the map data is not under the AGPL: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, except in six areas in Sweden and Finland, where it is Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved), and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
