@@ -30,6 +30,7 @@
 {"id": "n5172977857", "at": [44.93139, 6.72457], "name": "Astier Sports", "shop": "sports"},
 {"id": "n5172985073", "at": [44.93202, 6.72581], "name": "l'Atelier", "phone": "+33 4 92219328", "shop": "bakery"},
 {"id": "n5361403820", "at": [44.9387, 6.75141], "name": "Maison Clataud Sport", "shop": "rental", "ski:rental": "yes"},
+{"id": "n5361404521", "at": [44.93867, 6.75135], "amenity": "ski_school", "name": "Scuola Sci Claviere"},
 {"id": "n5361793928", "at": [44.93799, 6.74868], "amenity": "bar", "name": "Birreria"},
 {"id": "n5361793930", "at": [44.93814, 6.74934], "name": "Slalom Sport", "shop": "sports"},
 {"id": "n5487220581", "at": [44.95323, 6.79399], "name": "L'atelier du Boulanger", "opening_hours": "Mo-Su 06:00-13:00,16:00-19:00", "shop": "bakery"},

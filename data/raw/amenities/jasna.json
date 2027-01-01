@@ -48,9 +48,11 @@
 {"id": "w772813848", "at": [48.96467, 19.60447], "amenity": "restaurant", "name": "Habarka", "opening_hours": "Mo-Su 08:30-15:30", "outdoor_seating": "terrace"},
 {"id": "w772813876", "at": [48.9702, 19.58468], "amenity": "ski_rental"},
 {"id": "w772813912", "at": [48.96484, 19.58495], "amenity": "fast_food", "name": "Koliba Klobúk", "opening_hours": "Mo-Su 09:00-21:00", "outdoor_seating": "yes"},
+{"id": "w775826321", "at": [48.97063, 19.58298], "amenity": "ski_school", "name": "Maxiland"},
 {"id": "w776046645", "at": [48.92238, 19.59719], "amenity": "bar"},
 {"id": "w903604759", "at": [48.97982, 19.59313], "amenity": "bar"},
 {"id": "w1150576243", "at": [48.97209, 19.59725], "amenity": "bar"},
 {"id": "w1426584384", "at": [48.96279, 19.58921], "amenity": "restaurant", "name": "Mountain Food", "cuisine": "burger"},
 {"id": "w1426584385", "at": [48.96306, 19.58942], "amenity": "bar", "name": "Mumm bar"},
+{"id": "w1432717796", "at": [48.92294, 19.59755], "name": "Lyžiarska škola"},
 {"id": "w1466465885", "at": [48.92879, 19.5853], "amenity": "bar", "name": "Snowbar"}]

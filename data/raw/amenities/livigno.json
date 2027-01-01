@@ -134,6 +134,7 @@
 {"id": "n13037315801", "at": [46.52301, 10.1244], "amenity": "toilets", "access": "yes", "wheelchair": "yes"},
 {"id": "n13048274609", "at": [46.52303, 10.12444], "amenity": "toilets", "access": "yes", "wheelchair": "yes"},
 {"id": "n13084968702", "at": [46.51917, 10.12528], "amenity": "toilets", "fee": "yes"},
+{"id": "w60174417", "at": [46.54454, 10.13805], "amenity": "ski_school"},
 {"id": "w60216347", "at": [46.53711, 10.13718], "amenity": "bar", "name": "Bar Centro Sci Fondo"},
 {"id": "w60216353", "at": [46.53833, 10.13648], "amenity": "restaurant", "tourism": "hotel", "name": "Hotel Krone", "website": "https://www.kronehotel.com/", "outdoor_seating": "yes"},
 {"id": "w60217984", "at": [46.53952, 10.1378], "amenity": "pub", "name": "Miky's"},

@@ -9,6 +9,7 @@
 {"id": "n1381612087", "at": [46.17923, 11.07029], "amenity": "cafe", "name": "Bar Locanda Centrale"},
 {"id": "n1381612274", "at": [46.17718, 11.05303], "amenity": "restaurant"},
 {"id": "n1381612345", "at": [46.17934, 11.07043], "amenity": "restaurant", "name": "Ristorante Pizzeria Agostini", "opening_hours": "Mo-Su 12:00-14:30,18:00-22:30; We off", "phone": "+39 0461 583 301", "website": "https://www.bbagostini.com", "cuisine": "pizza;regional", "takeaway": "yes", "diet:gluten_free": "yes"},
+{"id": "n1405058221", "at": [46.16367, 11.0047], "amenity": "ski_school", "name": "Paganella Ski Style", "phone": "+39 0461 589129", "website": "http://www.paganella-ski.it/"},
 {"id": "n1405084830", "at": [46.16159, 11.00227], "amenity": "pub", "name": "Apres ski Piz - Pub Al Laghet"},
 {"id": "n1405084833", "at": [46.16623, 11.00485], "name": "Alimentari dal marcante", "opening_hours": "Mo-Su 08:00-12:30,15:30-19:30", "shop": "supermarket"},
 {"id": "n1405084840", "at": [46.16369, 11.00215], "name": "Conad City", "opening_hours": "Mo-Su 08:00-19:30", "phone": "+39 0461 585909", "website": "https://www.conad.it/conad/home/puntivendita/dettaglio.html?idPdv=2938", "shop": "supermarket", "brand": "Conad City"},

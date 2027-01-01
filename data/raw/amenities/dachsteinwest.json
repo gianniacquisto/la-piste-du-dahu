@@ -3,6 +3,7 @@
 {"id": "n604246332", "at": [47.56854, 13.47883], "amenity": "bar", "name": "Schirmbar"},
 {"id": "n608264356", "at": [47.5383, 13.47718], "amenity": "toilets", "opening_hours": "winter"},
 {"id": "n610471042", "at": [47.51517, 13.44995], "name": "Ski Rental", "shop": "sports", "sport": "skiing"},
+{"id": "n610488148", "at": [47.51873, 13.45103], "amenity": "ski_school", "name": "Ski School freeride-alpin", "website": "https://www.freeride-alpin.at/", "sport": "skiing"},
 {"id": "n610488150", "at": [47.51885, 13.45019], "amenity": "restaurant", "name": "Holzerhütte", "payment:credit_cards": "no"},
 {"id": "n611671089", "at": [47.51985, 13.44888], "amenity": "toilets", "fee": "no"},
 {"id": "n611671106", "at": [47.54518, 13.50411], "amenity": "toilets", "fee": "no", "wheelchair": "yes", "opening_hours": "Dec-Feb: \"nur im Winter\""},

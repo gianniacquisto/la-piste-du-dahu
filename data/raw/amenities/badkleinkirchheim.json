@@ -53,6 +53,7 @@
 {"id": "n12947475394", "at": [46.81352, 13.79175], "amenity": "restaurant", "name": "Cantina Istriana", "phone": "+43 424021002", "website": "https://www.pension-altkirchheim.at/", "cuisine": "mediterranean;regional", "outdoor_seating": "yes"},
 {"id": "n13121009117", "at": [46.8566, 13.74958], "amenity": "toilets", "fee": "no", "wheelchair": "yes", "changing_table": "yes"},
 {"id": "n13468545932", "at": [46.81045, 13.78751], "amenity": "restaurant", "name": "Groar Alm"},
+{"id": "n13468545933", "at": [46.81278, 13.78248], "amenity": "ski_school", "name": "Skischule Krainer", "education": "ski_school"},
 {"id": "n13468545934", "at": [46.81289, 13.78097], "name": "Intersport", "shop": "sports", "brand": "Intersport"},
 {"id": "n13468573906", "at": [46.81321, 13.79147], "amenity": "restaurant", "name": "Viktor", "cuisine": "pizza"},
 {"id": "n13468573907", "at": [46.81357, 13.79731], "amenity": "cafe", "name": "Greisslerei illy Cafe", "opening_hours": "Mo-Fr 08:30-12:00,14:30-18:00; Sa-Su 08:30-12:00", "phone": "+43 664 3419899", "internet_access": "wlan"},

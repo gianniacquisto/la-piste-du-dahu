@@ -19,6 +19,7 @@
 {"id": "n3395987457", "at": [42.79022, 0.44621], "name": "Vival", "shop": "convenience", "brand": "Vival"},
 {"id": "n3395989162", "at": [42.79417, 0.44219], "name": "Sherpa Supermarché Peyragudes", "opening_hours": "Mo-Su 08:30-12:45, 15:45-19:30", "phone": "+33 5 62 39 83 73", "shop": "supermarket"},
 {"id": "n3475056779", "at": [42.79549, 0.41011], "amenity": "bar", "name": "Chez Rogé", "opening_hours": "Mo, Tu, Th, Sa, Su 08:30-14:00, 16:30-20:30; We, Fr 16:30-20:30"},
+{"id": "n3603203898", "at": [42.79015, 0.44624], "amenity": "ski_school"},
 {"id": "n4357397291", "at": [42.79642, 0.40928], "name": "Intersport", "opening_hours": "Mo-Su 09:00-19:00", "shop": "sports", "brand": "Sport 2000"},
 {"id": "n4357397292", "at": [42.79683, 0.40936], "amenity": "restaurant", "name": "L'Escapade", "opening_hours": "Tu-Su 09:00-21:00", "phone": "+33 5 62 43 38 29", "website": "https://brasserielescapade.eatbu.com", "cuisine": "regional"},
 {"id": "n4357397293", "at": [42.79697, 0.40937], "name": "Saveur Des Montagnes", "shop": "deli"},

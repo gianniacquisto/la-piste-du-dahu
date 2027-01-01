@@ -16,6 +16,7 @@
 {"id": "n1718024445", "at": [61.32257, 12.15648], "amenity": "toilets", "fee": "no"},
 {"id": "n4052098190", "at": [61.31545, 12.26156], "name": "Coop Mega Trysil", "opening_hours": "Mo-Fr 09:00-20:00, Sa 09:00-18:00", "phone": "+47 90 87 15 96", "website": "https://www.coop.no/butikker/coop-mega/coop-mega-trysil-2074", "shop": "supermarket", "brand": "Coop Mega"},
 {"id": "n4129806319", "at": [61.32302, 12.15476], "name": "Nærbutikken Fageråsen", "opening_hours": "Mo-Su 10:00-17:00", "phone": "+47 48466710", "shop": "supermarket", "brand": "Nærbutikken"},
+{"id": "n4687786189", "at": [61.32274, 12.1557], "amenity": "ski_school", "name": "Trysilguidene", "opening_hours": "Mo-Su 08:30-17:00"},
 {"id": "n5813141639", "at": [61.31394, 12.26496], "amenity": "restaurant", "name": "Boes Bistro"},
 {"id": "n5813141641", "at": [61.31269, 12.26788], "amenity": "restaurant", "name": "Bobbos", "opening_hours": "Tu-Sa 13:00-22:00; Su 13:00-21:00"},
 {"id": "n5861616682", "at": [61.30353, 12.24256], "amenity": "toilets"},
