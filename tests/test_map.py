@@ -21,10 +21,11 @@ const halt=()=>0,all=()=>0,move=()=>0,lid=()=>60,sifted=()=>false;
 {line("function P(")}
 {fit}
 {line("const closeUp=")}
+const wholeK=()=>0;
 {line("function zoom(")}
 fit();const out=[cam.k];zoom(1.1);out.push(cam.k);zoom(1e9);out.push(cam.k);zoom(1e-9);out.push(cam.k);console.log(JSON.stringify(out));
 """)
     start, pinched, closest, furthest = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert pinched == pytest.approx(start * 1.1)
-    assert closest == pytest.approx(start * 28)
+    assert closest == pytest.approx(start * 72)
     assert furthest == pytest.approx(start * .4)

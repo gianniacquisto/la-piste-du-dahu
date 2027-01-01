@@ -15,7 +15,7 @@ from .build import DRAG, build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import amenities, langs, live, pages, parts, peaks, places, ranks, tours, trails, trails_fetch, villages
+from . import amenities, langs, live, pages, parts, peaks, places, prints, ranks, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -152,10 +152,10 @@ def cone():
     def unflat(x, y):
         r = math.hypot(x, top - y)
         return math.degrees(2 * math.atan((f / r) ** (1 / n)) - math.pi / 2), MIDDLE[1] + math.degrees(math.atan2(x, top - y) / n)
-    return flat, unflat
+    return flat, unflat, round(top)
 
 
-flat, unflat = cone()
+flat, unflat, TOP = cone()  # TOP: how far north of the middle the meridians meet, which tells which way north is anywhere on the map
 
 
 def region():
@@ -177,7 +177,7 @@ def region():
     return dict(terrain=dict(t, z="".join(LEVELS[0 if sea(z, d) else min(max(round(math.sqrt(2 * z)), 2), 89)] for z, d in zip(t["z"], off.flat))),
                 off=dict(x=t["x"], y=t["y"], step=t["step"] * every, w=len(off[0, ::every]), h=len(off[::every]),
                          z="".join(LEVELS[round(min(max(d / 2500 + 16, 0), 89))] for d in off[::every, ::every].flat)),
-                frame=[min(X), min(Y), max(X), max(Y)],
+                frame=[min(X), min(Y), max(X), max(Y)], top=TOP,
                 borders=[[flat(*p) for p in l] for l in json.loads((DATA / "raw" / "borders.json").read_text())],
                 cities=[[*flat(*p), c] for c, p in CITIES.items()])
 
@@ -352,6 +352,9 @@ if __name__ == "__main__":
     world["pins"] = {k: flat(*d["at"]) for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
     world.update(places.names())
+    sketches = f"skiPistes({pack({k: prints.sketch(read(k)) for k in RESORTS if not RESORTS[k].get('wider')})})\n"
+    (DOCS / "pistes.js").write_text(sketches)
+    world["pistes"] = version(sketches)
     blob = pack(dict(resorts=data, region=world, names=common_names((k, read(k)) for k in RESORTS), laws=laws(read(k) for k in RESORTS))).replace("</", "<\\/")
     source = (APP / "template.html").read_text()
     shutil.rmtree(DOCS / "lang", ignore_errors=True)
