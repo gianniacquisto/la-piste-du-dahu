@@ -2,8 +2,10 @@
 import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
-from skigraph.export import APP, COFFEE, SITE, read, version
-from skigraph.pages import FOLD, LANGS, PRIVACY, TOURING, TOURS, lifts, pistes, slug
+from skigraph.export import APP, COFFEE, SITE, read, read_back, version
+from skigraph.pages import FOLD, JUMP, LANGS, PRIVACY, RANKING, RANKS, TOP, TOURING, TOURS, lifts, pistes, slug
+from skigraph.parts import PARTS, journeys, split
+from skigraph.ranks import gathered, topics
 from skigraph.resorts import RESORTS
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
@@ -132,3 +134,42 @@ def test_every_question_asked_has_an_answer():
     answers = set(re.findall(r"^(\w+):\{t:\(\)=>", src, re.M))
     asked = set(re.findall(r'data-ask="(\w+)"', src)) | set(re.findall(r"^const NAV=\['(\w+)','(\w+)','(\w+)'\]", src, re.M)[0])
     assert "weather" in asked and asked <= answers
+
+
+def test_resorts_inside_a_linked_area_have_pages_that_do_not_repeat_each_other():
+    ends = [slug(n) for towns in PARTS.values() for n in towns]
+    assert len({*ends, *(slug(c["name"]) for c in RESORTS.values())}) == len(ends) + len(RESORTS)
+    for k, towns in PARTS.items():
+        d = read(k)
+        made, area = split(k, d), slug(RESORTS[k]["name"])
+        ids = [id(e) for p in made.values() for e in p["edges"]]
+        assert len(ids) == len(set(ids))  # no run or lift is on two pages
+        for name, p in made.items():
+            assert len(pistes(p)) >= 15 and len(lifts(p)) >= 5, name
+            assert (DOCS / "img" / f"{k}-{slug(name)}.jpg").exists()
+            for l in LANGS:
+                assert f'href="../{area}/"' in PAGES[f"{l}/{slug(name)}/"] and f'href="../{slug(name)}/"' in PAGES[f"{l}/{area}/"]
+
+
+def test_ski_times_between_resorts_add_up():
+    d = read("troisvallees")
+    trips = journeys(d, split("troisvallees", d))
+    assert set(trips["Val Thorens"]) == {"Courchevel", "Méribel", "Les Menuires – Saint-Martin"}
+    for to in trips.values():
+        for seconds, n, colour in to.values():
+            assert 600 < seconds < 7200 and n >= 1 and colour in (1, 2, 3, 4)
+
+
+def test_rankings_are_in_order_and_leave_out_what_would_count_twice():
+    all_ = {k: read_back(k) for k in RESORTS}
+    found = gathered(all_, read)
+    assert "avoriaz" not in found[0] and all(r["most"] <= JUMP * r["percent"] for r in found[1])
+    assert len(RANKS) == 6
+    for l in LANGS:
+        for x in topics(l, *found):
+            t = PAGES[f"{l}/{RANKING[l]}/{x['at'][l]}/"]
+            assert len(x["rows"]) >= TOP and t.count("<table") >= 5
+            assert f'../../{slug(all_[x["first"]]["name"])}/' in t
+        for name, by in ((v[1], v[2]) for v in RANKS.values() if v[2]):
+            rows = next(x["rows"] for x in topics(l, *found) if x["name"] == name[l == "fr"])
+            assert [by(all_[k]) for k in rows] == sorted((by(all_[k]) for k in rows), reverse=True)
