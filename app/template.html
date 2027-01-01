@@ -1083,10 +1083,12 @@ $('fav').onclick=()=>{favour();starred()};
 addEventListener('storage',e=>{if(e.key&&e.key!=='ski-favourites')return;delete picked.favourites;if(WEL)return;starred();if(!S.key)panel()});
 /* Panel */
 const panelEl=$('panel');let view={},playing=0;
-const CODE='https://github.com/gianniacquisto/ski-graph';
+const CODE='https://github.com/gianniacquisto/la-piste-du-dahu';
 const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreetmap.org/copyright">'+tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')+'</a>. '+tr('Terrain:','Relief :')+' <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. '+tr('Borders:','Frontières :')+' <a href="https://www.naturalearthdata.com/">Natural Earth</a>. '+tr('Open today:','Ouvertures du jour :')+' <a href="https://liftradar.eu/">LiftRadar</a> (CC BY 4.0).'
   +(S.summer||S.key&&!D.tours.some(t=>t.camp)?'':' '+tr('Some touring routes:','Certains itinéraires de ski de rando :')+' <a href="https://www.camptocamp.org">'+tr('Camptocamp contributors','les contributeurs de Camptocamp')+'</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.')
-  +` <a href="${CODE}">${tr('Source code','Code source')}</a> (<a href="${CODE}/blob/main/LICENSE">AGPL-3.0</a>).`;
+  +' '+source();
+/* The code's page and its licence */
+const source=()=>`<a href="${CODE}">${tr('Source code','Code source')}</a> (<a href="${CODE}/blob/main/LICENSE">AGPL-3.0</a>).`;
 /* The privacy note is a plain page for each language (PRIVACY in skigraph/pages.py) */
 const noteAt=()=>tr('en/privacy/','fr/confidentialite/'),noteName=()=>tr('Privacy','Confidentialité'),sources=()=>`${CRED()} <a href="${noteAt()}">${noteName()}</a>`;
 /* A plain link to the author's page, so nothing is loaded from there before a tap. Nothing at all while COFFEE in skigraph/export.py is empty */
@@ -1363,7 +1365,7 @@ const levelPick=()=>`<h3 id="l-level">${tr('My level','Mon niveau')}</h3><div cl
 /* The areas saved for offline, each with a button to delete it. Without a connection there is none, as the area could not be saved again */
 const mb=k=>num(ALL.resorts[k].size/1e6,1)+tr(' MB',' Mo');
 const stored=()=>CAN?`<h3>${tr('Saved maps','Cartes enregistrées')}</h3>`+([...SAVED].sort((a,b)=>ALL.resorts[a].name.localeCompare(ALL.resorts[b].name,lang)).map(k=>`<p class="has"><strong>${esc(ALL.resorts[k].name)}</strong><span>${mb(k)}</span>${navigator.onLine?`<button id="del-${k}" data-unsave="${k}" aria-label="${tr(`Delete ${esc(ALL.resorts[k].name)}`,`Supprimer ${esc(ALL.resorts[k].name)}`)}">${tr('Delete','Supprimer')}</button>`:''}</p>`).join('')||`<p>${tr('None yet. To use an area without signal, open it and tap “Save for offline”.','Aucune pour l’instant. Pour utiliser un domaine sans réseau, ouvrez-le et touchez « Enregistrer hors connexion ».')}</p>`)+(SAVED.size&&!navigator.onLine?`<p>${tr('You can delete maps once you are back online.','Vous pourrez supprimer des cartes une fois la connexion revenue.')}</p>`:''):'';
-async function erase(k){await unsave(k);if(!S.key&&!S.all)panel();if(!$('look').open)return;const y=$('look').scrollTop;look();$('look').scrollTop=y;($('look').querySelector('[data-unsave]')||$('lookoff')).focus({preventScroll:true})}
+async function erase(k){await unsave(k);if(!S.key&&!S.all)panel();if($('look').open){relook();$('look').querySelector('[data-unsave]')?.focus({preventScroll:true})}}
 const about=()=>`<h3>${tr('About','À propos')}</h3><ul class="about"><li><a href="${noteAt()}">${noteName()}</a></li><li><a href="${CODE}" target="_blank" rel="noopener">${tr('Source code','Code source')}</a></li><li><a href="${CODE}/issues" target="_blank" rel="noopener">${tr('Report a problem','Signaler un problème')}</a></li></ul><p>${tr('Problems are reported on GitHub, with a free account. Messages there are public.','Les problèmes se signalent sur GitHub, avec un compte gratuit. Les messages y sont publics.')}</p>`;
 function look(){const seg=(k,t,l,on)=>`<h3 id="l-${k}">${t}</h3><div class="scope" role="group" aria-labelledby="l-${k}">${l.map(([v,x,st],i)=>`<button id="${k}${i}" data-look="${k}" data-v="${v}" aria-pressed="${on===i}"${st?` style="${st}"`:''}${k==='language'?` lang="${v}"`:''}>${x}</button>`).join('')}</div>`,near=SIZES3.reduce((b,x,i)=>Math.abs(x-textSize)<Math.abs(SIZES3[b]-textSize)?i:b,0);
   $('look').innerHTML=`<header><h2 id="looktitle">${tr('Settings','Réglages')}</h2><button class="rnd" id="lookoff" aria-label="${tr('Close','Fermer')}">${icon('close')}</button></header>`
