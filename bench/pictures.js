@@ -16,7 +16,7 @@ const HTML = fs.readFileSync(path.join(DOCS, 'index.html'), 'utf8').replace(/\}\
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, locale: 'fr-FR', colorScheme: 'light', reducedMotion: 'reduce' }); // or the map would start to turn
     page.on('pageerror', e => { console.error(name, e.message); process.exitCode = 1 });
     // The map alone fills the window: the panel, header and buttons are for the app
-    await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'body{display:block!important}main{position:fixed!important;inset:0!important;width:auto!important;height:auto!important}header,nav,aside,#fade,.tools,#info,#cred,#hail,#tip{display:none!important}'; document.head.append(s) }));
+    await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'body{display:block!important}main{position:fixed!important;inset:0!important;width:auto!important;height:auto!important}header,nav,aside,#side,#fade,.tools,#info,#cred,#hail,#tip{display:none!important}'; document.head.append(s) }));
     // The page keeps its camera to itself, so this hands over the one thing needed here
     await page.route('**/index.html', r => r.fulfill({ contentType: 'text/html', body: HTML }));
     // No network: what is closed today would be drawn as closed for good

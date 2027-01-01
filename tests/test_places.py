@@ -6,7 +6,7 @@ from skigraph.export import outside, read
 from skigraph.fetch import DATA
 from skigraph.resorts import RESORTS
 
-NAMES = {"bosnia": "Bosnia and Herzegovina", "serbia": "Republic of Serbia"}
+NAMES = {"bosnia": "Bosnia and Herzegovina", "scotland": "United Kingdom", "serbia": "Republic of Serbia"}
 KM = 1 / 111.195
 
 

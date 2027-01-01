@@ -1,0 +1,8 @@
+[{"id": "n541006638", "at": [56.88677, -3.4152], "amenity": "toilets", "fee": "no"},
+{"id": "n1095038055", "at": [56.88658, -3.41429], "amenity": "school", "name": "Snow Sport School"},
+{"id": "n1095038100", "at": [56.88658, -3.41505], "amenity": "cafe", "name": "Tea @ The Shee"},
+{"id": "n1098365020", "at": [56.887, -3.41533], "name": "Ticket Office", "shop": "ticket"},
+{"id": "n1100607374", "at": [56.88202, -3.39748], "amenity": "toilets"},
+{"id": "w94569394", "at": [56.88802, -3.41965], "amenity": "cafe", "name": "Cairnwell Cafe", "internet_access": "no"},
+{"id": "w94816805", "at": [56.88192, -3.39752], "amenity": "cafe", "name": "Meall Odhar Cafe"},
+{"id": "w1414643271", "at": [56.88646, -3.41422], "name": "Glenshee Ski Centre Shop", "shop": "sports", "sport": "skiing"}]

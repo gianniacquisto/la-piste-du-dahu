@@ -1,0 +1,4 @@
+[{"id": "n5765831237", "at": [57.13334, -3.67023], "amenity": "restaurant", "name": "Cairngorm Cafe"},
+{"id": "n12072390277", "at": [57.13358, -3.67039], "name": "Ticket office", "shop": "ticket"},
+{"id": "n12072417121", "at": [57.1332, -3.67016], "amenity": "toilets", "access": "yes", "wheelchair": "yes"},
+{"id": "n14076809876", "at": [57.13364, -3.67046], "amenity": "toilets"}]

@@ -37,11 +37,18 @@ LIFTS = {"piau": 9, "saintlary": 26, "peyragudes": 23, "vallouron": 11, "grandto
          "bialka": 27, "poiana": 7, "sinaia": 10, "sierranevada": 24, "kopaonik": 27, "jahorina": 22, "villars": 27, "flumserberg": 22, "hasliberg": 16, "scuol": 12, "toggenburg": 9, "savognin":
          12, "obereggen": 20, "paganella": 16, "roccaraso": 29, "abetone": 15, "cimone": 11, "pratonevoso": 27,
          "badkleinkirchheim": 26, "hinterstoder": 19, "katschberg": 18, "dachsteinwest": 24, "lelioran": 18,
-         "superbesse": 37, "labresse": 15, "metabief": 12}
+         "superbesse": 37, "labresse": 15, "metabief": 12,
+         "glencoe": 9, "nevisrange": 10, "glenshee": 22, "cairngorm": 13, "valmorel": 56, "grandserre": 14, "aprica": 15,
+         "skijuwel": 21, "obersaxen": 19, "kitzsteinhorn": 23, "glacier3000": 14, "carezza": 15, "pradelys": 20,
+         "branas": 33, "klappen": 23, "limone": 18, "nauders": 19, "folgaria": 32, "plose": 8, "sanmartino": 11,
+         "madesimo": 10, "sulden": 11, "gerlitzen": 20, "schoeneben": 14, "brandnertal": 11, "gitschberg": 13,
+         "kalsmatrei": 15, "schnals": 11, "valberg": 25, "kreischberg": 11, "klausberg": 9, "hovden": 9, "hochzeiger": 9,
+         "hochybrig": 9, "tauplitz": 18, "turracher": 15, "pizol": 17, "leukerbad": 8, "kuhtai": 13, "boitaull": 9}
 # Runs that end at a bus: Cascades, 10 km of the Grand Massif, down to Sixt; the Vallée Blanche, below Les Agudes at Peyragudes.
 # At Formigal two runs end by the road below the lifts. At Pal and La Pierre Saint-Martin a few runs have no mapped lift at one end.
 # In Switzerland, Italy and Austria many long runs end in a village with a train or a bus back, most of all below Parsenn at Davos.
 # Elsewhere the same goes for the run to the village at Hemsedal and the road down to Bansko, and at Špindlerův Mlýn for Stoh, whose lift is across the valley.
+# The ski safari runs of Hoch-Ybrig go down to villages with a bus back.
 IN_LOOP = {"grandmassif": .91, "peyragudes": .90, "formigal": .92, "palarinsal": .89, "pierresaintmartin": .91,
            "zermatt": .88, "laax": .85, "arosa": .91, "stmoritz": .87, "grimentz": .92, "engelberg": .92, "cortina": .89,
            "monterosa": .92, "hochkonig": .91, "aletsch": .82, "bormio": .85, "kitzbuhel": .88, "trecime": .83, "first": .86,
@@ -49,12 +56,15 @@ IN_LOOP = {"grandmassif": .91, "peyragudes": .90, "formigal": .92, "palarinsal":
            "disentis": .84, "kronplatz": .90, "ischgl": .92, "hochzillertal": .90,
            "trysil": .92, "hemsedal": .83, "geilo": .85, "are": .87, "stoten": .93, "bansko": .89,
            "spindl": .78, "klinovec": .90, "zieleniec": .91, "villars": .89, "scuol": .85,
-           "savognin": .89, "cimone": .85, "metabief": .89}
+           "savognin": .89, "cimone": .85, "metabief": .89,
+           "skijuwel": .92, "obersaxen": .86, "sulden": .88, "gerlitzen": .88, "hochybrig": .69, "tauplitz": .88, "glencoe": .92, "nevisrange": .92}
 # Runs the terrain data gets wrong: the Glacier run begins at a summit station on a cliff edge,
 # L'Oule follows a track cut into the steep shore of its lake, Chavanne starts on a narrow ridge, and the link from the
-# Diretta at La Thuile climbs a little before it drops. The next three are tracks cut into a slope.
+# Diretta at La Thuile climbs a little before it drops. The next three are tracks cut into a slope, and the last two
+# climb a little near a glacier.
 BAD_HEIGHT = {("tignesvaldisere", 1589619167), ("saintlary", 114580070), ("brevent", 217807400), ("larosiere", 918215945),
-              ("skiwelt", 1390220272), ("jakobshorn", 31065238), ("stubai", 431836697)}
+              ("skiwelt", 1390220272), ("jakobshorn", 31065238), ("stubai", 431836697),
+              ("glacier3000", 24244690), ("sulden", 220274551)}
 
 
 @pytest.fixture(scope="module", params=RESORTS)

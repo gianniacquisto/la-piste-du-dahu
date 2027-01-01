@@ -8,12 +8,12 @@ La Piste du Dahu is a static site. Python turns public map data into graphs ahea
 flowchart TD
   OSM[OpenStreetMap via Overpass] --> F
   AWS[AWS terrain tiles] --> F
-  COP[Copernicus terrain, six areas] --> F
+  COP[Copernicus terrain, seven areas] --> F
   NE[Natural Earth borders] --> F
   C2C[Camptocamp] --> F
   LR[LiftRadar, names only] --> F
   F["1. Download<br>fetch.py, copernicus.py, trails_fetch.py, tours.py, live.py"] --> DATA[("data/<br>committed cache")]
-  DATA --> B["2. Build and analyse<br>build.py, analyze.py, trails.py, tours.py, peaks.py, villages.py, amenities.py"]
+  DATA --> B["2. Build and analyse<br>build.py, outlines.py, analyze.py, trails.py, tours.py, peaks.py, villages.py, amenities.py"]
   R["resorts.py<br>the list of areas"] --> F
   R --> B
   B --> X["3. Write<br>export.py, pages.py,<br>parts.py, ranks.py"]
@@ -26,20 +26,20 @@ flowchart TD
 
 ## 1. Download
 
-`fetch.py` gets pistes, lifts, summits, villages, toilets, restaurants, bars, shops, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes; `live.py` gets the names LiftRadar uses for lifts and pistes. `copernicus.py` then writes over the terrain of six areas in Sweden and Finland, where the usual source is 17 to 35 m off; run it again after fetching those. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
+`fetch.py` gets pistes, lifts, summits, villages, toilets, restaurants, bars, shops, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes; `live.py` gets the names LiftRadar uses for lifts and pistes. `copernicus.py` then writes over the terrain of seven areas in Sweden and Finland, where the usual source is 17 to 35 m off; run it again after fetching those. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
 
 `data/` is committed, so the site can be rebuilt offline and a change in OpenStreetMap never reaches the app by surprise.
 
 ## 2. Build and analyse
 
-`resorts.py` is the configuration: one entry per area, with its box on the map, base station, recommended runs and hand-made corrections. There are 179 entries for 177 areas, because Avoriaz and Montgenèvre are also inside a larger linked area (`wider`).
+`resorts.py` is the configuration: one entry per area, with its box on the map, base station, recommended runs and hand-made corrections. There are 219 entries for 217 areas, because Avoriaz and Montgenèvre are also inside a larger linked area (`wider`).
 
 | Graph | Built by | Nodes | Edges |
 |---|---|---|---|
 | Winter, `MultiDiGraph` | `build.py` | junctions and lift stations | runs, lifts and short walks, one way each, weighted by time |
 | Summer, `MultiGraph` | `trails.py` | path junctions and landmarks | paths, walked either way, with a time for each direction |
 
-Most of `build.py` repairs the map data: joining runs that nearly touch, turning runs that point uphill, merging lifts split in pieces, and dropping what is cut off from the rest.
+Most of `build.py` repairs the map data: joining runs that nearly touch, turning runs that point uphill, merging lifts split in pieces, and dropping what is cut off from the rest. Pistes that OpenStreetMap has only as outlines are left out, except in the areas with `outlines` (Glenshee and Cairngorm): `outlines.py` takes the name of an outline for the line inside it, or draws the line from its highest point to its lowest.
 
 Touring routes (`tours.py`, which also works out climbs beside the pistes from the ski graph), summits (`peaks.py`), villages (`villages.py`) and toilets, restaurants, bars and shops (`amenities.py`) are drawn on the map but are in neither graph.
 
@@ -51,7 +51,7 @@ Touring routes (`tours.py`, which also works out climbs beside the pistes from t
 
 | Output | Holds | Loaded |
 |---|---|---|
-| `docs/index.html` | the whole app, a summary of every area and the overview map (about 670 KB, 220 KB gzipped) | first |
+| `docs/index.html` | the whole app, a summary of every area and the overview map (about 930 KB, 300 KB gzipped) | first |
 | `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars, shops and precomputed answers (130 KB to 1.1 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |

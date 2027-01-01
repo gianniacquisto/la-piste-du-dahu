@@ -1,0 +1,9 @@
+[{"id": "n245661174", "at": [56.63198, -4.82796], "amenity": "restaurant", "name": "White Corries Cafe", "opening_hours": "Mo-Su 08:00-20:00", "website": "https://www.glencoemountain.co.uk/cafe/", "diet:vegetarian": "yes", "diet:vegan": "yes", "internet_access": "wlan"},
+{"id": "n245663063", "at": [56.62407, -4.83632], "amenity": "toilets"},
+{"id": "n2205597310", "at": [56.63192, -4.82763], "name": "Glencoe ski & board hire", "shop": "sports", "rental": "yes", "sport": "ski"},
+{"id": "n2205597311", "at": [56.63193, -4.82783], "amenity": "toilets", "fee": "no", "wheelchair": "yes"},
+{"id": "n4170005396", "at": [56.62411, -4.83637], "amenity": "cafe", "name": "Eagles Rest Cafe"},
+{"id": "n13715003581", "at": [56.63206, -4.82788], "amenity": "vending_machine", "vending": "ski_pass"},
+{"id": "w94610847", "at": [56.63725, -4.82642], "tourism": "alpine_hut", "name": "Blackrock Cottage", "access": "private", "website": "https://www.ladiesscottishclimbingclub.org/index.php/huts/blackrock", "reservation": "members_only", "capacity": "10", "operator": "Ladies Scottish Climbing Club"},
+{"id": "w210468653", "at": [56.62158, -4.8422], "amenity": "cafe", "name": "Plateau Cafe", "cuisine": "coffee_shop;sandwich;hot_dog", "outdoor_seating": "yes", "payment:credit_cards": "yes", "internet_access": "wlan", "toilets": "yes"},
+{"id": "w1181298412", "at": [56.63193, -4.82861], "shop": "ticket"}]

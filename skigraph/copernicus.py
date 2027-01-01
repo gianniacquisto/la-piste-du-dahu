@@ -10,7 +10,7 @@ from PIL import Image
 from .fetch import AROUND_ZOOM, DATA, around, tile_xy, zoom_at
 from .trails_fetch import area
 
-AREAS = ("are", "salen", "vemdalen", "levi", "yllas", "ruka")
+AREAS = ("are", "salen", "klappen", "vemdalen", "levi", "yllas", "ruka")
 URL = "/vsicurl/https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif"
 PAD = .01
 

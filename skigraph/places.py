@@ -8,7 +8,7 @@ COUNTRIES = {
     "andorra": ("Andorra", "Andorre"), "austria": ("Austria", "Autriche"), "bosnia": ("Bosnia and Herzegovina", "Bosnie-Herzégovine"),
     "bulgaria": ("Bulgaria", "Bulgarie"), "czechia": ("Czechia", "Tchéquie"), "finland": ("Finland", "Finlande"), "france": ("France", "France"),
     "germany": ("Germany", "Allemagne"), "italy": ("Italy", "Italie"), "norway": ("Norway", "Norvège"), "poland": ("Poland", "Pologne"),
-    "romania": ("Romania", "Roumanie"), "serbia": ("Serbia", "Serbie"), "slovakia": ("Slovakia", "Slovaquie"), "slovenia": ("Slovenia", "Slovénie"),
+    "romania": ("Romania", "Roumanie"), "scotland": ("Scotland", "Écosse"), "serbia": ("Serbia", "Serbie"), "slovakia": ("Slovakia", "Slovaquie"), "slovenia": ("Slovenia", "Slovénie"),
     "spain": ("Spain", "Espagne"), "sweden": ("Sweden", "Suède"), "switzerland": ("Switzerland", "Suisse")}
 UNNAMED = {"Northern French Alps": "france", "Southern French Alps": "france", "Pyrenees": "france", "Spanish Pyrenees": "spain"}  # labels that leave the country out
 
@@ -28,6 +28,7 @@ RANGES = {
     "pyrenees": (("Pyrenees", "Pyrénées"), ("Pyrenees",)),
     "rhodopes": (("Rila, Pirin and Rhodopes", "Rila, Pirin et Rhodopes"), ("Bulgaria",)),
     "rothaar": (("Rothaar Mountains", "Rothaargebirge"), ("Sauerland",)),
+    "highlands": (("Scottish Highlands", "Highlands d’Écosse"), ("Scotland",)),
     "scandinavia": (("Scandinavian Mountains", "Alpes scandinaves"), ("Norway", "Sweden")),
     "nevada": (("Sierra Nevada", "Sierra Nevada"), ("Andalusia",)),
     "sudetes": (("Sudetes", "Sudètes"), ("Giant Mountains", "Kłodzko")),
