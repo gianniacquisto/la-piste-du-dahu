@@ -212,6 +212,7 @@
  "Height from bottom to top": "Kõrguste vahe alt üles",
  "Heights along the walk, from {0} to {1}": "Kõrgus matkal, {0} kuni {1}",
  "Heights along the way, from {0} to {1}": "Kõrgus teekonnal, {0} kuni {1}",
+ "Hide panel": "Peida paneel",
  "High Tatras": "Kõrg-Tatra",
  "Highest point": "Kõrgeim punkt",
  "Hike": "Matk",
@@ -486,6 +487,7 @@
  "Show all {0}": "Näita kõiki ({0})",
  "Show more": "Näita rohkem",
  "Show on the map": "Näita kaardil",
+ "Show panel": "Näita paneeli",
  "Show where I am": "Näita, kus ma olen",
  "Sierra Nevada": "Sierra Nevada",
  "Silesian Beskids": "Sileesia Beskiidid",
@@ -902,5 +904,10 @@
  "{0}: removed from your favourites.": "{0}: eemaldatud lemmikutest.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} ristmikku, keskmiselt {2} sammu",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: suusanõlvade 3D-kaardid, suusamatkad ja matkamine",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, kõik kaardi allikad"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, kõik kaardi allikad",
+ "Looking for the way there…": "Tee otsimine…",
+ "from you": "sinu asukohast",
+ "from {0}": "algus: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kaardil pole rada {0} ulatuses. Otsi tänav või puhastatud käik, ära mine üle lahtise lume.",
+ "Directions in Google Maps": "Juhised Google Mapsis"
 }

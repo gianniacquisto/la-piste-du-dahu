@@ -212,6 +212,7 @@
  "Height from bottom to top": "Денивелация от долу до горе",
  "Heights along the walk, from {0} to {1}": "Височина по похода, от {0} до {1}",
  "Heights along the way, from {0} to {1}": "Височина по маршрута, от {0} до {1}",
+ "Hide panel": "Скрий панела",
  "High Tatras": "Високи Татри",
  "Highest point": "Най-висока точка",
  "Hike": "Походи",
@@ -486,6 +487,7 @@
  "Show all {0}": "Покажи всички ({0})",
  "Show more": "Покажи още",
  "Show on the map": "Покажи на картата",
+ "Show panel": "Покажи панела",
  "Show where I am": "Покажи къде съм",
  "Sierra Nevada": "Сиера Невада",
  "Silesian Beskids": "Силезки Бескиди",
@@ -902,5 +904,10 @@
  "{0}: removed from your favourites.": "{0}: премахнато от любими.",
  "{0}: {1} junctions, {2} hops on average": "{0}: разклонения: {1}, средно стъпки: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: 3D карти на ски писти, ски туринг и походи",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, всички източници на картата"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, всички източници на картата",
+ "Looking for the way there…": "Търсене на маршрут…",
+ "from you": "от вас",
+ "from {0}": "от: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "На картата няма пътека за {0} от маршрута. Търсете улица или почистен проход, вместо да пресичате през снега.",
+ "Directions in Google Maps": "Упътвания в Google Maps"
 }

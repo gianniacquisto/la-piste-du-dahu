@@ -212,6 +212,7 @@
  "Height from bottom to top": "Korkeusero alhaalta ylös",
  "Heights along the walk, from {0} to {1}": "Korkeus vaelluksella, {0}–{1}",
  "Heights along the way, from {0} to {1}": "Korkeus reitillä, {0}–{1}",
+ "Hide panel": "Piilota paneeli",
  "High Tatras": "Korkea-Tatra",
  "Highest point": "Korkein kohta",
  "Hike": "Vaellus",
@@ -486,6 +487,7 @@
  "Show all {0}": "Näytä kaikki {0}",
  "Show more": "Näytä lisää",
  "Show on the map": "Näytä kartalla",
+ "Show panel": "Näytä paneeli",
  "Show where I am": "Näytä sijaintini",
  "Sierra Nevada": "Sierra Nevada",
  "Silesian Beskids": "Sleesian Beskidit",
@@ -902,5 +904,10 @@
  "{0}: removed from your favourites.": "{0} ei ole enää suosikki.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} risteystä, keskimäärin {2} askelta",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: rinnekartat 3D:nä, hiihtovaellus ja vaellus",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, kaikki karttalähteet"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, kaikki karttalähteet",
+ "Looking for the way there…": "Haetaan reittiä…",
+ "from you": "sijainnistasi",
+ "from {0}": "lähtöpaikka: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Kartalla ei ole polkua {0} matkalla. Etsi katu tai aurattu kulkutie äläkä oikaise avoimen lumen yli.",
+ "Directions in Google Maps": "Reittiohjeet Google Mapsissa"
 }

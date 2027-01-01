@@ -212,6 +212,7 @@
  "Height from bottom to top": "Hoogteverschil van onder tot boven",
  "Heights along the walk, from {0} to {1}": "Hoogte langs de wandeling, van {0} tot {1}",
  "Heights along the way, from {0} to {1}": "Hoogte onderweg, van {0} tot {1}",
+ "Hide panel": "Paneel verbergen",
  "High Tatras": "Hoge Tatra",
  "Highest point": "Hoogste punt",
  "Hike": "Wandelen",
@@ -486,6 +487,7 @@
  "Show all {0}": "Toon alle {0}",
  "Show more": "Meer tonen",
  "Show on the map": "Op de kaart tonen",
+ "Show panel": "Paneel tonen",
  "Show where I am": "Toon waar ik ben",
  "Sierra Nevada": "Sierra Nevada",
  "Silesian Beskids": "Silezische Beskiden",
@@ -902,5 +904,10 @@
  "{0}: removed from your favourites.": "{0}: verwijderd uit je favorieten.",
  "{0}: {1} junctions, {2} hops on average": "{0}: {1} kruispunten, gemiddeld {2} stappen",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: pistekaarten in 3D, toerskiën en wandelen",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, alle bronnen van de kaart"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, alle bronnen van de kaart",
+ "Looking for the way there…": "Route wordt gezocht…",
+ "from you": "vanaf jouw locatie",
+ "from {0}": "vanaf {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "De kaart heeft voor {0} hiervan geen pad. Zoek een straat of een vrijgemaakte weg in plaats van door de sneeuw over te steken.",
+ "Directions in Google Maps": "Route in Google Maps"
 }

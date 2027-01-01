@@ -212,6 +212,7 @@
  "Height from bottom to top": "Diferența de nivel de jos până sus",
  "Heights along the walk, from {0} to {1}": "Altitudinea de-a lungul drumeției, de la {0} la {1}",
  "Heights along the way, from {0} to {1}": "Altitudinea de-a lungul traseului, de la {0} la {1}",
+ "Hide panel": "Ascunde panoul",
  "High Tatras": "Tatra Înaltă",
  "Highest point": "Cel mai înalt punct",
  "Hike": "Drumeții",
@@ -486,6 +487,7 @@
  "Show all {0}": "Arată toate ({0})",
  "Show more": "Arată mai multe",
  "Show on the map": "Arată pe hartă",
+ "Show panel": "Arată panoul",
  "Show where I am": "Arată unde sunt",
  "Sierra Nevada": "Sierra Nevada",
  "Silesian Beskids": "Beskizii Sileziei",
@@ -902,5 +904,10 @@
  "{0}: removed from your favourites.": "{0}: eliminată din favorite.",
  "{0}: {1} junctions, {2} hops on average": "{0}: intersecții: {1}, pași în medie: {2}",
  "{{NAME}}: 3D ski maps, plan des pistes and hiking": "{{NAME}}: hărți 3D ale pârtiilor, schi de tură și drumeții",
- "© OpenStreetMap, all map credits": "© OpenStreetMap, toate sursele hărții"
+ "© OpenStreetMap, all map credits": "© OpenStreetMap, toate sursele hărții",
+ "Looking for the way there…": "Se caută drumul…",
+ "from you": "de la tine",
+ "from {0}": "de la: {0}",
+ "The map has no path for {0} of this. Look for a street or a cleared way rather than crossing open snow.": "Harta nu are potecă pentru {0} din traseu. Caută o stradă sau o trecere curățată, în loc să traversezi zăpada.",
+ "Directions in Google Maps": "Indicații în Google Maps"
 }
