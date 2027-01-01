@@ -1,6 +1,6 @@
 # Architecture
 
-How the parts fit together. The [README](README.md) covers what the app does, how each question is answered and how to add a resort.
+How the parts fit together. The [README](README.md) introduces the app, and [FEATURES.md](FEATURES.md) covers what each part of it does, how each question is answered and the limits of the data.
 
 La Piste du Dahu is a static site. Python turns public map data into graphs ahead of time and writes finished files to `docs/`, which GitHub Pages serves. Everything after that happens in the visitor's browser. There is no server, database, account or API key. While the page is open the browser asks two other sites for live data: which lifts and pistes are open today, and the weather.
 
@@ -28,6 +28,14 @@ flowchart TD
 
 `fetch.py` gets pistes, lifts, summits, villages, toilets, restaurants, bars, shops, borders and terrain; `trails_fetch.py` gets footpaths, waymarked routes and landmarks; `tours.py` gets ski touring routes; `live.py` gets the names LiftRadar uses for lifts and pistes. `copernicus.py` then writes over the terrain of seven areas in Sweden and Finland, where the usual source is 17 to 35 m off; run it again after fetching those. Only these talk to the network, and only when run by hand. What is already in `data/` is not downloaded again unless `--force` is given, which does not refresh terrain tiles or borders.
 
+    python -m skigraph.fetch         # pistes, lifts, summits, villages, places, borders and terrain
+    python -m skigraph.copernicus    # better terrain for the areas in Sweden and Finland, after fetching those; needs `pip install rasterio`
+    python -m skigraph.trails_fetch  # footpaths; slow when Overpass is busy
+    python -m skigraph.tours         # ski touring routes
+    python -m skigraph.live          # LiftRadar's names, see "Open today" in FEATURES.md for when to run it again
+
+`fetch` and `trails_fetch` take area names, to download only those.
+
 `data/` is committed, so the site can be rebuilt offline and a change in OpenStreetMap never reaches the app by surprise.
 
 ## 2. Build and analyse
@@ -51,19 +59,19 @@ Touring routes (`tours.py`, which also works out climbs beside the pistes from t
 
 | Output | Holds | Loaded |
 |---|---|---|
-| `docs/index.html` | the whole app, a summary of every area and the overview map (about 950 KB, 310 KB gzipped) | first |
-| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars, shops and precomputed answers (130 KB to 1.1 MB) | when the area is opened |
-| `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
+| `docs/index.html` | the whole app, a summary of every area and the overview map (about 960 KB, 320 KB gzipped) | first |
+| `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars, shops and precomputed answers (110 KB to 1.2 MB) | when the area is opened |
+| `docs/summer/<area>.js` | walking graph and wider relief (300 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/pistes.js` | a light sketch of the pistes and lifts of every area, from `prints.py` (about 600 KB, 210 KB gzipped) | when the map of all areas is zoomed in |
 | `docs/ground/<i>_<j>.js` | finer ground for that map, in tiles of 102 km around the areas, one height every 750 m, and `n<i>_<j>.js` four times smaller and finer within 11 km of an area, from `ground.py` (about 40 KB, 22 KB gzipped each) | when the map is zoomed in near them |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/`, `docs/de/` and the other languages | plain pages for search engines, from `pages.py`, `parts.py` (resorts inside a linked area) and `ranks.py` (rankings) | on their own |
-| `docs/lang/<language>.js` | the texts of the app in one language (about 40 KB), from `app/lang/` and `langs.py` | when that language is in use |
+| `docs/lang/<language>.js` | the texts of the app in one language (40 to 65 KB), from `app/lang/` and `langs.py` | when that language is in use |
 | `docs/fonts/` | Barlow, the typeface, from `app/static/fonts/` | with the page |
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
 | `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
 
-`index.html` is `app/template.html` with five placeholders filled in: `{{NAME}}`, `/*TONGUES*/{}` (the languages in `docs/lang/`), `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
+`index.html` is `app/template.html` with six placeholders filled in: `{{NAME}}`, `{{COFFEE}}`, `/*TONGUES*/{}` (the languages in `docs/lang/`), `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
 
 With area names as arguments, only those areas are built again; the summaries of the others are read back from `docs/winter/`. A change to the Python that affects every area therefore needs a full export.
 
@@ -132,6 +140,34 @@ The plain pages are made in Python, where `t(English, French, x=…)` does the s
 `python -m pytest` builds every area from `data/` and also needs Node. The code between `/* Graph */` and `/* Questions */` in the template is cut out and run in Node, and its routes and closures are compared with networkx. That code must therefore stay free of anything that needs a browser, and those two comments must stay. Other tests check the files in `docs/`.
 
 Nothing runs the tests or the export automatically. The steps for a change are: edit, export, test, commit `docs/` with the source, and merge to `main`. GitHub Pages then publishes it.
+
+To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, turning and answering in Chromium (needs [Playwright](https://playwright.dev)); add `--shots dir` to save screenshots and every answer, to compare two builds.
+
+## Publishing
+
+GitHub Pages serves `docs/` from `main`, so rebuild and push to update the live app.
+
+The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They feed the page, the link preview, the sitemap and, for a domain of its own, `docs/CNAME`; set up the domain's DNS before merging a change to it. The icons and the preview picture are in `app/static/`. Browsers without scripts read the plain list of areas that the page starts with (`areas`), which links to the pages below.
+
+## Adding a ski area
+
+1. Add an entry to `skigraph/resorts.py`, and its lift count to `LIFTS` in `tests/test_graph.py`.
+2. Run the downloads under [1. Download](#1-download).
+3. Check the graph. Names, split lifts and missing links differ from place to place, and these keys of the entry correct them:
+
+| Key | Does |
+|---|---|
+| `wider` | ties a resort to its linked area |
+| `links` | adds a walk across a village or between two runs |
+| `join` | puts together a lift mapped in pieces |
+| `skip` | leaves out a lift the map shows no way back from, or only off-piste |
+| `outlines` | draws the pistes, or takes their names, from outlines |
+| `places` | names villages that are always shown, in larger type |
+| `picks` | the runs recommended for a day, left out where no guide to them was found |
+
+4. Export, take its picture with `node bench/pictures.js <area>`, and run the tests.
+
+**In a new country**, add the country to `COUNTRIES` in `fetch.py`, widen `REGION` there to some 200 km around it, delete `data/raw/countries.json` and `borders.json`, and run the download again. A test checks that every area lies in one of the countries. `skigraph/places.py` reads the country and mountain range from the label of the area (`area` in `resorts.py`), so a new country or range needs a line there; the tests check it against the borders.
 
 ## Where to change things
 
