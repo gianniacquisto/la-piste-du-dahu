@@ -57,7 +57,7 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 `#stats` compares all the areas: totals, colours, and a ranking by length, lifts, height, steepness and more. A resort inside a linked area is counted once, with that area.
 
-Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location.
+Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. **Start** shows one step at a time in large type, with a sketch of it. Every way has it: from A to B, to a toilet, restaurant or shop, to the start of a touring route, a mapped hike, a waymarked route (a step to each landmark) and the day plan. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location.
 
 **Where am I?** on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits (the settings turn it off) and is used on the page only, never sent anywhere. Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
 
@@ -98,7 +98,7 @@ Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resor
 
 ## Summer
 
-A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly.
+A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly. From May to October the app opens on summer, and the rest of the year on winter, by the device's date (`WARM`). An address that names a season (`#piau-winter`) or a question about pistes opens that one whatever the date.
 
 - **Map a hike**: up to eight stops, one way, there and back, or as a loop that avoids the way out (paths already used cost three times their time). It gives distance, climb, time, difficulty, a height profile, directions and a GPX file.
 - **Waymarked routes**: the signed walking routes in OpenStreetMap that cross the map, drawn in the colour of their difficulty and picked there or from a list. Where several share a path, a tap opens the shortest and lists the others. The open route shows its length, climb, descent, walking time, difficulty, height profile, kinds of path, the landmarks along it with the time to each, a link to drive to its start and a GPX file, and can be turned round. OpenStreetMap gives its paths in no order, so `tread()` works out how to walk them: branches and variants stay on the map but out of the figures, and gaps are named.
