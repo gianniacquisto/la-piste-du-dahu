@@ -13,6 +13,18 @@ SHORT_M = 60  # a named scrap shorter than this is not listed
 LANGS = ("fr", "en")
 TOURING = {"fr": "ski-de-rando", "en": "touring"}  # the last part of the address of a touring page
 PRIVACY = {"fr": "confidentialite", "en": "privacy"}  # the address of the privacy note, which the template links to as well
+RANKING = {"fr": "classements", "en": "rankings"}  # the address of the rankings, which ranks.py writes
+TOP = 20  # rows in each of them
+LARGE = 50  # km of runs an area needs to be ranked for easy skiing: a tiny one can be all green
+JUMP = 2.4  # a run whose steepest 100 m is more than this many times its average was most likely mapped across a cliff
+# Each ranking: its address, its name, and what an area is ranked by (None leaves it out). The steepest pistes rank runs, not areas
+RANKS = {
+    "largest": ({"fr": "plus-grands-domaines-skiables", "en": "largest-ski-areas"}, ("Largest ski areas", "Plus grands domaines skiables"), lambda d: d["total"]),
+    "highest": ({"fr": "stations-les-plus-hautes", "en": "highest-ski-areas"}, ("Highest ski areas", "Stations les plus hautes"), lambda d: d["high"]),
+    "steepest": ({"fr": "pistes-les-plus-raides", "en": "steepest-ski-runs"}, ("Steepest pistes", "Pistes les plus raides"), None),
+    "longest": ({"fr": "plus-longues-descentes", "en": "longest-ski-runs"}, ("Longest descents", "Plus longues descentes"), lambda d: d["stats"]["long"]),
+    "vertical": ({"fr": "plus-grands-deniveles", "en": "biggest-vertical-drop"}, ("Biggest vertical drop", "Plus grands dénivelés"), lambda d: d["stats"]["span"]),
+    "easy": ({"fr": "meilleures-stations-debutants", "en": "best-ski-areas-for-beginners"}, ("Most easy skiing", "Ski facile et débutants"), lambda d: (d["stats"]["by"][1] + d["stats"]["by"][2]) / d["stats"]["km"] if d["total"] >= LARGE else None)}
 CONTACT = "https://github.com/gianniacquisto/ski-graph/issues"  # where the privacy note sends questions. The page is public, and the note says so
 REVISED = {"fr": "1er janvier 2027", "en": "1 January 2027"}  # of the privacy note: change it with the text
 COLOURS = {"en": ["Other runs and snow parks", "Green", "Blue", "Red", "Black"], "fr": ["Autres pistes et snowparks", "Vertes", "Bleues", "Rouges", "Noires"]}
@@ -31,13 +43,18 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", fold(name)).strip("-")
 
 
+def say(l):
+    """Text in language l, with its {values} filled in."""
+    return lambda en, fr, **v: (fr if l == "fr" else en).format(**v)
+
+
 def num(v, l, digits=0):
     s = f"{v:,.{digits}f}"
     return s.replace(",", "\u202f").replace(".", ",") if l == "fr" else s
 
 
 def km(m, l):
-    return f"{num(m / 1000, l, 1)}\u00a0km" if m >= 1000 else f"{num(round(m, -1), l)}\u00a0m"
+    return f"{num(m / 1000, l, 1)}\u00a0km" if m >= 995 else f"{num(round(m, -1), l)}\u00a0m"
 
 
 def metres(m, l):
@@ -176,6 +193,18 @@ def neighbours(l, k, all_, end=""):
     return f'<h2>{"Domaines les plus proches" if fr else "Nearest ski areas"}</h2><ul class="areas">{items}</ul><p><a href="../">{"Tous les plans des pistes" if fr else "All ski maps"}</a></p>{end}'
 
 
+def ranked(l, k, all_):
+    """The rankings this area is in, with its place, or a link to all of them."""
+    t, rows = say(l), []
+    for at, name, by in RANKS.values():
+        if by and not all_[k]["wider"] and by(all_[k]) is not None:
+            place = 1 + sum(1 for d in all_.values() if not d["wider"] and (by(d) or 0) > by(all_[k]))
+            if place <= TOP:
+                rows.append(f'<li><a href="../{RANKING[l]}/{at[l]}/">{t(*name)}</a><span>{t("No. {n} in Europe on this map", "N° {n} en Europe sur cette carte", n=place)}</span></li>')
+    every = f'<p><a href="../{RANKING[l]}/">{t("Ski area rankings", "Classements des stations")}</a></p>'
+    return f'<h2>{t("In the rankings", "Dans les classements")}</h2><ul class="areas">{"".join(rows)}</ul>{every}' if rows else every
+
+
 def picture(k, l, name, app):
     fr = l == "fr"
     alt = f"Plan des pistes en 3D : {name}, pistes vertes, bleues, rouges et noires et remontées mécaniques" if fr else f"3D ski map of {name} with its green, blue, red and black runs and its lifts"
@@ -183,7 +212,26 @@ def picture(k, l, name, app):
             f'<p><a class="go" href="{app}">{"Ouvrir la carte 3D interactive" if fr else "Open the interactive 3D map"}</a></p>')
 
 
+def listed(l, P, L):
+    """Every named run by colour, then every lift."""
+    t, n, out = lambda en, f: f if l == "fr" else en, len(P), []
+    out.append(f"<h2>{t(f'All {n} named runs', f'Les {n} pistes nommées')}</h2>")
+    for r in (1, 2, 3, 4, 0):
+        rows = [x for x in P if x["level"] == r]
+        if rows:
+            head = f'<h3><i class="dot c{r}"></i>{COLOURS[l][r]}{t(":", " :")} {len(rows)}</h3>'
+            body = table([t("Run", "Piste"), t("Length", "Longueur"), t("Drop", "Dénivelé"), t("Top", "Sommet")],
+                         [[esc(x["name"]), km(x["len"], l), metres(x["fall"], l), metres(x["top"], l)] for x in rows], COLOURS[l][r])
+            out.append(head + body if n <= FOLD else f"<details><summary>{head}</summary>{body}</details>")
+    out.append(f'<p class="note">{t("Lengths include the variants of a run. Links without a name are on the map but not in this list.", "Les longueurs comprennent les variantes d’une piste. Les liaisons sans nom sont sur la carte mais pas dans cette liste.")}</p>')
+    out.append(f"<h2>{t('Lifts', 'Remontées mécaniques')}</h2>" + table(
+        [t("Lift", "Remontée"), t("Climb", "Dénivelé"), t("Length", "Longueur"), t("Top", "Sommet")],
+        [[esc(lift_name(x["name"], l)), metres(x["up"], l), km(x["len"], l), metres(x["top"], l)] for x in L], t("Lifts", "Remontées mécaniques")))
+    return out
+
+
 def ski(k, l, d, all_, site, brand):
+    from .parts import PARTS  # which itself needs this file
     fr, t = l == "fr", lambda en, f: f if l == "fr" else en
     name, E, S = d["name"], d["edges"], all_[k]["stats"]
     app = lambda q="": f"../../#{'-'.join(x for x in (k, q, l) if x)}"
@@ -207,6 +255,8 @@ def ski(k, l, d, all_, site, brand):
     for x, o in all_.items():
         if o["wider"] == k:
             out.append(f'<p>{t("One of its resorts also has a map of its own:", "Une de ses stations a aussi son propre plan :")} <a href="../{slug(o["name"])}/">{esc(o["name"])}</a>.</p>')
+    if k in PARTS:
+        out.append(f'<p>{t("Maps of its resorts:", "Les plans de ses stations :")} ' + ", ".join(f'<a href="../{slug(x)}/">{esc(x)}</a>' for x in PARTS[k]) + ".</p>")
     out.append(picture(k, l, name, app()))
     out.append(facts([(t("of runs", "de pistes"), f"{num(total, l, 1)}\u00a0km"), (t("lifts", "remontées"), d["nlifts"]),
                       (t("highest point", "point culminant"), metres(d["high"], l)), (t("lowest point", "point le plus bas"), metres(d["low"], l))]))
@@ -239,18 +289,7 @@ def ski(k, l, d, all_, site, brand):
         out.append(f"<h2>{t('Runs that guides recommend', 'Les pistes conseillées par les guides')}</h2><ol>" + "".join(f"<li><strong>{esc(lift_name(s[0], l))}</strong><span>{esc(s[2 if fr else 1])}</span></li>" for s in p["stops"]) + "</ol>"
                    + f"<p>{esc(p['tip'][fr])}</p><p class=\"note\">Sources{t('', ' ')}: " + ", ".join(f'<a href="{esc(u)}">{esc(s)}</a>' for s, u in p["sources"]) + f'. <a href="{app("best")}">{t("See this day on the map", "Voir cette journée sur la carte")}</a>.</p>')
 
-    out.append(f"<h2>{t(f'All {n} named runs', f'Les {n} pistes nommées')}</h2>")
-    for r in (1, 2, 3, 4, 0):
-        rows = [x for x in P if x["level"] == r]
-        if rows:
-            head = f'<h3><i class="dot c{r}"></i>{COLOURS[l][r]}{t(":", " :")} {len(rows)}</h3>'
-            body = table([t("Run", "Piste"), t("Length", "Longueur"), t("Drop", "Dénivelé"), t("Top", "Sommet")],
-                         [[esc(x["name"]), km(x["len"], l), metres(x["fall"], l), metres(x["top"], l)] for x in rows], COLOURS[l][r])
-            out.append(head + body if n <= FOLD else f"<details><summary>{head}</summary>{body}</details>")
-    out.append(f'<p class="note">{t("Lengths include the variants of a run. Links without a name are on the map but not in this list.", "Les longueurs comprennent les variantes d’une piste. Les liaisons sans nom sont sur la carte mais pas dans cette liste.")}</p>')
-    out.append(f"<h2>{t('Lifts', 'Remontées mécaniques')}</h2>" + table(
-        [t("Lift", "Remontée"), t("Climb", "Dénivelé"), t("Length", "Longueur"), t("Top", "Sommet")],
-        [[esc(lift_name(x["name"], l)), metres(x["up"], l), km(x["len"], l), metres(x["top"], l)] for x in L], t("Lifts", "Remontées mécaniques")))
+    out += listed(l, P, L)
 
     more = []
     if len(d["tours"]) >= TOURS:
@@ -262,6 +301,7 @@ def ski(k, l, d, all_, site, brand):
         out.append(f"<h2>{t('Beyond the pistes', 'Au-delà des pistes')}</h2><ul class=\"areas\">{''.join(more)}</ul>")
     if d["note"]:
         out.append(f"<h2>{t('About this map', 'À propos de ce plan')}</h2><p>{esc(d['note'][fr])}</p>")
+    out.append(ranked(l, k, all_))
     out.append(neighbours(l, k, all_, credits(l)))
     crumbs = [(brand, ""), (t("Ski maps", "Plans des pistes"), f"{l}/"), (name, f"{l}/{slug(name)}/")]
     return page(site, l, {x: f"{x}/{slug(name)}/" for x in LANGS}, title, about, "\n".join(out), f"img/{k}.jpg", crumbs)
@@ -315,6 +355,7 @@ def touring(k, l, d, all_, site, brand):
 
 
 def index(l, all_, site, brand):
+    from .parts import PARTS
     fr, t = l == "fr", lambda en, f: f if l == "fr" else en
     n = len(all_)
     title = t(f"Ski maps in 3D: {n} resorts in Europe", f"Plans des pistes en 3D : {n} stations en Europe")
@@ -323,13 +364,15 @@ def index(l, all_, site, brand):
     regions = {}
     for k, d in all_.items():
         regions.setdefault(d["area"][fr], []).append(k)
-    out = [f"<h1>{t('Ski maps in 3D', 'Plans des pistes en 3D')}</h1>", f"<p>{about}</p>", f'<p><a class="go" href="../#map-{l}">{t("See them all on one map", "Les voir sur une seule carte")}</a></p>']
+    out = [f"<h1>{t('Ski maps in 3D', 'Plans des pistes en 3D')}</h1>", f"<p>{about}</p>", f'<p><a class="go" href="../#map-{l}">{t("See them all on one map", "Les voir sur une seule carte")}</a></p>',
+           f'<p><a href="{RANKING[l]}/">{t("Rankings: largest, highest, steepest and more", "Classements : les plus grands, les plus hauts, les plus raides")}</a></p>']
     for r, ks in regions.items():
         items = ""
         for k in sorted(ks, key=lambda k: -all_[k]["total"]):
             d, s = all_[k], slug(all_[k]["name"])
             tour = f', <a href="{s}/{TOURING[l]}/">{t("ski touring", "ski de rando")}</a>' if d["ntours"] >= TOURS else ""
-            items += f'<li><a href="{s}/">{esc(d["name"])}</a><span>{num(d["total"], l)}\u00a0km, {d["stats"]["lifts"]} {t("lifts", "remontées")}, {num(d["low"], l)} {t("to", "à")} {metres(d["high"], l)}{tour}</span></li>'
+            inside = "<span>" + ", ".join(f'<a href="{slug(x)}/">{esc(x)}</a>' for x in PARTS[k]) + "</span>" if k in PARTS else ""
+            items += f'<li><a href="{s}/">{esc(d["name"])}</a><span>{num(d["total"], l)}\u00a0km, {d["stats"]["lifts"]} {t("lifts", "remontées")}, {num(d["low"], l)} {t("to", "à")} {metres(d["high"], l)}{tour}</span>{inside}</li>'
         out.append(f'<h2>{esc(r)}</h2><ul class="areas">{items}</ul>')
     out.append(f'<p class="note">{t("Lengths are measured on OpenStreetMap, where some runs are missing, so they can be below the official figures.", "Les longueurs sont mesurées sur OpenStreetMap, où il manque des pistes : elles peuvent être inférieures aux chiffres officiels.")}</p>' + credits(l))
     return page(site, l, {x: f"{x}/" for x in LANGS}, title, about, "\n".join(out), "share.jpg", [(brand, ""), (t("Ski maps", "Plans des pistes"), f"{l}/")])

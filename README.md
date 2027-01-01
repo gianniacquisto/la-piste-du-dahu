@@ -145,7 +145,12 @@ The map is one address, so search engines see one page. `skigraph/pages.py` ther
 
 The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the foot of the app.
 
-They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks.
+Two more kinds of page are made the same way, and a test checks both:
+
+- **Rankings** (`skigraph/ranks.py`, at `docs/fr/classements/` and `docs/en/rankings/`): the largest and highest areas, the biggest drops, the longest descents, the steepest pistes and the most easy skiing, each for Europe and a few countries. All are measured on our own data, and each page says how. Runs mapped across a cliff are left out (`JUMP` in `pages.py`).
+- **Resorts inside a linked area** (`skigraph/parts.py`), such as Val Thorens in Les 3 Vallées. `PARTS` lists them with the villages each covers. A page holds only the pistes that lead down to that resort first and the lifts that start there, so no two repeat each other, plus ski times to its neighbours.
+
+They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks. An area's resorts get theirs in the same run. It starts Python for them: set `PYTHON` if yours is not `python`.
 
 ## Licence
 
