@@ -2003,13 +2003,8 @@ $('back').onclick=()=>go(null);
 function speak(l){try{localStorage.setItem('lang',l)}catch{}lang=l;words();panel();write(S.key,l,S.all)}
 addEventListener('keydown',e=>WEL?.key(e));$('again1').onclick=()=>{location.hash='welcome-'+lang};
 addEventListener('hashchange',()=>{const a=read();if(a.welcome)return WEL||welcome();if(WEL)return leave(),a.lang&&(lang=a.lang),open(a.key,{});const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}const turned=a.summer!==S.summer&&a.all!==1;if(a.key!==S.key||!a.key&&a.all!==S.all||turned||awaited)open(a.key,{},turned&&a.key===S.key&&!!T);else if(S.key){const q=a.q||(S.summer?'hike':'level');if(q!==asked()){stepped=0;ask(q,1)}}else if(a.land!==S.land||a.range!==S.range)sift(a.land,a.range)});
-<<<<<<< HEAD
-const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(WEL)WEL.size();else if(held)all();else fit()});
-const start=d=>{units1();saddle();try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(myPistes()||c)Object.assign(S,colours(myPistes()||c))}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
-=======
 const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(WEL)WEL.size();else if(held)all();else if(TURN)spin(TURN.walk,TURN.on);else fit()});
-const start=d=>{units1();try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(myPistes()||c)Object.assign(S,colours(myPistes()||c))}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
->>>>>>> origin/main
+const start=d=>{units1();saddle();try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(myPistes()||c)Object.assign(S,colours(myPistes()||c))}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read();lang=a.lang||[saved,(navigator.language||'').slice(0,2)].find(l=>l==='en'||l==='fr')||'en';
   found=new Promise(r=>sync(r).catch(()=>{}).then(r));const app=()=>open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});
   if(a.welcome)welcome();else if(a.key||a.all||a.summer||a.q||a.land||a.range||d?.key||INSTALLED||known())app();else if(CAN)found.then(()=>{if(S.key||T||read().key)return;SAVED.size?app():welcome()});else welcome();ro.observe(top);if(chose('gps')&&navigator.geolocation)watch();document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
