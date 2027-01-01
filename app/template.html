@@ -1840,7 +1840,7 @@ function place(){const e=$('you'),b=$('me'),m=T&&W&&placed(here()),on=!!m&&onMap
   return[q[0]-24,q[1]-17,q[0]+24,q[1]+44]}
 /* In quick frames, names stay on the places they had and are laid out again in the full one that follows */
 function draw(quick){
-  if(!W||!T)return;quick&&=laid;if(!quick)clearTimeout(rest);C.globalAlpha=1;C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';project();TOP=lid();const boxes=[],you=place();if(you)boxes.push(you);north();
+  if(!W||!T)return;quick&&=laid;if(!quick&&!landed)clearTimeout(rest);C.globalAlpha=1;C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';project();TOP=lid();const boxes=[],you=place();if(you)boxes.push(you);north();
   if(!S.key){scr.forEach((_,i)=>stroke(i,1.6,TH.grey,.75,[6,5]));if(!G)sketches();laid=1;
     const ps=shown().sort((a,b)=>ALL.resorts[whole(b)].total-ALL.resorts[whole(a)].total).map(k=>[k,pinAt(k)]).filter(([,q])=>q[0]>-150&&q[0]<W+150&&q[1]>-60&&q[1]<H+60);
     const R=W<700?6:9,size=W<500?14:17,now=performance.now();
