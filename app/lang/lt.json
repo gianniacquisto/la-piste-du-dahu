@@ -931,5 +931,7 @@
  "Ski pass machine": "Slidinėjimo bilietų automatas",
  "Cash machine": "Bankomatas",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Kažko trūksta ar yra klaida? Žemėlapis paimtas iš OpenStreetMap, kur jį gali pataisyti kiekvienas. Pataisymai čia atsiras po kito mūsų žemėlapio atnaujinimo.",
- "Tell OpenStreetMap": "Pranešti OpenStreetMap"
+ "Tell OpenStreetMap": "Pranešti OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Slidinėjimo diena baigėsi, todėl atsakymai čia nebevengia to, kas šiandien buvo uždaryta.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Kelio vien tuo, kas nurodyta kaip atidaryta, nėra. Tai įprastas maršrutas su uždarytais keltuvais ar trasomis."
 }

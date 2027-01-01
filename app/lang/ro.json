@@ -931,5 +931,7 @@
  "Ski pass machine": "Automat de skipass",
  "Cash machine": "Bancomat",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Lipsește ceva sau e greșit? Harta vine de la OpenStreetMap, unde oricine o poate corecta. Corecturile apar aici după următoarea noastră actualizare a hărții.",
- "Tell OpenStreetMap": "Anunță OpenStreetMap"
+ "Tell OpenStreetMap": "Anunță OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Ziua de schi s-a încheiat, așa că răspunsurile de aici nu mai evită ce a fost închis astăzi.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Niciun drum prin ce este raportat deschis. Acesta este traseul obișnuit, cu instalații sau pârtii închise."
 }

@@ -65,13 +65,14 @@ const file=(o={},s={})=>({fetched_at:'2026-12-31T13:42:00+01:00',updated_at:null
 const see=(files,t=now)=>{const r=today(from,files,t);return r&&{...r,state:Object.fromEntries(r.state)}};
 const other=s=>({...file(),lifts:[{id:'1',name:'One b',status:s}],slopes:[]});
 const out={ok:see([file(),null]),none:see([null,null]),yesterday:see([file({fetched_at:'2026-12-30T13:42:00+01:00'}),null]),oldReport:see([file({updated_at:'2026-12-28T09:00:00+01:00'}),null]),future:see([file({fetched_at:'2026-12-31T18:00:00+01:00'}),null]),
- midnight:see([file(),null],Date.parse('2027-01-01T00:01:00+01:00')),early:see([file({fetched_at:'2026-12-31T08:24:00+01:00'}),null]),shut:see([file({},{1:'closed'}),null]),mixed:see([file(),other('closed')]),agree:see([file(),other('open')]),broken:see([{},{fetched_at:'x'}])};
+ midnight:see([file(),null],Date.parse('2027-01-01T00:01:00+01:00')),early:see([file({fetched_at:'2026-12-31T08:24:00+01:00'}),null]),shut:see([file({},{1:'closed'}),null]),evening:see([file(),null],Date.parse('2026-12-31T17:00:00+01:00')),beforeFive:see([file(),null],Date.parse('2026-12-31T16:59:00+01:00')),mixed:see([file(),other('closed')]),agree:see([file(),other('open')]),broken:see([{},{fetched_at:'x'}])};
 // Routes: a loop of two lifts, where the quick one is closed
 const n=[[0,0,0],[1,0,9]],edge=(t,n,u,v,s)=>({t,n,u,v,s,r:t==='run'?1:0,len:1,p:[]});
 use({nodes:n,base:0,edges:[edge('lift','L2',0,1,1),edge('lift','L1',0,1,5),edge('run','R9',1,0,1),edge('run','R1',1,0,5)]});
 const time=()=>[route(0,1,4,closed())?.time,route(1,0,4,closed())?.time];
 out.before=time();const real=Date.now;Date.now=()=>now;LIVE.x={from,files:[file(),null]};out.avoid=time();
 S.reopened=['lift|L2'];out.reopened=time();S.reopened=[];S.closed=['L1'];out.both=time();S.closed=[];heed=0;out.ignored=time();heed=1;S.summer=1;out.summer=time();S.summer=0;
+Date.now=()=>now+2*36e5;out.evening2=time();S.closed=['L1'];out.eveningByHand=time();S.closed=[];
 Date.now=()=>now+864e5;out.nextDay=time();LIVE.x={files:[]};out.offline=time();console.log(JSON.stringify(out))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert out["ok"]["state"] == {"lift|L1": "open", "lift|L2": "closed", "run|R9": "closed"}  # no L3, no L4
@@ -79,6 +80,8 @@ Date.now=()=>now+864e5;out.nextDay=time();LIVE.x={files:[]};out.offline=time();c
     for k in ("none", "yesterday", "oldReport", "future", "midnight", "broken"):
         assert out[k] is None, k
     assert not out["early"]["steer"] and not out["shut"]["steer"]
+    assert out["beforeFive"]["steer"] and not out["evening"]["steer"] and out["evening"]["state"] == out["ok"]["state"]
+    assert out["evening2"] == [1, 1] and out["eveningByHand"] == [1, 1]
     assert out["mixed"]["state"]["lift|L1"] == "mixed" and out["agree"]["state"]["lift|L1"] == "open"
     assert out["before"] == out["ignored"] == out["summer"] == out["nextDay"] == out["offline"] == [1, 1]
     assert out["avoid"] == [5, 5] and out["reopened"] == [1, 5] and out["both"] == [None, 5]

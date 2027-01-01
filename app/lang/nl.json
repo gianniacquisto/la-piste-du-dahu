@@ -931,5 +931,7 @@
  "Ski pass machine": "Skipasautomaat",
  "Cash machine": "Geldautomaat",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Ontbreekt er iets of klopt er iets niet? De kaart komt van OpenStreetMap, waar iedereen haar kan verbeteren. Verbeteringen verschijnen hier na onze volgende kaartupdate.",
- "Tell OpenStreetMap": "Meld het aan OpenStreetMap"
+ "Tell OpenStreetMap": "Meld het aan OpenStreetMap",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "De skidag is voorbij, dus antwoorden hier vermijden niet meer wat vandaag gesloten was.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Geen route via wat als open is gemeld. Dit is de gebruikelijke route, met gesloten liften of pistes."
 }

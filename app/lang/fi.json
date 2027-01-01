@@ -931,5 +931,7 @@
  "Ski pass machine": "Hissilippuautomaatti",
  "Cash machine": "Käteisautomaatti",
  "Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.": "Puuttuuko jotain tai onko jokin väärin? Kartta on peräisin OpenStreetMapista, jossa kuka tahansa voi korjata sitä. Korjaukset näkyvät täällä seuraavan karttapäivityksemme jälkeen.",
- "Tell OpenStreetMap": "Ilmoita OpenStreetMapille"
+ "Tell OpenStreetMap": "Ilmoita OpenStreetMapille",
+ "The day on the slopes is over, so answers here no longer avoid what was closed today.": "Laskupäivä on ohi, joten vastaukset eivät enää vältä sitä, mikä oli tänään suljettu.",
+ "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Avoimiksi ilmoitettuja pitkin ei pääse perille. Tämä on tavallinen reitti, jolla on suljettuja hissejä tai rinteitä."
 }
