@@ -18,6 +18,7 @@ from . import amenities, live, pages, peaks, places, tours, trails, trails_fetch
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
+COFFEE = ""  # the whole https address of the author's Buy Me a Coffee page. Empty: the app shows no button
 
 APP = Path(__file__).resolve().parent.parent / "app"
 DOCS = APP.parent / "docs"
@@ -309,7 +310,7 @@ if __name__ == "__main__":
                      if k not in {d["wider"] for d in data.values()}}
     world.update(places.names())
     blob = pack(dict(resorts=data, region=world)).replace("</", "<\\/")
-    page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
+    page = (APP / "template.html").read_text().replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
     publish(pages.write(DOCS, SITE, NAME, data, read))
     print("docs/index.html", len(page) // 1024, "KB")

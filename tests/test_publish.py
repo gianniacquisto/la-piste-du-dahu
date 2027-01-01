@@ -2,7 +2,7 @@
 import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
-from skigraph.export import SITE, read, version
+from skigraph.export import COFFEE, SITE, read, version
 from skigraph.pages import FOLD, LANGS, TOURING, TOURS, lifts, pistes, slug
 from skigraph.resorts import RESORTS
 
@@ -31,6 +31,11 @@ def test_every_address_is_the_public_one_and_every_file_exists():
     assert SITE in (DOCS / "sitemap.xml").read_text() and SITE in (DOCS / "robots.txt").read_text()
     host = urlsplit(SITE).hostname
     assert (DOCS / "CNAME").exists() != host.endswith(".github.io")
+
+
+def test_the_coffee_button_has_a_safe_address_or_is_left_out():
+    assert "{{COFFEE}}" not in PAGE and f"const coffee=()=>'{COFFEE}'&&" in PAGE
+    assert not COFFEE or re.fullmatch(r"https://[\w./-]+", COFFEE)
 
 
 PAGES = {p.relative_to(DOCS).as_posix()[:-len("index.html")]: p.read_text() for l in LANGS for p in (DOCS / l).rglob("index.html")}
