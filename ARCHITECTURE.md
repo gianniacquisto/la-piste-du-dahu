@@ -56,6 +56,7 @@ Touring routes (`tours.py`), summits (`peaks.py`), villages (`villages.py`) and 
 | `docs/summer/<area>.js` | walking graph and wider relief (500 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/` | plain pages for search engines, from `pages.py` | on their own |
+| `docs/fonts/` | Barlow, the typeface, from `app/static/fonts/` | with the page |
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
 | `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
 
@@ -107,7 +108,7 @@ A few lines go by position and must move along with the stops: `i===6` in `stage
 
 **The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops.
 
-**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes three kinds of outside request: its fonts (Google Fonts), today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection.
+**Kept on the device.** Display settings, language, colours, whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes two kinds of outside request: today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection. The privacy note (`privacy()` in `pages.py`) tells visitors all this in both languages: a change to what is kept or contacted changes the note and its date (`REVISED`) too.
 
 ## Checks
 
@@ -127,6 +128,7 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 | The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
+| The privacy note, or its contact | `privacy()` and `CONTACT` in `skigraph/pages.py` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
 | The Buy Me a Coffee button | `COFFEE` in `skigraph/export.py` for its address, `coffee()` in the template for its looks |
 | Anything in `docs/` | not by hand: export overwrites it, and `bench/pictures.js` the pictures |
@@ -138,6 +140,7 @@ Nothing runs the tests or the export automatically. The steps for a change are: 
 - **The page fills the cache, the worker only reads it.** The code is under `/* Offline */` in the template.
 - **Page:** the network comes first, and the saved copy after a failure or 4 seconds. An update is therefore never held back.
 - **Data:** the saved copy comes first, as its address has the hash of its contents.
+- **Fonts:** the saved copy comes first, so a changed font file needs a new name.
 - **Updates:** each visit with a connection downloads what changed in the saved areas. The newer page is saved only once the data it asks for is, so the two always match.
 
 Saved areas belong to one address: a move to another domain means saving them again. The worker does nothing when the page is opened from a folder. A change to the worker has to keep working with pages saved earlier.

@@ -138,10 +138,14 @@ To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, t
 
 The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area and language, from the same data: `docs/fr/cauterets/` and `docs/en/cauterets/`, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and `docs/fr/` and `docs/en/` list everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.
 
+The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the foot of the app.
+
 They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks.
 
 ## Licence
 
 Routes from Camptocamp (`data/tours_camptocamp.json`, and those built into `docs/`) are © its contributors under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), simplified; each one links to its page.
+
+The typeface is [Barlow](https://github.com/jpt/barlow), © The Barlow Project Authors, under the SIL Open Font License (`app/static/fonts/OFL.txt`).
 
 The code is under the [MIT licence](LICENSE). The rest of the map data is not: it is © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright), terrain comes from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) under its sources' own terms, except in six areas in Sweden and Finland, where it is Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved), and country borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain). This covers `data/` and the data built into `docs/`.
