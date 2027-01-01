@@ -2,8 +2,8 @@
 import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
-from skigraph.export import COFFEE, SITE, read, version
-from skigraph.pages import FOLD, LANGS, TOURING, TOURS, lifts, pistes, slug
+from skigraph.export import APP, COFFEE, SITE, read, version
+from skigraph.pages import FOLD, LANGS, PRIVACY, TOURING, TOURS, lifts, pistes, slug
 from skigraph.resorts import RESORTS
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
@@ -73,6 +73,24 @@ def test_no_link_or_picture_on_the_pages_is_broken():
             assert (DOCS / f[len(SITE):]).exists()
 
 
+def test_nothing_is_loaded_from_a_font_service_and_every_font_is_here():
+    for f in (DOCS / "page.css", DOCS / "fonts" / "fonts.css", *(DOCS / p / "index.html" for p in ("", *PAGES))):
+        assert not re.search(r"https?://fonts\.g", f.read_text())
+    assert '<link rel="stylesheet" href="fonts/fonts.css">' in START and '@import url("fonts/fonts.css")' in (DOCS / "page.css").read_text()
+    fonts = re.findall(r"url\(([^)]+)\)", (DOCS / "fonts" / "fonts.css").read_text())
+    assert len(fonts) == 10 and {*fonts, "fonts.css", "OFL.txt"} == {f.name for f in (DOCS / "fonts").iterdir()}
+
+
+def test_the_privacy_note_is_linked_and_names_every_service_the_app_asks():
+    for l in LANGS:
+        at = f"{l}/{PRIVACY[l]}/"
+        assert at in PAGES and f"'{at}'" in PAGE
+        assert all(f"{PRIVACY[l]}/" in t for p, t in PAGES.items() if p[:2] == l and p != at)
+        asked = {urlsplit(u).hostname for u in re.findall(r"(?:fetch\(|askSky=l=>)'(https://[^']+)'", PAGE)}
+        assert asked == {"liftradar.eu", "api.open-meteo.com"}  # another one belongs in the note too
+        assert "https://liftradar.eu/" in PAGES[at] and "https://open-meteo.com/" in PAGES[at]
+
+
 FEW = {"pamporovo": 11, "spindl": 9, "poiana": 7}  # areas with fewer named pistes than any other
 
 
@@ -106,3 +124,11 @@ def test_the_welcome_page_still_finds_what_it_shows():
     d = read(guide["key"])
     assert {guide["from"], guide["to"]} <= {p[2] for p in d["places"]}
     assert guide["tour"] in {t["name"] for t in d["tours"]} and (DOCS / "summer" / f"{guide['key']}.js").exists()
+
+
+def test_every_question_asked_has_an_answer():
+    """A button that asks a question missing from Q leaves the visitor on an error, as the weather once did."""
+    src = (APP / "template.html").read_text()
+    answers = set(re.findall(r"^(\w+):\{t:\(\)=>", src, re.M))
+    asked = set(re.findall(r'data-ask="(\w+)"', src)) | set(re.findall(r"^const NAV=\['(\w+)','(\w+)','(\w+)'\]", src, re.M)[0])
+    assert "weather" in asked and asked <= answers

@@ -1,5 +1,5 @@
 /* The plain pages for each ski area. Same colours and shapes as the app (app/template.html). */
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@500;600;700&display=swap");
+@import url("fonts/fonts.css");
 :root{color-scheme:light;--bg:#fff;--ink:#101216;--soft:#45505c;--line:#cfd7df;--sky:#ffd200;--acc:#ffd200;--acci:#101216;--sec:#e9edf1;--ring:#0b5fe0;--rim:transparent;--c0:#5d6c7c;--c1:#008545;--c2:#0b5fe0;--c3:#d91e2b;--c4:#101216}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191d50;--ink:#fff;--soft:#d9d6f2;--line:#3c417f;--sky:#232a6b;--acc:#ffb092;--acci:#191d50;--sec:#2c3172;--ring:#fff3cf;--rim:#8d90c8;--c0:#b9bbdf;--c1:#4fe39a;--c2:#6db4ff;--c3:#ff7a86;--c4:#0b0d2a}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#191d50;--ink:#fff;--soft:#d9d6f2;--line:#3c417f;--sky:#232a6b;--acc:#ffb092;--acci:#191d50;--sec:#2c3172;--ring:#fff3cf;--rim:#8d90c8;--c0:#b9bbdf;--c1:#4fe39a;--c2:#6db4ff;--c3:#ff7a86;--c4:#0b0d2a}}
@@ -24,6 +24,8 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16p
 dl div{display:flex;flex-direction:column-reverse}
 dt{color:var(--soft);font-size:15px}
 dd{margin:0;font:800 34px/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+.foot{margin-top:28px}.foot a{display:inline-block;padding:10px 0}
+.plain li{padding-left:0}.plain strong{display:block}
 .note,small{color:var(--soft);font-size:15px}
 small{display:block}
 ul,ol{margin:0;padding:0;list-style:none}
