@@ -1,4 +1,4 @@
-"""Pages that rank the ski areas against each other, for people who search for the largest, the highest or the steepest: docs/fr/classements/, docs/en/rankings/.
+"""Pages that rank the ski areas against each other, for people who search for the largest, the highest or the steepest: docs/en/rankings/, docs/fr/classements/ and so on.
 
 Every figure is measured on the same map in the same way, which is what these lists add to the ones made of official figures.
 An area that is part of a linked one is left out, or its runs would count twice.
@@ -72,7 +72,7 @@ def topics(l, A, runs, ends):
              how=t("We slide a 100 metre window down every marked run and keep the steepest. The terrain model has a point about every 30 metres, so a short wall comes out gentler than it is, and a figure can be wrong by about ten points: read this as a list of very steep runs rather than an exact order. Runs that seem to be drawn across a cliff and speed skiing tracks are left out. Many of these are left ungroomed or open only in good snow.",
                    "Nous faisons glisser une fenêtre de 100 mètres le long de chaque piste balisée et gardons la plus raide. Le modèle de relief a un point tous les 30 mètres environ : un mur court y paraît moins raide qu’en vrai, et un chiffre peut se tromper d’une dizaine de points. Lisez donc cette page comme une liste de pistes très raides plutôt que comme un ordre exact. Les pistes qui semblent tracées à travers une falaise et les pistes de kilomètre lancé sont écartées. Beaucoup ne sont pas damées ou n’ouvrent que par bon enneigement."),
              heads=[t("Run", "Piste"), t("Steepest 100 m", "100 m les plus raides"), t("Average", "Moyenne"), t("Length", "Longueur")], rows=runs, key=lambda r: r["key"], first=r0["key"],
-             row=lambda i, r: [f'{i}. <i class="dot c{r["level"]}" role="img" aria-label="{ONE[l][r["level"]]}"></i> <a href="../../../#{r["key"]}-steep-peak{r["nth"]}-{l}">{esc(r["run"])}</a><small><a href="../../{slug(A[r["key"]]["name"])}/">{name(r["key"])}</a></small>', percent(r["most"], l), percent(r["percent"], l), km(r["len"], l)],
+             row=lambda i, r: [f'{i}. <i class="dot c{r["level"]}" role="img" aria-label="{t(*ONE[r["level"]])}"></i> <a href="../../../#{r["key"]}-steep-peak{r["nth"]}-{l}">{esc(r["run"])}</a><small><a href="../../{slug(A[r["key"]]["name"])}/">{name(r["key"])}</a></small>', percent(r["most"], l), percent(r["percent"], l), km(r["len"], l)],
              brief=lambda r: (esc(r["run"]), percent(r["most"], l))),
         dict(**named("longest"),
              title=t("The 20 longest ski descents in Europe without a lift", "Les 20 plus longues descentes à ski d’Europe"),
@@ -126,7 +126,7 @@ def ranking(l, x, T, A, site, brand):
         home = lambda d: d["lands"] + d["ranges"] if len(d["lands"]) == 1 or not single else d["ranges"]
         rows = [r for r in x["rows"] if land in home(A[x["key"](r)])][:m]
         if len(rows) >= 3:
-            out.append(f'<h2>{esc(x["name"])} {IN[land][l == "fr"]}</h2>' + table(x["heads"], [x["row"](i + 1, r) for i, r in enumerate(rows)], f'{x["name"]} {IN[land][l == "fr"]}'))
+            out.append(f'<h2>{esc(x["name"])} {t(*IN[land])}</h2>' + table(x["heads"], [x["row"](i + 1, r) for i, r in enumerate(rows)], f'{x["name"]} {t(*IN[land])}'))
     out.append(f'<p class="note">{t("Runs of an area that crosses a border are in the first list only.", "Les pistes d’un domaine à cheval sur une frontière ne sont que dans la première liste.") if single else t("An area that crosses a border counts in each of its countries.", "Un domaine à cheval sur une frontière compte dans chacun de ses pays.")}</p>')
     out.append(f'<h2>{t("How this is measured", "Comment c’est mesuré")}</h2><p>{x["how"]}</p>')
     out.append(f'<h2>{t("Other rankings", "Autres classements")}</h2>{links(l, T, "../", x)}<p><a href="../../">{t("All ski maps", "Tous les plans des pistes")}</a></p>{credits(l)}')
