@@ -212,6 +212,73 @@ def steepest_part(G, z, edges, window=100):
     return best and (round(100 * float(best[0])), best[1])
 
 
+def flats(G, z, least=200, fall=.03, step=10, sure=.3, longest=600):
+    """Where a snowboarder would lose speed and have to push: {run: [(from, to), ...]}, in metres along it.
+
+    That is any `least` metres in a row that go down less than `fall` on average. Snow slows a board on anything under about
+    5%: entering a 3% slope at 30 km/h, it stops within some 200 m. Heights under a track cut into a steep slope are off by
+    more the steeper the slope is, so past a side slope of `sure` the stretch looked at grows with it. The slope is
+    that of the line that fits all its heights best, so one wrong height matters little.
+    """
+    es, line = runs(G), {}
+    for e in es:
+        pts, L = np.array(G.edges[e]["pts"]), G.edges[e]["length"]
+        gaps = 111195 * np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1]) * np.cos(np.radians(pts[:-1, 0])))
+        at = np.concatenate([[0], np.cumsum(gaps)])
+        s = np.linspace(0, at[-1], max(2, round(L / step) + 1))
+        lat, lon = np.interp(s, at, pts[:, 0]), np.interp(s, at, pts[:, 1])
+        dy = 15 / 111195
+        dx = dy / np.cos(np.radians(lat))
+        h = [z(*q) for q in zip(lat, lon)]
+        side = [np.hypot(z(a + dy, b) - z(a - dy, b), z(a, b + d) - z(a, b - d)) / 30 for a, b, d in zip(lat, lon, dx)]
+        line[e] = s, np.array(h), np.array(side)
+
+    def on(e, back):
+        """The run that carries on from e: the same one, or the only one there is."""
+        d = G.edges[e]
+        near = [x for x in (G.in_edges(e[0], keys=True) if back else G.out_edges(e[1], keys=True))
+                if x in line and {x[0], x[1]} != {e[0], e[1]}]
+        same = [x for x in near if G.edges[x]["osm"] == d["osm"]] or [x for x in near if d["name"] and G.edges[x]["name"] == d["name"]]
+        return max(same, key=lambda x: G.edges[x]["length"]) if same else near[0] if len(near) == 1 else None
+
+    out = {}
+    for e in es:
+        whole, start = [(0, e)], 0
+        for back in (1, 0):
+            x, far, seen = e, 0, {e}
+            while far < longest and (x := on(x, back)) and x not in seen:
+                seen.add(x)
+                far += line[x][0][-1]
+                whole.append((-far, x) if back else (line[e][0][-1] + far - line[x][0][-1], x))
+        whole.sort(key=lambda w: w[0])
+        s, h, side = (np.concatenate([line[x][k] + (off if k == 0 else 0) for off, x in whole]) for k in range(3))
+        end, hit = line[e][0][-1], []
+        sums = [np.concatenate([[0], np.cumsum(v)]) for v in (s, h, s * s, s * h, side)]
+        for i, a in enumerate(s):
+            j = np.searchsorted(s, a + least - 1e-6)
+            if j >= len(s) or a > end:
+                break
+            # Grow the stretch until it is long enough for the slopes beside it
+            while True:
+                n, (x, y, xx, xy, c) = j + 1 - i, (v[j + 1] - v[i] for v in sums)
+                want = min(longest, least * max(1, c / n / sure))
+                if s[j] - a >= want - 1e-6:
+                    break
+                j += 1
+                if j >= len(s):
+                    break
+            if j < len(s) and s[j] > 0 and -(n * xy - x * y) / (n * xx - x * x) < fall:
+                lo, hi = max(0, a), min(end, s[j])
+                if hit and lo <= hit[-1][1]:
+                    hit[-1][1] = max(hi, hit[-1][1])
+                elif hi > lo:
+                    hit.append([lo, hi])
+        hit = [(round(a), round(b)) for a, b in hit if b - a >= 1]
+        if hit:
+            out[e] = hit
+    return out
+
+
 def steepness(G, z, least=250):
     """Named runs, ignoring very short ones, with their average gradient and their steepest 100 m."""
     by = {}

@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt
 from .analyze import *
-from .build import build
+from .build import DRAG, build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
@@ -70,10 +70,13 @@ def payload(key):
     ei = {x: i for i, x in enumerate(E)}
     lst = lambda es: [ei[x] for x in es]
     edges = []
+    z = Terrain(extent(key))
+    flat_ = flats(G, z)
     for x in E:
         d = G.edges[x]
         edges.append(dict(u=ids[x[0]], v=ids[x[1]], t=d["type"], r=d["rank"], n=d.get("label") or d["name"],
-                          len=round(d["length"]), drop=d["drop"], s=round(d["time"], 1), p=[xy(*p) for p in d["pts"]]))
+                          len=round(d["length"]), drop=d["drop"], s=round(d["time"], 1), p=[xy(*p) for p in d["pts"]],
+                          **({"f": flat_[x]} if x in flat_ else {}), **({"g": 1} if d["kind"] in DRAG else {})))
     P = [p for x in E for p in G.edges[x]["pts"]]
     s, w, n, e = extent(key)
     box = (max(s, min(p[0] for p in P) - .008), max(w, min(p[1] for p in P) - .009), min(n, max(p[0] for p in P) + .005), min(e, max(p[1] for p in P) + .009))
@@ -84,7 +87,6 @@ def payload(key):
         day, starts = recommended_day(G, base, [s[0] for s in pk["stops"]], pk["level"])
         picks = dict(path=lst(day), stops=[[*s, i] for s, i in zip(pk["stops"], starts)], ordered=pk["ordered"], tip=pk["tip"], sources=pk["sources"])
     ele = [d["ele"] for _, d in G.nodes(data=True)]
-    z = Terrain(extent(key))
     steep = [{**r, "at": xy(*r["at"]), "edges": lst(r["edges"])} for r in steepness(G, z)]
     places = [[*xy(*p), n] for n, p in cfg.get("places", {}).items()]
     nodes = [[*xy(d["lat"], d["lon"]), d["ele"], d["label"], int(bool(d["stations"]))] for _, d in G.nodes(data=True)]
