@@ -680,16 +680,16 @@ function closed(){const t=now1();if(!heed||!t?.steer)return S.closed;const b=shu
 
 /* Weather */
 /* Open-Meteo is asked straight from the browser for two points of the area: its highest lift station and its base. Only their positions are sent, never the visitor's.
-   Everything shown is read from one hourly series, so a forecast kept from earlier still gives the right hour when there is no signal. Every area is on Paris time. */
+   Everything shown is read from one hourly series, so a forecast kept from earlier still gives the right hour when there is no signal. Hours and days are those of the area, whose time zone comes with the forecast. */
 const FRESH=30*60e3,KEPT=24*3600e3,GUSTY=70; /* ms, ms, km/h */
 const HOURLY=['temperature_2m','apparent_temperature','weather_code','snowfall','precipitation','wind_gusts_10m','freezing_level_height'];
 /* The highest lift station and the base, as [lat, lon, height, name] */
 function heights(d){const kx=111195*Math.cos(d.at[0]*Math.PI/180),at=n=>[+(d.at[0]+n[1]/111195).toFixed(3),+(d.at[1]+n[0]/kx).toFixed(3),n[2],n[3]];return[at(d.nodes.reduce((a,b)=>b[4]&&(!a[4]||b[2]>a[2])?b:a)),at(d.nodes[d.base])]}
-const askSky=l=>'https://api.open-meteo.com/v1/forecast?'+[['latitude',0],['longitude',1],['elevation',2]].map(([k,i])=>k+'='+l.map(x=>x[i])).join('&')+'&hourly='+HOURLY+'&timezone=Europe/Paris&past_days=3&forecast_days=7';
-const parisHour=t=>new Date(t).toLocaleString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,13).replace(' ','T');
+const askSky=(l,zone='Europe/Paris')=>'https://api.open-meteo.com/v1/forecast?'+[['latitude',0],['longitude',1],['elevation',2]].map(([k,i])=>k+'='+l.map(x=>x[i])).join('&')+'&hourly='+HOURLY+'&timezone='+zone+'&past_days=3&forecast_days=7';
+const hourAt=(t,zone)=>new Date(t).toLocaleString('sv-SE',{timeZone:zone}).slice(0,13).replace(' ','T');
 /* Snow and precipitation of an hour fell in the hour before it, so the amounts to come start with the next one */
-function forecast({hourly:h},t=Date.now()){
-  const hour=parisHour(t),i=h.time.findIndex(x=>x.slice(0,13)===hour),has=v=>v!=null;if(i<0||!has(h.temperature_2m[i]))return null;
+function forecast({hourly:h,timezone='Europe/Paris'},t=Date.now()){
+  const hour=hourAt(t,timezone),i=h.time.findIndex(x=>x.slice(0,13)===hour),has=v=>v!=null;if(i<0||!has(h.temperature_2m[i]))return null;
   const slice=(k,a,b)=>h[k].slice(Math.max(a,0),b).filter(has),total=(k,a,b)=>slice(k,a,b).reduce((x,y)=>x+y,0),most=(k,a,b)=>Math.max(...slice(k,a,b));
   const wet=(a,b)=>{const snow=total('snowfall',a,b);return{snow,rain:Math.max(0,total('precipitation',a,b)-snow/.7)}}; /* 7 cm of snow is 10 mm of water */
   const at=k=>({hour:+h.time[k].slice(11,13),temp:h.temperature_2m[k],feels:h.apparent_temperature[k],code:h.weather_code[k],gust:h.wind_gusts_10m[k],zero:h.freezing_level_height[k]});
@@ -875,7 +875,7 @@ const SKY=(()=>{try{return JSON.parse(chose('weather'))||{}}catch{return{}}})();
 function sky(k=S.key){const x=SKY[k],age=x?Date.now()-x.t:1/0;
   if(age>FRESH&&skyWait!==k&&!(Date.now()-skyFailed[k]<FRESH)){skyWait=k;
     const c=new AbortController,late=setTimeout(()=>c.abort(),15e3);
-    fetch(askSky(heights(SLOPES[k])),{signal:c.signal}).then(r=>r.ok?r.json():Promise.reject()).then(l=>{if(!l.every(d=>forecast(d)))throw 0;SKY[k]={t:Date.now(),l};delete skyFailed[k];
+    fetch(askSky(heights(SLOPES[k]),zoneAt(k)),{signal:c.signal}).then(r=>r.ok?r.json():Promise.reject()).then(l=>{if(!l.every(d=>forecast(d)))throw 0;SKY[k]={t:Date.now(),l};delete skyFailed[k];
       for(const[o]of Object.entries(SKY).sort((a,b)=>b[1].t-a[1].t).slice(6))delete SKY[o];choose1('weather',JSON.stringify(SKY))}).catch(()=>{skyFailed[k]=Date.now()})
       .finally(()=>{clearTimeout(late);if(skyWait===k)skyWait=null;if(WEL)return WEL.news();if(S.key!==k)return;if(S.q==='weather'&&$('out'))answer();else if($('q-weather'))$('q-weather').innerHTML=skyLine()})}
   return x&&age<KEPT?{t:x.t,l:x.l.map(d=>forecast(d))}:null}
@@ -1851,7 +1851,7 @@ function shine(t){if(CAST?.t===t&&CAST.T===T)return CAST;const c=castAt(t);CAST=
 function unshine(){CAST=null;parts([]);shades();again()}
 function castUp(){if(!G||!CAST||G.isContextLost())return;[CAST.z,CAST.ring].forEach((v,i)=>{const m=MESH[i];if(!m)return;G.bindVertexArray(m.a);m.f??=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,m.f);G.bufferData(G.ARRAY_BUFFER,v,G.DYNAMIC_DRAW);G.enableVertexAttribArray(2);G.vertexAttribPointer(2,1,G.FLOAT,false,4,0)})}
 /* The day on the clock: today, or tomorrow once the sun has set. S.sun: the minutes picked, or null to follow the real time */
-const zoneAt=()=>ZONES[ALL.resorts[S.key].lands[0]]||'Europe/Paris',clockAt=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:zoneAt(),hour:'2-digit',minute:'2-digit'});
+const zoneAt=(k=S.key)=>ZONES[ALL.resorts[k].lands[0]]||'Europe/Paris',clockAt=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:zoneAt(),hour:'2-digit',minute:'2-digit'});
 function sunDay(){const now=Date.now(),o=D.sunday;if(o&&now>=o.from&&now<o.to)return o;const z=zoneAt();let d=sunDayAt(now,D.at,z),from=d.start,to=d.start+(d.set??1440)*6e4;if(now>=to){from=to;d=sunDayAt(d.start+1.5*DAY,D.at,z);to=d.start+(d.set??1440)*6e4}return D.sunday={...d,from,to}}
 const sunTime=()=>S.sun==null?Math.floor(Date.now()/3e4)*3e4:sunDay().start+S.sun*6e4;
 /* Keeps the shadows on the real time */
