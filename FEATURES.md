@@ -191,6 +191,10 @@ The map shows every country with an area whole and fades out over the 175 km aro
 
 On an upright phone a resort opens turned to the side from which its pistes come out largest, which can be from the north; the compass shows where north is. About a third of the areas come out at least half as large again. Areas that gain less than 15% keep their usual view, and so do wide screens.
 
+### Turning the map
+
+A twist with two fingers turns the map around the point between them, and the two turn buttons turn it around the middle of the map, so what you are looking at stays in place when zoomed in. While the map follows your position, the buttons turn it around you. The map starts to turn only once the fingers clearly twist, so that a pinch to zoom leaves it as it is.
+
 ### Simulated skiers
 
 On the opening screen of a resort in winter, dots ride the lifts and ski the pistes in the colours picked, reported closed or not, at 60 times real speed. **They are not real people**, and the map says so: each takes a way at random at every junction, so a crowd on the map says nothing about queues. "Hide them" under the distance and a row in the settings turn them off. They also stay away with reduced motion set on the device, and on phones too slow to draw them smoothly.
