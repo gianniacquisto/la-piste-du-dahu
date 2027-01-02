@@ -122,7 +122,7 @@ The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and
 
 ## Coming snow
 
-In winter the pins on the map of all areas are coloured by the new snow forecast for the next seven days, today included, and the names carry the amount. A tap on a day shows that day alone. Areas with most snow are named first. A tap on the line above the days lists the five areas that get most, in the chosen country and mountain range. The list of mountains can be sorted by the snow of the seven days.
+In winter the map of all areas has a **Snow** switch. Switched on, the pins are coloured by the new snow forecast for the next seven days, today included, from grey for none through pale to dark for the most, and the names carry the amount. A tap on a day shows that day alone. Areas with most snow are named first. A tap on the title of the box lists the five areas that get most, in the chosen country and mountain range. The list of mountains can be sorted by the snow of the seven days, with the switch on or off. The switch starts off at each visit.
 
 - The amounts are for the highest lift station of each area, as on its weather page, and are estimates by weather models. Today's is for the whole day, so part of it may have fallen already. Days are counted in Paris time everywhere. They say nothing about the snow that was there before, and the last days are less certain than the first.
 - They come from [Open-Meteo](https://open-meteo.com/) too (CC BY 4.0, credited in the list), but through one file made four times a day for everybody, from October to May. Asking for 217 areas counts as 217 calls, so about 46 visitors a day would use up the free limit if each browser asked by itself.
