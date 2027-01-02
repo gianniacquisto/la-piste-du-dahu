@@ -165,7 +165,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 /* Following a route, one step at a time */
 #look,#poster{width:min(400px,calc(100vw/var(--z) - 24px));max-height:calc(100dvh/var(--z) - 24px);margin:auto;padding:14px 16px 18px;border:0;border-radius:24px;background:var(--bg);color:var(--ink);overflow-y:auto}#look::backdrop,#poster::backdrop{background:#0009}
 #look header,#poster header{display:flex;align-items:center;justify-content:space-between}#look h2,#poster h2{margin:0;font-size:20px}#look .rnd,#poster .rnd{background:var(--sec)}#look h3{margin:14px 0 6px;font-size:16px}#look .scope{margin:0}#look .scope button{min-height:48px;padding:0 6px;font-size:15px}#look p{margin:6px 0 0;font-size:14px}#look p.has{display:flex;align-items:center;gap:10px;min-height:48px;padding-left:16px;border-radius:24px;background:var(--sec);font-size:15px}#look .lv{margin:0}.about{margin:0;padding:0;list-style:none}.about a{display:flex;align-items:center;min-height:44px;font-weight:600;color:inherit}#toscreen{width:100%;margin-top:10px}#screenhow .i{display:inline-block;width:20px;height:20px;vertical-align:-4px}
-#toposter{margin-top:8px}#poster .frame{display:grid;place-items:center;aspect-ratio:4/5;max-height:58dvh;margin:10px auto;border-radius:10px;overflow:hidden;background:var(--sec);text-align:center}#poster img{display:block;width:100%;height:100%}#poster .acts{margin-top:10px}#poster .note{margin:8px 0 0}
+#toposter{margin-top:8px}#poster .frame{display:grid;place-items:center;aspect-ratio:4/5;max-height:58dvh;margin:10px auto;border-radius:10px;overflow:hidden;background:var(--sec);text-align:center}#poster .frame.paper{aspect-ratio:540/764}#poster .frame>*{grid-area:1/1}#poster img,#poster video{display:block;width:100%;height:100%;min-height:0}#poster .making{padding:6px 14px;border-radius:16px;background:var(--bg)}#poster .scope{margin:10px 0 0}#poster .scope button{min-height:44px;padding:0 6px;font-size:15px}#poster .acts{margin-top:10px}#poster .note{margin:8px 0 0}
 .fl{display:inline-block;width:26px;height:8px;margin-right:4px;background:radial-gradient(circle at 4px 4px,var(--flat) 3px,#0000 3.5px) 0 0/9px 8px;vertical-align:1px}.sign .flt{color:var(--flat);font-weight:700}.lnk{padding:10px 0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline}.keyc{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:6px}.keyc i{flex:0 1 20px;aspect-ratio:1;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px #0006}#look .scope button:has(.keyc){padding:8px 6px}
 #trip{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--s);color:#fff;overflow:hidden}
 #trip{transition:background-color .5s}#trip.on :is(h2,.sub,footer>p,ul){animation:onward .45s cubic-bezier(.2,.7,.2,1)}#trip.back{--from:-28px}@keyframes onward{from{opacity:0;transform:translateX(var(--from,28px))}}
@@ -1414,52 +1414,148 @@ function posterOf(){
     return{...way,title:S.q==='route'?tr(`${end('a')} to ${end('b')}`,`${end('a')} à ${end('b')}`):tr('Longest run','Plus longue descente'),q:'poster',by:by(on.filter(i=>E[i].t==='run')),facts:[[tr('Pistes','Pistes'),km(skied(on))],...up?[[tr('Lifts','Remontées'),num(up)]]:[],[tr('Highest point','Point culminant'),ht(Math.max(...z))],[tr('Time','Temps'),mins(sum(on,e=>e.s))]]}}
   return{title:area.name,sub:tr(...area.area),q:'poster',view:{},by:by(E.flatMap((e,i)=>e.t==='run'?[i]:[])),facts:[[tr('Pistes','Pistes'),kms(D.total,D.total<100?1:0)],[tr('Lifts','Remontées'),num(D.nlifts)],[tr('Highest point','Point culminant'),ht(D.high)],[tr('Vertical','Dénivelé'),ht(D.high-D.low)]]}}
 const SHEET=[540,675],EDGE=28,FAT='"Barlow Condensed","Arial Narrow",sans-serif',THIN='Barlow,"Trebuchet MS",sans-serif';
-/* Draws it with d pixels a point. The two canvases of the map are borrowed for it and given back before the screen is painted again */
-function print(x,look,d){
-  const[w,h]=SHEET,out=document.createElement('canvas'),g=out.getContext('2d'),room=w-2*EDGE,wide=(t,f)=>{g.font=f;return g.measureText(t).width},size=(t,most,wt,face,within=room)=>Math.min(most,most*within/(wide(t,`${wt} ${most}px ${face}`)||1));out.width=w*d;out.height=h*d;g.scale(d,d);
+/* Measures and writes on g */
+const quill=g=>{const wide=(t,f)=>{g.font=f;return g.measureText(t).width};return{wide,size:(t,most,wt,face,within)=>Math.min(most,most*within/(wide(t,`${wt} ${most}px ${face}`)||1)),put:(t,x,y,f,col,side='left')=>{g.font=f;g.fillStyle=col;g.textAlign=side;g.fillText(t,x,y)}}};
+/* Draws one picture with d pixels a point. The two canvases of the map are borrowed for it and given back before the screen is painted again.
+   film: what one frame of a turning poster hands to the next. turn: how much of the turn is done, t: seconds since its start, stops: see film() */
+function print(x,look,d,film){
+  const[w,h]=SHEET,out=film?.out||document.createElement('canvas'),g=out.getContext('2d'),room=w-2*EDGE,{wide,size,put}=quill(g);if(!film?.out){out.width=w*d;out.height=h*d}g.setTransform(d,0,0,d,0,0);
   /* A long title goes on two lines, split where the letters can be largest */
-  const words=x.title.split(' ');let lines=[x.title],fs=size(x.title,120,800,FAT);
-  if(fs<56)for(let i=1;i<words.length;i++){const l=[words.slice(0,i).join(' '),words.slice(i).join(' ')],s=Math.min(...l.map(t=>size(t,64,800,FAT)));if(s>fs*1.15||lines[1]&&s>fs){fs=s;lines=l}}
+  const words=x.title.split(' ');let lines=[x.title],fs=size(x.title,120,800,FAT,room);
+  if(fs<56)for(let i=1;i<words.length;i++){const l=[words.slice(0,i).join(' '),words.slice(i).join(' ')],s=Math.min(...l.map(t=>size(t,64,800,FAT,room)));if(s>fs*1.15||lines[1]&&s>fs){fs=s;lines=l}}
   const base=EDGE+fs*.76,sub=base+(lines.length-1)*fs*.92+25,foot=130;
-  const was={W,H,dpr,hid,textSize,cam,fitk,held,moving,skylineAt,veil,SUN,mode,view,S,follow:GPS.follow},resize=()=>{for(const c of[land,top]){c.width=W*dpr;c.height=H*dpr}};
+  const was={W,H,dpr,hid,textSize,cam,fitk,held,moving,skylineAt,veil,SUN,mode,view,S,follow:GPS.follow},resize=()=>{for(const c of[land,top])if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=W*dpr;c.height=H*dpr}};
   try{
-    wear(look);[W,H]=SHEET;dpr=d;hid=foot;textSize=1;veil=0;cam={...cam};S={...S,q:x.q,closed:[]};view=x.view;POSTER={top:sub+30};shades();resize();if(G&&(G.isContextLost()||G.drawingBufferWidth<land.width||G.drawingBufferHeight<land.height))throw Error('size');
-    /* Turned to fill the sheet, but never so far that the slopes with the pistes face away. The sun stays behind the viewer */
-    let best=[0];for(let a=-80;a<=80;a+=10){const az=(D.view+a)*Math.PI/180;fit(x.walk,az);const s=cam.k*(1-Math.abs(a)/500);if(s>best[0])best=[s,az]}
-    SUN=sunAt(best[1]);shades();fit(x.walk,best[1]);
-    /* The arrow to the north moves to the other corner when an end of the route is in the first */
-    POSTER.east=[...(x.view.pins||[]).map(([n])=>N[n]),...x.view.ends||[]].some(q=>{const[u,v]=P(q[0],q[1],height(q[0],q[1]));return u<90&&v>h-foot-80});terrain();draw();
+    wear(look);[W,H]=SHEET;dpr=d;hid=foot;textSize=1;veil=0;cam={...cam};S={...S,q:x.q,closed:[]};view=x.view;POSTER={top:sub+30};resize();if(G&&(G.isContextLost()||G.drawingBufferWidth<land.width||G.drawingBufferHeight<land.height))throw Error('size');
+    if(!film?.stops){shades();
+      /* Turned to fill the sheet, but never so far that the slopes with the pistes face away. The sun stays behind the viewer */
+      let best=[0];for(let a=-80;a<=80;a+=10){const az=(D.view+a)*Math.PI/180;fit(x.walk,az);const s=cam.k*(1-Math.abs(a)/500);if(s>best[0])best=[s,az]}
+      SUN=sunAt(best[1]);shades();
+      if(film){film.from=best[1];film.sun=SUN;film.stops=Array.from({length:24},(_,i)=>{fit(x.walk,best[1]+i*Math.PI/12);return[Math.log(cam.k),cam.x,cam.y,skylineAt]})}
+      fit(x.walk,best[1]);
+      /* The arrow to the north moves to the other corner when an end of the route is in the first */
+      const east=[...(x.view.pins||[]).map(([n])=>N[n]),...x.view.ends||[]].some(q=>{const[u,v]=P(q[0],q[1],height(q[0],q[1]));return u<90&&v>h-foot-80});POSTER.east=east;if(film)film.east=east}
+    if(film){SUN=film.sun;POSTER.east=film.east;const q=turned(film.stops,film.turn*24);cam.az=film.from+film.turn*2*Math.PI;fitk=cam.k=Math.exp(q[0]);[,cam.x,cam.y,skylineAt]=q;if(film.set)[PAINT,GROUPED,WORDS,BADGES]=film.set;FADE=film.fade||null;
+      /* Names are laid out again every so often, and those that come and go fade by the clock of the film. At the end they return to those of the start */
+      const id=w=>w.slice(0,3).join();terrain();const last=film.t>=film.ends&&!film.last;if(last)film.last=1;if(!film.set||last||!film.last&&film.t-film.named>=.8){const old=film.set?WORDS:null;film.named=film.t;FADE=null;if(last)WORDS=film.words;else draw();film.words??=WORDS;if(old){const a=new Set(old.map(id)),b=new Set(WORDS.map(id));FADE={f:0,gone:old.filter(w=>!b.has(id(w))),fresh:new Set(WORDS.filter(w=>!a.has(id(w))))}}}
+      if(FADE)FADE.f=Math.min(1,(film.t-film.named)/.35);draw(1);film.fade=FADE;film.set=[PAINT,GROUPED,WORDS,BADGES];FADE=null}
+    else{terrain();draw()}
     if(look==='dark'){const s=g.createLinearGradient(0,0,0,sub+70);s.addColorStop(0,'#232a6b');s.addColorStop(.55,'#9a5f9e');s.addColorStop(1,'#ffb092');g.fillStyle=s}else g.fillStyle=TH.skin;g.fillRect(0,0,w,h);
     /* The land gives way to the sky behind the title, as a map of paths has no end of its own up there */
     C.setTransform(d,0,0,d,0,0);C.globalAlpha=1;C.globalCompositeOperation='destination-over';C.drawImage(land,0,0,w,h);const fade=C.createLinearGradient(0,sub-8,0,sub+26);fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');C.globalCompositeOperation='destination-out';C.fillStyle=fade;C.fillRect(0,0,w,sub+26);C.globalCompositeOperation='source-over';g.drawImage(top,0,0,w,h);
-    const ink=look==='dark'?'#fff':INK,y0=h-foot,put=(t,x,y,f,col=ink,side='left')=>{g.font=f;g.fillStyle=col;g.textAlign=side;g.fillText(t,x,y)};
-    lines.forEach((t,i)=>put(t,EDGE-fs*.03,base+i*fs*.92,`800 ${fs}px ${FAT}`));put(x.sub,EDGE,sub,`700 ${size(x.sub,17,700,THIN)}px ${THIN}`);
+    const ink=look==='dark'?'#fff':INK,y0=h-foot;
+    lines.forEach((t,i)=>put(t,EDGE-fs*.03,base+i*fs*.92,`800 ${fs}px ${FAT}`,ink));put(x.sub,EDGE,sub,`700 ${size(x.sub,17,700,THIN,room)}px ${THIN}`,ink);
     g.fillStyle=look==='dark'?'#191d50':TH.skin;g.fillRect(0,y0,w,foot);
-    /* The colours as one band across the sheet, each as wide as its share */
-    const all=x.by?sum1(x.by):0;if(all){let at=0;for(const r of[1,2,3,4,0]){const m=x.by[r],c=m/all*w,t=km(m),f=`700 13px ${THIN}`;if(!m)continue;g.fillStyle=r?COL[r]:S.summer?BARE():TH.grey;g.fillRect(at,y0,c+(at+c<w-1?1:0),24);if(wide(t,f)+12<c)put(t,at+c/2,y0+16.5,f,r?TH.on[r]:look==='dark'?'#191d50':'#fff','center');at+=c}}
-    const col=room/x.facts.length;x.facts.forEach(([k,v],i)=>{const at=EDGE+i*col;put(v,at,y0+62,`800 ${size(v,34,800,FAT,col-12)}px ${FAT}`);put(k,at,y0+78,`600 ${size(k,12.5,600,THIN,col-10)}px ${THIN}`)});
-    /* Who made the map data, which its licence asks for on every copy, and where the poster comes from */
-    const site='{{HOST}}',sf=`700 13px ${THIN}`,cf=`500 8.5px ${THIN}`,left=room-wide(site,sf)-18;put(site,w-EDGE,h-14,sf,ink,'right');
-    const credit=[`${tr('Map data ©','Données ©')} ${tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')}, openstreetmap.org/copyright.`,`${tr('Terrain:','Relief :')} Terrain Tiles.`,x.camp?`${tr('Some touring routes:','Certains itinéraires de ski de rando :')} ${tr('Camptocamp contributors','les contributeurs de Camptocamp')}, CC BY-SA 3.0.`:'',ALL.resorts[S.key].cop?'Copernicus DEM GLO-30 © DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.':''].filter(Boolean).join(' ').split(' ');
-    const rows=[''];for(const t of credit){const l=(rows.at(-1)+' '+t).trim();if(wide(l,cf)>left)rows.push(t);else rows[rows.length-1]=l}rows.forEach((t,i)=>put(t,EDGE,h-14-(rows.length-1-i)*10,cf));
-  }finally{POSTER=null;({W,H,dpr,hid,textSize,cam,fitk,held,moving,skylineAt,veil,SUN,view,S}=was);GPS.follow=was.follow;wear(was.mode);resize();shades();if(!G?.isContextLost()){terrain();draw()}}
+    /* The colours as one band across the sheet, each as wide as its share but never too narrow for its length */
+    const all=x.by?sum1(x.by):0;if(all){const f=`700 13px ${THIN}`,l=[1,2,3,4,0].filter(r=>x.by[r]).map(r=>({r,t:km(x.by[r]),m:x.by[r]}));for(const o of l)o.w=wide(o.t,f)+14;
+      for(let thin=[];;){const rest=l.filter(o=>!thin.includes(o)),free=w-thin.reduce((a,o)=>a+o.w,0),m=rest.reduce((a,o)=>a+o.m,0),more=rest.filter(o=>o.m/m*free<o.w);if(more.length&&more.length<rest.length){thin.push(...more);continue}for(const o of rest)o.w=o.m/m*free;break}
+      let at=0;for(const{r,t,w:c}of l){g.fillStyle=r?COL[r]:S.summer?BARE():TH.grey;g.fillRect(at,y0,c+(at+c<w-1?1:0),24);put(t,at+c/2,y0+16.5,f,r?TH.on[r]:look==='dark'?'#191d50':'#fff','center');at+=c}}
+    const col=room/x.facts.length;x.facts.forEach(([k,v],i)=>{const at=EDGE+i*col;put(v,at,y0+62,`800 ${size(v,34,800,FAT,col-12)}px ${FAT}`,ink);put(k,at,y0+78,`600 ${size(k,12.5,600,THIN,col-10)}px ${THIN}`,ink)});
+    credits(g,x,EDGE,w-EDGE,h-14,1,ink);
+  }finally{POSTER=null;({W,H,dpr,hid,textSize,cam,fitk,held,moving,skylineAt,veil,SUN,view,S}=was);GPS.follow=was.follow;wear(was.mode);if(!film){resize();shades();if(!G?.isContextLost()){terrain();draw()}}}
   return out}
-let SHOWN=null; /* the poster in the dialog: {x: posterOf(), look, name, file, url, bad} */
-function posterCard(){const{x,look,file,url,bad,name}=SHOWN,can=file&&navigator.canShare?.({files:[file]});
+/* Who made the map data, which its licence asks for on every copy, and where the poster comes from. Ends at y, between x0 and x1, s times the usual size */
+function credits(g,x,x0,x1,y,s,ink){const{wide,put}=quill(g),site='{{HOST}}',sf=`700 ${13*s}px ${THIN}`,cf=`500 ${8.5*s}px ${THIN}`,left=x1-x0-wide(site,sf)-18*s;put(site,x1,y,sf,ink,'right');
+  const credit=[`${tr('Map data ©','Données ©')} ${tr('OpenStreetMap contributors','les contributeurs d’OpenStreetMap')}, openstreetmap.org/copyright.`,`${tr('Terrain:','Relief :')} Terrain Tiles.`,x.camp?`${tr('Some touring routes:','Certains itinéraires de ski de rando :')} ${tr('Camptocamp contributors','les contributeurs de Camptocamp')}, CC BY-SA 3.0.`:'',ALL.resorts[S.key].cop?'Copernicus DEM GLO-30 © DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.':''].filter(Boolean).join(' ').split(' ');
+  const rows=[''];for(const t of credit){const l=(rows.at(-1)+' '+t).trim();if(wide(l,cf)>left)rows.push(t);else rows[rows.length-1]=l}rows.forEach((t,i)=>put(t,x0,y-(rows.length-1-i)*10*s,cf,ink))}
+/* The value at u between stops that go round in a circle, without a jolt at any of them */
+function turned(stops,u){const n=stops.length,i=Math.floor(u),f=u-i,[p,q,r,s]=[-1,0,1,2].map(d=>stops[((i+d)%n+n)%n]);return q.map((v,j)=>v+f/2*(r[j]-p[j]+f*(2*p[j]-5*v+4*r[j]-s[j]+f*(3*(v-r[j])+s[j]-p[j]))))}
+/* The turning poster: one full turn, so that it can play round and round. Every frame is drawn in its own time and encoded on the device. alive: whether it is still wanted, told: how far it is */
+const FILM={fps:25,secs:16,d:2};let filmed=null; /* the codec this browser can write, '' for none */
+async function codec(){if(filmed!=null)return filmed;const[width,height]=SHEET.map(v=>v*FILM.d);filmed='';if(G&&!G.isContextLost()&&self.VideoEncoder)for(const c of['avc1.640028','avc1.4D0028','avc1.42E028'])try{if((await VideoEncoder.isConfigSupported({codec:c,width,height,bitrate:4e6,framerate:FILM.fps,avc:{format:'avc'}})).supported){filmed=c;break}}catch{}return filmed}
+async function film(x,look,wanted,told){
+  const{fps,secs,d}=FILM,[width,height]=SHEET.map(v=>v*d),n=fps*secs,parts=[],f={out:null,t:0,named:0,ends:secs-.4};let conf,bad,cover;
+  const enc=new VideoEncoder({output:(c,m)=>{conf??=m?.decoderConfig?.description;const b=new Uint8Array(c.byteLength);c.copyTo(b);parts.push({b,key:c.type==='key',at:Math.round(c.timestamp*fps/1e6)})},error:e=>bad=e});
+  enc.configure({codec:filmed,width,height,bitrate:4e6,framerate:fps,avc:{format:'avc'}});
+  /* The map keeps its last picture on top of it meanwhile, as its canvases have the size of the film */
+  terrain();draw();cover=document.createElement('canvas');cover.width=land.width;cover.height=land.height;const k=cover.getContext('2d');k.drawImage(land,0,0);k.drawImage(top,0,0);$('crowd').before(cover);
+  try{for(let i=0;i<n;i++){if(!wanted()||!T)return null;if(bad)throw bad;f.t=i/fps;f.turn=i/n;
+      f.out=print(x,look,d,f);const v=new VideoFrame(f.out,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(v,{keyFrame:i%(2*fps)===0});v.close();told(i/n);
+      do await new Promise(r=>setTimeout(r));while(enc.encodeQueueSize>4&&!bad&&wanted())}
+    await enc.flush();if(bad)throw bad;return mp4(parts,new Uint8Array(conf.buffer||conf,conf.byteOffset||0,conf.byteLength),width,height,fps)}
+  finally{if(enc.state!=='closed')enc.close();for(const c of[land,top]){c.width=W*dpr;c.height=H*dpr}FADE=null;if(T&&!G.isContextLost()){terrain();draw()}cover.remove()}}
+/* Puts H.264 frames in an MP4 file, with its index in front so that it starts at once. parts: {b: bytes, key, at: its place in the film} in the order of the encoder */
+function mp4(parts,conf,w,h,fps){
+  const u32=(...l)=>l.flatMap(v=>[v>>>24,v>>>16&255,v>>>8&255,v&255]),u16=(...l)=>l.flatMap(v=>[v>>8&255,v&255]),asc=s=>[...s].map(c=>c.charCodeAt(0)),box=(t,...l)=>{const b=l.flat();return[...u32(b.length+8),...asc(t),...b]},zero=n=>Array(n).fill(0),n=parts.length,tick=1000,all=n*tick,ms=Math.round(n/fps*1000),unit=u32(0x10000,0,0,0,0x10000,0,0,0,0x40000000),late=parts.map((p,i)=>p.at-i),
+    ftyp=box('ftyp',asc('isom'),u32(512),asc('isomiso2avc1mp41')),
+    moov=at=>box('moov',box('mvhd',u32(0,0,0,1000,ms,0x10000),u16(0x100,0),zero(8),unit,zero(24),u32(2)),box('trak',box('tkhd',u32(3,0,0,1,0,ms),zero(8),u16(0,0,0,0),unit,u32(w*65536,h*65536)),box('mdia',box('mdhd',u32(0,0,0,fps*tick,all),u16(0x55c4,0)),box('hdlr',u32(0,0),asc('vide'),zero(12),asc('Poster'),[0]),box('minf',box('vmhd',u32(1),zero(8)),box('dinf',box('dref',u32(0,1),box('url ',u32(1)))),
+      box('stbl',box('stsd',u32(0,1),box('avc1',zero(6),u16(1),zero(16),u16(w,h),u32(0x480000,0x480000,0),u16(1),zero(32),u16(24,65535),box('avcC',[...conf]))),box('stts',u32(0,1,n,tick)),box('stss',u32(0,parts.filter(p=>p.key).length),parts.flatMap((p,i)=>p.key?u32(i+1):[])),late.some(v=>v)?box('ctts',u32(0x1000000,n),late.flatMap(v=>u32(1,v*tick))):[],box('stsc',u32(0,1,1,n,1)),box('stsz',u32(0,0,n),parts.flatMap(p=>u32(p.b.length))),box('stco',u32(0,1,at))))))),
+    head=ftyp.length+moov(0).length+8,size=parts.reduce((a,p)=>a+p.b.length,8);
+  return new Blob([new Uint8Array([...ftyp,...moov(head),...u32(size),...asc('mdat')]),...parts.map(p=>p.b)],{type:'video/mp4'})}
+/* The mountains of an area as an illustration, for the poster to print: the real ground in a few flat colours, seen from where its highest summit stands out most. No map is drawn on it.
+   told: how far it is, may end it with false */
+async function mountains(w,h,look,told){
+  const T=D.terrain;
+  const r=D.around||T,lat=Math.abs(D.at[0]),WOOD=Math.min(2050,2050-(lat-46)*75),top0=T.z.reduce((a,b)=>Math.max(a,b)),low0=T.z.reduce((a,b)=>Math.min(a,b));
+  const wide=(T.w-1)*T.step,deep=(T.h-1)*T.step,size=Math.min(wide,deep),mx=T.x+wide/2,my=T.y+deep/2;
+  /* ground without the corners of its grid */
+  const soft=(g,x,y)=>{const fx=Math.min(Math.max((x-g.x)/g.step,1),g.w-2.001),fy=Math.min(Math.max((y-g.y)/g.step,1),g.h-2.001),i=fx|0,j=fy|0,a=fx-i,b=fy-j,k=f=>[(1-f)**3/6,(3*f**3-6*f*f+4)/6,(-3*f**3+3*f*f+3*f+1)/6,f**3/6],u=k(a),v=k(b);let s=0;for(let n=0;n<4;n++){const o=(j+n-1)*g.w+i-1;s+=v[n]*(u[0]*g.z[o]+u[1]*g.z[o+1]+u[2]*g.z[o+2]+u[3]*g.z[o+3])}return s};
+  const rim=Math.max(300,size*.12),ground=(x,y)=>{const e=Math.min(x-T.x,y-T.y,T.x+wide-x,T.y+deep-y);if(e<=0)return soft(r,x,y);const f=Math.min(1,e/rim),z=soft(T,x,y);return f<1?z*f+soft(r,x,y)*(1-f):z};
+  const FOV=.62,tall=h/w; /* half width of the view at distance 1 */
+  /* the summit it is about, high and steep on all sides, and where to stand: the place around it from which it stands out most and the ranges behind show in several rows */
+  let q0=0,most=-1e9;const ring=Array.from({length:8},(_,k)=>[Math.sin(k*Math.PI/4)*900,Math.cos(k*Math.PI/4)*900]);for(let i=0;i<T.z.length;i++){const u=i%T.w,o=i/T.w|0;if(Math.min(u,o,T.w-1-u,T.h-1-o)*T.step<=rim*.6||T.z[i]+1200<=most)continue;const x=T.x+u*T.step,y=T.y+o*T.step,v=T.z[i]+.8*(T.z[i]-ring.reduce((a,[p,q])=>a+level(T,x+p,y+q),0)/8);if(v>most){most=v;q0=i}}
+  const top=[T.x+q0%T.w*T.step,T.y+(q0/T.w|0)*T.step],tz=ground(...top);
+  const stand=(a,far,off)=>{const s0=Math.sin(a),c0=Math.cos(a),x=top[0]-s0*far,y=top[1]-c0*far,b=a+off,s=Math.sin(b),c=Math.cos(b);return{far,a:b,s,c,x,y,z:Math.max(ground(x,y)+size*.04,tz*.5+low0*.5)}};
+  const line=v=>Array.from({length:41},(_,i)=>{const u=(i/20-1)*FOV;let m=-9,near=-9,rows=0,pt=0;for(let t=size*.05;t<20000;t*=1.08){const q=(ground(v.x+(v.s+v.c*u)*t,v.y+(v.c-v.s*u)*t)-v.z)/t;if(t<v.far*.45)near=Math.max(near,q);if(q>m){if(pt&&t>pt*1.3)rows++;m=q;pt=t}}return[m,near,rows]});
+  let best=null;for(let a=0;a<360;a+=10)for(const far of[.55,.75,1].map(k=>k*Math.min(size,9500)+size*.1))for(const off of[-.17,.17]){const v=stand((D.view+a)*Math.PI/180,far,off),q=line(v),l=q.map(x=>x[0]),hi=Math.max(...l),mean=l.reduce((p,q)=>p+q)/41,at=Math.abs(l.indexOf(hi)/20-1),near=q.reduce((p,x)=>p+Math.max(0,x[1]+.25),0)/41,rows=q.reduce((p,x)=>p+Math.min(3,x[2]),0)/41;let move=0;for(let i=1;i<41;i++)move+=Math.abs(l[i]-l[i-1]);const rel=size/Math.max(300,tz-low0)*.25,score=((hi-mean)*1.5+move*.3)*rel-Math.max(0,at-.45)*.3-near*2.4*rel+rows*.03-(a>180?360-a:a)/180*.04;if(!best||score>best.score)best={...v,l,hi,score,far}}
+  const v=best,lo=Math.min(...v.l),mean=v.l.reduce((p,q)=>p+q)/41,TOP=.27;
+  const ex=Math.min(Math.max(1.9,Math.min(3.2,900/(tz-low0)*1.9)),Math.max(1.2,.2*tall*2*FOV/Math.max(.02,v.hi-mean))),f=w/2/FOV,hy=h*TOP+v.hi*ex*f;
+  const fine=(x,y)=>Math.min(1,Math.max(0,Math.min(x-T.x,y-T.y,T.x+wide-x,T.y+deep-y)/rim));
+  const C=look==='dark'?{sky:['#1b1f52','#6a4c93','#e8968c'],sun:'#ffe3c2',mist:[222,140,140],lit:[[255,214,196],[240,176,172]],shade:[[92,78,150],[66,58,124]],fir:[[24,24,66],[40,36,92]],wood:[62,54,122],woodlit:[150,108,150]}
+    :{sky:['#8ecdd6','#cfe6dc','#f6e4c8'],sun:'#fff6df',mist:[244,226,200],lit:S.summer?[[240,222,176],[206,206,140]]:[[255,250,240],[250,232,210]],shade:S.summer?[[120,150,140],[92,128,112]]:[[122,160,190],[92,132,170]],fir:[[24,62,72],[44,92,92]],wood:S.summer?[70,120,104]:[116,155,182],woodlit:S.summer?[132,166,116]:[238,236,226]};
+  const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d'),sky=g.createLinearGradient(0,0,0,hy-mean*ex*f);C.sky.forEach((c,i)=>sky.addColorStop(i/2,c));g.fillStyle=sky;g.fillRect(0,0,w,h);
+  /* sun on the lower side of the skyline */
+  const L=v.l.slice(4,16).reduce((a,b)=>a+b),R=v.l.slice(25,37).reduce((a,b)=>a+b),left=L<R,sx=w*(left?.27:.73),su=Math.round((left?.27:.73)*40),sy=Math.max(h*.13,hy-v.l[su]*ex*f-w*.1);g.fillStyle=C.sun;g.beginPath();g.arc(sx,sy,w*.1,0,7);g.fill();
+  const side=left?-1:1,sun=[v.c*side*.8-v.s*.25,-v.s*side*.8-v.c*.25,.5];
+  const img=g.getImageData(0,0,w,h),px=new Uint32Array(img.data.buffer),Zs=new Float32Array(w*h).fill(1e9);
+  const mix=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t),FAR=22000,pack=c=>(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0;
+  const hazeAt=t=>Math.min(.92,1-Math.exp(-Math.max(0,t-size*.5)/(size*.9+5500)));
+  let rest=performance.now();for(let i=0;i<w;i++){if(performance.now()-rest>80){if(told(i/w)===false)return null;await new Promise(f=>setTimeout(f));rest=performance.now()}
+    const u=(i/w*2-1)*FOV,dx=v.s+v.c*u,dy=v.c-v.s*u;let y=h,go=.002;
+    for(let t=size*.012;t<FAR&&y>0;t*=1+go){const X=v.x+dx*t,Y=v.y+dy*t,z=ground(X,Y),q=hy-(z-v.z)/t*ex*f;if(q>=y){go=Math.min(.004,go*1.3);continue}go=Math.max(.0003,Math.min(.004,go*(y-q>1.6?.6:1.3)));
+      const e=Math.max(T.step,t*.006,r.step*.3*(1-fine(X,Y))),nx=(ground(X-e,Y)-ground(X+e,Y))/(2*e),ny=(ground(X,Y-e)-ground(X,Y+e))/(2*e),b=(nx*sun[0]*1.5+ny*sun[1]*1.5+sun[2])/Math.hypot(1.5*nx,1.5*ny,1),steep=Math.hypot(nx,ny);
+      const wood=z+Math.sin(X/170)*40+Math.sin(Y/130+X/310)*50-WOOD,lit=b>.44,c0=wood<0&&steep<1.1?(lit?C.woodlit:C.wood):lit?C.lit[b>.66?0:1]:C.shade[b>.2?0:1];
+      const c=pack(mix(c0,C.mist,hazeAt(t))),y1=Math.max(0,Math.floor(q));for(let j=Math.min(h,Math.ceil(y))-1;j>=y1;j--){px[j*w+i]=c;Zs[j*w+i]=t}y=y1}}
+  /* mist in the valleys: every ridge fades where a nearer one stands in front of it */
+  const fade=h*.085;for(let i=0;i<w;i++){let m=0,last=Zs[(h-1)*w+i],at=h;for(let j=h-1;j>=0;j--){const o=j*w+i,t=Zs[o];if(t>1e8)break;if(t>last*1.1+size*.04){m=Math.min(.75,(t/last-1)*.9);at=j}last=t;const k=m*Math.exp(-(at-j)/fade*2.2);if(k>.02){const p=px[o],c=[p&255,p>>8&255,p>>16&255];px[o]=pack(mix(c,C.mist,k))}}}
+  g.putImageData(img,0,0);
+  /* firs: each stands on the ground and is hidden by what is nearer */
+  const rnd=(i,j)=>{const q=Math.sin(i*127.1+j*311.7)*43758.5453;return q-Math.floor(q)},firs=[],gap=Math.max(26,size*.0085);
+  for(let t=size*.9;t>size*.05;t-=gap){const n=Math.ceil(t*FOV/gap);for(let k=-n;k<=n;k++){const row=Math.round(t/gap),uu=(k+rnd(k,row)-.5)*gap/t,tt=t+rnd(row,k)*gap,X=v.x+(v.s+v.c*uu)*tt,Y=v.y+(v.c-v.s*uu)*tt,z=ground(X,Y),edge=(WOOD-z)/260;if(rnd(k+9,row+5)>edge*.8||Math.abs(uu)>FOV)continue;
+    const px0=w/2+uu*f,py=hy-(z-v.z)/tt*ex*f,tall=(22+rnd(k,row+3)*16)*Math.min(2,size/4500)/tt*f*1.6;if(py>h+tall||py<0||tall<2)continue;const zs=Zs[Math.min(h-1,Math.max(0,Math.floor(py-tall*.3)))*w+Math.min(w-1,Math.max(0,px0|0))];if(zs<tt*.9)continue;firs.push([tt,px0,py,tall,rnd(row,k+1)])}}
+  for(const[t,x0,y0,s,q]of firs){const c=mix(q>.5?C.fir[0]:C.fir[1],C.mist,hazeAt(t));g.fillStyle=`rgb(${c.map(Math.round)})`;g.beginPath();g.moveTo(x0,y0-s);g.lineTo(x0+s*.2,y0);g.lineTo(x0-s*.2,y0);g.fill()}
+  return{c:out,top}}
+/* The poster to print has the shape of A4, A3 and A2. Under the picture stand the name of the area and its summit */
+const PAPER=[540,764];
+async function art(x,look,d,told){
+  const[w,h]=PAPER,c=document.createElement('canvas'),m=30,ph=598,pic=await mountains((w-2*m)*d,ph*d,look,told);if(!pic)return null;c.width=w*d;c.height=h*d;const g=c.getContext('2d'),{put,size,wide}=quill(g),ink=look==='dark'?'#fff':'#16202e',soft=look==='dark'?'#c9c3e6':'#5d6673';
+  g.fillStyle=look==='dark'?'#14173f':'#fdfbf6';g.fillRect(0,0,w*d,h*d);g.scale(d,d);g.save();g.beginPath();g.roundRect(m,m,w-2*m,ph,20);g.clip();g.drawImage(pic.c,m,m,w-2*m,ph);g.restore();
+  const area=ALL.resorts[S.key],near=(D.peaks||[]).map(p=>[Math.hypot(p[0]-pic.top[0],p[1]-pic.top[1]),p]).sort((a,b)=>a[0]-b[0])[0],peak=near&&near[0]<700?near[1]:null,high=peak?.[2]||D.terrain.z.reduce((a,b)=>Math.max(a,b)),y=m+ph,room=w-2*m;
+  put(area.name,m-1,y+53,`800 ${size(area.name,46,800,FAT,room)}px ${FAT}`,ink);const right=`700 16px ${THIN}`,fact=(peak?peak[3]+', ':'')+ht(high),rw=wide(fact,right);put(fact,w-m,y+76,right,ink,'right');const t=tr(...area.area);put(t,m,y+76,`500 ${size(t,16,500,THIN,room-rw-16)}px ${THIN}`,soft);
+  credits(g,{},m,w-m,h-17,.8,soft);return c}
+let SHOWN=null; /* the poster in the dialog: {x: posterOf(), kind: turn, still or print, look, done: what has been made, by kind and look: {file, url, sheet}, bad, far: how much of it is ready} */
+const KINDS=()=>[...filmed?[['turn',tr('Turning','Animée')]]:[],['still',tr('Still','Fixe')],['print',tr('To print','À imprimer')]];
+function posterCard(){const{x,kind,look,bad,done}=SHOWN,made=done[kind+look],{file,url}=made||{},can=file&&navigator.canShare?.({files:[file]}),alt=esc(tr(`Poster: ${x.title}`,`Affiche : ${x.title}`)),still=kind==='turn'&&done['still'+look],pick=(of,now,l)=>l.map(([k,t])=>`<button id="in${k}" data-${of}="${k}" aria-pressed="${k===now}">${t}</button>`).join('');
   $('poster').innerHTML=`<header><h2 id="postertitle">${tr('Poster','Affiche')}</h2><button class="rnd" id="posteroff" aria-label="${tr('Close','Fermer')}">${icon('close')}</button></header>
-  <div class="frame" role="status">${bad?tr('The poster could not be made on this device.','L’affiche n’a pas pu être créée sur cet appareil.'):url?`<img src="${url}" alt="${esc(tr(`Poster: ${x.title}`,`Affiche : ${x.title}`))}">`:tr('Drawing the poster…','Création de l’affiche…')}</div>
-  <div class="scope" role="group" aria-label="${tr('Background','Fond')}">${[['light',tr('Light','Clair')],['dark',tr('Dark','Sombre')]].map(([k,t])=>`<button id="in${k}" data-in="${k}" aria-pressed="${k===look}">${t}</button>`).join('')}</div>
-  ${url?`<div class="acts">${can?`<button class="act" id="sendposter">${icon('share')}${tr('Share','Partager')}</button>`:''}<a class="act${can?' alt':''}" style="text-decoration:none" href="${url}" download="${name}">${icon('save')}${tr('Download','Télécharger')}</a></div>`:''}
-  <p class="note">${tr('Made on your device. Keep the map credit on it if you share or print it.','Créée sur votre appareil. Gardez le crédit de la carte si vous la partagez ou l’imprimez.')}</p>`}
-async function makePoster(look){const me=SHOWN={...SHOWN,look,file:null,url:null,bad:0},{x}=me;posterCard();
-  const text=[x.title,x.sub,...x.facts.flat()].join(' ');await Promise.all(['800 60px "Barlow Condensed"','700 16px Barlow','600 12px Barlow','500 9px Barlow'].map(f=>document.fonts.load(f,text+'©').catch(()=>{})));
-  await new Promise(f=>setTimeout(f,60));let blob=null; /* the card shows first */
-  for(const d of[4,2]){if(SHOWN!==me)return;try{const c=print(x,look,d);blob=await new Promise(f=>c.toBlob(f,'image/jpeg',.92))}catch(e){console.warn(e)}if(blob)break}
-  if(SHOWN!==me)return;if(blob){me.file=new File([blob],me.name,{type:'image/jpeg'});me.url=URL.createObjectURL(me.file)}else me.bad=1;const id=document.activeElement?.id;posterCard();$(id)?.focus()}
-function openPoster(){const x=posterOf();SHOWN={x,name:fileName(x.title===x.sub||!x.walk?x.title:`${x.sub} ${x.title}`)+'.jpg'};$('poster').innerHTML='';void makePoster(mode);$('poster').showModal()}
-const dropPoster=()=>{const u=SHOWN?.url;if(u)setTimeout(()=>URL.revokeObjectURL(u),9000)};
-$('poster').onclick=e=>{const b=e.target.closest('button');if(b?.id==='posteroff'||e.target===$('poster')&&!inside($('poster'),e))return $('poster').close();if(b?.dataset.in&&b.dataset.in!==SHOWN.look){dropPoster();void makePoster(b.dataset.in);$('in'+b.dataset.in).focus()}
-  if(b?.id==='sendposter')navigator.share({files:[SHOWN.file],title:SHOWN.x.title}).catch(()=>{})};
+  <div class="scope" role="group" aria-label="${tr('Kind of poster','Type d’affiche')}">${pick('kind',kind,KINDS())}</div>
+  <div class="frame${kind==='print'?' paper':''}">${bad?tr('The poster could not be made on this device.','L’affiche n’a pas pu être créée sur cet appareil.'):!url?`${still?`<img src="${still.url}" alt="">`:''}<span class="making"><span role="status">${kind==='turn'?tr('Making the video…','Création de la vidéo…'):tr('Drawing the poster…','Création de l’affiche…')}</span> <b id="posterfar"></b></span>`:kind==='turn'?`<video src="${url}" poster="${still?.url||''}" aria-label="${alt}" autoplay loop muted playsinline></video>`:`<img src="${url}" alt="${alt}">`}</div>
+  <div class="scope" role="group" aria-label="${tr('Background','Fond')}">${pick('in',look,[['light',tr('Light','Clair')],['dark',tr('Dark','Sombre')]])}</div>
+  ${url?`<div class="acts">${can?`<button class="act" id="sendposter">${icon('share')}${tr('Share','Partager')}</button>`:''}<a class="act${can?' alt':''}" style="text-decoration:none" href="${url}" download="${file.name}">${icon('save')}${tr('Download','Télécharger')}</a></div>`:''}
+  <p class="note">${kind==='print'?tr('For paper up to A3.','Pour un papier jusqu’au format A3.')+' ':''}${tr('Made on your device. Keep the map credit on it if you share or print it.','Créée sur votre appareil. Gardez le crédit de la carte si vous la partagez ou l’imprimez.')}</p>`}
+const toJpeg=(c,q)=>new Promise(f=>c.toBlob(f,'image/jpeg',q));
+async function makePoster(kind,look){const me=SHOWN={...SHOWN,kind,look,bad:0},{x,done}=me,wanted=()=>SHOWN===me,show=()=>{const id=document.activeElement?.id;posterCard();$(id)?.focus()},far=v=>{if(!wanted())return false;const e=$('posterfar');if(e)e.textContent=Math.round(v*100)+'%'},keep=(k,blob,end,name=x.file)=>{const file=new File([blob],name+end,{type:blob.type});done[k+look]={file,url:URL.createObjectURL(file)}};
+  show();if(done[kind+look])return;
+  const text=[x.title,x.sub,ALL.resorts[S.key].name,...x.facts.flat()].join(' ');await Promise.all(['800 60px "Barlow Condensed"','700 16px Barlow','600 12px Barlow','500 9px Barlow'].map(f=>document.fonts.load(f,text+'©').catch(()=>{})));
+  await new Promise(f=>setTimeout(f,60)); /* the card shows first */
+  /* A phone with little memory gets a smaller one */
+  if(kind!=='print'&&!done['still'+look])for(const d of[4,2]){if(!wanted())return;try{const b=await toJpeg(print(x,look,d),.92);if(b){if(wanted())keep('still',b,'.jpg');break}}catch(e){console.warn(e)}}
+  if(kind==='print')for(const d of[6,4,2]){if(!wanted())return;try{const c=await art(x,look,d,far),b=c&&await toJpeg(c,.93);if(b){if(wanted())keep('print',b,'-a3.jpg',fileName(ALL.resorts[S.key].name));break}}catch(e){console.warn(e)}}
+  if(kind==='turn'&&wanted()){show();try{const b=await film(x,look,wanted,far);if(b&&wanted())keep('turn',b,'.mp4')}catch(e){console.warn(e);filmed='';if(wanted())return makePoster('still',look)}}
+  if(wanted()){me.bad=done[kind+look]?0:1;show()}}
+async function openPoster(){const x=posterOf();x.file=fileName(x.title===x.sub||!x.walk?x.title:`${x.sub} ${x.title}`);const me=SHOWN={x,done:{}};$('poster').innerHTML='';$('poster').showModal();await codec();if(SHOWN===me)void makePoster(filmed&&!calm()?'turn':'still',mode)}
+const dropPoster=()=>{const l=Object.values(SHOWN?.done||{});setTimeout(()=>l.forEach(o=>URL.revokeObjectURL(o.url)),9000)};
+$('poster').onclick=e=>{const b=e.target.closest('button'),kind=b?.dataset.kind;if(b?.id==='posteroff'||e.target===$('poster')&&!inside($('poster'),e))return $('poster').close();if(b?.dataset.in&&b.dataset.in!==SHOWN.look)void makePoster(SHOWN.kind,b.dataset.in);if(kind&&kind!==SHOWN.kind)void makePoster(kind,SHOWN.look);
+  if(b?.id==='sendposter')navigator.share({files:[SHOWN.done[SHOWN.kind+SHOWN.look].file],title:SHOWN.x.title}).catch(()=>{})};
 $('poster').onclose=()=>{dropPoster();SHOWN=null;$('toposter')?.focus({preventScroll:true})};
 /* Search boxes for start and finish */
 const box=t=>t?.classList?.contains('find')?t:null;let low=null;
@@ -2048,7 +2144,7 @@ function draw(quick){
   const name=(s,x,y,h,dy,col,...o)=>{const q=P(x,y,h);if(text(s,q[0],q[1]+dy,col,boxes,...o))return WORDS.push([s,x,y,h,dy,col,...o])};
   const spot=()=>{if(tip)disc(tip,10);else if(view.dot!=null)disc([...scr[view.dot].slice(-2)],10)};
   if(!quick)badges(boxes);
-  if(quick){{const a=C.globalAlpha;C.globalAlpha=1;spot();C.globalAlpha=a}BADGES.forEach(badge);const a=C.globalAlpha,f=FADE?Math.min(1,(performance.now()-FADE.t0)/600):1,words=(l,o)=>{for(const w of l){const[s,x,y,h,dy,col,size,wt]=w,q=P(x,y,h);C.globalAlpha=a*o(w);if(q[0]>-150&&q[0]<W+150&&q[1]>-20&&q[1]<H+30)text(s,q[0],q[1]+dy,col,[],size,wt,1)}};
+  if(quick){{const a=C.globalAlpha;C.globalAlpha=1;spot();C.globalAlpha=a}BADGES.forEach(badge);const a=C.globalAlpha,f=FADE?FADE.f??Math.min(1,(performance.now()-FADE.t0)/600):1,words=(l,o)=>{for(const w of l){const[s,x,y,h,dy,col,size,wt]=w,q=P(x,y,h);C.globalAlpha=a*o(w);if(q[0]>-150&&q[0]<W+150&&q[1]>-20&&q[1]<H+30)text(s,q[0],q[1]+dy,col,[],size,wt,1)}};
     if(f===1)FADE=null;else words(FADE.gone,()=>1-f);words(WORDS,w=>FADE?.fresh.has(w)?f:1);C.globalAlpha=a;return}
   if(S.summer)WORDS.length=0;
   for(const[x,y,n]of D.places){const h=height(x,y);name(n,x,y,h,P(x,y,h)[1]<TOP+20?24:-6,TH.town,W<500?15:18,800)}
@@ -2180,7 +2276,7 @@ let TURN=null,FADE=null,jerky=0;const ROUND=150,SWAY=[.2,40]; /* seconds for a f
 function spin(walk,on){const a=[cam.az,Math.log(cam.k),cam.x,cam.y,skylineAt];fit(walk);if(!S.key||calm()||jerky)return;const me=TURN={walk};if(!W||!T)return;
   const front=cam.az,sways=phone(),late=on?Math.atan2(Math.sin(a[0]-front),Math.cos(a[0]-front)):0;
   const n=24,az0=on?a[0]:cam.az,stops=Array.from({length:n},(_,i)=>{fit(walk,az0+i*2*Math.PI/n);return[0,Math.log(cam.k),cam.x,cam.y,skylineAt]}),
-    at=az=>{const u=(az-az0)/2/Math.PI*n,i=Math.floor(u),f=u-i,[p,q,r,s]=[-1,0,1,2].map(d=>stops[((i+d)%n+n)%n]);return q.map((v,j)=>v+f/2*(r[j]-p[j]+f*(2*p[j]-5*v+4*r[j]-s[j]+f*(3*(v-r[j])+s[j]-p[j]))))},
+    at=az=>turned(stops,(az-az0)/2/Math.PI*n),
     off=at(az0).map((v,j)=>on?a[j]-v:0);
   TURN=me;me.on=1;let t=0,last=performance.now(),named=on?-9:az0;
   const go=()=>{if(me!==TURN)return;if(t<1)slow=0;else if(slow>2){jerky=1;return stay()}const now=performance.now();t+=Math.min(50,now-last)/1e3;last=now;
@@ -2249,7 +2345,7 @@ function cross(l,walk){const o=l.out?seat(l.k):[0,0,height(0,0)],az=l.at.az-(l.o
    It is a simulation, and the map says so next to its credit. They are drawn on a canvas of their own, so the map itself can rest. Not with reduced motion, nor where frames prove slow.
    Each is [edge, seconds since its start]; FAST: seconds of skiing in one of ours. On a lift the first 90 seconds go by in the queue */
 const herdEl=$('crowd'),CC=herdEl.getContext('2d'),FAST=60,QUEUE=90;let herd=[],herdOn=null,herding=0,lag=0; /* lag: frames in a row that came late */
-const alive=()=>S.key&&!S.summer&&S.q==='level'&&!seam&&!veiled&&!flight&&!!T&&!!laid&&lag<9&&!(phone()&&snap===2&&!stowed)&&chose('crowd')!=='off'&&!calm()&&!!view.fill;
+const alive=()=>S.key&&!S.summer&&S.q==='level'&&!seam&&!veiled&&!flight&&!!T&&!!laid&&lag<9&&!(phone()&&snap===2&&!stowed)&&chose('crowd')!=='off'&&!calm()&&!!view.fill&&!$('poster').open;
 function muster(){const on=view.fill;if(herdOn===on)return;herdOn=on;const l=[...on].filter(i=>E[i].t!=='walk'),far=[0];for(const i of l)far.push(far.at(-1)+E[i].s);const all=far.at(-1),some=()=>{const g=Math.random()*all;let a=0,b=l.length-1;while(a<b){const m=a+b+1>>1;far[m]<=g?a=m:b=m-1}return[l[a],Math.random()*E[l[a]].s]};
   const n=l.length?Math.round(Math.min(320,30+sum(l,e=>e.t==='run'?e.len:0)/900)):0;herd=Array.from({length:n},(_,i)=>herd[i]&&herd.E===E&&on.has(herd[i][0])?herd[i]:some());herd.E=E;herd.some=some}
 function onward(dt){for(const[k,h]of herd.entries()){h[1]+=dt;let tries=0;while(h[1]>=E[h[0]].s){h[1]-=E[h[0]].s;const o=OUT[E[h[0]].v].filter(i=>herdOn.has(i));if(!o.length||++tries>6){herd[k]=herd.some();break}h[0]=o[Math.random()*o.length|0]}}}
