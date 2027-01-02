@@ -116,10 +116,10 @@ def load(key, box):
 def snap_marks(ways, marks):
     """Tie each landmark to the closest path vertex near it."""
     P = [(p, w["nodes"][i]) for w in ways for i, p in enumerate(w["pts"])]
-    xy = np.array([p for p, _ in P])
+    lat, lon = np.array([p for p, _ in P]).T.copy()
     for m in marks:
         k = math.cos(math.radians(m["at"][0]))
-        d = 111195 * np.hypot(xy[:, 0] - m["at"][0], (xy[:, 1] - m["at"][1]) * k)
+        d = 111195 * np.hypot(lat - m["at"][0], (lon - m["at"][1]) * k)
         i = int(d.argmin())
         m["node"] = P[i][1] if d[i] <= (VILLAGE_M if m["kind"] in ("village", "hamlet") else MARK_M + m["half"]) else None
 
@@ -178,7 +178,7 @@ def build(key, box, z):
             d["ele"] = list(np.linspace(h[0], h[-1], len(d["pts"])))
     for n in G:
         G.nodes[n].update(at=pos[n], ele=z(*pos[n]))
-    G.graph.update(routes=routes, marks=marks)
+    G.graph.update(routes=routes, marks=marks, here={w["id"] for w in ways})
     return G
 
 
@@ -193,7 +193,6 @@ def payload(key, box, z, xy):
     R = G.graph["routes"]
     order = sorted((r for r in along if along[r] >= ROUTE_M), key=lambda r: -along[r])
     rid = {r: i for i, r in enumerate(order)}
-    here = {w["id"] for w in load(key, box)[0]}
     names, edges = {}, []
     for u, v, d in G.edges(data=True):
         v = v if d["start"] == u else u
@@ -206,6 +205,6 @@ def payload(key, box, z, xy):
     return G, dict(
         nodes=[[*xy(*d["at"]), round(d["ele"])] for _, d in G.nodes(data=True)], edges=edges, names=list(names),
         # A route is whole when every way in it is on this map.
-        routes=[[R[r]["name"], R[r]["network"] or "", int(R[r]["ways"] <= here)] for r in order],
+        routes=[[R[r]["name"], R[r]["network"] or "", int(R[r]["ways"] <= G.graph["here"])] for r in order],
         marks=[[*xy(*m["at"]), round(z(*m["at"])), m["name"], m["kind"], ids.get(m["node"], -1)] for m in G.graph["marks"]],
         km=round(sum(d["length"] for d in trails) / 1000))

@@ -1,5 +1,6 @@
 """The questions, each answered with a networkx algorithm. Edges are (u, v, key)."""
 from collections import Counter
+from heapq import heappop, heappush
 import networkx as nx
 import numpy as np
 from scipy.sparse import csgraph, csr_array
@@ -43,17 +44,77 @@ def lift_groups(G):
 
 
 def lift_criticality(G, base):
-    full = km(G, loop_runs(G, base))
-    out = []
-    for name, es in lift_groups(G).items():
-        H = G.copy()
-        H.remove_edges_from(es)
-        out.append(dict(lift=name, lost=round(full - km(G, loop_runs(H, base)), 1)))
-    return sorted(out, key=lambda r: -r["lost"])
+    """The kilometres of home loop lost without each lift. As loop_runs() on a graph without that lift, but without building one for each."""
+    out_of, into = {n: [] for n in G}, {n: [] for n in G}
+    for u, v, d in G.edges(data=True):
+        name = d["label"] if d["type"] == "lift" else None
+        out_of[u].append((v, name))
+        into[v].append((u, name))
+    length = [(u, v, G.edges[u, v, k]["length"]) for u, v, k in runs(G)]
+
+    def reach(ways, shut):
+        seen, todo = {base}, [base]
+        while todo:
+            for n, name in ways[todo.pop()]:
+                if n not in seen and (name is None or name != shut):
+                    seen.add(n)
+                    todo.append(n)
+        return seen
+
+    def loop(shut):
+        ok = reach(out_of, shut) & reach(into, shut)
+        return sum(m for u, v, m in length if u in ok and v in ok) / 1000
+
+    full = loop(None)
+    return sorted((dict(lift=name, lost=round(full - loop(name), 1)) for name in lift_groups(G)), key=lambda r: -r["lost"])
+
+
+def quickest(G):
+    """The places of G as numbers, and from each the next places with the seconds of the quickest way there: [[(place, seconds), ...], ...]."""
+    at = {n: i for i, n in enumerate(G)}
+    return at, [[(at[v], min(d["time"] for d in ks.values())) for v, ks in G.adj[u].items()] for u in G]
 
 
 def betweenness(G):
-    return nx.edge_betweenness_centrality(G, weight="time")
+    """The share of all fastest routes that use each edge: networkx's edge_betweenness_centrality, several times faster.
+
+    Brandes' algorithm, step by step as there, on plain lists. Edges that are equally quick between the same two places share their routes.
+    """
+    at, ways = quickest(G)
+    n, through = len(at), [dict.fromkeys((v for v, _ in l), 0.0) for l in ways]
+    for s in range(n):
+        done, seen, before, count, order = [False] * n, [float("inf")] * n, [()] * n, [0.0] * n, []
+        seen[s], count[s], nth, todo = 0, 1.0, 0, [(0, 0, s)]
+        while todo:
+            t, _, v = heappop(todo)
+            if done[v]:
+                continue
+            done[v] = True
+            order.append(v)
+            if v != s:
+                count[v] = sum([count[u] for u in before[v]])
+            for w, more in ways[v]:
+                far = t + more
+                if far < seen[w]:
+                    seen[w], before[w], nth = far, [v], nth + 1
+                    heappush(todo, (far, nth, w))
+                elif far == seen[w] and not done[w]:
+                    before[w].append(v)
+        onward = [0.0] * n
+        for w in reversed(order):
+            part = (1 + onward[w]) / count[w]
+            for v in before[w]:
+                c = count[v] * part
+                through[v][w] += c
+                onward[v] += c
+    out, scale = dict.fromkeys(G.edges, 0.0), 1 / (n * (n - 1)) if n > 1 else 1
+    for u in G:
+        for v, ks in G.adj[u].items():
+            best = min(d["time"] for d in ks.values())
+            same = [k for k, d in ks.items() if d["time"] == best]
+            for k in same:
+                out[u, v, k] = through[at[u]][at[v]] * scale / len(same)
+    return out
 
 
 def longest_descent(G):
@@ -119,10 +180,10 @@ def grand_tour(G, base):
 def laps(G):
     """Fastest way back to the bottom of each lift, as vertical metres skied per hour."""
     out = []
+    S = nx.MultiDiGraph((u, v, k, x) for u, v, k, x in G.edges(keys=True, data=True) if x["type"] != "lift")
     for name, es in lift_groups(G).items():
         e = min(es, key=lambda e: G.edges[e]["drop"])  # the uphill direction
         d = G.edges[e]
-        S = nx.MultiDiGraph((u, v, k, x) for u, v, k, x in G.edges(keys=True, data=True) if x["type"] != "lift")
         try:
             path = nx.shortest_path(S, e[1], e[0], weight="time")
         except (nx.NetworkXNoPath, nx.NodeNotFound):
@@ -135,14 +196,15 @@ def laps(G):
 
 def easiest_down(G):
     """For each lift, the lowest colour that still gets you from its top to its bottom without a lift."""
-    out = []
+    out, upto = [], {}
+    for r in LEVELS:
+        upto[r] = S = nx.MultiDiGraph()
+        S.add_nodes_from(G)
+        S.add_edges_from((a, b, q, d) for a, b, q, d in G.edges(keys=True, data=True) if d["type"] != "lift" and d["rank"] <= r)
     for name, es in lift_groups(G).items():
         u, v, k = min(es, key=lambda e: G.edges[e]["drop"])
         row = dict(lift=name, level=None, edges=[])
-        for r in LEVELS:
-            S = nx.MultiDiGraph()
-            S.add_nodes_from(G)
-            S.add_edges_from((a, b, q, d) for a, b, q, d in G.edges(keys=True, data=True) if d["type"] != "lift" and d["rank"] <= r)
+        for r, S in upto.items():
             if nx.has_path(S, v, u):
                 p = nx.shortest_path(S, v, u, weight="time")
                 row.update(level=r, edges=[(a, b, min(S[a][b], key=lambda q: S[a][b][q]["time"])) for a, b in zip(p, p[1:])])
@@ -159,7 +221,9 @@ def home_loop(G, base):
 def meeting_points(G, base):
     """Lift stations ranked by average time to get there from everywhere else (closeness centrality)."""
     H = home_loop(G, base)
-    C = nx.closeness_centrality(H, distance="time")
+    names = sorted(H)
+    T = np.sort(fastest(H, names), axis=0)  # sums from the shortest up, as networkx's closeness_centrality does
+    C = {n: (len(names) - 1) / sum(T[:, i].tolist()) for i, n in enumerate(names)} if len(names) > 1 else dict.fromkeys(names, 0)
     top = sorted((n for n in H if G.nodes[n]["stations"]), key=C.get, reverse=True)
     return [dict(node=n, minutes=round(1 / C[n] / 60, 1)) for n in top[:8]]
 
@@ -254,21 +318,26 @@ def flats(G, z, least=200, fall=.03, step=10, sure=.3, longest=1000, off=5):
         whole.sort(key=lambda w: w[0])
         s, h, side = (np.concatenate([line[x][k] + (off if k == 0 else 0) for off, x in whole]) for k in range(3))
         end, hit = line[e][0][-1], []
-        sums = [np.concatenate([[0], np.cumsum(v)]) for v in (s, h, s * s, s * h, side)]
+        X, Y, XX, XY, C = (np.concatenate([[0], np.cumsum(v)]).tolist() for v in (s, h, s * s, s * h, side))
+        first = np.searchsorted(s, s + least - 1e-6).tolist()
+        s = s.tolist()  # plain numbers are read one at a time much faster than those of an array
         for i, a in enumerate(s):
-            j = np.searchsorted(s, a + least - 1e-6)
+            j = first[i]
             if j >= len(s) or a > end:
                 break
             # Grow the stretch until it is long enough for the slopes beside it
             while True:
-                n, (x, y, xx, xy, c) = j + 1 - i, (v[j + 1] - v[i] for v in sums)
+                n, c = j + 1 - i, C[j + 1] - C[i]
                 want = min(longest, least * max(1, c / n / sure) ** 2)
                 if s[j] - a >= want - 1e-6:
                     break
                 j += 1
                 if j >= len(s):
                     break
-            if j < len(s) and s[j] > 0 and -(n * xy - x * y) / (n * xx - x * x) + off * c / n / (s[j] - a) < fall:
+            if j >= len(s) or s[j] <= 0:
+                continue
+            x, y, xx, xy = X[j + 1] - X[i], Y[j + 1] - Y[i], XX[j + 1] - XX[i], XY[j + 1] - XY[i]
+            if -(n * xy - x * y) / (n * xx - x * x) + off * c / n / (s[j] - a) < fall:
                 lo, hi = max(0, a), min(end, s[j])
                 if hit and lo <= hit[-1][1]:
                     hit[-1][1] = max(hi, hit[-1][1])

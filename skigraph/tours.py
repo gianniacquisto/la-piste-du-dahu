@@ -9,6 +9,7 @@ Climbs beside the pistes are worked out here, as few are mapped. They follow the
 import json, math, re, sys, time, urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 import networkx as nx
 import numpy as np
 from .fetch import DATA, OVERPASS, get
@@ -70,6 +71,7 @@ def fetch(force=False):
             out.append(o)
         RAW.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     fetch_camptocamp(force)
+    found.cache_clear()
     every = found() + [t for k in CAMP_AREAS for t in camptocamp(k)]
     for t in every:
         P = t["pts"]
@@ -151,6 +153,7 @@ def label(t):
     return s[:1].upper() + s[1:]
 
 
+@cache
 def found():
     """Every route: name, tags and points. A way that is part of a mapped route is not listed again on its own."""
     els = json.loads(RAW.read_text())
@@ -306,6 +309,7 @@ def payload(key, xy, G=None, villages=()):
     """Routes that lie mostly on the walking map of this resort: waymarked ones, then climbs beside the pistes of G, then the others. With G, routes that start far from its lifts and pistes are left out."""
     s, w, n, e = area(key)
     slopes_ = [np.array(d["pts"]) for *_, d in G.edges(data=True) if d["type"] != "walk"] if G else []
+    paths = cache(lambda: load(key, (s, w, n, e)))
     marks = roads = None
     out = []
     for t in found() + (camptocamp(key) if key in CAMP_AREAS else []) + (beside(G, key, villages) if G else []):
@@ -317,13 +321,13 @@ def payload(key, xy, G=None, villages=()):
         name, place = t["name"], 3 if "beside" in t else 0
         if not name or re.fullmatch(r"itinéraire ski de randonnée", name, re.I):
             if marks is None:
-                marks = [m for m in load(key, (s, w, n, e))[2] if m["kind"] != "view"]
+                marks = [m for m in paths()[2] if m["kind"] != "view"]
             top = t["fine"][max(range(len(t["h"])), key=t["h"].__getitem__)]
             gap = lambda m: max(0, dist(m["at"], top) - m["half"])
             m = min(marks, key=gap)
             name, place = m["name"], 1 if gap(m) <= MARK_M else 2
         if roads is None:
-            roads = [np.array(x["pts"]) for x in load(key, (s, w, n, e))[0] if x["kind"] >= ROAD] if trails.found(key) else []
+            roads = [np.array(x["pts"]) for x in paths()[0] if x["kind"] >= ROAD] if trails.found(key) else []
         road = roadside(roads, np.array(t["fine"][0]))
         segs = []
         for steep, a, b in t["runs"]:
