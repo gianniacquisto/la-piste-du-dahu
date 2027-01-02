@@ -902,5 +902,18 @@
  "Your location is off. Tap the button again to turn it on.": "Din placering er slået fra. Tryk på knappen igen for at slå den til.",
  "Weekend snow": "Weekendens sne",
  "No new snow is forecast here.": "Der ventes ingen nysne her.",
- "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Forventet nysne fra fredag til søndag ved den højeste lift, beregnet af vejrmodeller."
+ "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Forventet nysne fra fredag til søndag ved den højeste lift, beregnet af vejrmodeller.",
+ "How far can I get?": "Hvor langt kan jeg nå?",
+ "Watch it spread": "Se det brede sig",
+ "Time": "Tid",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "Den del af pisterne i dine farver, som du kan nå og køre på den tid, uden pause.",
+ "Play again": "Afspil igen",
+ "Or tap the map to start anywhere.": "Eller tryk på kortet for at starte hvor som helst.",
+ "The skiers on the map are simulated: each takes a way at random. ": "Skiløberne på kortet er simulerede: hver vælger vej tilfældigt. ",
+ "Hide them": "Skjul dem",
+ "You can bring the skiers back in the settings.": "Du kan få skiløberne tilbage i indstillingerne.",
+ "Simulated skiers on the map": "Simulerede skiløbere på kortet",
+ "Show": "Vis",
+ "Hide": "Skjul",
+ "Simulated skiers": "Simulerede skiløbere"
 }

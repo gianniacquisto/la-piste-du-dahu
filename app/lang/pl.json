@@ -902,5 +902,18 @@
  "Your location is off. Tap the button again to turn it on.": "Twoja lokalizacja jest wyłączona. Dotknij przycisku ponownie, aby ją włączyć.",
  "Weekend snow": "Śnieg w weekend",
  "No new snow is forecast here.": "Nie prognozuje się tu świeżego śniegu.",
- "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Prognoza świeżego śniegu od piątku do niedzieli przy najwyższym wyciągu, szacunek modeli pogodowych."
+ "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Prognoza świeżego śniegu od piątku do niedzieli przy najwyższym wyciągu, szacunek modeli pogodowych.",
+ "How far can I get?": "Jak daleko dotrę?",
+ "Watch it spread": "Zobacz, jak się rozchodzi",
+ "Time": "Czas",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "Część tras w wybranych kolorach, do których można dotrzeć i którymi można zjechać w tym czasie bez przerwy.",
+ "Play again": "Odtwórz ponownie",
+ "Or tap the map to start anywhere.": "Lub dotknij mapy, aby zacząć w dowolnym miejscu.",
+ "The skiers on the map are simulated: each takes a way at random. ": "Narciarze na mapie są symulowani: każdy wybiera drogę losowo. ",
+ "Hide them": "Ukryj ich",
+ "You can bring the skiers back in the settings.": "Narciarzy można przywrócić w ustawieniach.",
+ "Simulated skiers on the map": "Symulowani narciarze na mapie",
+ "Show": "Pokaż",
+ "Hide": "Ukryj",
+ "Simulated skiers": "Symulowani narciarze"
 }

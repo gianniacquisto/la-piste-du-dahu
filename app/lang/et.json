@@ -902,5 +902,18 @@
  "Your location is off. Tap the button again to turn it on.": "Sinu asukoht on välja lülitatud. Sisselülitamiseks puuduta nuppu uuesti.",
  "Weekend snow": "Nädalavahetuse lumi",
  "No new snow is forecast here.": "Siia uut lund ei ennustata.",
- "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Uue lume prognoos reedest pühapäevani kõrgeima tõstuki juures, ilmamudelite hinnang."
+ "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Uue lume prognoos reedest pühapäevani kõrgeima tõstuki juures, ilmamudelite hinnang.",
+ "How far can I get?": "Kui kaugele ma jõuan?",
+ "Watch it spread": "Vaata, kuidas see levib",
+ "Time": "Aeg",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "Osa sinu värvi nõlvadest, milleni jõuad ja mille saad selle aja jooksul ilma pausita läbi sõita.",
+ "Play again": "Esita uuesti",
+ "Or tap the map to start anywhere.": "Või puuduta kaarti, et alustada ükskõik kust.",
+ "The skiers on the map are simulated: each takes a way at random. ": "Suusatajad kaardil on simuleeritud: igaüks valib tee juhuslikult. ",
+ "Hide them": "Peida nad",
+ "You can bring the skiers back in the settings.": "Suusatajad saad tagasi tuua seadetes.",
+ "Simulated skiers on the map": "Simuleeritud suusatajad kaardil",
+ "Show": "Näita",
+ "Hide": "Peida",
+ "Simulated skiers": "Simuleeritud suusatajad"
 }

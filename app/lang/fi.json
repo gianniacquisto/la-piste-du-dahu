@@ -902,5 +902,18 @@
  "Your location is off. Tap the button again to turn it on.": "Sijaintisi on pois päältä. Ota se käyttöön napauttamalla painiketta uudelleen.",
  "Weekend snow": "Viikonlopun lumi",
  "No new snow is forecast here.": "Tänne ei ennusteta uutta lunta.",
- "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Ennuste uudesta lumesta perjantaista sunnuntaihin ylimmän hissin korkeudella, säämallien arvio."
+ "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Ennuste uudesta lumesta perjantaista sunnuntaihin ylimmän hissin korkeudella, säämallien arvio.",
+ "How far can I get?": "Kuinka pitkälle pääsen?",
+ "Watch it spread": "Katso, miten se leviää",
+ "Time": "Aika",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "Osuus valitsemiesi väristen rinteiden pituudesta, jonka ehdit saavuttaa ja laskea siinä ajassa ilman taukoa.",
+ "Play again": "Toista uudelleen",
+ "Or tap the map to start anywhere.": "Tai napauta karttaa aloittaaksesi mistä tahansa.",
+ "The skiers on the map are simulated: each takes a way at random. ": "Kartan laskijat ovat simuloituja: kukin valitsee reittinsä sattumanvaraisesti. ",
+ "Hide them": "Piilota ne",
+ "You can bring the skiers back in the settings.": "Voit palauttaa laskijat asetuksista.",
+ "Simulated skiers on the map": "Simuloidut laskijat kartalla",
+ "Show": "Näytä",
+ "Hide": "Piilota",
+ "Simulated skiers": "Simuloituja laskijoita"
 }

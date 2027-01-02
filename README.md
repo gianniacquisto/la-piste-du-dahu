@@ -8,14 +8,14 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 
 [![A way from Zermatt to the Matterhorn Glacier Ride, drawn on the 3D map, with two routes to choose from](.github/readme/route.jpg)](https://lapistedudahu.eu/#zermatt-route-en)
 
-| Every area on one map | Directions, one step at a time | Footpaths in summer |
-|:---:|:---:|:---:|
-| <img src=".github/readme/areas.jpg" width="250" alt="Map of Europe with a pin for each ski area"> | <img src=".github/readme/steps.jpg" width="250" alt="Step 1 of 9: the Patrullarve lift, 8 minutes, then the pistes to follow"> | <img src=".github/readme/hike.jpg" width="250" alt="Summer map of Zermatt and Cervinia with its paths and mountain huts"> |
+| Every area on one map | How far you get in an hour | Directions, one step at a time | Footpaths in summer |
+|:---:|:---:|:---:|:---:|
+| <img src=".github/readme/areas.jpg" width="190" alt="Map of Europe with a pin for each ski area"> | <img src=".github/readme/far.jpg" width="190" alt="Pistes coloured from orange to purple by the time it takes to reach them from a point above Zermatt: 68% in one hour"> | <img src=".github/readme/steps.jpg" width="190" alt="Step 1 of 9: the Patrullarve lift, 8 minutes, then the pistes to follow"> | <img src=".github/readme/hike.jpg" width="190" alt="Summer map of Zermatt and Cervinia with its paths, mountain huts and a hike from A to B"> |
 
 ## What it does
 
 - **Find the way.** Up to three routes from A to B, on the piste colours you choose, with step-by-step directions. It can avoid drag lifts, and flat pistes if you are on a snowboard.
-- **Plan the day.** The most new skiing in the hours you have, the best place to meet, the longest and the steepest runs, and the places where you could get stuck.
+- **Plan the day.** How far you can get, spreading over the map minute by minute, the most new skiing in the hours you have, the best place to meet, the longest and the steepest runs, and the places where you could get stuck.
 - **Know what is open.** Routes go around the lifts and pistes that the resort reports closed today, where that is known. Each area has its weather for the week, and the map of Europe shows where it will snow this weekend.
 - **Find what is near.** The closest toilet, restaurant, bar, ski rental, ski school or cash machine, and the way there.
 - **Leave the lifts.** Ski touring routes in winter, and in summer waymarked routes or a hike you map yourself, with height profiles and GPX files.
