@@ -10,7 +10,7 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 
 | Every area on one map | How far you get in an hour | Directions, one step at a time | Footpaths in summer |
 |:---:|:---:|:---:|:---:|
-| <img src=".github/readme/areas.jpg" width="190" alt="Map of Europe with a pin for each ski area, coloured by the snow forecast for the next seven days"> | <img src=".github/readme/far.jpg" width="190" alt="Pistes coloured from orange to purple by the time it takes to reach them from a point above Zermatt: 68% in one hour"> | <img src=".github/readme/steps.jpg" width="190" alt="Step 1 of 9: the Patrullarve lift, 8 minutes, then the pistes to follow"> | <img src=".github/readme/hike.jpg" width="190" alt="Summer map of Zermatt and Cervinia with its paths, mountain huts and a hike from A to B"> |
+| <img src=".github/readme/areas.jpg" width="190" alt="Map of Europe with a pin for each ski area, with the snow forecast for the next seven days switched on"> | <img src=".github/readme/far.jpg" width="190" alt="Pistes coloured from orange to purple by the time it takes to reach them from a point above Zermatt: 68% in one hour"> | <img src=".github/readme/steps.jpg" width="190" alt="Step 1 of 9: the Patrullarve lift, 8 minutes, then the pistes to follow"> | <img src=".github/readme/hike.jpg" width="190" alt="Summer map of Zermatt and Cervinia with its paths, mountain huts and a hike from A to B"> |
 
 ## What it does
 
