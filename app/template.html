@@ -2549,9 +2549,9 @@ function seek(){if(aim&&!GPS.follow&&!held||view.on?.some(i=>[E[i].p[0],E[i].p.a
 const closeUp=()=>S.key?fitk*10:.07;
 /* The size at which the whole of the open area is in view, whatever the map is framed on now */
 const wholeK=()=>{const q=frame(),span=i=>{const v=q.map(n=>n[i]);return Math.max(...v)-Math.min(...v)};return Math.min(fitk,(W-36)/span(0),(H-hid-lid()-90)/span(1)/Math.sin(TILT))};
-function zoom(f,x=W/2,y=H/2,how=2){halt();held=1;const k=Math.min(closeUp(),Math.max(S.key?leaveK():widek*.4,cam.k*f)),o=under(x,y),q=o&&P(...o);f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;if(o)pinned(o,[x+(q[0]-x)*f,y+(q[1]-y)*f]);move(how)}
-/* The ground at a point of the map of all areas. Its heights flatten on the way in (lens), so a zoom has to hold on to the ground itself */
-function under(x,y){if(S.key)return null;lens();const c=Math.cos(cam.az),s=Math.sin(cam.az),u=(x-W/2-cam.x)/cam.k,v=(H/2+cam.y-y)/cam.k;let o,z=0;for(let i=0;i<5;i++){const n=(v-z*EX*Math.cos(TILT))/Math.sin(TILT),a=X0+u*c+n*s,b=Y0-u*s+n*c,h=height(a,b);o=[a,b,h];z=i?(z+h)/2:h}return o}
+function zoom(f,x=W/2,y=H/2,how=2){halt();held=1;const k=Math.min(closeUp(),Math.max(S.key?leaveK():widek*.4,cam.k*f)),o=S.key?null:under(x,y),q=o&&P(...o);f=k/cam.k;cam.x=(cam.x+W/2-x)*f+x-W/2;cam.y=(cam.y+H/2-y)*f+y-H/2;cam.k=k;if(o)pinned(o,[x+(q[0]-x)*f,y+(q[1]-y)*f]);move(how)}
+/* The ground at a point of the screen. The map turns around it. On the map of all areas a zoom holds on to it too, as its heights flatten on the way in (lens) */
+function under(x,y){lens();const c=Math.cos(cam.az),s=Math.sin(cam.az),u=(x-W/2-cam.x)/cam.k,v=(H/2+cam.y-y)/cam.k,st=Math.sin(TILT),up=EX*Math.cos(TILT),at=n=>{const a=X0+u*c+n*s,b=Y0-u*s+n*c;return[a,b,height(a,b)]},past=n=>n*st+(at(n)[2]-Z0)*up>=v;let lo=(v-(4900-Z0)*up)/st,hi=(v-(-100-Z0)*up)/st;const d=(hi-lo)/400;while(lo+d<hi&&!past(lo+d))lo+=d;hi=lo+d;for(let i=0;i<12;i++){const m=(lo+hi)/2;past(m)?hi=m:lo=m}return at(hi)}
 /* The size at which an area opens, as most of the screen is its pistes by then, and the smaller one at which it closes again */
 const openK=k=>{const b=SKETCH?.[k]?.b;return b?Math.min(.05,.6*Math.min((W-36)/(b[2]-b[0]),(H-hid-lid()-90)/(b[3]-b[1])/.63)):.02},leaveK=()=>Math.min(wholeK()*.4,openK(whole(S.key))*.7);
 /* From the map of all areas into one and back, without a cut. The two are maps of their own, at the same scale but for the heights, so the switch is made
@@ -2648,8 +2648,13 @@ function offSketch(k,x,y){const q=P(...seat(k)),b=SKETCH?.[k]?.b||[0,0,0,0],t=ca
 /* The area closest to a point, at most r pixels away. inView: only those whose pin is on the screen */
 const nearSketch=(x,y,r,inView)=>{let b=null,best=[r,1/0];for(const k of new Set(shown().map(whole))){const d=offSketch(k,x,y);if(d>best[0])continue;const q=P(...seat(k));if(inView&&(q[0]<0||q[0]>W||q[1]<TOP||q[1]>H))continue;const m=Math.hypot(q[0]-x,q[1]-y);if(d<best[0]||m<best[1]){best=[d,m];b=k}}return b};
 const areaAt=(x,y)=>nearSketch(x,y,Math.min(W,H)*.5),onSketch=(x,y)=>SKETCH&&cam.k>widek*16?nearSketch(x,y,1)??undefined:undefined;
-const turn=a=>{halt();held=1;cam.az+=a;move(1)};
-$('ccw').onclick=()=>nudge(()=>turn(.35));$('cw').onclick=()=>nudge(()=>turn(-.35));for(const[id,f]of[['zin',1.35],['zout',1/1.35]])$(id).onclick=()=>through(f,W/2,(H-hid)/2)||nudge(()=>zoom(f,W/2,(H-hid)/2,1));$('reset').onclick=()=>glide(0,400);
+/* Turns the map by a, and the ground at x, y stays there */
+function turn(a,x,y){const o=under(x,y),q=P(...o);cam.az+=a;pinned(o,q)}
+/* The turn buttons: around what is in the middle of the map, or around the visitor while the map follows them. Presses in a row add up */
+function swivel(a){const next=aim;halt();held=1;const now={...cam};if(next)Object.assign(cam,next);
+  const m=GPS.follow&&here()?placed(here()):null,o=m?[m.x,m.y,height(m.x,m.y)]:under(...middle()),p=P(...o),to={k:cam.k,az:cam.az+a,p};cam.az=to.az;pinned(o,p);const b={...cam};Object.assign(cam,now);
+  voyage(o,()=>to,calm()?0:260,t=>1-(1-t)**3,undefined,()=>aim=null);if(!calm())aim=b}
+$('ccw').onclick=()=>swivel(.35);$('cw').onclick=()=>swivel(-.35);for(const[id,f]of[['zin',1.35],['zout',1/1.35]])$(id).onclick=()=>through(f,W/2,(H-hid)/2)||nudge(()=>zoom(f,W/2,(H-hid)/2,1));$('reset').onclick=()=>glide(0,400);
 top.addEventListener('wheel',e=>{e.preventDefault();const t=performance.now(),late=seam||t<coast&&t-rolled<160,f=Math.exp(-e.deltaY*.0015);rolled=t;if(late)return;GPS.follow=0;through(f,e.offsetX,e.offsetY)||zoom(f,e.offsetX,e.offsetY)},{passive:false});
 const pt=new Map();let moved=0,twist=0,next='a';
 const closest=(o,x,y,r)=>{let b=null,d=r;for(const[k,p]of o){const q=Math.hypot(p[0]-x,p[1]-y);if(q<d){d=q;b=k}}return b};
@@ -2660,7 +2665,7 @@ top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
   if(!o){if(e.pointerType==='touch')return;const tour=S.q==='touring',hikes=S.q==='trail',it=S.key&&!S.summer&&S.q!=='route'&&S.q!=='far',b=it&&!tour?badgeAt(e.offsetX,e.offsetY,14):null,n=b??(tour?tourAt(e.offsetX,e.offsetY,14):hikes?trailAt(e.offsetX,e.offsetY,14):it?edgeAt(e.offsetX,e.offsetY,14):nearest(e.offsetX,e.offsetY,26)),t=$('tip');top.style.cursor=n!=null?'pointer':'';t.style.display=n==null||!S.key?'none':'block';if(n!=null&&S.key){t.textContent=b!=null?stopName(D.amenities[b]):tour?tourName(D.tours[n]):hikes?n.map(i=>trails()[i].name).join(', '):it?E[n].n?nm(E[n].n):link():nm(N[n][3]);t.style.left=Math.min(e.offsetX+14,W-200)+'px';t.style.top=e.offsetY+16+'px'}return}
   const now=[e.offsetX,e.offsetY];if(seam)return pt.set(e.pointerId,now);moved+=Math.hypot(now[0]-o[0],now[1]-o[1]);
   if(pt.size===1){if(moved>6){top.parentNode.classList.add('moved');halt();held=1;GPS.follow=0;cam.x+=now[0]-o[0];cam.y+=now[1]-o[1];move(2)}}
-  else{GPS.follow=0;top.parentNode.classList.add('moved');const q=[...pt].find(([k])=>k!==e.pointerId)[1],ang=p=>Math.atan2(p[1]-q[1],p[0]-q[0]);let da=ang(now)-ang(o);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;/* a pinch is never quite straight: the map turns once the fingers clearly do */if(Math.abs(twist)>.22)cam.az-=da;else twist+=da;cam.x+=(now[0]-o[0])/2;cam.y+=(now[1]-o[1])/2;const f=Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),x=(now[0]+q[0])/2,y=(now[1]+q[1])/2;through(f,x,y)||zoom(f,x,y)}
+  else{GPS.follow=0;top.parentNode.classList.add('moved');const q=[...pt].find(([k])=>k!==e.pointerId)[1],ang=p=>Math.atan2(p[1]-q[1],p[0]-q[0]);let da=ang(now)-ang(o);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;/* a pinch is never quite straight: the map turns once the fingers clearly do */if(Math.abs(twist)>.22)turn(-da,(o[0]+q[0])/2,(o[1]+q[1])/2);else twist+=da;cam.x+=(now[0]-o[0])/2;cam.y+=(now[1]-o[1])/2;const f=Math.hypot(now[0]-q[0],now[1]-q[1])/Math.max(1,Math.hypot(o[0]-q[0],o[1]-q[1])),x=(now[0]+q[0])/2,y=(now[1]+q[1])/2;through(f,x,y)||zoom(f,x,y)}
   pt.set(e.pointerId,now)});
 top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moving||landed)settle();if(moved>6||pt.size||seam)return;
   if(S.key){const k=Object.keys(NEXT).find(k=>{const b=NEXT[k];return e.offsetX>b[0]-4&&e.offsetX<b[2]+4&&e.offsetY>b[1]-6&&e.offsetY<b[3]+18});if(k)return across(k,1)}
