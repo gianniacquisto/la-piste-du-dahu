@@ -910,5 +910,18 @@
  "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Pa to, kas norādīts kā atvērts, ceļa nav. Šis ir parastais maršruts ar slēgtiem pacēlājiem vai trasēm.",
  "Curiosities": "Interesanti",
  "Units": "Mērvienības",
- "Your location is off. Tap the button again to turn it on.": "Jūsu atrašanās vieta ir izslēgta. Lai ieslēgtu, vēlreiz pieskarieties pogai."
+ "Your location is off. Tap the button again to turn it on.": "Jūsu atrašanās vieta ir izslēgta. Lai ieslēgtu, vēlreiz pieskarieties pogai.",
+ "How far can I get?": "Cik tālu es varu tikt?",
+ "Watch it spread": "Skatieties, kā tas izplešas",
+ "Time": "Laiks",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "Jūsu krāsu trašu daļa, ko šajā laikā bez pauzes varat sasniegt un nobraukt.",
+ "Play again": "Atskaņot vēlreiz",
+ "Or tap the map to start anywhere.": "Vai pieskarieties kartei, lai sāktu no jebkuras vietas.",
+ "The skiers on the map are simulated: each takes a way at random. ": "Slēpotāji kartē ir simulēti: katrs izvēlas ceļu nejauši. ",
+ "Hide them": "Paslēpt tos",
+ "You can bring the skiers back in the settings.": "Slēpotājus var atkal ieslēgt iestatījumos.",
+ "Simulated skiers on the map": "Simulēti slēpotāji kartē",
+ "Show": "Rādīt",
+ "Hide": "Paslēpt",
+ "Simulated skiers": "Simulēti slēpotāji"
 }

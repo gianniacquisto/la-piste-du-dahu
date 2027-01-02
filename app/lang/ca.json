@@ -910,5 +910,18 @@
  "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "No hi ha camí amb el que consta com a obert. Aquesta és la ruta habitual, amb remuntadors o pistes tancats.",
  "Curiosities": "Curiositats",
  "Units": "Unitats",
- "Your location is off. Tap the button again to turn it on.": "La teva ubicació està desactivada. Torna a tocar el botó per activar-la."
+ "Your location is off. Tap the button again to turn it on.": "La teva ubicació està desactivada. Torna a tocar el botó per activar-la.",
+ "How far can I get?": "Fins on puc arribar?",
+ "Watch it spread": "Mira com s’estén",
+ "Time": "Temps",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "La part de les pistes dels teus colors on pots arribar i esquiar en aquest temps, sense pauses.",
+ "Play again": "Torna-ho a veure",
+ "Or tap the map to start anywhere.": "O toca el mapa per sortir des de qualsevol lloc.",
+ "The skiers on the map are simulated: each takes a way at random. ": "Els esquiadors del mapa són simulats: cadascun tria el camí a l’atzar. ",
+ "Hide them": "Amaga’ls",
+ "You can bring the skiers back in the settings.": "Pots tornar a mostrar els esquiadors a la configuració.",
+ "Simulated skiers on the map": "Esquiadors simulats al mapa",
+ "Show": "Mostra",
+ "Hide": "Amaga",
+ "Simulated skiers": "Esquiadors simulats"
 }

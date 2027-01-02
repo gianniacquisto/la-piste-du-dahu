@@ -910,5 +910,18 @@
  "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "A nyitottnak jelentett részeken nincs út oda. Ez a szokásos útvonal, zárt felvonókkal vagy pályákkal.",
  "Curiosities": "Érdekességek",
  "Units": "Mértékegységek",
- "Your location is off. Tap the button again to turn it on.": "A helyzeted ki van kapcsolva. Koppints újra a gombra a bekapcsolásához."
+ "Your location is off. Tap the button again to turn it on.": "A helyzeted ki van kapcsolva. Koppints újra a gombra a bekapcsolásához.",
+ "How far can I get?": "Meddig juthatok el?",
+ "Watch it spread": "Nézze, ahogy terjed",
+ "Time": "Idő",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "Az Ön színeihez tartozó pályák azon része, amelyet ennyi idő alatt, szünet nélkül elérhet és lesíelhet.",
+ "Play again": "Lejátszás újra",
+ "Or tap the map to start anywhere.": "Vagy koppintson a térképre, és induljon bárhonnan.",
+ "The skiers on the map are simulated: each takes a way at random. ": "A térképen látható síelők szimuláltak: mindegyik véletlenszerűen választ utat. ",
+ "Hide them": "Elrejtés",
+ "You can bring the skiers back in the settings.": "A síelőket a beállításokban hozhatja vissza.",
+ "Simulated skiers on the map": "Szimulált síelők a térképen",
+ "Show": "Megjelenítés",
+ "Hide": "Elrejtés",
+ "Simulated skiers": "Szimulált síelők"
 }
