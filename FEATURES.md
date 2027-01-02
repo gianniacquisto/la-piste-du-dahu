@@ -106,10 +106,12 @@ The button on the map marks the visitor's position, names the nearest piste or l
 
 ## Open today
 
-The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and pistes the resorts report open, and routes, day plans and distances avoid what is closed. The browser asks it directly, when an area opens and at most once an hour after that, so there is no server and no scheduled job. LiftRadar reads the resorts at about 08:20, 09:40 and 13:40, so a lift that closes later still shows as open; the page always gives the time of the report.
+The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and pistes the resorts report open, and directions avoid what is closed. The browser asks it directly, when an area opens and at most once an hour after that, so there is no server and no scheduled job. LiftRadar reads the resorts at about 08:20, 09:40 and 13:40, so a lift that closes later still shows as open; the page always gives the time of the report.
 
+- **Only directions avoid closures** (`closed()`): routes from A to B, the way to a toilet, restaurant or ski tour, and the way home in the turn-back countdown. The map draws closed pistes and lifts dashed there. Every other answer, such as what suits my level, how far I can get, day plans and where to meet, counts all pistes and lifts, and the map draws them as usual. A day plan still lists what on it is reported closed. A lift the visitor marks as closed by hand is left out everywhere.
+- **Show all.** "Closed pistes and lifts" in the settings makes directions use and draw what is closed too (`ski-shut`). The button under a route switches the same setting. What is reported closed on a route is still named under it.
 - **Never open by mistake.** A lift or piste is open or closed only when a report read today says so, by an id and name known here. A report from another day, one the resort itself dated earlier, two that disagree or none at all make it unknown. Unknown ones stay in routes and are listed under them (`today` in the template).
-- Nothing is avoided when the report was read before 09:30 (`EARLY`), as lifts that have not started yet read as closed, from 17:00 (`LATE`), as visitors are then planning another day, or when no lift at all is open. When closures leave no way from A to B, the usual route shows with what is closed on it. One tap includes what is closed.
+- Nothing is avoided when the report was read before 09:30 (`EARLY`), as lifts that have not started yet read as closed, from 17:00 (`LATE`), as visitors are then planning another day, or when no lift at all is open. When closures leave no way from A to B, the usual route shows with what is closed on it.
 - `skigraph/live.py` works out ahead of time which of LiftRadar's lifts is which of ours, by name, then by the height of both ends or, for pistes, height and colour. What cannot be told apart is left out. It writes `docs/live/<area>.js`; areas without one say that openings are not known.
 - Run `python -m skigraph.live` and then the export at the start of a season, or when many lifts of an area show as unknown. `data/live.json` holds names, ids and heights only, never a state. The heights come from OpenSkiData (© OpenStreetMap contributors, ODbL).
 - The files read are marked experimental by LiftRadar and may change without notice; everything then shows as unknown.
@@ -122,7 +124,7 @@ The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and
 
 ## Coming snow
 
-In winter the pins on the map of all areas are coloured by the new snow forecast for the next seven days, today included, and the names carry the amount. A tap on a day shows that day alone. Areas with most snow are named first. A tap on the line above the days lists the five areas that get most, in the chosen country and mountain range. The list of mountains can be sorted by the snow of the seven days.
+In winter the map of all areas has a **Snow** switch. Switched on, the pins are coloured by the new snow forecast for the next seven days, today included, from grey for none through pale to dark for the most, and the names carry the amount. A tap on a day shows that day alone. Areas with most snow are named first. A tap on the title of the box lists the five areas that get most, in the chosen country and mountain range. The list of mountains can be sorted by the snow of the seven days, with the switch on or off. The switch starts off at each visit.
 
 - The amounts are for the highest lift station of each area, as on its weather page, and are estimates by weather models. Today's is for the whole day, so part of it may have fallen already. Days are counted in Paris time everywhere. They say nothing about the snow that was there before, and the last days are less certain than the first.
 - They come from [Open-Meteo](https://open-meteo.com/) too (CC BY 4.0, credited in the list), but through one file made four times a day for everybody, from October to May. Asking for 217 areas counts as 217 calls, so about 46 visitors a day would use up the free limit if each browser asked by itself.
@@ -188,7 +190,7 @@ On an upright phone a resort opens turned to the side from which its pistes come
 
 ### Simulated skiers
 
-On the opening screen of a resort in winter, dots ride the lifts and ski the pistes that are open and in the colours picked, at 60 times real speed. **They are not real people**, and the map says so: each takes a way at random at every junction, so a crowd on the map says nothing about queues. "Hide them" under the distance and a row in the settings turn them off. They also stay away with reduced motion set on the device, and on phones too slow to draw them smoothly.
+On the opening screen of a resort in winter, dots ride the lifts and ski the pistes in the colours picked, reported closed or not, at 60 times real speed. **They are not real people**, and the map says so: each takes a way at random at every junction, so a crowd on the map says nothing about queues. "Hide them" under the distance and a row in the settings turn them off. They also stay away with reduced motion set on the device, and on phones too slow to draw them smoothly.
 
 ### How far can I get
 
@@ -226,7 +228,7 @@ On phones the panel slides over the map and rests at one of three heights (`SNAP
 
 ### Settings
 
-The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the gear opens the settings: text size, piste colours that stay apart with red-green colour blindness (`APART`), the simulated skiers, language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
+The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the gear opens the settings: text size, piste colours that stay apart with red-green colour blindness (`APART`), whether directions avoid closed pistes and lifts, the simulated skiers, language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
 
 **Units**: everything stays metric inside, and `ht()`, `kms()`, `dist()`, `deg()`, `cm()` and `kmh()` turn it into feet, miles and °F where it is written out, so new text should use them and never add " m" or " km" itself.
 
