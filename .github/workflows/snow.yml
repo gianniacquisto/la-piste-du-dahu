@@ -1,0 +1,34 @@
+# The coming snow on the map of all areas: asks for every area's forecast once for all visitors, and keeps the answer
+# as the only file of the branch "snow". See skigraph/snow.py, and "Coming snow" in ARCHITECTURE.md.
+name: Snow forecast
+on:
+  schedule:
+    - cron: "17 1,7,13,19 * 1-5,10-12 *" # the page shows winter from November to April, and anyone can switch to it a little before and after
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/snow.yml, skigraph/snow.py, docs/tops.json]
+permissions:
+  contents: write
+concurrency: snow
+jobs:
+  snow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the script and the list of places
+        run: |
+          for f in skigraph/snow.py docs/tops.json; do
+            curl -fsSL --retry 5 --create-dirs -o "$f" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/$f"
+          done
+      - name: Ask for the forecasts
+        run: mkdir out && python3 skigraph/snow.py out/snow.json
+      - name: Replace the file on the branch "snow"
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b snow
+          git add snow.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Snow forecast"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" snow

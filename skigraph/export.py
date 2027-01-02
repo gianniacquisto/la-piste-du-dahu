@@ -15,7 +15,7 @@ from .build import DRAG, build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import amenities, ground, langs, live, pages, parts, peaks, places, prints, ranks, tours, trails, trails_fetch, villages
+from . import amenities, ground, langs, live, pages, parts, peaks, places, prints, ranks, snow, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -378,6 +378,7 @@ if __name__ == "__main__":
     data = {k: read_back(k) for k in RESORTS}
     world["pins"] = {k: flat(*d["at"]) for k, d in data.items()
                      if k not in {d["wider"] for d in data.values()}}
+    (DOCS / "tops.json").write_text(pack({k: snow.top(read(k)) for k in RESORTS if not RESORTS[k].get("wider")}) + "\n")  # where the snow forecast is asked for
     world.update(places.names())
     sketches = f"skiPistes({pack({k: prints.sketch(read(k)) for k in RESORTS if not RESORTS[k].get('wider')})})\n"
     (DOCS / "pistes.js").write_text(sketches)
@@ -391,7 +392,7 @@ if __name__ == "__main__":
         js = langs.built(l, source, NAME)
         (DOCS / "lang" / f"{l}.js").write_text(js)
         spoken[l] = [langs.name(l), version(js)]
-    page = langs.prepare(source).replace("/*TONGUES*/{}", pack(spoken)).replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
+    page = langs.prepare(source).replace("/*TONGUES*/{}", pack(spoken)).replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("/*NIGHT*/", (APP / "static" / "night.js").read_text()).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
     publish([u for made in (pages, parts, ranks) for u in made.write(DOCS, SITE, NAME, data, read)])
     print("docs/index.html", len(page) // 1024, "KB")

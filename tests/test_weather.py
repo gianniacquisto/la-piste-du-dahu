@@ -16,7 +16,7 @@ def test_forecast(tmp_path):
     js = tmp_path / "w.js"
     js.write_text(src + f"""
 const h={json.dumps(hourly)},t=Date.parse('2026-12-31T17:56:00Z');
-console.log(JSON.stringify({{f:forecast({{hourly:h}},t),late:forecast({{hourly:h}},t+30*864e5),at:heights({json.dumps(resort)}),url:askSky(heights({json.dumps(resort)}))}}))""")
+console.log(JSON.stringify({{f:forecast({{hourly:h}},t),late:forecast({{hourly:h}},t+30*864e5),at:heights({json.dumps(resort)}),url:askSky(heights({json.dumps(resort)})),north:forecast({{hourly:h,timezone:'Europe/Helsinki'}},t).hour,ask:askSky(heights({json.dumps(resort)}),'Europe/Helsinki')}}))""")
     got = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     f = got["f"]
     assert f["hour"] == 18 and f["temp"] == 8 and f["zero"] is None  # 17:56 in London is 18:56 in the Alps
@@ -26,4 +26,5 @@ console.log(JSON.stringify({{f:forecast({{hourly:h}},t),late:forecast({{hourly:h
     assert [d["date"] for d in f["days"]][::6] == ["2026-12-31", "2027-01-06"] and f["days"][0]["gust"] == 17  # by day, not at night
     assert got["late"] is None  # a forecast that no longer covers this hour is not shown
     assert got["at"] == [[46, 6, 2600, "Top"], [45, 6, 1500, "Base"]]
-    assert "elevation=2600,1500&" in got["url"]
+    assert "elevation=2600,1500&" in got["url"] and "timezone=Europe/Paris&" in got["url"]
+    assert got["north"] == 19 and "timezone=Europe/Helsinki&" in got["ask"]  # in Finland it is an hour later

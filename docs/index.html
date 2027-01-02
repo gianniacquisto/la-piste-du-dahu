@@ -25,8 +25,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" id="skin" content="#ffd200">
 <link rel="stylesheet" href="fonts/fonts.css">
-<script>/* Light or dark before the first paint: the phone's setting, unless the visitor chose otherwise */
-{let t;try{t=localStorage.getItem('ski-theme')}catch{}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}</script>
+<script>/* Light by day, dark at night where the visitor is. Nothing else decides it: no setting, and not the device's own dark mode.
+   The app carries this file in its page (skigraph/export.py), the plain pages load it. It runs before the first paint. */
+{const R=Math.PI/180;
+/* Where the sun stands at the moment t (ms) over a place: h its height in radians, [e, n] the way to it on the ground, as a step of length 1 to the east and the north. Good to a fraction of a degree */
+self.sunOver=(t,lat,lon)=>{const d=(t-946728e6)/864e5,g=(357.529+.98560028*d)*R,l=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,tilt=23.439*R,de=Math.asin(Math.sin(tilt)*Math.sin(l)),
+  ha=(280.46062+360.98564737*d+lon)*R-Math.atan2(Math.cos(tilt)*Math.sin(l),Math.cos(l)),la=lat*R,e=-Math.cos(de)*Math.sin(ha),n=Math.cos(la)*Math.sin(de)-Math.sin(la)*Math.cos(de)*Math.cos(ha),m=Math.hypot(e,n)||1;
+  return{h:Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(ha)),e:e/m,n:n/m}};
+/* The visitor's place, without asking for it: the city their time zone is named after */
+const Z='Amsterdam 52 5,Andorra 43 2,Athens 38 24,Belgrade 45 20,Berlin 52 13,Bratislava 48 17,Brussels 51 4,Bucharest 44 26,Budapest 47 19,Chisinau 47 29,Copenhagen 56 13,Dublin 53 -6,Gibraltar 36 -5,Helsinki 60 25,Istanbul 41 29,Kiev 50 31,Kyiv 50 31,Lisbon 39 -9,Ljubljana 46 15,London 52 0,Luxembourg 50 6,Madrid 40 -4,Malta 36 14,Minsk 54 28,Monaco 44 7,Moscow 56 38,Oslo 60 11,Paris 48 3,Podgorica 42 19,Prague 50 14,Reykjavik 64 -22,Riga 57 24,Rome 42 12,San_Marino 44 12,Sarajevo 44 18,Skopje 42 21,Sofia 43 23,Stockholm 59 18,Tallinn 59 25,Tirane 41 20,Vaduz 47 10,Vatican 42 12,Vienna 48 16,Vilnius 55 25,Warsaw 52 21,Zagreb 46 16,Zurich 47 9,Canary 28 -16,Madeira 33 -17,Azores 38 -26';
+/* Anywhere else the clock tells how far east they are, and the season of their summer time which half of the world they are in */
+self.whereabout=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}const c=/^(Europe|Atlantic)\//.test(z)&&Z.split(',').find(x=>x.split(' ')[0]===z.split('/')[1]);if(c)return c.split(' ').slice(1).map(Number);
+  const y=new Date().getFullYear(),a=new Date(y,0,1).getTimezoneOffset(),b=new Date(y,6,1).getTimezoneOffset();return[a>b?42:a<b?-34:20,-Math.max(a,b)/4]};
+/* Night begins when dusk is over, with the sun 6 degrees under the horizon */
+self.isNight=(t=Date.now(),at)=>sunOver(t,...at||whereabout()).h<-6*R;
+document.documentElement.dataset.theme=isNight()?'dark':'light'}
+</script>
 <style>
 :root{--z:1;color-scheme:light;--bg:#fff;--ink:#101216;--soft:#45505c;--line:#cfd7df;--acc:#ffd200;--acci:#101216;--sky:#ffd200;--ctl:#fff;--sec:#e9edf1;--seg:#101216;--segi:#fff;--field:#fff;--edge:#8794a1;--area:#e4ecf5;--mark:#101216;--slope:#0b5fe0;--ring:#0b5fe0;--rim:transparent;--sea:#d9e7f5;--you:#e5007d}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191d50;--ink:#fff;--soft:#d9d6f2;--line:#3c417f;--acc:#ffb092;--acci:#191d50;--sky:#232a6b;--ctl:#3a3f86;--sec:#2c3172;--seg:#ffb092;--segi:#191d50;--field:#232863;--edge:#8d90c8;--area:#2c3172;--mark:#ffb092;--slope:#ffb092;--ring:#fff3cf;--rim:#8d90c8;--sea:#232a6b;--you:#ff2fa0}
@@ -47,6 +61,7 @@ h1{flex:1;margin:0;font-size:39px;line-height:1;font-weight:800}
 .rnd{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:24px;background:var(--ctl)}
 .key #theme{order:3}.key #fav{order:2}.key #season{order:2}.key #back{margin-right:auto}
 #under{order:7;flex:1 0 100%;display:flex;justify-content:space-between}
+.suncurve{display:block;width:100%;height:56px;margin:8px 0 -8px;padding:0 10px}.suncurve path{fill:var(--acc)}.suncurve line{stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}.clock{display:flex;justify-content:space-between;font-weight:600}
 .scope{display:flex;padding:3px;border-radius:24px;background:var(--sec)}
 .pick{position:relative;display:block}.pick select{appearance:none;width:100%;height:48px;padding:0 38px 0 18px;border:0;border-radius:24px;background:var(--ctl);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pick option{background:var(--bg);color:var(--ink);font-weight:500}.pick svg{position:absolute;right:14px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none}
 .scope button{flex:1;min-height:42px;padding:0 12px;border:0;border-radius:21px;background:none;font-weight:700;line-height:1.15}
@@ -120,7 +135,8 @@ ol li span{flex:1}.sign{display:flex;gap:10px;align-items:baseline;padding:2px 0
 .shun{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.shun .act[aria-pressed=true]{background:var(--seg);color:var(--segi)}.shun select{flex:1 1 100%;min-width:0;height:48px;padding:0 14px;border:0;border-radius:24px;background:var(--sec);color:var(--ink);font:inherit;font-weight:700}
 .three{display:grid;gap:8px;margin:12px 0}.a .three .row{margin:0;min-height:56px}.three .row>span:last-child{font-weight:700}.three .row:first-child{background:var(--acc);color:var(--acci)}.three .row:first-child small{color:inherit}
 .rest{margin:0 0 14px!important}.rest>summary{display:grid;grid-template-columns:auto minmax(0,1fr) 20px;align-items:center;gap:12px;min-height:48px;padding:0 16px;border-radius:24px;background:var(--sec);font-weight:700;line-height:1.2;list-style:none}.rest>summary::-webkit-details-marker{display:none}.rest>summary small{overflow:hidden;color:var(--soft);font-size:13px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}.rest>summary svg{width:20px;height:20px}.rest[open]>summary svg{transform:rotate(180deg)}.rest[open]>summary small{visibility:hidden}
-.lv.gr button{font-size:15px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lv.gr button{font-size:15px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.act.wide{width:100%;margin:4px 0}
+.when{width:100%;height:52px;padding:0 16px;border:0;border-radius:16px;background:var(--sec);color:var(--ink);font:inherit;font-weight:700}
 .keep{margin:14px 0}.keep .act{width:100%}.keep p{margin:6px 0 0}.keep p:first-child{margin:0 0 6px}.keep .has{display:flex;align-items:center;gap:10px;min-height:48px;margin:0!important;padding-left:16px;border-radius:24px;background:var(--sec)}.has strong{flex:1}.has button{min-height:48px;padding:0 16px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
 .saved{display:flex;flex-wrap:wrap;gap:8px;margin-top:-22px;padding:0 16px 42px}:root[data-theme=dark] .saved{margin-top:-34px;padding-top:12px;background:linear-gradient(#9a5f9e calc(100% - 50px),#ffb092)}.saved p{display:flex;align-items:center;gap:8px;flex:1 0 100%;margin:0;font-weight:700}.saved button{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700;text-align:left}.saved :is(button,label)+p{margin-top:8px}.sort{display:flex;align-items:center;gap:10px;flex:1 0 100%;font-weight:700}.sort>span:first-child{overflow:visible}.sort .pick{flex:1;overflow:visible}.sort .pick select{height:44px;border-radius:22px;text-overflow:ellipsis}.saved span{line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved small{display:block;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .row.pickway{grid-template-columns:auto 1fr auto}.pickway .n{display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--seg);color:var(--segi)}
@@ -171,10 +187,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #you.old{--you:#77808c}#you.old .pulse{display:none}
 @keyframes pulse{from{transform:scale(1);opacity:.6}to{transform:scale(3.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){#you .pulse{display:none}}
+#dusk{display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 6px #0003;background:var(--seg);color:var(--segi)}#dusk.soon{background:#d91e2b;color:#fff}#dusk[hidden]{display:none}
 #me,#nav{display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 6px #0003}#nav{background:var(--acc);color:var(--acci)}#nav[aria-pressed=true]{background:var(--seg);color:var(--segi)}#me[aria-pressed=true]{background:var(--you);color:#fff}:root[data-theme=dark] #me[aria-pressed=true]{color:#101216}
 #hail{position:absolute;left:12px;top:12px;z-index:1;max-width:min(360px,calc(100% - 24px));margin:0;padding:10px 16px;border-radius:22px;background:var(--seg);color:var(--segi);font-weight:600;pointer-events:none}#hail:empty{display:none}
 #tip{position:absolute;pointer-events:none;background:var(--seg);color:var(--segi);padding:5px 10px;border-radius:6px;font-size:15px;max-width:260px;display:none}
 #info{position:absolute;right:4px;bottom:4px;height:44px;border:0;background:none;padding:0 6px;font-size:13px;font-weight:600}
+#snow{position:absolute;left:12px;width:min(366px,calc(100% - 24px));max-height:calc(100% - 200px);overflow:auto;background:var(--bg);border-radius:16px;box-shadow:0 1px 6px #0003;font-size:15px}
+#snow button{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-height:48px;padding:7px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left}#snow svg{width:18px;height:18px;margin-left:auto}#snow [aria-expanded=true] svg{transform:rotate(180deg)}
+#snow i{flex:none;display:inline-block;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink)}.steps{flex:1 0 100%;display:flex;justify-content:space-between;font-weight:600}.steps>span{display:flex;align-items:center;gap:6px}
+#snow .most button{flex-wrap:nowrap;min-height:44px;padding:4px 14px}#snow .most span{flex:1}#snow p{margin:4px 14px 12px}#snow a{color:inherit}
+#snow .days{display:flex;padding:0 6px 6px}#snow .days button{flex:1 1 auto;width:auto;justify-content:center;min-height:44px;padding:0 4px;border-radius:22px;font-weight:600}#snow .days [aria-pressed=true]{background:var(--seg);color:var(--segi)}
 #cred{position:absolute;right:8px;bottom:48px;max-width:min(330px,calc(100% - 16px));background:var(--bg);padding:8px 12px;border-radius:8px;font-size:15px;margin:0}
 #grip,#fold{display:none}
 /* The tab that puts the panel away and brings it back. Put away, the map takes the whole window */
@@ -194,7 +216,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #trip[open]{display:flex;flex-direction:column}
 #trip :focus-visible{outline-color:#fff}
 #trip header{display:flex;align-items:center;padding:10px 6px 0 16px;font-size:19px;font-weight:700}#trip header span{flex:1}
-#trip header .rnd{background:none}
+#trip header .rnd{background:none}#trip header small{display:block;font-size:15px}#trip [hidden]{display:none}
+#auto{display:flex;align-items:center;gap:10px;min-height:48px;margin:10px 16px 0;padding:6px 18px;border:0;border-radius:24px;background:#ffffff26;color:#fff;font:inherit;font-weight:600;text-align:left}
 #trip h2{margin:4px 14px 0;font:800 var(--fs,104px)/.9 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}
 #trip .sub{display:flex;align-items:center;gap:10px;margin:14px 16px 0;font-size:21px;font-weight:600}
 #leg{position:relative;inset:auto;flex:1;min-height:0;width:100%}
@@ -242,7 +265,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  .stowed .key aside,.stowed .key #fade{visibility:hidden}.stowed .key aside{transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility 0s .28s}
  .stowed .key .tools{bottom:calc(52px*var(--z) + 46px)}.stowed .key #info{bottom:calc(52px*var(--z) + 2px)}.stowed .key #cred{bottom:calc(52px*var(--z) + 46px)}
  .key .tools{top:auto;bottom:calc(var(--hid,0px) + 76px);right:10px;z-index:1}.home .tools{top:auto;bottom:48px;right:10px}.home #cred{bottom:96px}
- .key .tools{left:10px;flex-wrap:wrap-reverse;justify-content:flex-end;pointer-events:none}.tools button{pointer-events:auto}.key main:not(.moved) .tools>:not(#me,#nav){display:none}
+ .key .tools{left:10px;flex-wrap:wrap-reverse;justify-content:flex-end;pointer-events:none}.tools button{pointer-events:auto}.key main:not(.moved) .tools>:not(#me,#nav,#dusk){display:none}
  .key #hail{top:calc(60px*var(--z) + 8px)}
  .key #info{bottom:calc(var(--hid,0px) + 30px);z-index:1}.key #cred{bottom:calc(var(--hid,0px) + 74px);z-index:1}
 }
@@ -301,9 +324,9 @@ h1{text-wrap:balance}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
 </style><noscript><style>body.wait>#panel{display:block!important}</style></noscript></head><body class="wait"><div id="busy" role="status" hidden></div>
 <main><canvas id="land"></canvas><canvas id="top"></canvas><canvas id="crowd" aria-hidden="true"></canvas>
-<div class="tools"><button id="ccw">↺</button><button id="cw">↻</button><button id="zin">+</button><button id="zout">−</button><button id="reset">Reset</button><button id="me" aria-pressed="false" hidden></button><button id="nav" aria-pressed="false" hidden></button></div>
+<div class="tools"><button id="ccw">↺</button><button id="cw">↻</button><button id="zin">+</button><button id="zout">−</button><button id="reset">Reset</button><button id="me" aria-pressed="false" hidden></button><button id="nav" aria-pressed="false" hidden></button><button id="dusk" hidden></button></div>
 <div id="you" hidden><i class="acc"></i><i class="pulse"></i><i class="way"></i><i class="me"></i><b></b></div><p id="hail" role="status"></p><div id="hint" role="status" hidden></div>
-<div id="tip"></div><button id="info" aria-expanded="false" aria-controls="cred"><span id="sim" hidden></span>© OpenStreetMap</button><p id="cred" hidden></p></main>
+<div id="snow" hidden></div><div id="tip"></div><button id="info" aria-expanded="false" aria-controls="cred"><span id="sim" hidden></span>© OpenStreetMap</button><p id="cred" hidden></p></main>
 <header id="head"><button id="back" class="rnd"></button><h1 id="h1">La Piste du Dahu</h1><button id="seek" class="rnd"></button><button id="fav" class="rnd star" hidden></button><button id="theme" class="rnd"></button>
 <input id="hunt" type="search" autocomplete="off" enterkeyhint="search" hidden>
 <div id="sift" role="group"><label><select id="land-in"></select></label><label><select id="range-in"></select></label></div>
@@ -327,13 +350,13 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#
 /* Two looks for one layout: signs and snow by day, the last light on the peaks in dark mode.
    on: text on each piste colour; route: strokes under and along a route, widest first; sun: [turned from the viewer, height] */
 const THEMES={
-light:{sea:[147,199,240],low:[189,224,153],col:['#5d6c7c','#008545','#0b5fe0','#d91e2b','#101216'],on:['#fff','#fff','#fff','#fff','#fff'],ink:'#101216',hot:'#7a1fd0',flat:['#b0009c','#fff'],tour:'#7a1fd0',bare:'#7a4a12',halo:'#ffffffee',casing:['#fff','#fff','#fff','#fff','#fff'],
-  route:[[10,'#101216',1],[6,'#ffd200',1]],arrow:'#101216',pin:['#101216','#ffd200','#ffd200'],town:'#101216',faint:'#7b899c',peak:'#46586b',grey:'#5d6c7c',water:'#0b5fe0',skin:'#ffd200',shade:[[163,185,207],[255,255,255]],wall:'#c3d0dc',
+light:{sunny:'#ffb000',dahu:['#d95200','#7a1fd0'],sea:[147,199,240],low:[189,224,153],col:['#5d6c7c','#008545','#0b5fe0','#d91e2b','#101216'],on:['#fff','#fff','#fff','#fff','#fff'],ink:'#101216',hot:'#7a1fd0',flat:['#b0009c','#fff'],tour:'#7a1fd0',bare:'#7a4a12',halo:'#ffffffee',casing:['#fff','#fff','#fff','#fff','#fff'],
+  route:[[10,'#101216',1],[6,'#ffd200',1]],arrow:'#101216',pin:['#101216','#ffd200','#ffd200'],snow:['#ffffff','#cfaef5','#a873ea','#7a1fd0','#3d0a75'],town:'#101216',faint:'#7b899c',peak:'#46586b',grey:'#5d6c7c',water:'#0b5fe0',skin:'#ffd200',shade:[[163,185,207],[255,255,255]],wall:'#c3d0dc',
   ridge:['#ffffff','#f3f6fa','#e8eef5','#f3f6fa'],back:'#fff',step:{lift:'#101216',foot:'#101216',other:'#343a42',acc:'#ffd200',on:'#101216',line:'#ffffff55',near:'#fff'}},
-dark:{sea:[30,84,160],low:[69,135,97],col:['#b9bbdf','#4fe39a','#6db4ff','#ff7a86','#0b0d2a'],on:['#191d50','#191d50','#191d50','#191d50','#fff'],ink:'#ffffff',hot:'#ffb092',flat:['#ff5fd2','#14173f'],tour:'#ff8be0',bare:'#f0c8a0',halo:'#14173fe6',casing:['#14173f','#14173f','#14173f','#14173f','#e9e6ff'],
-  route:[[20,'#ffbe5a',.16],[13,'#ffbe5a',.3],[6,'#fff3cf',1]],arrow:'#191d50',pin:['#191d50','#fff3cf','#fff3cf'],town:'#fff3cf',faint:'#a3a0cf',peak:'#d3d6f5',grey:'#b9bbdf',water:'#8cc4ff',skin:'#232a6b',shade:[[57,64,127],[255,181,154]],wall:'#2b3275',
+dark:{sunny:'#ffd76a',dahu:['#ffe14d','#ff8be0'],sea:[30,84,160],low:[69,135,97],col:['#b9bbdf','#4fe39a','#6db4ff','#ff7a86','#0b0d2a'],on:['#191d50','#191d50','#191d50','#191d50','#fff'],ink:'#ffffff',hot:'#ffb092',flat:['#ff5fd2','#14173f'],tour:'#ff8be0',bare:'#f0c8a0',halo:'#14173fe6',casing:['#14173f','#14173f','#14173f','#14173f','#e9e6ff'],
+  route:[[20,'#ffbe5a',.16],[13,'#ffbe5a',.3],[6,'#fff3cf',1]],arrow:'#191d50',pin:['#191d50','#fff3cf','#fff3cf'],snow:['#3a3f86','#7d6fd6','#a99bf2','#d3c8ff','#f3f0ff'],town:'#fff3cf',faint:'#a3a0cf',peak:'#d3d6f5',grey:'#b9bbdf',water:'#8cc4ff',skin:'#232a6b',shade:[[57,64,127],[255,181,154]],wall:'#2b3275',
   ridge:['#f6a68f','#dc8596','#b8699a','#8f5296','#683f88','#452f74','#262459'],back:'#11143a',step:{lift:'#1d2570',foot:'#11143a',other:'#3a3f86',acc:'#ffb092',on:'#191d50',line:'#4650a8',near:'#fff3cf'}}};
-let TH,HOT,INK,COL,mode;const phoneDark=matchMedia('(prefers-color-scheme: dark)');
+let TH,HOT,INK,COL,mode,standing=null; /* standing: [lat, lon] of the visitor while their location is on */
 /* What the visitor chose, kept on the device where the browser allows it, and for this visit where it does not */
 const picked={},chose=k=>{if(k in picked)return picked[k];try{return localStorage.getItem('ski-'+k)}catch{return null}},choose1=(k,v)=>{picked[k]=v;try{v==null?localStorage.removeItem('ski-'+k):localStorage.setItem('ski-'+k,v)}catch{}};
 /* Piste colours that stay apart with red-green colour blindness */
@@ -342,14 +365,16 @@ const APART={light:['#5d6c7c','#4cc39a','#0b5fe0','#c0390b','#101216'],dark:['#b
 const SIZES3=[1,1.2,1.4];let textSize=1;
 function phoneSize(){const e=document.createElement('div');e.style.cssText='position:absolute;visibility:hidden;font-size:medium;width:calc(100px*env(preferred-text-scale,1))';document.body.append(e);const c=getComputedStyle(e);let k=Math.max(parseFloat(c.width)/100||1,parseFloat(c.fontSize)/16||1);
   if(CSS.supports('font','-apple-system-body')){e.style.font='-apple-system-body';k=Math.max(k,parseFloat(getComputedStyle(e).fontSize)/17||1)}e.remove();return Math.min(1.5,Math.max(1,k))}
-function dress(){const t=chose('theme');mode=t in THEMES?t:phoneDark.matches?'dark':'light';TH=chose('apart')?{...THEMES[mode],col:APART[mode],on:mode==='light'?['#fff','#101216','#fff','#fff','#fff']:THEMES.dark.on}:THEMES[mode];({hot:HOT,ink:INK,col:COL}=TH);
+/* Light or dark is not a choice: night.js says whether it is night where the visitor is */
+function dress(){mode=isNight(Date.now(),standing)?'dark':'light';TH=chose('apart')?{...THEMES[mode],col:APART[mode],on:mode==='light'?['#fff','#101216','#fff','#fff','#fff']:THEMES.dark.on}:THEMES[mode];({hot:HOT,ink:INK,col:COL}=TH);
   textSize=+chose('text')||phoneSize();const r=document.documentElement;r.dataset.theme=mode;r.classList.toggle('big',textSize>1.1);r.style.setProperty('--z',textSize);r.style.setProperty('--flat',TH.flat[0]);r.style.setProperty('--sea',`rgb(${TH.sea})`);$('skin').content=TH.skin}
+if(chose('theme')!=null){choose1('met',1);choose1('theme',null)} /* kept by earlier versions, which let the visitor choose */
 dress();
 /* A black piste would vanish as text on a dark map */
 const tint=r=>mode==='dark'&&r===4?'#fff':COL[r];
-const ICON={pass:'<path d="M4 7.500h16v10H4zM8 7.500V4.500h8v3M8 11.500h5M8 14.500h3"/><circle cx="16.500" cy="12.500" r="1.300" fill="currentColor"/>',cash:'<path d="M3 6.500h18v11H3zM6.500 9.500v5M17.500 9.500v5"/><circle cx="12" cy="12" r="2.600"/>',school:'<path d="M12 4.500L2.500 9l9.500 4.500L21.500 9zM6.500 11v5c1.500 1.600 3.300 2.500 5.500 2.500s4-.9 5.500-2.500v-5M21 9.500v6"/>',skis:'<path d="M8 3v18M16 3v18M5.500 13h5M13.500 13h5"/>',cart:'<path d="M3 4.500h2.500l2.300 10.500h9.700L20 7.500H6.200"/><circle cx="9" cy="19" r="1.500"/><circle cx="16.500" cy="19" r="1.500"/>',bread:'<path d="M5 19.500v-8A4 4 0 0 1 7 4.500h10a4 4 0 0 1 2 7v8zM9.500 9.500l2 3M13.500 9.500l2 3"/>',cross:'<path d="M9 3.500h6V9h5.500v6H15v5.500H9V15H3.500V9H9z"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',theme:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/>',
+const ICON={pass:'<path d="M4 7.500h16v10H4zM8 7.500V4.500h8v3M8 11.500h5M8 14.500h3"/><circle cx="16.500" cy="12.500" r="1.300" fill="currentColor"/>',cash:'<path d="M3 6.500h18v11H3zM6.500 9.500v5M17.500 9.500v5"/><circle cx="12" cy="12" r="2.600"/>',school:'<path d="M12 4.500L2.500 9l9.500 4.500L21.500 9zM6.500 11v5c1.500 1.600 3.300 2.500 5.500 2.500s4-.9 5.500-2.500v-5M21 9.500v6"/>',skis:'<path d="M8 3v18M16 3v18M5.500 13h5M13.500 13h5"/>',cart:'<path d="M3 4.500h2.500l2.300 10.500h9.700L20 7.500H6.200"/><circle cx="9" cy="19" r="1.500"/><circle cx="16.500" cy="19" r="1.500"/>',bread:'<path d="M5 19.500v-8A4 4 0 0 1 7 4.500h10a4 4 0 0 1 2 7v8zM9.500 9.500l2 3M13.500 9.500l2 3"/>',cross:'<path d="M9 3.500h6V9h5.500v6H15v5.500H9V15H3.500V9H9z"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
 route:'<circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.300 3.300 0 0 0 0-6.500H9a3.300 3.300 0 0 1 0-6.500h6.500"/>',level:'<path d="M3 19.500L10 6l4 7.500 2-3 5 9z"/>',day:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',chart:'<path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/>',map:'<path d="M9 4L3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7zM9 4v13M15 7v13"/>',sign:'<path d="M12 21V3M12 5h6.500L21 7.500 18.500 10H12M12 12H5.500L3 14.500 5.500 17H12"/>'};
-ICON.fwd='<path d="M9 5l7 7-7 7"/>';ICON.play='<path d="M8 5l11 7-11 7z" fill="currentColor"/>';ICON.save='<path d="M12 3.500v11M7.500 10.500L12 15l4.500-4.500M4 19.500h16"/>';ICON.check='<path d="M4.500 12.500l5 5 10-11"/>';
+ICON.fwd='<path d="M9 5l7 7-7 7"/>';ICON.play='<path d="M8 5l11 7-11 7z" fill="currentColor"/>';ICON.replay='<path d="M5 12a7 7 0 1 0 2.300-5.200M7.500 3v4h4"/>';ICON.save='<path d="M12 3.500v11M7.500 10.500L12 15l4.500-4.500M4 19.500h16"/>';ICON.check='<path d="M4.500 12.500l5 5 10-11"/>';
 ICON.down='<path d="M6 9.500l6 6 6-6"/>';ICON.skin='<path d="M3 20.500h18M4.500 16.500L18 4.500M18 4.500h-5M18 4.500v5"/>';
 ICON.snow='<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800M9.500 4L12 6.500 14.500 4M9.500 20l2.500-2.500 2.500 2.500"/>';ICON.sun='<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.700M12 18.800v2.700M2.500 12h2.700M18.800 12h2.700M5.300 5.300l1.900 1.900M16.800 16.800l1.900 1.900M18.700 5.300l-1.900 1.900M7.200 16.800l-1.900 1.900"/>';ICON.swap='<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M17 20V4M13.500 7.500L17 4l3.500 3.500"/>';ICON.lift='<path d="M3 6.500L21 3.500M12 5v5M5.500 10h13v6.500a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3zM5.500 14.500h13M12 10v4.500"/>';ICON.here='<circle cx="12" cy="12" r="6.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/><circle cx="12" cy="12" r="1.500" fill="currentColor"/>';
 ICON.cloud='<path d="M7 18.500a4 4 0 0 1-.4-8 5.500 5.500 0 0 1 10.600-.6A4.300 4.300 0 0 1 17 18.500z"/>';ICON.part='<path d="M8 19.500a3.500 3.500 0 0 1-.3-7 4.800 4.800 0 0 1 9.200-.4 3.700 3.700 0 0 1-.2 7.400zM5.200 9.500a4 4 0 0 1 6.300-3.800M8.500 1.500v1.300M2.500 4l1 1M1.500 10h1.300"/>';
@@ -358,6 +383,7 @@ ICON.wc='<circle cx="7" cy="4.500" r="1.700" fill="currentColor"/><path d="M7 8.
 ICON.coffee='<path d="M5 9.500h11.500V15a4.500 4.500 0 0 1-4.500 4.500H9.500A4.500 4.500 0 0 1 5 15zM16.500 11H18a2.500 2.500 0 0 1 0 5h-1.700M8.500 3.500v2.500M12.500 3.500v2.500"/>';
 ICON.star='<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>';
 ICON.gear='<path d="M10.3 5.3L10.5 2.6L13.5 2.6L13.7 5.3L15.6 6.1L17.6 4.3L19.7 6.4L17.9 8.4L18.7 10.3L21.4 10.5L21.4 13.5L18.7 13.7L17.9 15.6L19.7 17.6L17.6 19.7L15.6 17.9L13.7 18.7L13.5 21.4L10.5 21.4L10.3 18.7L8.4 17.9L6.4 19.7L4.3 17.6L6.1 15.6L5.3 13.7L2.6 13.5L2.6 10.5L5.3 10.3L6.1 8.4L4.3 6.4L6.4 4.3L8.4 6.1z"/><circle cx="12" cy="12" r="2.800"/>';ICON.share='<path d="M8.500 9.500H6v11h12v-11h-2.500M12 14.500V3M8.500 6.500L12 3l3.500 3.500"/>';ICON.homescreen='<path d="M17.500 10V4.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2H11M17.500 14v7M14 17.500h7"/>';
+ICON.voice='<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>';ICON.hush='<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>';
 const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 let S={key:null,q:'level',lv:4,skip:[],closed:[]};
 
@@ -430,6 +456,23 @@ function plan(lv,cl,limit){
     for(const i of go){path.push(i);t+=E[i].s;if(todo.delete(i))fresh+=E[i].len}
     if(best<0)return{path,time:t,fresh};n=E[best].v}
 }
+/* Runs f as another rider: r is [snowboard, avoids drag lifts, pace, colours switched off] */
+function riding(r,f){const was=[board,shy,skill,S.skip],as=([a,b,c,d])=>{board=a;shy=b;skill=c;S.skip=d;strap()};as(r);try{return f()}finally{as(was)}}
+/* Where two people meet soonest: the lift stations by the time of whoever gets there last. Each is {n: node, lv: hardest colour, as: see riding()}.
+   Only places that both can leave again for the base, where there are any. Gives up to three that lie apart, as {n, a, b} with the seconds each needs */
+const ASIDE=300;
+function midway(one,two,cl){
+  const go=p=>riding(p.as,()=>times(p.n,p.lv,cl).took),a=go(one),b=go(two),out=flood(1,Math.min(one.lv,two.lv),cl),late=x=>Math.max(x.a,x.b);
+  const all=N.map((q,n)=>({n,a:a[n],b:b[n]})).filter(x=>N[x.n][4]&&late(x)<1/0),some=all.filter(x=>out.has(x.n)),best=[];
+  for(const x of(some.length?some:all).sort((x,y)=>late(x)-late(y)||x.a+x.b-y.a-y.b))if(best.length<3&&best.every(y=>Math.hypot(N[x.n][0]-N[y.n][0],N[x.n][1]-N[y.n][1])>ASIDE))best.push(x);
+  return best}
+/* The way home that can be left for last: it reaches its last lift soonest, and from the top of that lift home is all downhill or on foot.
+   before: the seconds until that lift is boarded, queue not counted. lift is null where no lift is needed, and the whole is null where there is no way */
+function lastWay(a,home,lv,cl){
+  const down=times(home,lv,cl,1,e=>e.t!=='lift'),on=n=>{const p=[];while(n!==home){p.push(down.via[n]);n=E[down.via[n]].v}return p},done=(path,lift,before)=>({path,lift,before,time:path.reduce((t,i)=>t+E[i].s,0)});
+  if(down.d[a]<1/0)return done(on(a),null,0);
+  const{d,via,took}=times(a,lv,cl);let b=-1;E.forEach((e,i)=>{if(e.t==='lift'&&usable(e,lv,cl)&&d[e.u]<1/0&&down.d[e.v]<1/0&&(b<0||d[e.u]<d[E[b].u]||e.u===E[b].u&&e.s+down.d[e.v]<E[b].s+down.d[E[b].v]))b=i});
+  return b<0?null:done([...trail(via,a,E[b].u),b,...on(E[b].v)],E[b].n,took[E[b].u])}
 /* Records on the chosen colours alone: a colour that is off is never used here, not even as a link */
 const chosen=(e,lv,cl)=>e.t==='run'&&usable(e,lv,cl)&&!avoided(e);
 /* Longest chain of runs with no lift and no walking, as longest_descent() in analyze.py: the longest path once the least downhill edge of any loop is dropped */
@@ -672,22 +715,22 @@ const stir=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),1
 const dahuArea=(no,keys)=>keys.map(k=>[stir(no+k),k]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0][1];
 const plainS=e=>e.s0??e.s;
 /* Seconds from every place to b */
-function homeward(b){const d=N.map(()=>1/0),{q,push,pop}=heap(b);d[b]=0;while(q.length){const[t,u]=pop();if(t>d[u])continue;for(const i of IN[u]){const e=E[i],c=t+plainS(e);if(c<d[e.u]){d[e.u]=c;push([c,e.u])}}}return d}
+function dahuHome(b){const d=N.map(()=>1/0),{q,push,pop}=heap(b);d[b]=0;while(q.length){const[t,u]=pop();if(t>d[u])continue;for(const i of IN[u]){const e=E[i],c=t+plainS(e);if(c<d[e.u]){d[e.u]=c;push([c,e.u])}}}return d}
 /* The sections to take from u that still lead to b, leaving out those straight back to where one came from, unless turning back is quickest. past: on the way through, where turning back is never offered */
 const waysOn=(u,from,d,past)=>{const l=OUT[u].filter(i=>d[E[i].v]<1/0&&E[i].v!==u),m=l.filter(i=>E[i].v!==from),far=m.reduce((t,i)=>Math.min(t,plainS(E[i])+d[E[i].v]),1/0);return m.length&&(past||far<=d[u]+.01)?m:l};
 const allWalk=x=>x.path.every(i=>E[i].t==='walk');
 /* The choices at u: each goes on to the next place with a choice, or to b. loss: the seconds it costs over the best one. A walk to where something quicker leads too is no choice */
-function choices(u,from,b,d){return waysOn(u,from,d).map(i=>{const path=[i],seen=new Set([u]);for(;;){const e=E[path.at(-1)];if(e.v===b||seen.has(e.v))break;seen.add(e.v);const l=waysOn(e.v,e.u,d,1);if(l.length!==1)break;path.push(l[0])}
+function dahuChoices(u,from,b,d){return waysOn(u,from,d).map(i=>{const path=[i],seen=new Set([u]);for(;;){const e=E[path.at(-1)];if(e.v===b||seen.has(e.v))break;seen.add(e.v);const l=waysOn(e.v,e.u,d,1);if(l.length!==1)break;path.push(l[0])}
   const s=path.reduce((t,k)=>t+plainS(E[k]),0),to=E[path.at(-1)].v;return{path,s,to,loss:s+d[to]-d[u]}}).filter((x,i,l)=>!allWalk(x)||!l.some((y,k)=>y.to===x.to&&(y.s<x.s||y.s===x.s&&k<i))).sort((x,y)=>(E[x.path[0]].t!=='lift')-(E[y.path[0]].t!=='lift')||E[x.path[0]].r-E[y.path[0]].r||x.path[0]-y.path[0])}
 /* Follows picks, the first section of each choice made, from a. u: where that leads, l: what there is to choose from there, or nothing at b. log: the choices made. With best, goes on the best way */
 const SLIP=20,SLIPS=180; /* seconds: a choice that costs less than the first is as good as the best one, one that costs more than the second is a long detour */
 function dahuWay(a,b,d,picks,best){let u=a,from=-1,k=0;const path=[],log=[];
-  for(;;){if(u===b)return{u,path,log,l:null};const l=choices(u,from,b,d);let x=l[0];
+  for(;;){if(u===b)return{u,path,log,l:null};const l=dahuChoices(u,from,b,d);let x=l[0];
     if(l.length>1){x=best?l.reduce((p,q)=>q.loss<p.loss?q:p):l.find(y=>y.path[0]===picks[k]);if(!x)return{u,path,log,l};k++;log.push({at:u,l,x,lost:x.loss<SLIP?0:x.loss})}
     path.push(...x.path);from=E[path.at(-1)].u;u=x.to}}
 /* Two lift stations with 2 to 5 lifts between them, 4 to 8 choices on the best way, with no more than 5 ways on at each where the area allows it, and at least 3 where a wrong one costs something */
 function dahuPair(no,key){let h=stir(key+no);const any=l=>{h=stir('d'+h);return l[h%l.length]},st=N.flatMap((n,i)=>n[4]&&n[3]?[i]:[]);
-  for(let t=0;t<600;t++){const b=any(st),d=homeward(b),l=st.filter(a=>d[a]>900&&d[a]<4200&&N[a][3]!==N[b][3]);
+  for(let t=0;t<600;t++){const b=any(st),d=dahuHome(b),l=st.filter(a=>d[a]>900&&d[a]<4200&&N[a][3]!==N[b][3]);
     for(let m=0;m<12&&l.length;m++){const a=any(l),w=dahuWay(a,b,d,[],1),up=new Set(w.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size;
       if(up>1&&up<6&&w.log.length>3&&w.log.length<9&&w.log.every(c=>c.l.length<(t<300?6:t<500?8:99))&&w.log.filter(c=>c.l.every(x=>x===c.x||x.loss>=45)).length>2)return{a,b,d,best:w}}}
   return null}
@@ -697,16 +740,16 @@ const dahuScore=(best,log)=>Math.floor(100/(1+log.reduce((t,c)=>t+c.lost,0)/best
 
 /* Weather */
 /* Open-Meteo is asked straight from the browser for two points of the area: its highest lift station and its base. Only their positions are sent, never the visitor's.
-   Everything shown is read from one hourly series, so a forecast kept from earlier still gives the right hour when there is no signal. Every area is on Paris time. */
+   Everything shown is read from one hourly series, so a forecast kept from earlier still gives the right hour when there is no signal. Hours and days are those of the area, whose time zone comes with the forecast. */
 const FRESH=30*60e3,KEPT=24*3600e3,GUSTY=70; /* ms, ms, km/h */
 const HOURLY=['temperature_2m','apparent_temperature','weather_code','snowfall','precipitation','wind_gusts_10m','freezing_level_height'];
 /* The highest lift station and the base, as [lat, lon, height, name] */
 function heights(d){const kx=111195*Math.cos(d.at[0]*Math.PI/180),at=n=>[+(d.at[0]+n[1]/111195).toFixed(3),+(d.at[1]+n[0]/kx).toFixed(3),n[2],n[3]];return[at(d.nodes.reduce((a,b)=>b[4]&&(!a[4]||b[2]>a[2])?b:a)),at(d.nodes[d.base])]}
-const askSky=l=>'https://api.open-meteo.com/v1/forecast?'+[['latitude',0],['longitude',1],['elevation',2]].map(([k,i])=>k+'='+l.map(x=>x[i])).join('&')+'&hourly='+HOURLY+'&timezone=Europe/Paris&past_days=3&forecast_days=7';
-const parisHour=t=>new Date(t).toLocaleString('sv-SE',{timeZone:'Europe/Paris'}).slice(0,13).replace(' ','T');
+const askSky=(l,zone='Europe/Paris')=>'https://api.open-meteo.com/v1/forecast?'+[['latitude',0],['longitude',1],['elevation',2]].map(([k,i])=>k+'='+l.map(x=>x[i])).join('&')+'&hourly='+HOURLY+'&timezone='+zone+'&past_days=3&forecast_days=7';
+const hourAt=(t,zone)=>new Date(t).toLocaleString('sv-SE',{timeZone:zone}).slice(0,13).replace(' ','T');
 /* Snow and precipitation of an hour fell in the hour before it, so the amounts to come start with the next one */
-function forecast({hourly:h},t=Date.now()){
-  const hour=parisHour(t),i=h.time.findIndex(x=>x.slice(0,13)===hour),has=v=>v!=null;if(i<0||!has(h.temperature_2m[i]))return null;
+function forecast({hourly:h,timezone='Europe/Paris'},t=Date.now()){
+  const hour=hourAt(t,timezone),i=h.time.findIndex(x=>x.slice(0,13)===hour),has=v=>v!=null;if(i<0||!has(h.temperature_2m[i]))return null;
   const slice=(k,a,b)=>h[k].slice(Math.max(a,0),b).filter(has),total=(k,a,b)=>slice(k,a,b).reduce((x,y)=>x+y,0),most=(k,a,b)=>Math.max(...slice(k,a,b));
   const wet=(a,b)=>{const snow=total('snowfall',a,b);return{snow,rain:Math.max(0,total('precipitation',a,b)-snow/.7)}}; /* 7 cm of snow is 10 mm of water */
   const at=k=>({hour:+h.time[k].slice(11,13),temp:h.temperature_2m[k],feels:h.apparent_temperature[k],code:h.weather_code[k],gust:h.wind_gusts_10m[k],zero:h.freezing_level_height[k]});
@@ -715,10 +758,39 @@ function forecast({hourly:h},t=Date.now()){
   const next=[];for(let k=i;k<=i+21&&k+3<h.time.length&&has(h.temperature_2m[k]);k+=3)next.push({...at(k),...wet(k+1,k+4)});
   return{...at(i),past:total('snowfall',i-71,i+1),day:total('snowfall',i+1,i+25),three:total('snowfall',i+1,i+73),windy:most('wind_gusts_10m',i,i+24),next,days}}
 
+/* Coming snow. One file with the forecast of every area, made four times a day by .github/workflows/snow.yml (skigraph/snow.py): {t, days: [date], snow: {area: [cm a day]}} */
+const SNOWFILE='https://raw.githubusercontent.com/gianniacquisto/la-piste-du-dahu/snow/snow.json',STALE=30*3600e3,STEPS=[1,10,20,40]; /* ms; cm from which the next colour starts */
+/* The places of today and the six days after it among the days, or null */
+function week(days,t=Date.now()){const i=days.indexOf(hourAt(t,'Europe/Paris').slice(0,10));return i<0||i+7>days.length?null:[0,1,2,3,4,5,6].map(d=>i+d)}
+/* The whole cm of each area on those days, without the areas where a day is missing */
+const fallen=(f,l)=>Object.fromEntries(Object.entries(f.snow).filter(([,v])=>l.every(i=>v[i]!=null)).map(([k,v])=>[k,Math.round(l.reduce((a,i)=>a+v[i],0))]));
+const snowStep=cm=>STEPS.filter(x=>cm>=x).length;
+
+/* Sun */
+/* The time at an area, whatever the visitor's own clock says. Every area is on Paris time but for those of these countries */
+const ZONES={bulgaria:'Europe/Sofia',finland:'Europe/Helsinki',romania:'Europe/Bucharest',scotland:'Europe/London'},DAY=864e5;
+const ahead1=(t,z)=>Math.round((Date.parse(new Date(t).toLocaleString('sv-SE',{timeZone:z}).replace(' ','T')+'Z')-t)/6e4)*6e4;
+/* The day around the moment t at a place: start, its midnight in ms, and the minutes after it between which the sun is up, or null where it does not rise */
+function sunDayAt(t,at,z){const midnight=s=>Math.floor((t+s)/DAY)*DAY-s,start=midnight(ahead1(midnight(ahead1(t,z))+DAY/2,z)),up=[];for(let m=0;m<1440;m+=5)if(sunOver(start+m*6e4,...at).h>0)up.push(m);return{start,rise:up[0]??null,set:up.length?Math.min(1435,up.at(-1)+5):null}}
+/* The height under which each point of a grid of heights is in shade. The sun's rays cross the grid as straight lines, one for each column (or row) of it: along each, the shade falls from the highest ground so far at the slope of the sun.
+   edge(x, y): the same height where a ray enters the grid, for the ground outside it */
+const BRIGHT=-1e4,GLOOM=1e5;
+function shadow(g,sun,edge=()=>BRIGHT){const{w,h,step,z}=g,H=new Float32Array(w*h);if(sun.h<=0)return H.fill(GLOOM);
+  const rows=Math.abs(sun.n)>=Math.abs(sun.e),[a,b]=rows?[sun.n,sun.e]:[sun.e,sun.n],R=rows?h:w,C=rows?w:h,away=-Math.sign(a),m=b/Math.abs(a),drop=step/Math.abs(a)*Math.tan(sun.h);
+  const first=Math.floor(Math.min(0,m*(R-1)))-1,n=C+Math.ceil(Math.abs(m)*(R-1))+4,top=new Float32Array(n).fill(NaN),now=new Float32Array(n);
+  for(let k=0,r=away<0?R-1:0;k<R;k++,r+=away){const s=m*k-first,at=rows?c=>r*w+c:c=>c*w+r,i1=Math.min(n-1,Math.floor(C+s));
+    for(let i=Math.max(0,Math.ceil(s-1));i<=i1;i++){const c=i-s,x=Math.min(C-1.001,Math.max(0,c)),q=x|0,f=x-q,o=at(q);
+      const v=now[i]=top[i]===top[i]?top[i]-drop:rows?edge(g.x+c*step,g.y+r*step):edge(g.x+r*step,g.y+c*step);top[i]=Math.max(v,z[o]*(1-f)+z[at(q+1)]*f)}
+    for(let c=0;c<C;c++){const u=c+s,i=u|0,f=u-i;H[at(c)]=f?now[i]*(1-f)+now[i+1]*f:now[i]}}
+  return H}
+/* The parts of a line on which side(k), asked for each piece k of it, stays 1 but for gaps of up to gap metres: [first piece, last piece, metres] */
+function stretches(len,side,gap=0){const out=[];let a=-1,b=-1,m=0,miss=0;const end=()=>{if(a>=0)out.push([a,b,m]);a=-1;m=miss=0};
+  len.forEach((l,k)=>{if(side(k)===1){if(a<0)a=k;m+=miss+l;miss=0;b=k}else if(a>=0&&(miss+=l)>gap)end()});end();return out}
+
 /* Words */
 let lang='en';
 /* The other languages (skigraph/langs.py): each one's name and version, and, once its file is loaded, its texts. The export adds the last two arguments of tr(): the id of a text, and its values */
-const TONGUES={"bg":["Български","5379cd56"],"ca":["Català","77909265"],"cs":["Čeština","bedd9b53"],"da":["Dansk","d67d8981"],"de":["Deutsch","a6d6e3b6"],"el":["Ελληνικά","cdbdb8b5"],"es":["Español","656ebd05"],"et":["Eesti","e71fe203"],"fi":["Suomi","9653c85a"],"hr":["Hrvatski","5b707883"],"hu":["Magyar","38d28fea"],"it":["Italiano","528ffe7b"],"lt":["Lietuvių","a68d5090"],"lv":["Latviešu","dc09d237"],"nl":["Nederlands","61299ada"],"no":["Norsk","d6596b52"],"pl":["Polski","3410eb52"],"pt":["Português","256929ea"],"ro":["Română","5d8a5014"],"sk":["Slovenčina","33f23418"],"sl":["Slovenščina","d4dd4f30"],"sv":["Svenska","2141bf7e"]},SPOKEN={};self.skiLang=(l,d)=>{SPOKEN[l]=d};
+const TONGUES={"bg":["Български","fbf8d891"],"ca":["Català","89c5176d"],"cs":["Čeština","3cc6bd25"],"da":["Dansk","6b941c3e"],"de":["Deutsch","978b2c5e"],"el":["Ελληνικά","8f024985"],"es":["Español","54ad480f"],"et":["Eesti","172d406d"],"fi":["Suomi","c6b29b7f"],"hr":["Hrvatski","3b54f31a"],"hu":["Magyar","a4fa34f6"],"it":["Italiano","d8ecb580"],"lt":["Lietuvių","e5247675"],"lv":["Latviešu","8a921146"],"nl":["Nederlands","a8760c4e"],"no":["Norsk","bd6a09b5"],"pl":["Polski","b7d68e98"],"pt":["Português","39571278"],"ro":["Română","e8c559d7"],"sk":["Slovenčina","da13060b"],"sl":["Slovenščina","2c5fdb61"],"sv":["Svenska","5af8c3d8"]},SPOKEN={};self.skiLang=(l,d)=>{SPOKEN[l]=d};
 const LOCAL=()=>lang==='fr'?'fr-FR':lang==='en'?'en-GB':lang;
 const lookUp=(en,id,values)=>{const d=SPOKEN[lang],t=id?d?.ids[id]:d?.texts[en];if(t==null)return en;const v=values?.();
   return(v?t.replace(/\{(\d+)(?:([|?])([^}]*))?\}/g,(m,i,k,f)=>{const x=v[i];if(!k)return x;f=f.split('|');if(k==='?')return f[x?0:1]||'';const n=typeof x==='number'?x:+x,c=d.cats.indexOf(new Intl.PluralRules(lang).select(n));return f[c]??f.at(-1)}):t).replace(/ %/g,'\u00a0%')};
@@ -753,12 +825,12 @@ const places=()=>{if(sorted.N!==N||sorted.lang!==lang||sorted.feet!==feet){if(S.
 /* Search ignores accents, capitals and punctuation; every word typed has to appear */
 /* For searching: no accents, and German names are found with or without their umlauts, as Sölden, Solden or Soelden */
 const fold=s=>' '+s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/ł/g,'l').replace(/đ/g,'d').replace(/([aou])e/g,'$1').replace(/[^a-z0-9]+/g,' ').trim();
-const matches=(q,id)=>{const w=fold(q).trim().split(' ').filter(Boolean),o=afoot()&&id!=='g'?[[tr('Villages','Villages','c3684'),spots().map((x,i)=>[i+N.length,x[2],0,fold(x[2])])],...places()].filter(x=>x[1].length):places();if(!w.length)return o;
+const matches=(q,id)=>{const w=fold(q).trim().split(' ').filter(Boolean),o=afoot()&&id!=='g'||id==='z'?[[tr('Villages','Villages','c3684'),spots().map((x,i)=>[i+N.length,x[2],0,fold(x[2])])],...places()].filter(x=>x[1].length):places();if(!w.length)return o;
   const rank=t=>t.startsWith(' '+w.join(' '))?0:w.every(x=>t.includes(' '+x))?1:w.every(x=>t.includes(x))?2:3;
   return o.map(([l,o])=>[l,o.map(x=>[x,rank(x.at(-1))]).filter(x=>x[1]<3).sort((a,b)=>a[1]-b[1]).map(x=>x[0])]).filter(x=>x[1].length)};
 /* What the search box says: the piste that was picked, or the name of the place */
 const isMe=()=>S.loc?.[0]==='run'||S.loc?.[0]==='near';
-const called=id=>id==='g'?'':id==='s'?atMe()?tr('My location','Ma position','dc88e'):S.s<N.length?S.as?.s||nm(N[S.s][3]):spots()[S.s-N.length][2]:id==='a'&&isMe()?tr('My location','Ma position','dc88e'):S.as?.[id]||nm(N[S[id]][3]);
+const called=id=>id==='g'?'':id==='s'?atMe()?tr('My location','Ma position','dc88e'):S.s<N.length?S.as?.s||nm(N[S.s][3]):spots()[S.s-N.length][2]:id==='a'&&isMe()?tr('My location','Ma position','dc88e'):id==='z'?homeOf().as||nm(N[homeOf().n][3]):id==='a'&&FROM.includes(S.q)&&stand()==null?'':S.as?.[id]||nm(N[S[id]][3]);
 const finder=(id,label)=>`<label class="f" for="${id}">${label}</label><input class="find" id="${id}" type="text" role="combobox" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" placeholder="${S.summer?tr('Search a hut, lake, pass or peak','Chercher un refuge, lac, col ou sommet','2d5eb'):tr('Search a lift or piste','Chercher une remontée ou une piste','c49c2')}" value="${esc(called(id))}"><ul class="found" id="${id}-list" role="listbox" aria-label="${label}" hidden></ul>`;
 const whereabouts=(l=S.loc)=>({wait:()=>tr('Finding your location…','Recherche de votre position…','87568'),denied:()=>tr('Your location is blocked. Allow it for this page in your browser settings.','Votre position est bloquée. Autorisez-la pour cette page dans les réglages du navigateur.','a6bfe'),
   none:()=>tr('Your location could not be found. Search for a place instead.','Position introuvable. Cherchez plutôt un lieu.','4dafc'),far:()=>tr(`You are too far from ${D.name} to start from here.`,`Vous êtes trop loin de ce domaine (${D.name}) pour partir d’ici.`,'9c9d1',()=>[D.name]),
@@ -871,11 +943,29 @@ const SKY=(()=>{try{return JSON.parse(chose('weather'))||{}}catch{return{}}})();
 function sky(k=S.key){const x=SKY[k],age=x?Date.now()-x.t:1/0;
   if(age>FRESH&&skyWait!==k&&!(Date.now()-skyFailed[k]<FRESH)){skyWait=k;
     const c=new AbortController,late=setTimeout(()=>c.abort(),15e3);
-    fetch(askSky(heights(SLOPES[k])),{signal:c.signal}).then(r=>r.ok?r.json():Promise.reject()).then(l=>{if(!l.every(d=>forecast(d)))throw 0;SKY[k]={t:Date.now(),l};delete skyFailed[k];
+    fetch(askSky(heights(SLOPES[k]),zoneAt(k)),{signal:c.signal}).then(r=>r.ok?r.json():Promise.reject()).then(l=>{if(!l.every(d=>forecast(d)))throw 0;SKY[k]={t:Date.now(),l};delete skyFailed[k];
       for(const[o]of Object.entries(SKY).sort((a,b)=>b[1].t-a[1].t).slice(6))delete SKY[o];choose1('weather',JSON.stringify(SKY))}).catch(()=>{skyFailed[k]=Date.now()})
       .finally(()=>{clearTimeout(late);if(skyWait===k)skyWait=null;if(S.key!==k)return;if(S.q==='weather'&&$('out'))answer();else if($('q-weather'))$('q-weather').innerHTML=skyLine()})}
   return x&&age<KEPT?{t:x.t,l:x.l.map(d=>forecast(d))}:null}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.key){if(S.q==='weather'&&$('out'))answer();else if($('q-weather'))$('q-weather').innerHTML=skyLine()}});
+/* Coming snow on the map of all areas and in the list: nothing shows in summer or without a forecast of the last 30 hours */
+let SNOW=null,snowAt=0,snowDay=0,snowBox=null,snowOpen=0,snowPick=null,snowSaid=''; /* snowPick: the date chosen, or null for all seven days */
+function snows(){if(Date.now()-snowAt>FRESH){snowAt=Date.now();fetch(SNOWFILE).then(r=>r.ok?r.json():Promise.reject()).then(f=>{SNOW=f;snowDay=0;if(mapUp())draw();if(!S.key&&listed(S.key,S.all)&&snows()){const y=panelEl.scrollTop;panel();panelEl.scrollTop=y}}).catch(()=>{})}
+  if(SNOW&&Date.now()-snowDay>6e4){snowDay=Date.now();const l=SNOW.week=snowDay-SNOW.t<STALE?week(SNOW.days):null;if(l){SNOW.all=fallen(SNOW,l);const i=SNOW.days.indexOf(snowPick);if(!l.includes(i))snowPick=null;SNOW.cm=snowPick?fallen(SNOW,[i]):SNOW.all}}return SNOW?.week?SNOW:null} /* the days are looked up once a minute, as this runs for every area in every frame */
+/* The cm of new snow of an area, or of a resort in it, on the days chosen on the map, or null. snowWeek: in all seven days. snowDays: the first and the last of them */
+const snowOf=k=>snows()?.cm[whole(k)]??null,snowWeek=k=>snows()?.all[whole(k)]??null,snowDays=()=>{const f=snows();return f&&[f.days[f.week[0]],f.days[f.week[6]]]};
+const fresh=v=>v?cm(v):cm(10).replace(/[\d.,]+/,'0'),dayName=(d,o)=>new Date(d+'T12:00Z').toLocaleDateString(LOCAL(),{...o,timeZone:'UTC'});
+const snowBy=()=>`${tr('Forecast of new snow at the highest lift, estimated by weather models.','Neige fraîche prévue à la plus haute remontée, estimée par des modèles météo.','ef56e')} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>`;
+/* The colours and the days to choose from, with the areas that get most one tap away. Returns the box to keep free of names */
+function snowKey(quick){const e=$('snow'),f=mapUp()&&!S.summer&&S.all!==1?snows():null;if(quick&&f&&!e.hidden)return snowBox;e.hidden=!f;if(!f)return null;
+  const top5=snowOpen?shown().map(k=>[k,snowOf(k)]).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,5):[],said=[lang,mode,feet,f.t,f.week,snowPick,snowOpen,top5].join();
+  if(said!==snowSaid){snowSaid=said;const had=e.contains(document.activeElement)&&document.activeElement.id,day=(d,t,long)=>`<button id="snow-${d||'all'}" data-day="${d||''}" aria-pressed="${d===snowPick}"${long?` aria-label="${long}"`:''}>${t}</button>`;
+    e.innerHTML=`<button id="snowy" aria-expanded="${!!snowOpen}"><b>${snowPick?`${tr('Snow','Neige','b46d3')}, ${dayName(snowPick,{weekday:'long',day:'numeric',month:'short'})}`:tr('Snow, next 7 days','Neige, 7 jours à venir','59edc')}</b>${icon('down')}<span class="steps">${[0,...STEPS].map((v,i)=>`<span><i style="background:${TH.snow[i]}"></i>${i?cm(v).replace(/\s\S+$/,''):0}${i===4?'+ '+cm(v).match(/\S+$/)[0]:''}</span>`).join('')}</span></button>`
+      +`<div class="days" role="group" aria-label="${tr('Days','Jours','e807d')}">${day(null,tr('All','Tout','b1c94'))}${f.week.map(i=>day(f.days[i],dayName(f.days[i],{weekday:'short'}).replace('.',''),dayName(f.days[i],{weekday:'long',day:'numeric',month:'long'}))).join('')}</div>`
+      +(snowOpen?`<div class="most">${top5.map(([k,v])=>`<button data-snow="${k}"><i style="background:${TH.snow[snowStep(v)]}"></i><span>${esc(ALL.resorts[k].name)}</span><b>${cm(v)}</b></button>`).join('')||p(tr('No new snow is forecast here.','Pas de neige fraîche prévue ici.','be7bd'))}<p class="note">${snowBy()}</p></div>`:'');
+    if(had)$(had)?.focus()}
+  e.style.top=(phone()?Math.round($('head').getBoundingClientRect().height)+8:12)+'px';const b=e.getBoundingClientRect(),m=top.getBoundingClientRect();return snowBox=[b.left-m.left-4,b.top-m.top-4,b.right-m.left+4,b.bottom-m.top+4]}
+$('snow').onclick=e=>{const k=e.target.closest('[data-snow]')?.dataset.snow,d=e.target.closest('[data-day]')?.dataset.day;if(k)return enter(whole(k));if(d!=null){snowPick=d||null;snowDay=0;draw()}else if(e.target.closest('#snowy')){snowOpen=+!snowOpen;draw()}};
 const deg=v=>num(Math.round(fahr?v*1.8+32:v)||0).replace('-','−')+'°',cm=v=>feet?`${num(v/2.54,v<7.5?1:0)} ${tr('in','po','13b5b')}`:`${num(v,v<1?1:0)} cm`,kmh=v=>feet?`${num(Math.round(v/MILE/5)*5)} mph`:`${num(Math.round(v/5)*5)} km/h`;
 /* WMO weather codes, as [first code, icon, words]; from 1 down to 0 the sky is clear enough for a moon at night */
 const SKIES=()=>[[95,'storm',tr('Thunderstorm','Orage','4366d')],[85,'snow',tr('Snow showers','Averses de neige','2a66b')],[80,'rain',tr('Rain showers','Averses','15de9')],[71,'snow',tr('Snow','Neige','b46d3')],[66,'rain',tr('Freezing rain','Pluie verglaçante','3f080')],[61,'rain',tr('Rain','Pluie','de4ed')],[56,'rain',tr('Freezing drizzle','Bruine verglaçante','a1d06')],[51,'rain',tr('Drizzle','Bruine','5bfc4')],[45,'fog',tr('Fog','Brouillard','cd56a')],[3,'cloud',tr('Overcast','Couvert','954ed')],[2,'part',tr('Partly cloudy','Partiellement nuageux','9dcfd')],[1,'sun',tr('Mostly clear','Plutôt dégagé','cf0bc')],[0,'sun',tr('Clear','Dégagé','dc30b')]];
@@ -1007,18 +1097,18 @@ function three(on){const cl=closed(),n=spotOf(on),[a,from]=setOff(),to=headOf(on
     +line('farfrom','day',tr('How far from here?','Jusqu’où aller d’ici ?','6a95d'),tr('of the pistes within an hour','des pistes en une heure','068fb'),num(w.all?within1(w,3600)/w.all*100:0)+tr('%',' %','0bcef'))
     +line('nearto','here',tr('What is near?','Qu’y a-t-il autour ?','8b979'),x?esc(stopName(x[0])):'',x?mins(x[2]):'')+'</div>'}
 /* Short names, for the tiles */
-const NAME={best:()=>tr('Guides’ picks','Choix des guides','583a0'),day:()=>tr('A few hours','Quelques heures','b9835'),far:()=>tr('How far can I get?','Jusqu’où aller ?','96344'),tour:()=>tr('Ski every run','Toutes les pistes','2caf0'),meet:()=>tr('Meet friends','Se retrouver','5d14c'),
+const NAME={best:()=>tr('Guides’ picks','Choix des guides','583a0'),day:()=>tr('A few hours','Quelques heures','b9835'),far:()=>tr('How far can I get?','Jusqu’où aller ?','96344'),tour:()=>tr('Ski every run','Toutes les pistes','2caf0'),meet:()=>tr('Meet friends','Se retrouver','5d14c'),last:()=>tr('Be home by','Rentrer à temps','4c003'),
   easy:()=>tr('Blue or green way down','Retour en bleu ou vert','83cde'),stuck:()=>tr('Where I could get stuck','Où rester coincé','73081'),stray:()=>tr('The random skier','Le skieur au hasard','d387c'),near:()=>tr('So near, yet so far','Si près, si loin','d0a80'),
-  steep:()=>tr('Steepest run','Piste la plus raide','8302f'),longest:()=>tr('Longest run','Plus longue descente','c6c3c'),
+  sun:()=>tr('Sun clock','Soleil et ombres','45d9e'),dahu:()=>tr('The dahu’s runs','Les pistes du dahu','198a8'),steep:()=>tr('Steepest run','Piste la plus raide','8302f'),longest:()=>tr('Longest run','Plus longue descente','c6c3c'),
   trail:()=>tr('Waymarked routes','Itinéraires balisés','2f800'),reach:()=>tr('In a few hours','En quelques heures','20283')};
 /* What each tile says before it is opened */
-const GIST={best:()=>tr(`${D.picks.stops.length} stops, ${km(skied(D.picks.path))}`,`${D.picks.stops.length} étapes, ${km(skied(D.picks.path))}`,'b28d1',()=>[D.picks.stops.length,km(skied(D.picks.path))]),day:()=>tr('1 to 8 hours','De 1 à 8 heures','0b446'),far:()=>tr('Watch it spread','Voir l’onde avancer','fc335'),tour:()=>mins(sum(D.tour,e=>e.s)),meet:()=>nm(N[D.meet[0].node][3]),
+const GIST={best:()=>tr(`${D.picks.stops.length} stops, ${km(skied(D.picks.path))}`,`${D.picks.stops.length} étapes, ${km(skied(D.picks.path))}`,'b28d1',()=>[D.picks.stops.length,km(skied(D.picks.path))]),day:()=>tr('1 to 8 hours','De 1 à 8 heures','0b446'),far:()=>tr('Watch it spread','Voir l’onde avancer','fc335'),tour:()=>mins(sum(D.tour,e=>e.s)),meet:()=>nm(N[D.meet[0].node][3]),last:()=>{const h=homeOf();return h.set?h.close:tr('Before the lifts close','Avant la fermeture','7a949')},
   easy:()=>{const n=D.easiest.filter(x=>x.level&&x.level<3).length;return tr(`${n} of ${D.easiest.length} lifts`,`${n} remontées sur ${D.easiest.length}`,'78307',()=>[n,D.easiest.length])},stuck:()=>{const{n,flats}=Q.stuck.f();return board&&flats?tr(`${flats} flat ${flats===1?'piste':'pistes'}`,`${flats} ${flats===1?'piste plate':'pistes plates'}`,'214b9',()=>[flats]):n?tr(`${n} ${n===1?'place':'places'}`,`${n} ${n===1?'piège':'pièges'}`,'f4e6d',()=>[n]):tr('Nowhere','Nulle part','e56fc')},
   stray:()=>tr(`${ages(D.lab.lost)} to arrive`,`${ages(D.lab.lost)} pour arriver`,'3ffc7',()=>[ages(D.lab.lost)]),near:()=>`${dist(D.lab.apart)}, ${mins(sum(D.lab.near,e=>e.s))}`,
-  steep:()=>{const x=records().steep[0];return x?`${x.run}, ${x.percent}${tr('%',' %','0bcef')}`:tr('None','Aucune','6adf9')},longest:()=>{const l=records().longest;return l.length?km(sum(l,e=>e.len)):tr('None','Aucune','6adf9')},
+  sun:()=>tr('Live shadows','Ombres en direct','a43df'),dahu:()=>{const l=sides();return l.length?km(Math.max(...l.map(x=>x.len))):tr('None','Aucune','6adf9')},steep:()=>{const x=records().steep[0];return x?`${x.run}, ${x.percent}${tr('%',' %','0bcef')}`:tr('None','Aucune','6adf9')},longest:()=>{const l=records().longest;return l.length?km(sum(l,e=>e.len)):tr('None','Aucune','6adf9')},
   trail:()=>D.routes.length?String(D.routes.length):tr('None here','Aucun ici','56069'),reach:()=>tr('Where I can get to','Où je peux aller','1ad07')};
 /* What waits behind More on the first page of skiing, in groups: a new question goes in one of them */
-const REST=()=>[[tr('Plan','Organiser','0b6cb'),['meet','longest','steep']],[tr('Good to know','Bon à savoir','7dadd'),['easy','stuck']],[tr('Curiosities','Curiosités','b8778'),['stray','near','tour']]];
+const REST=()=>[[tr('Plan','Organiser','0b6cb'),['sun','meet','last','longest','steep']],[tr('Good to know','Bon à savoir','7dadd'),['easy','stuck']],[tr('Curiosities','Curiosités','b8778'),['dahu','stray','near','tour']]];
 let unfolded=0; /* whether it is open, for this visit */
 const rest1=()=>`<details class="rest" data-rest${unfolded?' open':''}><summary id="rest"><span>${tr('More','Plus','d3da9')}</span><small>${REST().flatMap(x=>x[1]).map(k=>NAME[k]()).join(', ')}</small>${icon('down')}</summary>${REST().map(([t,l])=>h3(t)+tiles(...l)).join('')}<button class="act alt" id="tolab">${icon('chart')}${tr('Graph lab, all areas','Labo de graphes, tous domaines','ac53f')}</button></details>`;
 const tiles=(...l)=>`<div class="tiles">${l.map(k=>`<button class="tile" id="q-${k}" data-ask="${k}"><span>${NAME[k]()}</span><b>${esc(GIST[k]())}</b></button>`).join('')}</div>`,h3=t=>`<h3>${t}</h3>`;
@@ -1158,8 +1248,24 @@ route:{t:()=>tr('How do I get from A to B?','Comment aller de A à B ?','3d0d4')
 far:{t:()=>tr('How far can I get?','Jusqu’où puis-je aller ?','96344'),f(){const w=ripple(),t=Math.min(S.mins??60,w.most);S.mins=t;
   return{fill:new Set,wave:t*60,pins:[[S.a,'A']],ctl:`<p class="big" id="fartext">${farText(w,t)}</p><input type="range" id="mins" aria-label="${tr('Time','Temps','a76d4')}" min="5" max="${w.most}" step="5" value="${t}"><div class="heat" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(heat).join()})"></div><div class="ends"><span>0 min</span><span>${mins(w.most*60)}</span></div>`,
   html:p(tr('The share of the pistes of your colours that you can reach and ski in that time, without a break.','La part des pistes de vos couleurs que vous pouvez atteindre et skier dans ce temps, sans pause.','50d5d'))+`<div class="acts"><button class="act" id="flow">${icon('replay')}${tr('Play again','Revoir','0a130')}</button></div><div class="from">${finder('a',tr('Start','Départ','a6122'))}<button id="here" title="${tr('Start from my location','Partir de ma position','8e1a8')}" aria-label="${tr('Start from my location','Partir de ma position','8e1a8')}">${icon('here')}</button></div><p class="note" id="loc" role="status">${esc(whereabouts())}</p><p class="note">${tr('Or tap the map to start anywhere.','Ou touchez la carte pour partir de n’importe où.','0aa62')}</p>`+lvs()+shut()}}},
-meet:{t:()=>tr('Where is the best place to meet?','Quel est le meilleur point de rendez-vous ?','73a93'),f(){const m=D.meet[S.meet],w=D.meet.at(-1).minutes;
-  return{pins:[[m.node,'★']],html:big(esc(nm(N[m.node][3])))+p(tr(`From anywhere in the resort, it takes ${num(m.minutes)} minutes on average to get here.`,`Depuis n’importe où dans le domaine, il faut en moyenne ${num(m.minutes)} minutes pour y arriver.`,'a0ef8',()=>[num(m.minutes)]))+D.meet.map((x,i)=>row('meet',i,esc(nm(N[x.node][3])),num(x.minutes,1)+' min',x.minutes/w*100)).join('')+onSkis()}}},
+meet:{t:()=>tr('Where is the best place to meet?','Quel est le meilleur point de rendez-vous ?','73a93'),f(){const m=D.meet[S.meet],w=D.meet.at(-1).minutes,me=stand(),f=friend();
+  const ctl=finder('a',tr('Where you are','Où vous êtes','eedab'))+(me==null?'':locWord())+(f?lvs():'');
+  const group=h3(tr('For a whole group','Pour tout un groupe','666f9'))+p(tr(`From anywhere in the resort, it takes ${num(m.minutes)} minutes on average to get here.`,`Depuis n’importe où dans le domaine, il faut en moyenne ${num(m.minutes)} minutes pour y arriver.`,'a0ef8',()=>[num(m.minutes)]))+D.meet.map((x,i)=>row('meet',i,esc(nm(N[x.node][3])),num(x.minutes,1)+' min',x.minutes/w*100)).join('')+onSkis();
+  if(!f)return{low:1,pins:[[m.node,'★']],ctl,html:p(tr('Send your position to a friend. Their phone finds the spot you both reach soonest.','Envoyez votre position à un ami. Son téléphone trouve le lieu que vous atteignez tous les deux au plus tôt.','7d24d'))+`<button class="act go" id="sendme">${icon('share')}${tr('Send my position','Envoyer ma position','bd68b')}</button>`+locWord()+gave()+`<p class="note">${tr('The link holds where you are now, the time and the level you ski. Only those you send it to get it.','Le lien contient votre position actuelle, l’heure et votre niveau. Seules les personnes à qui vous l’envoyez le reçoivent.','c5545')}</p>`+group};
+  const age=Math.max(0,Date.now()/1000-f.min*60),top=p(age<90?tr(`Your friend is near ${nm(N[f.n][3])}.`,`Votre ami est près de : ${nm(N[f.n][3])}.`,'207f5',()=>[nm(N[f.n][3])]):tr(`Your friend was near ${nm(N[f.n][3])} ${mins(age)} ago.`,`Votre ami était près de : ${nm(N[f.n][3])}, il y a ${mins(age)}.`,'9a8fa',()=>[nm(N[f.n][3]),mins(age)]))+(age>1800?`<p class="warn">${tr('This position is old. Ask your friend for a new link.','Cette position est ancienne. Demandez un nouveau lien à votre ami.','d0a06')}</p>`:''),end=`<div class="acts"><button class="act alt" id="unfriend">${tr('Forget this position','Oublier cette position','453bd')}</button></div>`;
+  if(me==null)return{low:1,pins:[[f.n,'B']],ctl,html:top+p(tr('Say where you are to find the spot you both reach soonest.','Indiquez où vous êtes pour trouver le lieu que vous atteignez tous les deux au plus tôt.','f7251'))+hereBtn()+end+group};
+  const l=midway({n:me,lv:S.lv,as:[board,shy,skill,S.skip]},{n:f.n,lv:f.lv,as:[f.board,0,PACES[f.pace],[]]},closed()),x=l[S.spot]||l[0];
+  if(!x)return{low:1,pins:[[me,'A'],[f.n,'B']],ctl,html:top+big(tr('No way there','Aucun itinéraire','200b9'))+p(tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.','ccf8a'))+end+group};
+  return{low:1,on:route(me,x.n,S.lv,closed())?.path||[],alt:riding([f.board,0,PACES[f.pace],[]],()=>route(f.n,x.n,f.lv,closed()))?.path||[],pins:[[me,'A'],[f.n,'B'],[x.n,'★']],ctl,html:top+`<p class="big huge">${esc(nm(N[x.n][3]))}</p>`+p(tr(`You are both there in ${mins(Math.max(x.a,x.b))} if you leave now.`,`Vous y êtes tous les deux dans ${mins(Math.max(x.a,x.b))} en partant maintenant.`,'23ee5',()=>[mins(Math.max(x.a,x.b))]))
+    +`<button class="act go" id="tospot" data-n="${x.n}">${icon('route')}${tr('Take me there','M’y emmener','2bb0c')}</button><button class="act alt wide" id="sendspot" data-n="${x.n}">${icon('share')}${tr('Send this spot to my friend','Envoyer ce lieu à mon ami','85522')}</button>`+gave()
+    +l.map((y,i)=>`<button class="row vs" data-set="spot" data-i="${i}" aria-pressed="${y===x}"><span>${esc(nm(N[y.n][3]))}<small>${tr(`you ${mins(y.a)}, your friend ${mins(y.b)}`,`vous ${mins(y.a)}, votre ami ${mins(y.b)}`,'27edf',()=>[mins(y.a),mins(y.b)])}</small></span><span>${mins(Math.max(y.a,y.b))}</span></button>`).join('')+`<p class="note">${tr('On the map, A is you, B your friend and ★ the meeting spot.','Sur la carte, A c’est vous, B votre ami et ★ le rendez-vous.','0caa6')}</p>`+end+group}}},
+last:{t:()=>tr('When do I have to turn back?','À quelle heure faire demi-tour ?','65f32'),f(){S.setup??=!homeOf().set;const x=homeward(),{h,a,r}=x,go={l:r&&r.path.length?skiSteps(r.path):[],to:called('z')};
+  const ctl=finder('z',tr('Where you sleep','Où vous dormez','d6c4b'))+`<label class="f" for="closes">${tr('When the lifts close','Fermeture des remontées','3f6d4')}</label><input class="when" type="time" id="closes" value="${h.close}"><p class="note">${tr('Type the earliest closing time on your way home. It is on the signs at the lifts, and lifts that link two valleys often close first.','Indiquez la fermeture la plus tôt sur votre retour. Elle est affichée aux remontées, et celles qui relient deux vallées ferment souvent en premier.','b305e')}</p>`+finder('a',tr('Where you are','Où vous êtes','eedab'))+(a==null?'':locWord())+lvs();
+  const count=`<button class="act${h.on?' alt':''} wide" id="count">${h.on?tr('Stop the countdown','Arrêter le compte à rebours','5061e'):tr('Start the countdown','Lancer le compte à rebours','7e5cc')}</button><p class="note">${tr('The countdown stays on the map and follows your location. It warns you 30 and 15 minutes before, while this page is open.','Le compte à rebours reste sur la carte et suit votre position. Il vous prévient 30 et 15 minutes avant, tant que cette page est ouverte.','d62d7')}</p>`;
+  return{low:!S.setup,go,on:r?.path||[],pins:a==null?[[h.n,'⌂']]:[[a,'A'],[h.n,'⌂']],ctl,html:a==null?hereBtn()+count:!r?big(tr('No way there','Aucun itinéraire','200b9'))+p(tr('Allow harder runs, or reopen a lift.','Acceptez des pistes plus difficiles ou rouvrez une remontée.','ccf8a'))
+    :(r.lift===null?`<p class="big huge">${tr('No lift needed','Sans remontée','660af')}</p>`+p(tr(`You get home from here on pistes and on foot, in ${mins(r.time)}. Pistes close too, often soon after the lifts.`,`D’ici, vous rentrez par les pistes et à pied, en ${mins(r.time)}. Les pistes ferment aussi, souvent peu après les remontées.`,'4fe62',()=>[mins(r.time)]))
+      :`<p class="big huge">${x.left>0?tr(`Turn back by ${clock(x.by)}`,`Demi-tour avant ${clock(x.by)}`,'a258d',()=>[clock(x.by)]):tr('Turn back now','Demi-tour maintenant','68d9a')}</p>`+(x.left>0?'':`<p class="warn">${tr('You may miss the last lift. Ask the lift staff, who know when it runs. If it has closed, go down to the nearest village on an open piste.','Vous risquez de manquer la dernière remontée. Demandez au personnel, qui connaît les horaires. Si elle est fermée, descendez au village le plus proche par une piste ouverte.','9809e')}</p>`)
+      +p(tr(`The last lift on the way is ${nm(r.lift)}, ${mins(r.before)} from here. 10 minutes are kept in reserve.`,`La dernière remontée du trajet est ${nm(r.lift)}, à ${mins(r.before)} d’ici. 10 minutes sont gardées en réserve.`,'ae784',()=>[nm(r.lift),mins(r.before)])))+count+startBtn(go)+extra(r.path)+flatNote(r.path)+vouch(r.path)+steps(r.path)}}},
 weather:{t:()=>tr('Weather','Météo','1441d'),f(){const at=heights(SLOPES[S.key]),one=at[0][2]-at[1][2]<100,i=one?0:S.wat||0,w=sky(),x=w?.l[i];
   const ctl=one?'':segs('wat',tr('Height','Altitude','eec6c'),i,[tr('Top','Sommet','a4ffd'),tr('Base','Bas','095a1')].map((t,k)=>`${t}, ${ht(at[k][2])}`));
   const by=`<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>`;
@@ -1194,6 +1300,21 @@ tour:{t:()=>tr('How long to ski every run?','Combien de temps pour skier toutes 
   html:p(S.step?tr(`${mins(sum(q,e=>e.s))} in: `,`Après ${mins(sum(q,e=>e.s))} : `,'7f4c6',()=>[mins(sum(q,e=>e.s))])+(c.t==='lift'?tr('riding ','montée ','442ef')+esc(nm(c.n)):c.t==='walk'?tr('walking','à pied','09941'):tr('skiing ','descente : ','81f34')+esc(c.n||link())):tr('At the start','Au départ','b9b94'))+big(`${mins(sum(all,e=>e.s))}, ${rides(ridden(all))}`)+p(tr(`${D.joined?'A loop, close to the quickest possible,':'The quickest loop'} that covers ${kms(D.loop,1)} at least once. You end up skiing ${km(skied(all))}, because some runs have to be repeated.`,`${D.joined?'Une boucle, proche de la plus rapide possible,':'La boucle la plus rapide'} qui couvre ${kms(D.loop,1)} au moins une fois. Vous skiez en tout ${km(skied(all))}, car certaines pistes doivent être répétées.`,'72152',()=>[D.joined,kms(D.loop,1),km(skied(all))]))+(left>.05?`<p class="note">${tr(`Another ${kms(left,1)} is left out because the map shows no way there and back.`,`${kms(left,1)} de plus sont exclus, car la carte n’indique pas d’aller-retour possible.`,'01891',()=>[kms(left,1)])}</p>`:'')+onSkis()}}},
 longest:{t:()=>tr('What is the longest run without a lift?','Quelle est la plus longue descente sans remontée ?','f2ced'),f(){const l=records().longest,ctl=lvs();if(!l.length)return{on:l,ctl,html:onlyOn()+noneOn()+vouch(l)+shut()};
   return{on:l,ctl,html:onlyOn()+big(`${km(sum(l,e=>e.len))}, ${ht(sum(l,e=>e.drop))} ${tr('down','de dénivelé','74e83')}`)+p(tr('The longest chain of connected runs, with no lift and no walking.','Le plus long enchaînement de pistes, sans remontée ni marche.','1e6e1'))+uncoloured(l)+flatNote(l)+vouch(l)+steps(l)+shut()}}},
+sun:{t:()=>tr('Which pistes are in the sun?','Quelles pistes sont au soleil ?','11246'),f(){const d=sunDay(),t=sunTime(),c=shine(t),z=zoneAt(),at=clockAt(t),m=Math.round((t-d.start)/6e4),up=d.rise!=null,live=S.sun==null,pc=Math.round(c.lit/c.all*100)+tr('%',' %','0bcef');
+  const date=new Date(d.start+DAY/2).toLocaleDateString(LOCAL(),{weekday:'long',day:'numeric',month:'long',timeZone:z});
+  const l=Object.values(c.by).filter(x=>x.lit>=200).sort((a,b)=>b.lit-a.lit).slice(0,10);
+  const head=c.sun.h<=0?big(tr(`${at}: the sun is down`,`${at} : le soleil est couché`,'c7b96',()=>[at]))+p(up?tr('Slide through the day to see where it will shine.','Faites défiler la journée pour voir où il brillera.','89513'):tr('At this time of year it does not rise here.','À cette période de l’année, il ne se lève pas ici.','88da0')):big(tr(`${at}: ${pc} of the pistes in the sun`,`${at} : ${pc} des pistes au soleil`,'61adb',()=>[at,pc]));
+  /* The headline stands above the slider, which has to stay in place while it is dragged */
+  setTimeout(()=>{const e=$('clock'),h=$('sunhead');if(h&&h.innerHTML!==head)h.innerHTML=head;if(e){if(live||playing)e.value=m;e.setAttribute('aria-valuetext',at)}const n=$('sunnow');if(n){n.setAttribute('aria-pressed',live);$('sunplay').textContent=playing?'Pause':tr('Play the day','Dérouler la journée','bae44')}curve()});
+  return{ctl:`<div id="sunhead">${head}</div>`+(up?`<svg class="suncurve" id="suncurve" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="clock" aria-label="${tr('Time of day','Heure','c84fd')}" min="${d.rise}" max="${d.set}" step="5" value="${m}"><div class="clock"><span>${clockAt(d.start+d.rise*6e4)}</span><span>${date}</span><span>${clockAt(d.start+d.set*6e4)}</span></div><div class="acts"><button class="act alt" id="sunnow" aria-pressed="${live}">${tr('Now','Maintenant','1e1cc')}</button><button class="act alt" id="sunplay">${tr('Play the day','Dérouler la journée','bae44')}</button></div>`:''),
+    html:(l.length?h3(tr('Longest in the sun','Les plus longues au soleil','dec3a'))+l.map(x=>`<button class="row" data-flat="${x.i}" style="--w:${x.lit/l[0].lit*100}%;--c:${COL[E[x.i].r]}"><span>${esc(nm(E[x.i].n))}${said(E[x.i].r)}</span><span>${dist(x.lit)}</span><em></em></button>`).join(''):'')
+    +`<p class="note">${tr('Times are those of the resort. Shadows are worked out from the heights of the mountains and the place of the sun, as under a clear sky. Trees, buildings and mountains far outside the map are left out.','Les heures sont celles de la station. Les ombres sont calculées d’après l’altitude des montagnes et la position du soleil, comme par ciel dégagé. Les arbres, les bâtiments et les montagnes loin hors de la carte ne sont pas pris en compte.','ee8c8')}</p>`}}},
+dahu:{t:()=>tr('Which runs suit a dahu?','Quelles pistes vont au dahu ?','4341e'),f(){const all=sides(),k=S.side||0,l=all.filter(x=>x.side===k),t=l[S.leg],share=i=>Math.round(all.share[i]*100)+tr('%',' %','0bcef');parts(l.map(x=>x.p));
+  return{pick:t?S.leg:null,side:k,see:t?triples(t.p):null,ctl:segs('side',tr('Which dahu','Quel dahu','a3078'),k,[tr('Left dahu','Dahu lévogyre','34839'),tr('Right dahu','Dahu dextrogyre','9073f')]),
+    html:big(k?tr(`${share(1)} of the pistes suit the right dahu`,`${share(1)} des pistes vont au dahu dextrogyre`,'4a193',()=>[share(1)]):tr(`${share(0)} of the pistes suit the left dahu`,`${share(0)} des pistes vont au dahu lévogyre`,'3cfc7',()=>[share(0)]))
+    +p(k?tr('Its right legs are the shorter ones, so it needs the hill on its right all the way down.','Ses pattes droites sont les plus courtes : il lui faut la pente à sa droite jusqu’en bas.','fc34b'):tr('Its left legs are the shorter ones, so it needs the hill on its left all the way down.','Ses pattes gauches sont les plus courtes : il lui faut la pente à sa gauche jusqu’en bas.','df6d3'))
+    +(l.length?h3(tr('Its longest runs','Ses plus longues descentes','7375d'))+l.slice(0,10).map((x,i)=>`<button class="row" id="leg${i}" data-leg="${i}" aria-pressed="${i===S.leg}" style="--w:${x.len/l[0].len*100}%;--c:${COL[x.r]}"><span>${x.n?esc(nm(x.n)):link()}${said(x.r)}</span><span>${dist(x.len)}</span><em></em></button>`).join(''):p(tr('No run here keeps the hill on that side for long.','Aucune piste d’ici ne garde longtemps la pente de ce côté.','2105e')))
+    +`<p class="note">${tr('Worked out from the slope of the ground across each piste. The dahu itself has yet to confirm it.','Calculé d’après la pente du terrain en travers de chaque piste. Le dahu n’a pas encore confirmé.','012b0')}</p>`}}},
 steep:{t:()=>tr('Which runs are the steepest?','Quelles sont les pistes les plus raides ?','277cb'),f(){const l=S.peak?records().peak:records().steep,by=S.peak?'most':'percent',r=l[S.steep]||l[0],m=r&&l[0][by],pc=v=>v+tr('%',' %','0bcef');
   const ctl=lvs()+`<div class="scope" role="group" aria-label="${tr('Rank by','Classer par','a0ad5')}">`+[tr('Average','Moyenne','b1897'),tr(`Steepest ${stretch()}`,`${stretch()} les plus raides`,'ecabb',()=>[stretch()])].map((t,i)=>`<button id="peak${i}" data-peak="${i}" aria-pressed="${i===(S.peak||0)}">${t}</button>`).join('')+'</div>';
   if(!r)return{on:[],ctl,html:onlyOn()+big(tr('None on these colours','Aucune sur ces couleurs','7bd5a'))+(S.peak?p(tr(`The steepest ${stretch()} are known for red and black runs only.`,`Les ${stretch()} les plus raides ne sont connus que pour les rouges et les noires.`,'18e9f',()=>[stretch()])):'')};
@@ -1210,12 +1331,13 @@ near:{t:()=>tr('Which neighbours are farthest apart?','Quels voisins sont les pl
 
 /* All resorts side by side. A resort inside a linked area is already counted in that area. */
 /* The list of mountains can be sorted by each of these, in MEASURES: pistes in winter, paths in summer. S.by is the one chosen */
-const PATHS=['walk','signed'],sorts=()=>Object.keys(MEASURES).filter(k=>k==='high'||PATHS.includes(k)===!!S.summer);
+const PATHS=['walk','signed'],sorts=()=>Object.keys(MEASURES).filter(k=>k==='high'||PATHS.includes(k)===!!S.summer&&(k!=='snow'||snowDays()));
 const areas=()=>Object.keys(ALL.resorts).filter(k=>!ALL.resorts[k].wider);
 let table;
 /* name, value, as text, the piste or lift behind it, and where the area then opens: on that piste or lift, {q: its question, and its choices in S} */
 const MEASURES={
 high:[()=>tr('Highest point','Point culminant','379a8'),x=>x.high,x=>ht(x.high)],
+snow:[()=>tr('Snow, next 7 days','Neige, 7 jours à venir','59edc'),x=>snowWeek(x.k),x=>fresh(snowWeek(x.k))],
 km:[()=>feet?tr('Miles of runs','Miles de pistes','0a867'):tr('Kilometres of runs','Kilomètres de pistes','88663'),x=>x.km,x=>km(x.km)],
 lifts:[()=>tr('Number of lifts','Nombre de remontées','78718'),x=>x.lifts,x=>num(x.lifts)],
 span:[()=>tr('Height from bottom to top','Dénivelé total du domaine','18086'),x=>x.span,x=>ht(x.span)],
@@ -1280,6 +1402,42 @@ function first({q,peak,n}){if(peak!=null)S.peak=peak;const l=q==='longest'?D.lon
   if(q==='steep')S.steep=Math.max(0,records()[peak?'peak':q].findIndex(y=>y.run===x.run&&y.level===x.level))}
 $('fav').onclick=()=>{favour();starred()};
 addEventListener('storage',e=>{if(e.key&&e.key!=='ski-favourites')return;delete picked.favourites;starred();if(!S.key)panel()});
+/* Meeting a friend, and getting home in time. Both start from where the visitor says they are: their location, or a place they picked */
+const FROM=['meet','last'],stand=()=>{const m=!S.own&&mine();return m?m.n:S.own||isMe()?S.a:null};
+const locWord=()=>`<p class="note" id="loc" role="status">${esc(whereabouts())}</p>`,hereBtn=()=>`<button class="act go" id="here1">${icon('here')}${tr('Use my location','Utiliser ma position','6be46')}</button>`+locWord();
+/* A friend's position, as it came in a link, or null. It is kept in the page only. Links hold places in tens of metres from the base, and never hold anything the visitor did not choose to send:
+   at<x>_<y>_<minute>_<hardest colour><pace><snowboard> is a position, to<x>_<y> a spot to go to */
+let pal=null,goal=null;
+const pack=([x,y])=>[x,y].map(v=>(Math.round(v/10)+2e4).toString(36)).join('_'),unpack1=t=>t.split('_').slice(0,2).map(v=>(parseInt(v,36)-2e4)*10);
+function heard(a){const t=a.sent;if(!t||!a.key)return;const[x,y]=unpack1(t.slice(2));if(!(Math.hypot(x,y)<1e5))return;
+  if(t.startsWith('to'))goal={k:a.key,x,y};else if(pal?.t!==t){const[,,min,how]=t.split('_'),[lv,pace,board]=[...how].map(Number);pal={t,k:a.key,x,y,min:Math.min(parseInt(min,36),Date.now()/6e4),lv,pace,board}}}
+/* The friend, if they are on the open map */
+function friend(){if(!pal||pal.k!==S.key)return null;const w=where(pal.x,pal.y);return w.d<=2000?{...pal,n:w.n}:null}
+/* A link to a spot picks it as the finish */
+function aimed(){if(!goal||goal.k!==S.key||S.q!=='route')return;const w=where(goal.x,goal.y);goal=null;if(w.d<=2000){S.b=w.n;S.as={...S.as,b:null};S.keep=1}}
+const linkTo=(q,t)=>`${location.href.split('#')[0]}#${S.key}-${q}-${t}`;
+/* The phone's own share sheet, else the link is copied, else it is there to copy by hand */
+async function give(url,text){const k=S.key;S.gave=null;if(navigator.share&&phone())try{return await navigator.share({text,url})}catch(e){if(e.name==='AbortError')return}
+  let ok=1;try{await navigator.clipboard.writeText(url)}catch{ok=0}if(S.key!==k||S.q!=='meet')return;S.gave={url,ok};answer();$('gave')?.select()}
+const gave=()=>S.gave?`<label class="f" for="gave" role="status">${S.gave.ok?tr('Link copied. Paste it into a message:','Lien copié. Collez-le dans un message :','f901e'):tr('Copy this link into a message:','Copiez ce lien dans un message :','b02dc')}</label><input class="when" id="gave" readonly value="${esc(S.gave.url)}">`:'';
+function sendMe(){const send=()=>{const m=!S.own&&mine(),q=m?[m.x,m.y]:N[S.a];give(linkTo('meet',`at${pack(q)}_${Math.round(Date.now()/6e4).toString(36)}_${S.lv}${PACES.indexOf(skill)}${board}`),tr(`Where shall we meet? This link shows where I am at ${D.name} and finds the spot we both reach soonest.`,`On se retrouve où ? Ce lien montre où je suis (${D.name}) et trouve le lieu que nous atteignons tous les deux au plus tôt.`,'7f211',()=>[D.name]))};
+  if(stand()!=null)return send();locate(()=>{if(S.q==='meet')send()})}
+/* Where the visitor sleeps and when the lifts close, kept on the device for each area. on: the day the countdown was started, as it only runs for that day */
+const homes=()=>{try{const h=JSON.parse(chose('home'));return h&&typeof h==='object'?h:{}}catch{return{}}};
+function homeOf(){const h=homes()[S.key]||{};return{n:h.at?where(...h.at).n:D.base,as:h.as||null,close:/^\d\d:\d\d$/.test(h.close)?h.close:'16:00',set:!!h.close,on:h.on===new Date().toDateString()}}
+function setHome(x){const l=homes();l[S.key]={...l[S.key],...x};choose1('home',JSON.stringify(l))}
+const RESERVE=600,clock=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); /* seconds, for queues and wrong turns */
+/* h: see homeOf, a: where from, r: the way home, by: when to leave at the latest, left: milliseconds until then */
+let dusk1={};
+function homeward(){const h=homeOf(),a=stand();if(a==null)return{h};const cl=closed(),k=[S.key,a,h.n,S.lv,S.skip,board,shy,skill].join(';');if(dusk1.k!==k||dusk1.cl!==cl)dusk1={k,cl,r:lastWay(a,h.n,S.lv,cl)};const{r}=dusk1;if(!r||r.lift===null)return{h,a,r};
+  const end=new Date();end.setHours(...h.close.split(':'),0,0);const by=end-(r.before+RESERVE)*1000;return{h,a,r,by,left:by-Date.now()}}
+/* The countdown on the map and in the directions. rang: how urgent it was when last told, 0 to 3 */
+let rang=null;
+function remind(){const on=S.key&&!S.summer&&homeOf().on,x=on&&homeward(),e=$('dusk');e.hidden=!on;if(!on){rang=null;if($('dusk2'))$('dusk2').textContent='';return}
+  const u=x.left==null?0:x.left<=0?3:x.left<=9e5?2:x.left<=18e5?1:0,t=x.a==null?tr('Time to go home: where are you?','Heure du retour : où êtes-vous ?','ac46f'):!x.r?tr('No way there','Aucun itinéraire','200b9'):x.r.lift===null?tr('Home without a lift','Retour sans remontée','0296a'):x.left>0?tr(`Turn back in ${mins(x.left/1000)}`,`Demi-tour dans ${mins(x.left/1000)}`,'43adb',()=>[mins(x.left/1000)]):tr('Turn back now','Demi-tour maintenant','68d9a');
+  if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=icon('day')+`<span>${esc(t)}</span>`}e.classList.toggle('soon',u>0);if($('dusk2'))$('dusk2').textContent=t;
+  if(rang!=null&&u>rang){buzz([400,150,400,150,400]);if(trip)say(t,1);else hail(t)}rang=rang==null||u>rang||x.left>21e5?u:rang}
+setInterval(()=>{remind();if(S.q==='last'&&S.key&&!trip&&$('out')&&!box(document.activeElement)&&document.activeElement?.id!=='closes')answer(1)},2e4);
 /* Panel */
 const panelEl=$('panel');let view={},playing=0;
 const CODE='https://github.com/gianniacquisto/la-piste-du-dahu';
@@ -1346,7 +1504,7 @@ function peaks(){
   const mine1=q?'':favList(),off=here.map(k=>`<button id="o-${k}" data-key="${k}">${esc(ALL.resorts[k].name)}</button>`).join('');
   const order=q?'':`<label class="sort"><span>${tr('Sort by','Trier par','33d80')}</span><span class="pick"><select id="by">${sorts().map(k=>`<option value="${k}"${k===by?' selected':''}>${MEASURES[k][0]()}</option>`).join('')}</select>${icon('down')}</span></label>${SHELF().map(([k,t,,more],i)=>`<button data-shelf="${i}" id="shelf${i}">${icon(k)}${more?`<span>${t}<small>${more}</small></span>`:t}</button>`).join('')}`;
   return(order?`<div class="saved">${order}${mine1&&`<p class="full">${icon('star')}${tr('Favourites','Favoris','3ca34')}</p>${mine1}`}${off&&`<p>${icon('check')}${tr('Saved offline','Prêts hors connexion','3e86f')}</p>${off}`}</div>`:'')+(l.map(({k,w,d,x},i)=>{const[b,c]=haze(all.length<2?0:i/(all.length-1),i),{by}=d.stats,n=ALL.resorts[k].name;
-    return`<button class="peak" id="r-${w}" data-key="${w}" style="--b:${b};--i:${c};--k:${TH.back}"><svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${skyline(k)}"/></svg><span class="t"><span>${esc(w===k?n:`${n}, ${d.name}`)}</span><span>${!x?ht(d.high):val(x)==null?'':show(x)}</span></span><span class="u">${S.summer?`<span>${hikes(w)}</span>`:sub?`<span>${esc(sub(x))}</span><span>${kms(d.total)}</span>`:`<span class="bar4" style="width:${Math.max(9,d.total/most*78)}%" role="img" aria-label="${LV().map((x,r)=>`${x} ${kms(by[r+1]/1000)}`).join(', ')}">${[1,2,3,4].map(r=>`<i style="flex:${by[r]} 0 0;background:${COL[r]}"></i>`).join('')}</span><span>${by==='km'?ht(d.high):kms(d.total)}</span>`}</span></button>`}).join('')||`<p class="none" role="status">${tr('No ski area by that name. Try a region or country, such as Austria.','Aucun domaine de ce nom. Essayez une région ou un pays, comme Autriche.','16d36')}</p>`)+(by==='high'||S.summer||!l.length?'':`<p class="none note">${tr('Tap a resort to open it. Lengths are measured on OpenStreetMap, where some runs are missing, so they can be below the official figures. Avoriaz is counted in Portes du Soleil and Montgenèvre in Via Lattea.','Touchez une station pour l’ouvrir. Les longueurs sont mesurées sur OpenStreetMap, où il manque des pistes : elles peuvent être inférieures aux chiffres officiels. Avoriaz est compté dans les Portes du Soleil et Montgenèvre dans la Via Lattea.','48e47')}</p>`)}
+    return`<button class="peak" id="r-${w}" data-key="${w}" style="--b:${b};--i:${c};--k:${TH.back}"><svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${skyline(k)}"/></svg><span class="t"><span>${esc(w===k?n:`${n}, ${d.name}`)}</span><span>${!x?ht(d.high):val(x)==null?'':show(x)}</span></span><span class="u">${S.summer?`<span>${hikes(w)}</span>`:sub?`<span>${esc(sub(x))}</span><span>${kms(d.total)}</span>`:`<span class="bar4" style="width:${Math.max(9,d.total/most*78)}%" role="img" aria-label="${LV().map((x,r)=>`${x} ${kms(by[r+1]/1000)}`).join(', ')}">${[1,2,3,4].map(r=>`<i style="flex:${by[r]} 0 0;background:${COL[r]}"></i>`).join('')}</span><span>${by==='km'?ht(d.high):kms(d.total)}</span>`}</span></button>`}).join('')||`<p class="none" role="status">${tr('No ski area by that name. Try a region or country, such as Austria.','Aucun domaine de ce nom. Essayez une région ou un pays, comme Autriche.','16d36')}</p>`)+(by==='high'||S.summer||!l.length?'':by==='snow'?`<p class="none note">${snowBy()}</p>`:`<p class="none note">${tr('Tap a resort to open it. Lengths are measured on OpenStreetMap, where some runs are missing, so they can be below the official figures. Avoriaz is counted in Portes du Soleil and Montgenèvre in Via Lattea.','Touchez une station pour l’ouvrir. Les longueurs sont mesurées sur OpenStreetMap, où il manque des pistes : elles peuvent être inférieures aux chiffres officiels. Avoriaz est compté dans les Portes du Soleil et Montgenèvre dans la Via Lattea.','48e47')}</p>`)}
 /* The search box is there wherever the list is */
 function hunt(){const on=listed(S.key,S.all);$('hunt').hidden=!on;if(!on)$('hunt').value=wanted=''}
 /* A resort and the linked area around it */
@@ -1357,18 +1515,19 @@ function title(){const r=S.q==='route'&&S.key&&!S.summer&&innerWidth<=800&&view.
   h.style.setProperty('--fs',(phone()?Math.min(26,Math.max(S.key?16:18,Math.floor((innerWidth/textSize-(S.key?$('fav').hidden?132:184:S.all===1?132:textSize>1.1?24:$('seek').hidden?180:232))*2.35/h.textContent.length))):Math.min(54,Math.max(36,Math.floor(760/h.textContent.length))))+'px')}
 function panel(){
   hint();
+  if(CAST&&(!S.key||asked()!=='sun'))unshine();
   $('crumb').hidden=true;
   const f=document.activeElement?.id;
   const two=pair();$('scope').hidden=!two.length;$('scope').setAttribute('aria-label',tr('Area shown','Domaine affiché','8c625'));$('scope').innerHTML=two.map(k=>`<button id="s-${k}" data-key="${k}" aria-pressed="${k===S.key}">${esc(ALL.resorts[k].wider?tr(`${ALL.resorts[k].name} only`,`${ALL.resorts[k].name} seul`,'35000',()=>[ALL.resorts[k].name]):ALL.resorts[k].name)}</button>`).join('');
   $('foot').hidden=false;
-  if(!S.key){view={};$('scope').hidden=true;$('tabs').hidden=!phone(); /* a wide screen has the map beside the list */$('tabs').innerHTML=[[2,'map',tr('Map','Carte','46f3e')],[0,'level',tr('Mountains','Montagnes','8e8c2')]].map(([i,k,t])=>`<button id="v${i}" data-all="${i}" aria-pressed="${(i===2)===(S.all===2)}">${icon(k)}${t}</button>`).join('');
+  if(!S.key){remind();view={};$('scope').hidden=true;$('tabs').hidden=!phone(); /* a wide screen has the map beside the list */$('tabs').innerHTML=[[2,'map',tr('Map','Carte','46f3e')],[0,'level',tr('Mountains','Montagnes','8e8c2')]].map(([i,k,t])=>`<button id="v${i}" data-all="${i}" aria-pressed="${(i===2)===(S.all===2)}">${icon(k)}${t}</button>`).join('');
     $('qs').innerHTML=S.all===1?labs():peaks();if(f)$(f)?.focus({preventScroll:true});draw();return}
   const acts=ACTS(),q=asked();$('tabs').hidden=acts.length<2||q==='daily';if(q==='daily')$('scope').hidden=true;$('tabs').innerHTML=acts.map(([k,t,i],n)=>`<button id="g${n}" data-act="${k}" aria-pressed="${k===home(q)}">${icon(i)}${t}</button>`).join('');
   if(S.summer&&!TRAILS[S.key]){view={};$('qs').innerHTML=`<div class="a" role="status">${S.failed===2?p(tr('This area has no summer map yet.','Ce domaine n’a pas encore de carte d’été.','5fe53')):S.failed?p(tr('The paths could not be loaded. Check your connection.','Les sentiers n’ont pas pu être chargés. Vérifiez votre connexion.','ad9ae'))+`<button class="act" id="again">${tr('Try again','Réessayer','f915a')}</button>`:p(tr('Loading the paths…','Chargement des sentiers…','af723'))}</div>`;draw();return}
   view=Q[S.q].f();title();const deep=S.q!=='it'&&S.q!==above();$('nav').setAttribute('aria-pressed',NAV.includes(q));
   $('foot').hidden=deep||S.q==='it';$('nav').hidden=!!S.summer||S.q==='daily';$('crumb').hidden=!deep;if(deep)$('crumb').innerHTML=`<button class="rnd" id="up" aria-label="${tr('Back to the overview','Retour à l’aperçu','7eaa2')}">${icon('back')}</button><h2>${Q[S.q].t()}</h2>`;
-  $('qs').innerHTML=`<section class="q"${S.q==='level'?` aria-label="${Q.level.t()}"`:''}>${S.q==='touring'?`<h2>${Q[S.q].t()}</h2>`:''}<div class="a">${view.ctl||''}<div id="out">${view.html}</div></div></section>`;
-  if(f)$(f)?.focus({preventScroll:true});draw();
+  $('qs').innerHTML=`<section class="q"${S.q==='level'?` aria-label="${Q.level.t()}"`:''}>${S.q==='touring'?`<h2>${Q[S.q].t()}</h2>`:''}<div class="a">${view.low?'':view.ctl||''}<div id="out">${view.html}</div>${view.low?view.ctl:''}</div></section>`;
+  if(f)$(f)?.focus({preventScroll:true});draw();remind();
 }
 function answer(quick){view=Q[S.q].f();$('out').innerHTML=view.html;const b=$('play');if(b)b.textContent=playing?'Pause':tr('Play the tour','Lancer le parcours','eff15');quick?redraw():draw()}
 /* At most one answer per frame while a slider moves */
@@ -1381,7 +1540,8 @@ function play(){const all=D.tour,speed=Math.max(1,Math.round(all.length/450))/11
   const go=t=>{playing=requestAnimationFrame(go);at=Math.min(all.length,at+Math.min(100,Math.max(0,t-last))*speed);last=t;const k=Math.floor(at),next=k!==S.step;S.step=k;if(k>=all.length)stop();if(next){$('step').value=k;answer(playing)}
     if(playing&&!calm()){view.part=[all[k],at-k];draw(1)}};playing=requestAnimationFrame(go)}
 let stepped=0;
-function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route'||q==='far')useMe();if(q==='eat'||q==='go')fromHere();if(!quiet)stow(0);panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat'||was==='daily')glide(0,500);flow()}
+function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;S.setup=null;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route'||FROM.includes(q)||q==='far')useMe();aimed();if(q==='eat'||q==='go')fromHere();if(!quiet)stow(0);panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat'||was==='daily')glide(0,500);flow()}
+$('dusk').onclick=()=>{if(S.q!=='last')ask('last');stow(0)};
 $('nav').onclick=()=>{if(S.q!=='go')ask('go')};
 $('crumb').onclick=e=>{if(!e.target.closest('button'))return;const back=stepped;stepped=0;ask(above(),back);if(back)history.back()};
 $('scope').onclick=e=>{const{key:k}=e.target.closest('button')?.dataset||{};if(k&&k!==S.key)go(k)};
@@ -1397,6 +1557,10 @@ $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)
   if(d.go)return write(d.key,lang,0,false,d.go);
   if(b.classList.contains('peak')&&!S.summer&&MEASURES[S.by][4]){const top=MEASURES[S.by][4],was=location.hash;wish={k:d.key,q:top.q,top};write(d.key,lang,0,false,top.q);if(location.hash===was)fetchWinter(d.key,{});return} /* same address: it failed to load before */
   if(d.key)return go(d.key);if(b.id==='star'){favour(d.q,+d.i);answer();return $('star').focus({preventScroll:true})}if(b.id==='unroute')return pick(null);if(d.set==='trail'||d.set==='touring')return pick(+d.i,S.also.includes(+d.i)?S.also:[]);if(b.id==='save')return void save(S.key);if(b.id==='unsave')return void unsave(S.key);if(b.id==='reload')return location.reload();if(d.ask)return ask(d.ask);if(b.id==='start')return follow1();if(b.id==='again'){S.failed=0;fetchTrails(S.key);return panel()}if(S.summer&&hiking(b,d))return;if(d.peak){S.peak=+d.peak;S.steep=0;return panel()}if(d.shelf)return SHELF()[d.shelf][2]();if(b.id==='tolab')return write(null,lang,1);
+  if(b.id==='sendme')return sendMe();if(b.id==='sendspot')return void give(linkTo('route','to'+pack(N[+d.n])),tr(`Let’s meet here: ${nm(N[+d.n][3])}`,`On se retrouve ici : ${nm(N[+d.n][3])}`,'49947',()=>[nm(N[+d.n][3])]));if(b.id==='unfriend'){pal=null;S.gave=null;write(S.key,lang,0);return panel()}
+  if(b.id==='tospot'){S.b=+d.n;S.as={...S.as,b:null};S.keep=1;ask('route');return seek()}
+  if(b.id==='count'){const on=!homeOf().on;setHome({close:homeOf().close,on:on?new Date().toDateString():null});rang=null;if(on&&!S.own&&!mine())locate();return panel()}
+  if(b.id==='sunnow'){stop();S.sun=null;answer();return tick()}if(b.id==='sunplay'){if(playing){stop();return answer()}return sweep()}if(d.side){S.side=+d.side;S.leg=null;return panel()}if(d.leg){S.leg=S.leg===+d.leg?null:+d.leg;panel();return glide(S.leg==null?0:1,500)}
   if(b.id==='from-me')return startFromMe();if(b.id==='closest')return closestStop();if(d.wat){S.wat=+d.wat;return panel()}if(b.id==='resky'){delete skyFailed[S.key];return panel()}
   if(d.kind){S.group=+d.kind;S.eat=null;S.more=0;if(S.q!=='eat')return ask('eat');panel();return glide(0,500)}
   if(d.flat){S.from=S.q;S.it=+d.flat;return ask('it')}if(b.id==='allflat'){S.allflat=1;const y=panelEl.scrollTop;panel();panelEl.scrollTop=y;return}
@@ -1419,7 +1583,7 @@ $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)
 /* The dot nearest to the finger in the lab, by name */
 for(const t of['click','pointermove'])$('qs').addEventListener(t,ev=>{const g=ev.target.closest?.('#dots');if(!g)return;const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(g.getScreenCTM().inverse()),c=[...g.querySelectorAll('circle')],d=c.map(x=>Math.hypot(x.cx.baseVal.value-q.x,x.cy.baseVal.value-q.y)),i=d.indexOf(Math.min(...d));if(d[i]>25)return;
   c.forEach((x,k)=>x.classList.toggle('on',k===i));const x=table.find(x=>x.k===c[i].dataset.dot);$('dotname').textContent=tr(`${ALL.resorts[x.k].name}: ${num(x.n)} junctions, ${num(x.hops,1)} hops on average`,`${ALL.resorts[x.k].name} : ${num(x.n)} jonctions, ${num(x.hops,1)} étapes en moyenne`,'5eeb2',()=>[ALL.resorts[x.k].name,num(x.n),num(x.hops,1)])});
-$('qs').addEventListener('change',ev=>{if(ev.target.id==='shun'&&ev.target.value){S.no=[...S.no||[],ev.target.value];answer();return $('shun')?.focus({preventScroll:true})}if(ev.target.id==='by'){S.by=ev.target.value;panel();panelEl.scrollTop=0;write(null,lang,S.all)}});
+$('qs').addEventListener('change',ev=>{if(ev.target.id==='closes'){if(ev.target.value){setHome({close:ev.target.value});rang=null;answer();remind()}return}if(ev.target.id==='shun'&&ev.target.value){S.no=[...S.no||[],ev.target.value];answer();return $('shun')?.focus({preventScroll:true})}if(ev.target.id==='by'){S.by=ev.target.value;panel();panelEl.scrollTop=0;write(null,lang,S.all)}});
 /* Places are looked for from the visitor once their location is on, unless they chose another start */
 const fromHere=()=>{if((S.s==null||S.s===D.base)&&mine())S.s='me'};
 function pickStop(i){fromHere();stow(0);S.eat=i;S.group=groupOf(D.amenities[i]);if(S.q!=='eat')return ask('eat');panel();panelEl.scrollTop=0;glide(1,500)}
@@ -1450,11 +1614,13 @@ function find(i,q){const l=$(i.id+'-list'),o=matches(q,i.id);let k=0;
 const unfind=i=>{$(i.id+'-list').hidden=true;i.setAttribute('aria-expanded','false');mark(i);i.value=called(i.id);if(low!=null){const l=low;low=null;rise(l)}};
 const browse=i=>{if(i.getAttribute('aria-expanded')==='true')return;if(phone()&&snap<2){low=snap;rise(2)}i.select();find(i,'');i.scrollIntoView({block:'start'})};
 const choose=(i,li)=>{
+  /* Where the visitor sleeps, kept as a place on the map. A village counts as the junction nearest to it */
+  if(i.id==='z'){const n=+li.dataset.n,q=n<N.length?N[n]:spots()[n-N.length];setHome({at:[q[0],q[1]],as:n<N.length&&!('piste'in li.dataset)?null:n<N.length?li.textContent:q[2],close:homeOf().close});rang=null;unfind(i);return panel()}
   /* The search of Navigate: a route from where its places are looked for to the lift or piste picked */
   if(i.id==='g'){const s=S.s,to=+li.dataset.n,as='piste'in li.dataset?li.textContent:null;if(typeof s==='number'){S.a=s<N.length?s:where(...spots()[s-N.length]).n;S.loc=null;S.own=+(s!==D.base)}S.b=to;S.as={...S.as,a:s<N.length?S.as?.s:null,b:as};unfind(i);return ask('route')}
-  S[i.id]=+li.dataset.n;S.as={...S.as,[i.id]:'piste'in li.dataset?li.textContent:null};if(i.id==='a'){S.loc=null;S.own=1}if(i.id==='s'){S.meWhy='';unfind(i);panel();return glide(1,500)}next=i.id==='a'||isMe()?'b':'a';S.taps=2;unfind(i);panel();if(isMe())hail('');if(S.q==='far')return flow();if(S.summer||isMe())seek()};
+  S[i.id]=+li.dataset.n;S.as={...S.as,[i.id]:'piste'in li.dataset?li.textContent:null};if(i.id==='a'){S.loc=null;S.own=1}if(i.id==='s'){S.meWhy='';unfind(i);panel();return glide(1,500)}next=i.id==='a'||isMe()?'b':'a';S.taps=2;unfind(i);panel();if(FROM.includes(S.q))panelEl.scrollTop=0;if(isMe())hail('');if(S.q==='far')return flow();if(S.summer||isMe())seek()};
 $('qs').addEventListener('mousedown',ev=>{if(ev.target.closest('.found'))ev.preventDefault()});
-$('qs').addEventListener('click',ev=>{const i=box(ev.target),li=ev.target.closest('.found [role=option]');if(i)browse(i);else if(li)choose($(li.parentNode.id[0]),li);else if(ev.target.closest('#here'))locate()});
+$('qs').addEventListener('click',ev=>{const i=box(ev.target),li=ev.target.closest('.found [role=option]');if(i)browse(i);else if(li)choose($(li.parentNode.id[0]),li);else if(ev.target.closest('#here,#here1'))locate()});
 $('qs').addEventListener('input',ev=>{const i=box(ev.target);if(i){const q=i.value;if(i.getAttribute('aria-expanded')!=='true'){browse(i);i.setSelectionRange(q.length,q.length)}find(i,q)}});
 $('qs').addEventListener('focusout',ev=>{const i=box(ev.target);if(i&&i.isConnected&&i.getAttribute('aria-expanded')==='true')unfind(i)});
 $('qs').addEventListener('keydown',ev=>{const i=box(ev.target);if(!i)return;const open=i.getAttribute('aria-expanded')==='true',o=[...$(i.id+'-list').querySelectorAll('[role=option]')],k=o.findIndex(x=>x.getAttribute('aria-selected')==='true');
@@ -1475,11 +1641,11 @@ const placed=m=>m&&GPS.at?{...m,...metric(GPS.at)}:m;
 const mine=()=>{const m=here();return m&&m.d<=2000&&m.acc<=VAGUE?m:null};
 /* Turns location on if it is off. done(why) is called once: '' when there is a position, 'denied' or 'none' when not */
 function track(done){if(!navigator.geolocation)return done?.('none');choose1('gps',1);if(GPS.fix&&!GPS.old&&GPS.id!=null)return done?.('');if(done)GPS.ask.push(done);if(GPS.id==null)watch()}
-function watch(){GPS.id=navigator.geolocation.watchPosition(({coords:c})=>{GPS.fix={lat:c.latitude,lon:c.longitude,acc:c.accuracy,head:c.speed>.7&&c.heading>=0?c.heading:null,at:Date.now()};GPS.old=0;told('');arrived()},
+function watch(){GPS.id=navigator.geolocation.watchPosition(({coords:c})=>{GPS.fix={lat:c.latitude,lon:c.longitude,acc:c.accuracy,head:c.speed>.7&&c.heading>=0?c.heading:null,v:c.speed||0,at:Date.now()};standing=[c.latitude,c.longitude];GPS.old=0;told('');arrived();dusk()},
   e=>{if(e.code===1){untrack();told('denied')}else{if(!GPS.fix)told('none');else if(Date.now()-GPS.fix.at>60000)GPS.old=1}place()},{enableHighAccuracy:true,timeout:15000,maximumAge:10000})}
 function told(why){for(const f of GPS.ask.splice(0))f(why)}
 function pause(){if(GPS.id!=null)navigator.geolocation.clearWatch(GPS.id);GPS.id=null}
-function untrack(){pause();choose1('gps',null);GPS.fix=GPS.at=null;GPS.go++;GPS.follow=0;place()}
+function untrack(){pause();standing=null;choose1('gps',null);GPS.fix=GPS.at=null;GPS.go++;GPS.follow=0;place()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(chose('gps')&&GPS.id==null&&navigator.geolocation)watch()});
 /* Starts the route from here */
 function fromMe(m){S.a=m.n;S.as={...S.as,a:null};S.own=0;next='b';S.loc=m.run?['run',m.run.n]:['near',Math.max(5,Math.round(m.d/10)*10)];S.taps=Math.max(S.taps||0,1)}
@@ -1503,10 +1669,12 @@ function travel(end){const m=placed(here());if(!m)return;
   Object.assign(cam,b);held=1;if(Math.hypot(cam.x-GPS.full[0],cam.y-GPS.full[1])>60){GPS.full=[cam.x,cam.y];moving=0;all()}else move(1)}
 function arrived(){drift();if(!S.key)return;greet();
   /* The first position found while the route question is open becomes its start, without disturbing a search */
-  const f=document.activeElement?.id;if(S.q==='route'&&!isMe()&&f!=='a'&&!trip&&$('out')&&useMe()){if(f==='b'){$('a').value=called('a');$('loc').textContent=whereabouts();answer();title()}else panel()}}
+  const f=document.activeElement?.id;if(S.q==='route'&&!isMe()&&f!=='a'&&!trip&&$('out')&&useMe()){if(f==='b'){$('a').value=called('a');$('loc').textContent=whereabouts();answer();title()}else panel()}
+  if(FROM.includes(S.q)&&!S.own&&!trip&&$('out')&&!box(document.activeElement)&&document.activeElement?.id!=='closes'){const m=mine();if(m&&!isMe()){fromMe(m);panel()}else if(m&&S.q==='last'&&m.n!==S.a){fromMe(m);answer(1)}}
+  if(trip)reached();remind()}
 /* The button by the search box */
-function locate(){const key=S.key,say=(...m)=>{S.loc=m;if($('loc'))$('loc').textContent=whereabouts()};say('wait');
-  track(why=>{if(S.key!==key)return;const m=mine();if(why||!m)return say(why||(GPS.fix.acc>VAGUE?'vague':'far'));fromMe(m);if(S.q==='route'||S.q==='hike'||S.q==='far')panel();flow()})}
+function locate(then){const key=S.key,say=(...m)=>{S.loc=m;if($('loc'))$('loc').textContent=whereabouts()};say('wait');
+  track(why=>{if(S.key!==key)return;const m=mine();if(why||!m)return say(why||(GPS.fix.acc>VAGUE?'vague':'far'));fromMe(m);if(S.q==='route'||S.q==='hike'||FROM.includes(S.q)||S.q==='far')panel();if(FROM.includes(S.q))panelEl.scrollTop=0;then?.();flow()})}
 /* The button on the map */
 $('me').onclick=()=>{const key=S.key;
   /* A second tap, on a map that already follows or that the visitor is outside of, turns it off */
@@ -1515,14 +1683,16 @@ $('me').onclick=()=>{const key=S.key;
   track(why=>{if(S.key!==key)return;const m=here();if(why)return hail(whereabouts([why]));if(m.acc>VAGUE)return hail(whereabouts(['vague']));
     if(!onMap(m))return GPS.out=key,hail(tr(`You are about ${kms(Math.hypot(m.x,m.y)/1000)} away, outside this map. Your place shows here once you are in the resort.`,`Vous êtes à ${kms(Math.hypot(m.x,m.y)/1000)} environ, hors de cette carte. Votre position s’affichera une fois dans la station.`,'32421',()=>[kms(Math.hypot(m.x,m.y)/1000)]));
     S.met=1;GPS.follow=1;hail(beside(m));centre()})};
-$('qs').addEventListener('input',ev=>{const i=ev.target.id;if(i==='mins'){stop();S.mins=+ev.target.value;view.wave=S.mins*60;$('fartext').innerHTML=farText(ripple(),S.mins);return move(1)}if(i==='step')stop();if(i==='step'||i==='hours'){S[i]=+ev.target.value;soon()}});
+$('qs').addEventListener('input',ev=>{const i=ev.target.id;if(i==='mins'){stop();S.mins=+ev.target.value;view.wave=S.mins*60;$('fartext').innerHTML=farText(ripple(),S.mins);return move(1)}if(i==='step')stop();if(i==='step'||i==='hours'){S[i]=+ev.target.value;soon()}if(i==='clock'){stop();S.sun=+ev.target.value;soon()}});
 $('qs').addEventListener('toggle',ev=>{if('every'in ev.target.dataset)S.every=ev.target.open;if('today'in ev.target.dataset)S.news=ev.target.open;if('rest'in ev.target.dataset)unfolded=+ev.target.open},true);
 $('info').onclick=()=>{const c=$('cred');c.hidden=!c.hidden;$('info').setAttribute('aria-expanded',!c.hidden)};
 
 /* Following a way one step at a time, in letters big enough to read on a lift. Every way is turned into the same steps:
    a lift to ride, pistes to follow or a walk, each with the lines to sketch. A view that shows a way hands them over as go: {l: steps, to: where it ends} */
 function skiSteps(path,pts=i=>E[i].p){const line=i=>{const p=pts(i);return E[i].t==='lift'?[p[0],p.at(-1)]:p};
-  return signs(path).map(x=>x.lift?{lift:x.lift,s:x.s,lines:x.on.map(i=>[line(i),7])}:{follow:x.follow,lines:x.on.map(i=>[line(i),x.follow.length>1&&E[i].n===x.follow[0].n?10:5])})}
+  return signs(path).map(x=>x.lift?{lift:x.lift,s:x.s,lines:x.on.map(i=>[line(i),7])}:{follow:x.follow,lines:x.on.map(i=>[line(i),x.follow.length>1&&E[i].n===x.follow[0].n?10:5]),turns:turnsOf(x,pts)})}
+/* Where each further piste of a step begins, as [x, y] */
+function turnsOf(x,pts){let j=0;return x.follow.slice(1).map((f,k)=>{const was=x.follow[k];while(j<x.on.length&&!(E[x.on[j]].t===was.t&&E[x.on[j]].n===was.n))j++;while(j<x.on.length&&!(E[x.on[j]].t===f.t&&E[x.on[j]].n===f.n))j++;return j<x.on.length?pts(x.on[j])[0]:null})}
 /* The legs of approach(), grouped as wayList() writes them out */
 function legSteps(legs){const out=[];let ski=[],walk=null;
   const flush=()=>{if(!ski.length)return;const by=new Map(ski.map(l=>[l.i,l.p])),last=ski.at(-1),got=skiSteps(ski.map(l=>l.i),i=>by.get(i));
@@ -1543,15 +1713,37 @@ const thereSteps=({r},least)=>r&&r.foot<=FAR_FOOT&&r.legs.length&&r.time>=least?
 const startBtn=go=>go.l.length?`<button class="act go" id="start">${tr('Start','C’est parti','a6122')}</button>`:'';
 const endOf=path=>nm(N[E[path.at(-1)].v][3]);
 let trip=null;
-function follow1(){if(!view.go?.l.length)return;trip={...view.go,i:0};LEG.cam=null;$('trip').classList.remove('on');stepOut();$('trip').showModal();legmap();$('nextstep').focus()}
+function follow1(){if(!view.go?.l.length)return;trip={...view.go,i:0,k:0};LEG.cam=null;$('trip').classList.remove('on');stepOut();$('trip').showModal();stayOn();say(stepWords());legmap();$('nextstep').focus()}
 const pisteOf=f=>f.t==='walk'?tr('On foot','À pied','82bac'):f.r?tr(`${LV()[f.r-1]} piste`,`Piste ${LV()[f.r-1].toLowerCase()}`,'f77bb',()=>[LV()[f.r-1]]):tr('Link','Liaison','97e7c');
+/* What a walk is called: its path, or the kind of way */
+const wayName=w=>w.n||(w.k<0?tr('Walk','Marcher','7a16a'):[tr('Path','Sentier','ac704'),tr('Track','Piste ou chemin','92ea7'),tr('Road','Route','d11ae'),tr('Main road, take care','Route principale, prudence','31936')][w.k]);
+/* Hands in gloves: the screen stays on, each step is read aloud and the phone buzzes where the way changes.
+   Only voices that live on the device are used, as others send the words to a server */
+let awake=null;const stayOn=()=>{if(trip&&!document.hidden&&!(awake&&!awake.released))navigator.wakeLock?.request('screen').then(w=>{if(trip)awake=w;else w.release()}).catch(()=>{})};
+document.addEventListener('visibilitychange',stayOn);
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+const voice=()=>self.speechSynthesis?.getVoices().filter(v=>v.localService&&(lang==='no'?/^(no|nb)/i:new RegExp('^'+lang,'i')).test(v.lang)).sort((a,b)=>b.default-a.default)[0];
+/* after: wait for what is being said */
+function say(t,after){const v=voice();if(!v||chose('hush'))return;if(!after)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)}
+/* Some browsers only have their voices a moment later */
+self.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if(trip&&$('talk')?.hidden&&voice()){stepOut();legmap();say(stepWords())}});
+const follow2=f=>f.t==='walk'?tr('Walk','Marcher','7a16a'):`${f.n||link()}, ${pisteOf(f)}`;
+function stepWords(){const{l,i,k,to}=trip,x=l[i],n=l[i+1],one=(y,k=0)=>y.lift?tr('Ride ','Prendre ','fcd38')+nm(y.lift):y.walk?[wayName(y.walk),y.to?tr('to ','jusqu’à : ','fd269')+nm(y.to):''].filter(Boolean).join(', '):follow2(y.follow[k]),more=x.follow?.[k+1];
+  return`${one(x,k)}. ${more?`${tr('Then follow','Puis suivre','e8fdb')} ${follow2(more)}`:`${tr('Then','Ensuite','d48a5')}: ${n?one(n):to}`}.`}
+/* With a good position the steps follow the visitor. A step ends within `near` metres of its end, sooner when they are fast, once they have been farther away, so that a loop does not end where it starts.
+   Someone who is clearly on the next step already is taken there */
+const CLEAR=60;
+function reached(){const m=mine();if(!m||m.acc>CLEAR||trip.done)return;const{l,i}=trip,x=l[i],at=[m.x,m.y],near=Math.min(90,Math.max(35,GPS.fix.v*6)),q=legLine(x),end=gap(at,q.at(-1)),n=l[i+1];
+  let long=0;for(let k=1;k<q.length;k++)long+=gap(q[k-1],q[k]);if(end>near+40||long<near+40)trip.away=1;
+  if(trip.away&&end<near||n&&nearestOn(q,at)[0]>100&&nearestOn(legLine(n),at)[0]<30){buzz([300,120,300]);if(n)return toStep(i+1);trip.done=1;return say(tr('You have arrived.','Vous êtes arrivé.','4eaac'))}
+  const t=x.turns?.[trip.k];if(t&&gap(at,t)<near){trip.k++;buzz(300);stepOut();legmap();say(stepWords())}}
 function stepOut(){
-  const{l,i,to}=trip,x=l[i],n=l[i+1],st=TH.step,f=x.follow?.[0],w=x.walk,el=$('trip');
-  const kind=w=>w.n||(w.k<0?tr('Walk','Marcher','7a16a'):[tr('Path','Sentier','ac704'),tr('Track','Piste ou chemin','92ea7'),tr('Road','Route','d11ae'),tr('Main road, take care','Route principale, prudence','31936')][w.k]);
+  const{l,i,k:at,to}=trip,x=l[i],n=l[i+1],st=TH.step,f=x.follow?.[at],w=x.walk,el=$('trip');
+  const kind=wayName;
   const name=x.lift?nm(x.lift):w?kind(w):f.t==='walk'?tr('Walk','Marcher','7a16a'):f.n||tr('Unnamed link','Liaison sans nom','b6c2f'),lv=w?x.grade:f?.r;
   const bg=mode==='dark'||!lv?st.lift:COL[lv],dot=c=>`<i class="dot" style="--c:${c};--rim:#ffffff88"></i>`,pist=f=>dot(f.t==='walk'?'var(--edge)':COL[f.r]);
   /* What comes after: the other pistes of this step, or those after the lift or the walk, then the next lift or walk, or the end */
-  const ski=!!x.follow,then=ski?x.follow.slice(1):n?.follow||[],li=(mark,text)=>`<li>${mark}<span>${text}</span></li>`;
+  const ski=!!x.follow,then=ski?x.follow.slice(at+1):n?.follow||[],li=(mark,text)=>`<li>${mark}<span>${text}</span></li>`;
   const next=y=>y.lift?li(icon('lift'),tr('Ride ','Prendre ','fcd38')+esc(nm(y.lift))):y.walk?li(dot(y.grade?COL[y.grade]:'var(--edge)'),esc(kind(y.walk))):'';
   const lines=then.slice(0,3).map(f=>li(pist(f),esc(f.t==='walk'?tr('Walk','Marcher','7a16a'):f.n||link()))).join('')+(then.length>3?`<li>${tr(`and ${then.length-3} more`,`et ${then.length-3} de plus`,'1e327',()=>[then.length-3])}</li>`:'')
     +(x.leave?li(icon('sign'),esc(tr(`Leave ${x.leave} partway down`,`Quitter ${x.leave} en cours de descente`,'7fff2',()=>[x.leave]))):'')+(!n?li(icon('sign'),esc(to)):ski||!n.follow?next(n):'');
@@ -1559,9 +1751,9 @@ function stepOut(){
   /* The longest word sets the letter size, then the whole name has to fit in two lines */
   const word=Math.max(...name.split(/[ -]/).map(w=>w.length));el.style.setProperty('--fs',Math.max(40,Math.min(104,Math.floor(790/word),name.length>word?Math.floor(1500/name.length):999))+'px');
   const sub=x.lift?icon('lift')+`${tr('Lift','Remontée','88e42')}, ${mins(x.s)}`:w?(x.grade!=null?dot(x.grade?COL[x.grade]:BARE()):'')+`<span>${[w.k<0?tr('Cross to the next point, no path mapped','Rejoindre le point suivant, sans chemin sur la carte','15193'):tr('On foot','À pied','82bac'),metres(w.len),mins(w.s),w.up>=20?`↑ ${ht(w.up)}`:'',x.to?esc(tr('to ','jusqu’à : ','fd269')+nm(x.to)):''].filter(Boolean).join(', ')}</span>`:(mode==='dark'?pist(f):'')+`${pisteOf(f)}, ${metres(f.len)}${f.flat?`, ${flatOf(f.flat)}`:''}`;
-  el.innerHTML=`<header><span>${tr(`Step ${i+1} of ${l.length}`,`Étape ${i+1} sur ${l.length}`,'4e56f',()=>[i+1,l.length])}</span><button class="rnd" id="skin2" aria-label="${mode==='dark'?tr('Switch to light mode','Passer en mode clair','4abf2'):tr('Switch to dark mode','Passer en mode sombre','541be')}">${icon('theme')}</button><button class="rnd" id="quit" aria-label="${tr('Stop directions','Arrêter le guidage','01ffb')}">${icon('close')}</button></header>
-  <h2 id="stepname">${esc(name)}</h2><p class="sub">${sub}</p><canvas id="leg" role="img" aria-label="${tr('Sketch of this step','Schéma de cette étape','74953')}"></canvas>
-  <footer><p>${x.lift&&n?.lift||!n&&x.lift?tr('Then','Ensuite','d48a5'):then.length?tr('Then follow','Puis suivre','e8fdb'):tr('Then','Ensuite','d48a5')}</p><ul>${lines}</ul><div class="two"><button id="prev" aria-label="${tr('Previous step','Étape précédente','b1ab0')}"${i?'':' disabled'}>${icon('back')}</button><button id="nextstep">${!n?tr('Finish','Terminer','a20dd'):x.lift?tr('I’m at the top','Je suis en haut','2ab2d'):n.lift?tr('I’m at the lift','Je suis à la remontée','d4590'):tr('Next step','Étape suivante','c290a')}</button></div></footer>`}
+  el.innerHTML=`<header><span>${tr(`Step ${i+1} of ${l.length}`,`Étape ${i+1} sur ${l.length}`,'4e56f',()=>[i+1,l.length])}<small id="dusk2"></small></span><button class="rnd" id="talk" aria-pressed="${!chose('hush')}" aria-label="${tr('Read the steps aloud','Lire les étapes à voix haute','193e1')}"${voice()?'':' hidden'}>${icon(chose('hush')?'hush':'voice')}</button><button class="rnd" id="quit" aria-label="${tr('Stop directions','Arrêter le guidage','01ffb')}">${icon('close')}</button></header>
+  <h2 id="stepname">${esc(name)}</h2><p class="sub">${sub}</p>${GPS.id!=null||!navigator.geolocation?'':`<button id="auto">${icon('here')}<span>${tr('Use my location to change steps by itself','Changer d’étape tout seul avec ma position','083ae')}</span></button>`}<canvas id="leg" role="img" aria-label="${tr('Sketch of this step','Schéma de cette étape','74953')}"></canvas>
+  <footer><p>${x.lift&&n?.lift||!n&&x.lift?tr('Then','Ensuite','d48a5'):then.length?tr('Then follow','Puis suivre','e8fdb'):tr('Then','Ensuite','d48a5')}</p><ul>${lines}</ul><div class="two"><button id="prev" aria-label="${tr('Previous step','Étape précédente','b1ab0')}"${i?'':' disabled'}>${icon('back')}</button><button id="nextstep">${!n?tr('Finish','Terminer','a20dd'):x.lift?tr('I’m at the top','Je suis en haut','2ab2d'):n.lift?tr('I’m at the lift','Je suis à la remontée','d4590'):tr('Next step','Étape suivante','c290a')}</button></div></footer>`;remind()}
 /* The step drawn on its own, runs coming down the screen and lifts going up, over the pistes around it.
    LEG is what the sketch shows now: cam puts the point J at s on the screen, with k pixels a metre, turned by a. lit: how bright each step is. dot: the marker, with the points still ahead of it in rest */
 const LEG={go:0},calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1593,13 +1785,16 @@ function drawLeg(){
   g.globalAlpha=1;g.fillStyle=TH.step.near;if(trip.i===trip.l.length-1){g.beginPath();g.arc(...at(legLine(trip.l[trip.i]).at(-1)),11,0,7);g.lineWidth=4;g.strokeStyle=TH.step.near;g.stroke()}const o=at(LEG.dot);g.beginPath();g.arc(...o,10,0,7);g.fill();g.fillStyle=TH.step.foot;g.beginPath();g.arc(...o,4.5,0,7);g.fill();
   const m=placed(mine());if(m)youOn(g,at([m.x,m.y]))}
 function youOn(g,p){g.beginPath();g.arc(...p,9,0,7);g.fillStyle=getComputedStyle(root).getPropertyValue('--you');g.fill();g.lineWidth=3.5;g.strokeStyle='#fff';g.stroke()}
-function toStep(i){if(i<0)return;if(i>=trip.l.length)return $('trip').close();const was=trip.i,top=$('leg').getBoundingClientRect().top,c=$('trip').classList;trip.i=i;stepOut();c.remove('on','back');void $('trip').offsetWidth;c.add('on');c.toggle('back',i<was);legmap(was,top);$('nextstep').focus()}
-$('trip').onclick=e=>{const id=e.target.closest('button')?.id;if(id==='quit')$('trip').close();else if(id==='prev')toStep(trip.i-1);else if(id==='nextstep')toStep(trip.i+1);else if(id==='skin2'){flip();$('skin2').focus()}};
-$('trip').onclose=()=>{trip=null;if(GPS.follow&&here())centre();else place();$('start')?.focus({preventScroll:true})};
+function toStep(i){if(i<0)return;if(i>=trip.l.length)return $('trip').close();const was=trip.i,top=$('leg').getBoundingClientRect().top,c=$('trip').classList;trip.i=i;trip.k=0;trip.away=trip.done=0;stepOut();c.remove('on','back');void $('trip').offsetWidth;c.add('on');c.toggle('back',i<was);legmap(was,top);$('nextstep').focus();say(stepWords())}
+$('trip').onclick=e=>{const id=e.target.closest('button')?.id;if(id==='quit')$('trip').close();else if(id==='prev')toStep(trip.i-1);else if(id==='nextstep')toStep(trip.i+1);
+  else if(id==='talk'){choose1('hush',chose('hush')?null:1);self.speechSynthesis?.cancel();stepOut();legmap();$('talk').focus();say(stepWords())}
+  else if(id==='auto')track(why=>{if(!trip)return;if(why)return void($('auto').lastChild.textContent=whereabouts([why]));stepOut();legmap();$('nextstep').focus();reached()})};
+$('trip').onclose=()=>{trip=null;awake?.release().catch(()=>{});awake=null;self.speechSynthesis?.cancel();if(GPS.follow&&here())centre();else place();$('start')?.focus({preventScroll:true})};
 addEventListener('resize',()=>legmap());
-/* Light and dark: follows the phone until the visitor picks the other one, and follows it again once they pick the phone's own */
+/* Draws everything again in the look and sizes of now */
 function redress(){dress();units1();room();if(!S.key||T){shades();words();const y=panelEl.scrollTop;panel();panelEl.scrollTop=y;laid=0;if(S.key&&phone())rise(snap);held?all():TURN?spin(TURN.walk,TURN.on):fit()}if(trip){$('trip').classList.remove('on');stepOut();legmap()}}
-function flip(to=mode==='dark'?'light':'dark'){choose1('theme',to===(phoneDark.matches?'dark':'light')?null:to);redress()}
+/* Night falls or day breaks while the page is open. Waits while a finger is on the map or something is being typed, as the panel is drawn again */
+function dusk(){if(document.hidden||isNight(Date.now(),standing)===(mode==='dark')||pt.size||/^(text|search)$/.test(document.activeElement?.type))return;redress();if($('look').open)relook()}
 /* Add to home screen. Chrome, Edge and Samsung Internet hand the page their own install window (OFFER), good for one use.
    iPhones and iPads never do, nor do some Android browsers, so there the button says where the browser keeps it. Other browsers get no button. */
 let OFFER=null,added=0,showHow=0;
@@ -1613,7 +1808,7 @@ function toScreen(){if(INSTALLED||!/^http/.test(location.protocol)||self.claude)
 async function addScreen(){if(!OFFER){showHow=!showHow;relook();return $('screenhow')?.scrollIntoView({block:'nearest'})}const o=OFFER;OFFER=null;try{await o.prompt();await o.userChoice}catch{showHow=1}if($('look').open)relook()}
 /* Draws the settings again, keeping the place and the button in use */
 function relook(){const id=document.activeElement?.id,y=$('look').scrollTop;look();$('look').scrollTop=y;($(id)||$('lookoff')).focus({preventScroll:true})}
-/* Text size, light or dark, piste colours, language and the home screen button, in one place */
+/* Text size, piste colours, language and the home screen button, in one place */
 /* Each set of piste colours is shown on its own button, to compare before picking */
 const dots=c=>`<span class="keyc" aria-hidden="true">${c.slice(1).map(x=>`<i style="--c:${x}"></i>`).join('')}</span>`;
 /* Each language in its own words, which is how people look for theirs */
@@ -1632,7 +1827,6 @@ const about=()=>`<h3>${tr('About','À propos','8f7f4')}</h3><ul class="about"><l
 function look(){const seg=(k,t,l,on)=>`<h3 id="l-${k}">${t}</h3><div class="scope" role="group" aria-labelledby="l-${k}">${l.map(([v,x,st],i)=>`<button id="${k}${i}" data-look="${k}" data-v="${v}" aria-pressed="${on===i}"${st?` style="${st}"`:''}>${x}</button>`).join('')}</div>`,near=SIZES3.reduce((b,x,i)=>Math.abs(x-textSize)<Math.abs(SIZES3[b]-textSize)?i:b,0);
   $('look').innerHTML=`<header><h2 id="looktitle">${tr('Settings','Réglages','f4f70')}</h2><button class="rnd" id="lookoff" aria-label="${tr('Close','Fermer','d3d2e')}">${icon('close')}</button></header>`
   +toScreen()+seg('text',tr('Text size','Taille du texte','185d2'),[[1,tr('Normal','Normal','960b4')],[1.2,tr('Large','Grand','3a69b'),'font-size:18px'],[1.4,tr('Largest','Très grand','f8c8f'),'font-size:20px']],near)
-  +seg('theme',tr('Background','Fond','a9ded'),[['','Auto'],['light',tr('Light','Clair','9914a')],['dark',tr('Dark','Sombre','a1836')]],['light','dark'].indexOf(chose('theme'))+1)+`<p>${tr('Auto follows the setting of your device.','Auto suit le réglage de votre appareil.','b86ac')}</p>`
   +seg('apart',tr('Piste colours','Couleurs des pistes','e7cec'),[['',tr('Usual','Habituelles','40063')+dots(THEMES[mode].col)],[1,tr('Easier to tell apart','Plus distinctes','1646d')+dots(APART[mode])]],+!!chose('apart'))+`<p>${tr('The second set helps with red-green colour blindness.','Le second jeu aide en cas de daltonisme rouge-vert.','e8d10')}</p>`
   +seg('board',tr('Ski or snowboard','Ski ou snowboard','de511'),[['',tr('Ski','Ski','e21b6')],[1,tr('Snowboard','Snowboard','0761c')]],+!!chose('board'))+(chose('board')?`<p>${tr('Routes go around long flat pistes where they can, warn you about the others and count the time to push.','Les trajets contournent les longues pistes plates si possible, signalent les autres et comptent le temps de pousser.','ee420')}</p>`:'')
   +seg('pace',tr('Your level','Votre niveau','419b8'),[['low',tr('Beginner','Débutant','2ddab')],['',tr('Intermediate','Intermédiaire','b57ed')],['high',tr('Advanced','Avancé','9b654')]],rank())+`<p>${tr('Sets how long the pistes take you, in routes and day plans too.','Règle le temps qu’il vous faut sur les pistes, trajets et journées compris.','90374')}</p>`
@@ -1644,7 +1838,7 @@ $('look').onclick=e=>{const b=e.target.closest('button'),{look:k,v}=b?.dataset||
   choose1(k,v===''?null:v);if(k==='board'||k==='pace')saddle();redress();look();$(b.id).focus()};
 $('look').onchange=e=>{if(e.target.id==='tongue')speak(e.target.value)};
 const inside=(d,e)=>{const r=d.getBoundingClientRect(),z=e.clientX;return z>=r.left&&z<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
-phoneDark.addEventListener('change',redress);
+setInterval(()=>{dusk();tick()},3e4);document.addEventListener('visibilitychange',()=>{dusk();tick()});
 
 /* Pull-up panel on phones, at one of three heights. It slides over the map, which keeps its size and is framed in the part left free. */
 let LOW=0,BAR=0;const room=()=>{LOW=Math.round(160*textSize);BAR=Math.round(60*textSize)};room();const phone=()=>innerWidth<=800,SNAP=()=>[LOW,Math.round(innerHeight*(.46+(BAR/60-1)*.2)),innerHeight-BAR];let snap=0,hid=0;
@@ -1689,7 +1883,7 @@ gl_Position=vec4(x/sz.x*2.-1.,1.-y/sz.y*2.,(d*t.x-q.z*t.y)/2e6,1);w=p;s=g*gain;o
    k: dark, summer, whole region, pixels per point. box: the fine grid, which the rough one leaves free. R: how far the ground is shown. off: metres outside the countries of the whole region, over which it fades away.
    far: 1 for rough ground, 2 for a tile of finer ground over it. show: how much of a tile is there yet */
 FS=`#version 300 es
-precision highp float;uniform vec3 o,sun;uniform vec4 k,box;uniform vec2 R;uniform vec3 sea;uniform float far,show,look;in vec3 w;in vec2 s;in float d,off;out vec4 c;
+precision highp float;uniform vec3 o,sun;uniform vec4 k,box;uniform vec2 R;uniform vec3 sea;uniform float far,show,look,clk;in vec3 w;in vec2 s;in float d,off;out vec4 c;
 float h(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float line(float st,float wd){float e=max(fwidth(w.z),1e-3);return clamp(wd*k.w+.5-abs(fract(w.z/st+.5)-.5)*st/e,0.,1.)*smoothstep(5.,14.,st/e/k.w);}
@@ -1718,6 +1912,11 @@ if(k.x<.5){
  if(k.z<.5){float tr=S(2230.,1980.,z+(u-.5)*420.)*S(.95,.75,sl)*S(850.,1050.,z)*S(.34,.62,u*.6+f*.4);b=mix(b,mix(vec3(.07,.094,.247),vec3(.36,.25,.44),S(.1,.8,L+(f-.5)*.8)*(1.-low*.7)),tr*.72*(1.-look));}
  b=mix(b,vec3(.64,.45,.66),S(.2,1.05,d/R.y)*.6);
 }
+/* The sun clock. Of an open area (clk 1) off is the height under which the ground is in shade, elsewhere (clk 2) only the slope counts */
+if(clk>.5){float up=S(.45,1.,dot(normalize(vec3(-s,1)),vec3(.38,.38,.84))),on=clk<1.5?S(-3.,4.,z-off):S(-.02,.05,L);
+ vec3 day,sh;if(k.x<.5){day=mix(vec3(.95,.86,.66),vec3(1.,.985,.93),S(0.,.6,L));sh=mix(vec3(.36,.44,.62),vec3(.60,.69,.85),up);}
+ else{day=mix(vec3(.80,.45,.42),vec3(1.,.86,.66),S(0.,.7,L));sh=mix(vec3(.075,.085,.24),vec3(.19,.21,.47),up);}
+ b=mix(mix(sh,day,on),b,S(.25,1.05,d/R.y)*.5);}
 c=vec4(b*a,a)*show;}`,
 /* The pistes sketched on the map of all areas: a rounded line of wd pixels for every stretch, widened here as the graphics card only knows hairlines */
 VL=`#version 300 es
@@ -1731,7 +1930,7 @@ void main(){float a=clamp((wd/2.-length(vec2(q.x-clamp(q.x,0.,len),q.y)))*px+.5,
 let G=land.getContext('webgl2',{antialias:true}),L,U,UL,GROUND,LINES,VEIL,MESH=[];
 function program(){const make=(v,f,ins,names)=>{const p=G.createProgram(),u={};for(const[t,c]of[[G.VERTEX_SHADER,v],[G.FRAGMENT_SHADER,f]]){const h=G.createShader(t);G.shaderSource(h,c);G.compileShader(h);G.attachShader(p,h)}
     ins.forEach((n,i)=>G.bindAttribLocation(p,i,n));G.linkProgram(p);for(const n of names)u[n]=G.getUniformLocation(p,n);return[p,u]};
-  [GROUND,U]=make(VS,FS,['p','g','f'],['o','sz','v','m','t','k','box','R','far','sun','gain','sea','show','look']);[VEIL]=make(`#version 300 es
+  [GROUND,U]=make(VS,FS,['p','g','f'],['o','sz','v','m','t','k','box','R','far','sun','gain','sea','show','look','clk']);[VEIL]=make(`#version 300 es
 void main(){gl_Position=vec4(gl_VertexID==1?3:-1,gl_VertexID==2?3:-1,0,1);}`,`#version 300 es
 precision highp float;out vec4 c;void main(){c=vec4(0);}`,[],[]);[LINES,UL]=make(VL,FL,['a','b'],['o','sz','v','m','wd','col','px']);
   G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);G.blendFunc(G.ONE,G.ONE_MINUS_SRC_ALPHA);MESH=[];GRID=null;if(LANDS)LANDS.mesh=null;for(const t of TILES.values())t.mesh=null;for(const k in SKETCH)SKETCH[k].buf=SKETCH[k].was=null}
@@ -1739,7 +1938,7 @@ if(G){program();land.addEventListener('webglcontextlost',e=>e.preventDefault());
 let W=0,H=0,dpr=1,full=1,cam={az:0,k:.2,x:0,y:0},fitk=.2,held=0,T,SH,RAD=1e9,SUN,X0,Y0,Z0,EX,TILT,FLOOR,LINE=[],scr=[];
 const zg=(i,j)=>T.z[j*T.w+i];let TOURS=[],FLATS=[];
 /* Phones show the name of the resort over the top of the map: the part below it is free */
-const lid=()=>S.key&&innerWidth<=800?Math.round($('head').getBoundingClientRect().height):innerWidth<=800&&S.all===2?Math.round($('head').getBoundingClientRect().height):60;
+const lid=()=>S.key&&innerWidth<=800?Math.round($('head').getBoundingClientRect().height):innerWidth<=800&&S.all===2?Math.round($('head').getBoundingClientRect().height)+($('snow').hidden?0:$('snowy').offsetHeight+$('snow').children[1].offsetHeight+8):60;
 /* Touring routes and summits can lie past the fine grid: beyond it the rough ground around the resort gives the height */
 function height(x,y){if(!S.key&&TILES.size){const{size,parts}=ALL.region.ground,e=size/parts,t=TILES.get('n'+Math.floor(x/e)+'_'+Math.floor(y/e))||TILES.get(Math.floor(x/size)+'_'+Math.floor(y/size));if(t)return level(t,x,y)}const r=S.key&&D.around;return r&&(x<T.x||y<T.y||x>T.x+(T.w-1)*T.step||y>T.y+(T.h-1)*T.step)?level(r,x,y):level(T,x,y)}
 function level(T,x,y){const zg=(i,j)=>T.z[j*T.w+i],fx=Math.min(Math.max((x-T.x)/T.step,0),T.w-1.001),fy=Math.min(Math.max((y-T.y)/T.step,0),T.h-1.001),i=fx|0,j=fy|0,a=fx-i,b=fy-j;return(zg(i,j)*(1-a)+zg(i+1,j)*a)*(1-b)+(zg(i,j+1)*(1-a)+zg(i+1,j+1)*a)*b}
@@ -1766,7 +1965,7 @@ function facing(){const v=D.view*Math.PI/180;if(!phone()||!W||W>H)return v;const
   let az=v,best=k*1.15;for(let d=-180;d<180;d+=5){const a=v+d*Math.PI/180,g=size(a)*(1-Math.abs(d)/180*.12);if(g>best){best=g;az=a}}
   FRONT={id,az};SUN=sunAt(az);return az}
 function scene(){
-  const wide=!S.key;T=wide?countries():D.terrain;
+  const wide=!S.key;T=wide?countries():D.terrain;CAST=null;
   const pts=wide?Object.values(ALL.region.pins):frame(),mid=q=>{const v=pts.map(n=>n[q]);return(Math.min(...v)+Math.max(...v))/2};
   X0=mid(0);Y0=mid(1);[Z0,EX,TILT,FLOOR,GAIN]=wide?[0,17,.98,-900,11]:[(D.low+D.high)/2,1.5,.68,S.summer?T.z.reduce((a,b)=>Math.min(a,b))-150:D.low-400,1];lensed=0;
   /* The low sun stands behind the viewer, so the slopes with the pistes are the bright ones */
@@ -1779,14 +1978,14 @@ function scene(){
   TOURS=[];if(!wide&&!S.summer)D.tours.forEach((t,k)=>{const q=tourPts(t);let at=0;for(const[hard,f]of t.segs){const n=f.length/3;LINE.push(drape(q.slice(at,at+n),25,4));TOURS.push([k,hard]);at+=n-1}});
   /* Then the flat stretches, for a snowboarder: FLATS holds the run each is part of */
   FLATS=[];if(board&&!wide&&!S.summer)E.forEach((e,i)=>{for(const[a,b]of e.f||[]){LINE.push(drape(cut(e.p,a/e.len,b/e.len),25,5));FLATS.push(i)}});
-  LINE=LINE.map(l=>Float64Array.from(l.flat()));scr=LINE.map(l=>new Float64Array(l.length/3*2));moving=laid=veil=0;
+  LINE=LINE.map(l=>Float64Array.from(l.flat()));OWN=LINE.length;scr=LINE.map(l=>new Float64Array(l.length/3*2));moving=laid=veil=0;
   /* The land around it is made ready in two idle moments, so that the first drag does not wait for it */
   if(!wide&&G&&!LANDS?.mesh){const idle=f=>setTimeout(()=>self.requestIdleCallback?requestIdleCallback(f,{timeout:2e3}):f(),900);idle(()=>{countries();idle(()=>ready())})}
 }
 /* Without a graphics card each square gets one flat shade */
-function shades(){if(G)return;const g=S.key?1:11,[lo,hi]=TH.shade;SH=new Uint8Array((T.w-1)*(T.h-1)*3);
+function shades(){if(G)return;const g=S.key?1:11,[lo,hi]=CAST?SUNLIT[mode]:TH.shade,sun=CAST?CAST.dir:SUN;SH=new Uint8Array((T.w-1)*(T.h-1)*3);
   for(let j=0,at=0;j<T.h-1;j++)for(let i=0;i<T.w-1;i++,at+=3){const z=zg(i,j);if(!S.key&&z<=1){SH.set(TH.sea,at);continue}
-    const gx=(zg(i+1,j)-z)/T.step*g,gy=(zg(i,j+1)-z)/T.step*g,t=Math.min(1,Math.max(0,(-gx*SUN[0]-gy*SUN[1]+SUN[2])/Math.hypot(gx,gy,1)*1.5));const low=S.key?0:Math.min(1,Math.max(0,(1700-z)/1100));SH.set(lo.map((v,q)=>{const c=(v+(hi[q]-v)*t)*(S.summer?[.86,.98,.8][q]:1);return Math.round(c+(TH.low[q]*(.75+.25*t)-c)*low)}),at)}}
+    const gx=(zg(i+1,j)-z)/T.step*g,gy=(zg(i,j+1)-z)/T.step*g,t=Math.min(1,Math.max(0,(-gx*sun[0]-gy*sun[1]+sun[2])/Math.hypot(gx,gy,1)*1.5))*(CAST?z>CAST.z[j*T.w+i]?1:.12:1);const low=S.key?0:Math.min(1,Math.max(0,(1700-z)/1100));SH.set(lo.map((v,q)=>{const c=(v+(hi[q]-v)*t)*(S.summer?[.86,.98,.8][q]:1);return Math.round(c+(TH.low[q]*(.75+.25*t)-c)*low)}),at)}}
 /* One mesh for the resort and one for the ground around it. Along its edge the fine grid takes the heights of the rough one, so they meet. */
 function mesh(t,z){const w=t.w,h=t.h,F=new Float32Array(w*h*5),I=new Uint32Array((w-1)*(h-1)*6),at=(i,j)=>z[Math.min(h-1,Math.max(0,j))*w+Math.min(w-1,Math.max(0,i))];let k=0;
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){F.set([t.x+i*t.step,t.y+j*t.step,at(i,j),(at(i+1,j)-at(i-1,j))/2/t.step,(at(i,j+1)-at(i,j-1))/2/t.step],k);k+=5}
@@ -1827,7 +2026,7 @@ function upload(){
   const r=D.around;if(!r){MESH=[mesh(T,T.z)];return}
   const rough=(x,y)=>{const fx=Math.min(Math.max((x-r.x)/r.step,0),r.w-1.001),fy=Math.min(Math.max((y-r.y)/r.step,0),r.h-1.001),i=fx|0,j=fy|0,a=fx-i,b=fy-j,z=(i,j)=>r.z[j*r.w+i];return(z(i,j)*(1-a)+z(i+1,j)*a)*(1-b)+(z(i,j+1)*(1-a)+z(i+1,j+1)*a)*b};
   const rim=Math.max(3,Math.round(500/T.step)),z=Float32Array.from(T.z);for(let j=0;j<T.h;j++)for(let i=0;i<T.w;i++){const e=Math.min(i,j,T.w-1-i,T.h-1-j);if(e<rim){const f=e/rim;z[j*T.w+i]=z[j*T.w+i]*f+rough(T.x+i*T.step,T.y+j*T.step)*(1-f)}}
-  MESH=[mesh(T,z),mesh(r,r.z)]}
+  MESH=[mesh(T,z),mesh(r,r.z)];MESH.z=z;castUp()}
 /* The ground ends in a skyline: near the top of the view when the map is framed, and never in front of a run */
 let skylineAt=0;function edge(){const s=Math.sin(cam.az),c=Math.cos(cam.az);let m=0;for(const q of N)m=Math.max(m,(q[0]-X0)*s+(q[1]-Y0)*c);for(const q of view.pts||view.see||[])m=Math.max(m,(q[0]-X0)*s+(q[1]-Y0)*c);return Math.max(skylineAt,m+700)}
 /* How much of the land around an open area still shows, as on the map of all areas: all of it where the area opens, none once it is framed. Its own ground takes on the colours and the light of that map by the same share */
@@ -1845,8 +2044,8 @@ function elsewhere(f){const k=whole(S.key),o=P(0,0,height(0,0)),h=height(0,0),a=
   try{abroad=k;S={...S,key:null};T=countries();cam={...cam,az:cam.az-a};const[x,y]=seat(k);X0=x;Y0=y;Z0=0;lensed=cam.k;GAIN=1.8;cam.x=cam.y=0;const q=P(x,y,h);cam.x=o[0]-q[0];cam.y=o[1]-q[1];return f(a)}
   finally{[S,T,cam,X0,Y0,Z0,EX,TILT,GAIN,lensed]=was;abroad=null}}
 function relief(){lens();const near=lands(),show=spread(near),sea=TH.sea.map(v=>v/255);
-  let sun=SUN;G.viewport(0,0,land.width,land.height);
-  if(show){const a=lean(whole(S.key)),r=spun(REGION_SUN,-a),v=SUN.map((x,i)=>x+(r[i]-x)*near),l=Math.hypot(v[0],v[1])/.78||1;sun=[v[0]/l,v[1]/l,v[2]];
+  let sun=CAST?CAST.dir:SUN;G.viewport(0,0,land.width,land.height);
+  if(show){const a=lean(whole(S.key)),r=spun(REGION_SUN,-a),v=SUN.map((x,i)=>x+(r[i]-x)*near),l=Math.hypot(v[0],v[1])/.78||1;if(!CAST)sun=[v[0]/l,v[1]/l,v[2]];
     G.clearColor(...sea,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);elsewhere(a=>{ground(spun(sun,a),near);region()});
     /* The sky comes in over it */
     G.useProgram(VEIL);G.disable(G.DEPTH_TEST);G.enable(G.BLEND);G.blendColor(0,0,0,show);G.blendFunc(G.ZERO,G.CONSTANT_ALPHA);G.bindVertexArray(null);G.drawArrays(G.TRIANGLES,0,3);G.blendFunc(G.ONE,G.ONE_MINUS_SRC_ALPHA);G.enable(G.DEPTH_TEST);G.clear(G.DEPTH_BUFFER_BIT)}
@@ -1858,7 +2057,7 @@ function relief(){lens();const near=lands(),show=spread(near),sea=TH.sea.map(v=>
 /* What the shader has to know. look: how much like the map of all areas the ground is coloured */
 function ground(sun,look,all=0){const s=Math.sin(cam.az),c=Math.cos(cam.az),x1=T.x+(T.w-1)*T.step,y1=T.y+(T.h-1)*T.step;G.useProgram(GROUND);
   G.uniform3f(U.o,X0,Y0,Z0);G.uniform3f(U.sz,land.width/dpr,land.height/dpr,cam.k);G.uniform4f(U.v,c,s,Math.sin(TILT),EX*Math.cos(TILT));G.uniform2f(U.m,cam.x+(W-land.width/dpr)/2,cam.y+(H-land.height/dpr)/2);
-  G.uniform2f(U.t,Math.cos(TILT),EX*Math.sin(TILT));G.uniform4f(U.k,+(mode==='dark'),+!!S.summer,+!S.key,dpr);G.uniform4f(U.box,T.x,T.y,x1,y1);G.uniform2f(U.R,RAD,S.key?edge()/Math.max(1e-4,1-all):1e9);G.uniform3f(U.sun,...sun);G.uniform1f(U.gain,GAIN);G.uniform1f(U.show,1);G.uniform1f(U.look,look);G.uniform3f(U.sea,...TH.sea.map(v=>v/255));
+  G.uniform2f(U.t,Math.cos(TILT),EX*Math.sin(TILT));G.uniform4f(U.k,+(mode==='dark'),+!!S.summer,+!S.key,dpr);G.uniform4f(U.box,T.x,T.y,x1,y1);G.uniform2f(U.R,RAD,S.key?edge()/Math.max(1e-4,1-all):1e9);G.uniform3f(U.sun,...sun);G.uniform1f(U.gain,GAIN);G.uniform1f(U.show,1);G.uniform1f(U.look,look);G.uniform1f(U.clk,CAST?S.key?1:2:0);G.uniform3f(U.sea,...TH.sea.map(v=>v/255));
 }
 function region(){const m=wide();G.uniform1f(U.far,1);G.bindVertexArray(m.a);
   for(let i=0;i<m.blocks.length;){if(!insight(m.blocks[i].box)){i++;continue}const s=m.blocks[i].s;let n=0;while(i<m.blocks.length&&insight(m.blocks[i].box))n+=m.blocks[i++].n;G.drawElements(G.TRIANGLES,n,G.UNSIGNED_INT,4*s)}
@@ -1885,6 +2084,56 @@ function terrain(){
   const I=[...Array(T.w).keys()],J=[...Array(T.h).keys()];
   if(Math.abs(c)>.01)wall(I.map(i=>[i,c<0?T.h-1:0]),TH.wall);if(Math.abs(s)>.01)wall(J.map(j=>[s<0?T.w-1:0,j]),TH.wall);
 }
+/* The sun clock and the dahu's runs draw parts of pistes. Those come after the lines of the scene, which are the first OWN of LINE */
+let OWN=0,CAST=null;const SUNLIT={light:[[108,126,168],[255,250,236]],dark:[[24,27,72],[255,214,170]]};
+const triples=p=>Array.from({length:p.length/3},(_,k)=>[p[3*k],p[3*k+1],p[3*k+2]]);
+function parts(l){LINE.length=scr.length=OWN;for(const p of l){LINE.push(p);scr.push(new Float64Array(p.length/3*2))}GROUPED=null}
+/* The sun over the open area at the moment t. CAST: what it does there. z, ring: the height under which the ground is in shade, on the fine grid and on the rough one around it */
+function castAt(t){const sun=sunOver(t,...D.at),c=Math.cos(sun.h),a=D.around,g=MESH.z?.length===T.z.length?{...T,z:MESH.z}:T,ring=shadow(a,sun),out={...a,z:ring},z=shadow(g,sun,(x,y)=>level(out,x,y)),fine={...T,z};
+  return{t,T,sun,dir:[sun.e*c,sun.n*c,Math.sin(sun.h)],z,ring,over:(x,y)=>level(x<T.x||y<T.y||x>T.x+(T.w-1)*T.step||y>T.y+(T.h-1)*T.step?out:fine,x,y)}}
+/* How much of the pistes is in the sun. With by, also how much of each one by name, and the lines of those parts */
+function litBy(c,by){let all=0,lit=0;const own={},on=[];
+  for(let i=0;i<E.length;i++){const e=E[i];if(e.t!=='run')continue;const l=LINE[i],n=l.length/3-1,len=[],side=[];let was=l[2]-c.over(l[0],l[1]),here=0;
+    for(let k=1;k<=n;k++){const o=3*k,d=Math.hypot(l[o]-l[o-3],l[o+1]-l[o-2]),h=l[o+2]-c.over(l[o],l[o+1]),s=+(h+was>0);was=h;len.push(d);side.push(s);all+=d;if(s)here+=d}
+    lit+=here;if(!by||!here)continue;for(const[a,b]of stretches(len,k=>side[k]))on.push([e.r,l.slice(3*a,3*b+6)]);
+    if(e.n){const x=own[e.n]??={i,lit:0,most:0};x.lit+=here;if(here>x.most){x.most=here;x.i=i}}}
+  return{all:all||1,lit,by:own,on}}
+function shine(t){if(CAST?.t===t&&CAST.T===T)return CAST;const c=castAt(t);CAST=Object.assign(c,litBy(c,1));parts(c.on.map(x=>x[1]));castUp();shades();again();return c}
+function unshine(){CAST=null;parts([]);shades();again()}
+function castUp(){if(!G||!CAST||G.isContextLost())return;[CAST.z,CAST.ring].forEach((v,i)=>{const m=MESH[i];if(!m)return;G.bindVertexArray(m.a);m.f??=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,m.f);G.bufferData(G.ARRAY_BUFFER,v,G.DYNAMIC_DRAW);G.enableVertexAttribArray(2);G.vertexAttribPointer(2,1,G.FLOAT,false,4,0)})}
+/* The day on the clock: today, or tomorrow once the sun has set. S.sun: the minutes picked, or null to follow the real time */
+const zoneAt=(k=S.key)=>ZONES[ALL.resorts[k].lands[0]]||'Europe/Paris',clockAt=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:zoneAt(),hour:'2-digit',minute:'2-digit'});
+function sunDay(){const now=Date.now(),o=D.sunday;if(o&&now>=o.from&&now<o.to)return o;const z=zoneAt();let d=sunDayAt(now,D.at,z),from=d.start,to=d.start+(d.set??1440)*6e4;if(now>=to){from=to;d=sunDayAt(d.start+1.5*DAY,D.at,z);to=d.start+(d.set??1440)*6e4}return D.sunday={...d,from,to}}
+const sunTime=()=>S.sun==null?Math.floor(Date.now()/3e4)*3e4:sunDay().start+S.sun*6e4;
+/* Keeps the shadows on the real time */
+function tick(){if(S.key&&S.q==='sun'&&S.sun==null&&!document.hidden&&!playing&&$('clock'))answer(1)}
+/* Plays the day from sunrise to sunset in about twelve seconds, then goes back to the time that was shown */
+function sweep(){const d=sunDay(),was=S.sun,t0=performance.now(),speed=(d.set-d.rise)/12e3;
+  const go=t=>{if(S.q!=='sun')return stop();const m=d.rise+Math.max(0,t-t0)*speed;if(m<d.set){S.sun=Math.round(m);playing=requestAnimationFrame(go)}else{S.sun=was;stop();$('clock').value=Math.round((sunTime()-d.start)/6e4)}answer(1)};playing=requestAnimationFrame(go)}
+/* The share of the pistes in the sun all day long, over the slider. Worked out a few moments at a time, so that nothing waits for it */
+let bending=0;
+function curve(){const e=$('suncurve'),d=sunDay();if(!e||d.rise==null)return;const n=32,v=d.v??=[],x=m=>(m-d.rise)/(d.set-d.rise)*100,m=(sunTime()-d.start)/6e4,own=D;
+  e.innerHTML=(v.length>1?`<path d="M0 40${v.map((y,i)=>`L${(i/n*100).toFixed(1)} ${(40-y*38).toFixed(1)}`).join('')}L${((v.length-1)/n*100).toFixed(1)} 40z"/>`:'')+(m>=d.rise&&m<=d.set?`<line x1="${x(m)}" x2="${x(m)}" y1="0" y2="40"/>`:'');
+  if(v.length<=n&&!bending)bending=setTimeout(function more(){bending=0;if(D!==own||S.q!=='sun')return;const t0=performance.now();while(v.length<=n&&performance.now()-t0<8){const c=litBy(castAt(d.start+(d.rise+(d.set-d.rise)*v.length/n)*6e4));v.push(c.lit/c.all)}curve()},30)}
+/* Where the hill stays on one side of a piste, 200 m or more at a time, longest first: {side: 0 left, 1 right, looking down, len, n: piste, r: colour, p: its line}. share: how much of all pistes has it on each side.
+   ONESIDED: how much the ground has to slope across the piste, measured 60 m to either side. SLACK: metres without it that do not end a stretch */
+const ONESIDED=.08,SLACK=75;
+function sides(){return D.sides??=(()=>{const out=[],own=[0,0],name=new Map;let all=0;
+  /* Sections of the same piste that follow each other count as one */
+  const runs=E.flatMap((e,i)=>e.t==='run'?[i]:[]),key=e=>e.n+'|'+e.u,left=new Set(runs);for(const i of runs)if(E[i].n)name.set(key(E[i]),[...name.get(key(E[i]))||[],i]);
+  const fed=new Set(runs.filter(i=>E[i].n).map(i=>E[i].n+'|'+E[i].v)),heads=[...runs.filter(i=>!fed.has(key(E[i]))),...runs];
+  for(let i of heads){if(!left.has(i))continue;const l=[];let r=0;for(;i!=null&&left.has(i);i=E[i].n?name.get(E[i].n+'|'+E[i].v)?.find(k=>left.has(k)):null){left.delete(i);r=Math.max(r,E[i].r);for(const v of l.length?LINE[i].subarray(3):LINE[i])l.push(v);var e=E[i]}
+    const len=[],s=[];for(let k=3;k<l.length;k+=3){const x=l[k]-l[k-3],y=l[k+1]-l[k-2],d=Math.hypot(x,y),mx=(l[k]+l[k-3])/2,my=(l[k+1]+l[k-2])/2,u=60*x/(d||1),v=60*y/(d||1),c=(height(mx-v,my+u)-height(mx+v,my-u))/120;len.push(d);s.push(c>ONESIDED?0:c<-ONESIDED?1:2);all+=d;if(s.at(-1)<2)own[s.at(-1)]+=d}
+    for(const side of[0,1])for(const[a,b,m]of stretches(len,k=>+(s[k]===side),SLACK))if(m>=200)out.push({side,len:m,n:e.n,r,p:Float64Array.from(l.slice(3*a,3*b+6))})}
+  out.sort((a,b)=>b.len-a.len);return Object.assign(out,{share:own.map(x=>x/(all||1))})})()}
+/* The pistes in the sun, or those of a dahu, over all the others */
+function paintParts(){const out=[],add=(i,w,col,a=1)=>out.push([i,w,col,a,SOLID,0]),n=LINE.length,sun=S.q==='sun';
+  E.forEach((e,i)=>{if(e.t==='lift')add(i,1.3,INK,.55)});
+  E.forEach((e,i)=>{if(e.t==='run')add(i,sun?2:1.6,sun?COL[e.r]:TH.faint,sun?.75:.8)});
+  if(sun){const c=CAST.on;for(let i=OWN;i<n;i++)add(i,7.5,TH.sunny);for(let i=OWN;i<n;i++)add(i,3.2,COL[c[i-OWN][0]]);return out}
+  const on=view.pick;for(let i=OWN;i<n;i++)add(i,5.5,TH.halo,.9);for(let i=OWN;i<n;i++)add(i,3.2,TH.dahu[view.side||0],on==null?1:.55);
+  if(on!=null){for(const[w,c,a]of TH.route)add(OWN+on,w,c,a);out.push([OWN+on,3.6,TH.arrow,1,SOLID,1])}
+  return out}
 /* Every line in screen pixels as x,y,x,y..., and whether any of it is in sight */
 let SEEN=[],moving=0,laid=0,PAINT=[],WORDS=[],SIZES={};
 function project(){lens();const c=Math.cos(cam.az),s=Math.sin(cam.az),st=Math.sin(TILT),ct=Math.cos(TILT),k=cam.k,ox=W/2+cam.x,oy=H/2+cam.y;
@@ -1924,13 +2173,13 @@ function paintQuick(z){
 const width=(s,font)=>SIZES[font+s]??=(C.font=font,C.measureText(s).width);
 /* Returns whether there was room for it */
 function text(s,x,y,col,boxes,size=14,wt=600,force){if(S.key)size*=Math.min(textSize,1.3);if(!force&&(x<0||x>W||y<TOP||y>H-hid))return;const font=`${wt} ${size}px Barlow,sans-serif`,w=width(s,font),b=[x-w/2-4,y-size,x+w/2+4,y+5];if(!force&&(b[0]<4||b[2]>W-4||b[1]<TOP-10||b[3]>H-hid-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))return;boxes.push(b);C.font=font;C.lineWidth=4;C.lineJoin='round';C.strokeStyle=TH.halo;C.textAlign='center';C.strokeText(s,x,y);C.fillStyle=col;C.fillText(s,x,y);return 1}
-function disc1(q,r){C.beginPath();C.arc(...q,r-1,0,7);C.fillStyle=TH.pin[1];C.fill();C.lineWidth=2;C.strokeStyle=TH.pin[0];C.stroke()}
+function disc1(q,r,col){C.beginPath();C.arc(...q,r-1,0,7);C.fillStyle=col||TH.pin[1];C.fill();C.lineWidth=2;C.strokeStyle=TH.pin[0];C.stroke()}
 function disc(p,r,l){C.beginPath();C.arc(...p,r,0,7);C.fillStyle=TH.pin[0];C.fill();C.lineWidth=3;C.strokeStyle=TH.pin[1];C.stroke();if(l){C.fillStyle=TH.pin[2];C.font='700 15px Barlow,sans-serif';C.textAlign='center';C.fillText(l,p[0],p[1]+5)}}
 /* The way to the start of a tour: a line along lifts and pistes, dots on foot */
 function lead(legs,z){for(const l of legs){l.h??=(l.i!=null&&E[l.i].t==='lift'?[l.p[0],l.p.at(-1)]:l.p).flatMap((q,k,a)=>{const o=k?a[k-1]:q,n=l.i!=null&&E[l.i].t==='lift'?1:Math.ceil(gap(o,q)/40)||1;return Array.from({length:n},(_,t)=>[o[0]+(q[0]-o[0])*(t+1)/n,o[1]+(q[1]-o[1])*(t+1)/n])}).map(q=>[...q,height(...q)+4])}
   const path=f=>{C.beginPath();for(const l of legs)if(f(l))l.h.forEach((q,k)=>{const s=P(...q);k?C.lineTo(...s):C.moveTo(...s)})},foot=l=>l.i==null;
   path(()=>1);pen(8*z,TH.halo,1,SOLID);C.stroke();path(l=>!foot(l));pen(4*z,INK,1,SOLID);C.stroke();path(foot);pen(5*z,INK,1,[.1,9*z]);C.stroke();C.setLineDash(SOLID);C.globalAlpha=1}
-let TAGS={},TOP=60,NAMES=new Map,TOWNS=[],named=0;
+let TAGS={},TOP=60,NAMES=new Map,TOWNS=[],named=0,namedFor='';
 const pinAt=k=>{const[x,y]=ALL.region.pins[k];return P(x,y,height(x,y))};
 function north(){const x=30,y=H-hid-(innerWidth<=800?S.key?62+(stowed?14:0):48:34),a=-cam.az;C.save();C.translate(x,y);C.rotate(a);C.beginPath();C.moveTo(0,-17);C.lineTo(6,0);C.lineTo(-6,0);C.closePath();C.fillStyle=INK;C.fill();C.restore();C.font='700 13px Barlow,sans-serif';C.textAlign='center';C.fillStyle=INK;C.fillText('N',x-Math.sin(a)*12,y+Math.cos(a)*12+4)}
 /* The marker of the visitor's position, moved with the map. Returns the box to keep free of names */
@@ -1942,9 +2191,12 @@ function place(){const e=$('you'),b=$('me'),m=T&&W&&placed(here()),on=!!m&&onMap
   return[q[0]-24,q[1]-17,q[0]+24,q[1]+44]}
 /* In quick frames, names stay on the places they had and are laid out again in the full one that follows */
 function draw(quick){
-  if(!W||!T)return;quick&&=laid;if(!quick&&!landed)clearTimeout(rest);C.globalAlpha=1;C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';project();TOP=lid();const boxes=[],you=place();if(you)boxes.push(you);north();
+  if(!W||!T)return;quick&&=laid;if(!quick&&!landed)clearTimeout(rest);C.globalAlpha=1;C.setTransform(dpr,0,0,dpr,0,0);C.clearRect(0,0,W,H);C.lineCap=C.lineJoin='round';project();TOP=lid();const boxes=[],you=place();if(you)boxes.push(you);north();if(S.key&&!$('snow').hidden)snowKey();
   if(!S.key){scr.forEach((_,i)=>stroke(i,1.6,TH.grey,.75,[6,5]));if(!G)sketches();laid=1;
-    const ps=shown().sort((a,b)=>ALL.resorts[whole(b)].total-ALL.resorts[whole(a)].total).map(k=>[k,pinAt(k)]).filter(([,q])=>q[0]>-150&&q[0]<W+150&&q[1]>-60&&q[1]<H+60);
+    const key=snowKey(quick),cms={},tag=k=>ALL.resorts[k].name+(cms[k]>=1?'  '+cm(cms[k]):''),step=k=>snowStep(cms[k]);if(key){boxes.push(key);for(const k of shown())cms[k]=snowOf(k)}
+    const kind=[key&&SNOW.t,key&&SNOW.week,key&&snowPick,feet,lang].join();if(kind!==namedFor){namedFor=kind;NAMES=new Map;named=0} /* other amounts need other widths */
+    /* The areas with most snow are named first, and drawn on top */
+    const ps=shown().sort((a,b)=>step(b)-step(a)||ALL.resorts[whole(b)].total-ALL.resorts[whole(a)].total).map(k=>[k,pinAt(k)]).filter(([,q])=>q[0]>-150&&q[0]<W+150&&q[1]>-60&&q[1]<H+60);
     const R=W<700?6:9,size=W<500?14:17,now=performance.now();
     /* Each name goes in the nearest free spot around its pin, with a line back to it when it had to move away. The largest areas go first; where
        pins crowd together the others wait until the map is zoomed in, as long lines would cross. While the map moves names keep their spot, and are laid out again a few times a second.
@@ -1952,13 +2204,13 @@ function draw(quick){
     if(!quick||now-named>250){named=now;const old=NAMES;NAMES=new Map;for(const[,q]of ps)boxes.push([q[0]-R-2,q[1]-R-2,q[0]+R+2,q[1]+R+2]);C.font=`700 ${size}px Barlow,sans-serif`;
       const free=b=>!(b[0]<4||b[2]>W-4||b[1]<TOP||b[3]>H-hid-14||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]));
       for(const[k,q]of ps){const put=(b,line)=>{if(!free(b))return;boxes.push(b);NAMES.set(k,{b:b.map((v,i)=>v-q[i%2]),line});return 1},was=old.get(k);if(was&&!was.line&&put(was.b.map((v,i)=>v+q[i%2]),null))continue;
-        const w=C.measureText(ALL.resorts[k].name).width/2;
+        const w=C.measureText(tag(k)).width/2;
         spot:for(let far=R+6;far<(W<700?34:62);far+=7)for(const t of[-90,90,0,180,-45,45,-135,135,-20,20,160,-160]){const c=Math.cos(t*Math.PI/180),v=Math.sin(t*Math.PI/180),x=c*(far+w),y=v*(far+size/2)+size*.35;
           if(put([q[0]+x-w-4,q[1]+y-size,q[0]+x+w+4,q[1]+y+5],far>R+16?[x-c*w,y-size*.35-v*size/2]:null))break spot}}
       TOWNS=ALL.region.cities.filter(([x,y,n])=>{const q=P(x,y,height(x,y)),w=width(n,'600 14px Barlow,sans-serif')/2,b=[q[0]-w-4,q[1]-22,q[0]+w+4,q[1]-3];return free(b)&&boxes.push(b)})}
     TAGS={};for(const[k,q]of ps){const o=NAMES.get(k);if(!o)continue;TAGS[k]=o.b.map((v,i)=>v+q[i%2]);if(o.line){C.beginPath();C.moveTo(...q);C.lineTo(q[0]+o.line[0],q[1]+o.line[1]);C.lineWidth=1.3;C.strokeStyle=INK;C.stroke()}}
-    for(const[,q]of ps)disc1(q,R)
-    for(const[k]of ps)if(TAGS[k]){const b=TAGS[k];text(ALL.resorts[k].name,(b[0]+b[2])/2,b[3]-5,INK,[],size,800,1)}
+    for(const[k,q]of[...ps].reverse())disc1(q,R,cms[k]==null?null:TH.snow[step(k)]);
+    for(const[k]of ps)if(TAGS[k]){const b=TAGS[k];text(tag(k),(b[0]+b[2])/2,b[3]-5,INK,[],size,800,1)}
     for(const[x,y,n]of TOWNS){const q=P(x,y,height(x,y));text(n,q[0],q[1]-8,TH.grey,[],14,600,1);C.beginPath();C.arc(...q,3,0,7);C.fillStyle=TH.grey;C.fill()}return}
   enliven();NEXT={};if(veil>.3){const size=W<500?14:17,l=neighbours();for(const[k,q]of l){disc1(q,W<700?6:9);const w=width(ALL.resorts[k].name,`800 ${size*Math.min(textSize,1.3)}px Barlow,sans-serif`)/2,x=Math.max(w+6,Math.min(W-w-6,q[0]));if(q[0]>0&&q[0]<W&&q[1]>TOP+24&&text(ALL.resorts[k].name,x,q[1]-13,INK,boxes,size,800))NEXT[k]=boxes.at(-1);boxes.push([q[0]-9,q[1]-9,q[0]+9,q[1]+9])}}
   const on=new Set(view.on||[]),z=Math.min(1.6,Math.max(.6,cam.k/fitk*Math.min(1,W/700)));
@@ -2050,9 +2302,9 @@ function paintTrails(on){
   return out;
 }
 /* Reported closed, and drawn so where the map is about skiing today */
-const seenShut=e=>['route','level','stuck','day','it'].includes(S.q)&&!!now1()?.steer&&!S.reopened?.includes(e.id)&&stateOf(e)==='closed';
+const seenShut=e=>['route','level','stuck','day','it','meet','last'].includes(S.q)&&!!now1()?.steer&&!S.reopened?.includes(e.id)&&stateOf(e)==='closed';
 function paint(on){
-  if(S.summer)return paintTrails(on);
+  if(S.summer)return paintTrails(on);if(CAST&&S.q==='sun'||S.q==='dahu')return paintParts();
   const hi=!!view.on&&!view.vivid,fill=view.fill,out=[],add=(i,w,col,a=1,dash=SOLID)=>out.push([i,w,col,a,dash,0]),head=(i,w,col)=>out.push([i,w,col,1,SOLID,1]);
   E.forEach((e,i)=>{const lit=fill?fill.has(i):!hi,a=lit?1:fill?.28:.42;
     if(e.t==='walk'){if(!hi&&!fill&&!view.heat)add(i,1.2,TH.grey,.5,[2,4]);return}
@@ -2321,7 +2573,7 @@ function kept(){const e=document.querySelector('.keep');if(!e||!S.key)return;con
 if(CAN)for(const e of['online','offline'])addEventListener(e,kept);
 /* Hints: three short ones for a first visitor, each on the map it is about. The first ends once an area opens, the second with a tap on its map and
    the third once the panel is pulled up or a question is asked; the cross ends any of them. ski-hint counts those that are over, and someone who used the app before has none */
-const known=()=>{try{return['ski-met','ski-theme','ski-colours','ski-text','ski-gps','ski-apart','lang'].some(k=>localStorage.getItem(k)!=null)}catch{return false}};
+const known=()=>{try{return['ski-met','ski-colours','ski-text','ski-gps','ski-apart','lang'].some(k=>localStorage.getItem(k)!=null)}catch{return false}};
 const HINTS=()=>[()=>tr(`3D maps of ${pins().length} ski areas. Tap yours, or zoom in to it.`,`Les cartes en 3D de ${pins().length} domaines skiables. Touchez le vôtre, ou zoomez dessus.`,'6d537',()=>[pins().length]),
   ()=>S.summer?tr('Tap where your walk starts, then where it goes. You get the path, the time and the climb.','Touchez le départ de votre randonnée, puis son arrivée. Vous obtenez le sentier, le temps et la montée.','46ed1'):tr('Tap any piste or lift: the way there, how far you can go from it, and what is near.','Touchez une piste ou une remontée : comment y aller, jusqu’où aller ensuite et ce qu’il y a autour.','b4ae8'),
   ()=>S.summer?tr('The panel has more: the weather, waymarked routes, and how far you can walk in a few hours.','Le panneau en dit plus : la météo, les itinéraires balisés et où marcher en quelques heures.','db5dc'):tr('The panel has more: the weather, what is open today, and ideas for your day.','Le panneau en dit plus : la météo, ce qui est ouvert aujourd’hui et des idées pour la journée.','02cea')];
@@ -2343,7 +2595,7 @@ const sifts=(key,all)=>!key&&all!==1,listed=(key,all)=>!key&&(!all||all===2&&!ph
    A question about pistes is a winter one whatever the date, and an area with no summer map opens on skiing */
 const WARM=(m=>m>=4&&m<=9)(new Date().getMonth());
 /* #daily opens the area of today's puzzle, whatever area an older link names */
-function read(){const w=location.hash.slice(1).split('-'),key=w.includes('daily')?dahuToday():w.find(x=>x in ALL.resorts)||null,said=w.includes('summer')||w.includes('winter'),all=w.includes('lab')?1:w.includes('stats')?0:w.includes('map')||phone()&&!w.includes('list')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;const by=w.find(x=>/^by./.test(x)&&x.slice(2)in MEASURES)?.slice(2)||(w.includes('stats')?'km':listed(key,all)?'high':S.by||'high');const q=w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks));return{named:w.some(x=>['stats','map','list'].includes(x)),land,range:range&&within(land,range).length?range:null,said,q,welcome:w.includes('welcome'),by,lang:w.find(spoken),key,all,summer:HIKES&&(said?w.includes('summer'):WARM&&(!key||!!ALL.resorts[key].summer)&&(!q||['weather','hike','trail','reach'].includes(q))),peak:w.find(x=>/^peak\d$/.test(x))?.slice(4)}}
+function read(){const w=location.hash.slice(1).split('-'),key=w.includes('daily')?dahuToday():w.find(x=>x in ALL.resorts)||null,said=w.includes('summer')||w.includes('winter'),all=w.includes('lab')?1:w.includes('stats')?0:w.includes('map')||phone()&&!w.includes('list')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;const by=w.find(x=>/^by./.test(x)&&x.slice(2)in MEASURES)?.slice(2)||(w.includes('stats')?'km':listed(key,all)?'high':S.by||'high');const q=w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks));return{named:w.some(x=>['stats','map','list'].includes(x)),land,range:range&&within(land,range).length?range:null,said,q,sent:w.find(x=>/^(to[\da-z]+_[\da-z]+|at[\da-z]+_[\da-z]+_[\da-z]+_[1-4][0-2][01])$/.test(x)),welcome:w.includes('welcome'),by,lang:w.find(spoken),key,all,summer:HIKES&&(said?w.includes('summer'):WARM&&(!key||!!ALL.resorts[key].summer)&&(!q||['weather','hike','trail','reach'].includes(q))),peak:w.find(x=>/^peak\d$/.test(x))?.slice(4)}}
 /* The season is named only where the date would give another one. null leaves it to the date, as after the rankings, which have none */
 const write=(key,l,all,summer=S.all===1?null:S.summer,q=key===S.key?asked():'')=>{location.hash=[key||[phone()?'list':'','stats-lab','map'][+all||0],all===1?'':summer?'summer':WARM&&summer!=null?'winter':'',...(sifts(key,+all||0)?[S.land,S.range]:[]),listed(key,+all||0)&&S.by&&S.by!=='high'?'by'+S.by:'',key&&q!=='level'&&q!=='hike'?q:'',l].filter(Boolean).join('-')};
 function open(key,keep,still){
@@ -2355,7 +2607,7 @@ function open(key,keep,still){
   if(key&&summer){useTrails(TRAILS[key]||{...SLOPES[key],nodes:[],edges:[],marks:[]});if(TRAILS[key]){if(S.a==null)[S.a,S.b]=firstWalk()}else fetchTrails(key)}
   else if(key){use(SLOPES[key]);askLive();S.a??=D.demo[0];S.b??=D.demo[1];S.step??=D.tour.length}
   if(!still)held=GPS.follow=0; /* the panel would redraw a map that was moved by hand before the new one is laid out */
-  if(key)rise(S.q==='daily'?Math.max(1,snap):snap);else{hid=0;root.classList.remove('up')}scene();if(S.q==='route')useMe();hail('');wished();words();panel();panelEl.scrollTop=0;if(GPS.fix)greet();top.parentNode.classList.remove('moved');const routes=S.q==='touring'||S.q==='trail'||S.q==='daily';again?seam.anew():leaves?cross(leaves,+routes):still&&held&&!routes?all():still&&!on?fit(+routes):spin(+routes,on?.on)}
+  if(key)rise(at.sent||S.q==='daily'?Math.max(snap,1):S.q==='sun'&&!snap?1:snap);else{hid=0;root.classList.remove('up')}scene();if(S.q==='route'||FROM.includes(S.q))useMe();aimed();hail('');wished();words();panel();panelEl.scrollTop=0;if(GPS.fix)greet();top.parentNode.classList.remove('moved');const routes=S.q==='touring'||S.q==='trail'||S.q==='daily';again?seam.anew():leaves?cross(leaves,+routes):still&&held&&!routes?all():still&&!on?fit(+routes):spin(+routes,on?.on)}
 /* A page that failed to load is already in the address, so asking for it again has to load it directly */
 function go(key){key&&key===read().key&&key!==S.key?fetchWinter(key,{}):write(key,lang)}
 $('back').onclick=()=>write(null,lang,S.key?from2:0);
@@ -2365,12 +2617,12 @@ const tongueFile=l=>TONGUES[l]&&`lang/${l}.js?${TONGUES[l][1]}`;
 function talk(l,then){if(!TONGUES[l]||SPOKEN[l])return lang=l,then();script(tongueFile(l),()=>{if(SPOKEN[l])lang=l;then()})}
 function speak(l){talk(l,()=>{const open=$('look').open;if(lang===l)try{localStorage.setItem('lang',l)}catch{}words();panel();write(S.key,lang,S.all);if(open){look();$('tongue')?.focus()}})}
 $('again1').onclick=()=>greetAgain();
-addEventListener('hashchange',()=>{const a=read();if(a.welcome)return greetAgain(a.lang);if(a.lang&&TONGUES[a.lang]&&!SPOKEN[a.lang])return talk(a.lang,()=>{if(lang===a.lang)arrive(read());else write(a.key,lang,a.all)});arrive(a)});
+addEventListener('hashchange',()=>{const a=read(),was=S;heard(a);if(a.welcome)return greetAgain(a.lang);if(a.lang&&TONGUES[a.lang]&&!SPOKEN[a.lang])return talk(a.lang,()=>{if(lang===a.lang)arrive(read());else write(a.key,lang,a.all)});arrive(a);if(a.sent&&S===was&&S.key===a.key&&S.q===a.q){aimed();panel()}});
 function arrive(a){const l=a.lang||lang;if(l!==lang){lang=l;words();if(a.key===S.key)panel()}const turned=a.summer!==S.summer&&a.all!==1;if(a.key!==S.key||!a.key&&a.all!==S.all||turned||awaited||flight)open(a.key,{},turned&&a.key===S.key&&!!T);else if(S.key){const q=a.q||(S.summer?'hike':'level');if(q!==asked()){stepped=0;ask(q,1)}}else{const by=a.by!==S.by;S.by=a.by;if(a.land!==S.land||a.range!==S.range)sift(a.land,a.range);else if(by){panel();panelEl.scrollTop=0}}}
 const ro=new ResizeObserver(()=>{const b=top.getBoundingClientRect();if(veiled){cam.x+=(W-b.width)/2;cam.y+=(H-b.height)/2}W=b.width;H=b.height;full=Math.min(2,devicePixelRatio||1);dpr=0;pixels(full);if(held||seam)all();else if(TURN)spin(TURN.walk,TURN.on);else fit()});
 const start=d=>{units1();saddle();try{const c=(localStorage.getItem('ski-colours')||'').match(/^[1-4]{1,4}$/)?.[0];if(c)Object.assign(S,colours(c))}catch{}let saved;try{saved=localStorage.getItem('lang')}catch{}const a=read(),wish=[saved,...(navigator.languages||[navigator.language||'']).map(l=>({nb:'no',nn:'no',sr:'hr',bs:'hr'}[l.slice(0,2)]||l.slice(0,2)))];talk(a.lang||wish.find(spoken)||'en',()=>begin(d,a))};
 function begin(d,a){
-  found=new Promise(r=>sync(r).catch(()=>{}).then(r));const app=()=>open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});
+  heard(a);  found=new Promise(r=>sync(r).catch(()=>{}).then(r));const app=()=>open(a.key||(d?.key in ALL.resorts?d.key:null),d?.key&&(!a.key||a.key===d.key)?d:{});
   if(!known()||a.welcome)choose1('hint',0);choose1('met',1);app();ro.observe(top);if(chose('gps')&&navigator.geolocation)watch();document.fonts?.ready.then(()=>{SIZES={};draw()});document.fonts?.addEventListener('loadingdone',()=>SIZES={})}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
 }

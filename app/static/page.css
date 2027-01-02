@@ -1,8 +1,7 @@
-/* The plain pages for each ski area. Same colours and shapes as the app (app/template.html). */
+/* The plain pages for each ski area. Same colours and shapes as the app (app/template.html), light or dark by night.js. */
 @import url("fonts/fonts.css");
 :root{color-scheme:light;--bg:#fff;--ink:#101216;--soft:#45505c;--line:#cfd7df;--sky:#ffd200;--acc:#ffd200;--acci:#101216;--sec:#e9edf1;--ring:#0b5fe0;--rim:transparent;--c0:#5d6c7c;--c1:#008545;--c2:#0b5fe0;--c3:#d91e2b;--c4:#101216}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191d50;--ink:#fff;--soft:#d9d6f2;--line:#3c417f;--sky:#232a6b;--acc:#ffb092;--acci:#191d50;--sec:#2c3172;--ring:#fff3cf;--rim:#8d90c8;--c0:#b9bbdf;--c1:#4fe39a;--c2:#6db4ff;--c3:#ff7a86;--c4:#0b0d2a}
-@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#191d50;--ink:#fff;--soft:#d9d6f2;--line:#3c417f;--sky:#232a6b;--acc:#ffb092;--acci:#191d50;--sec:#2c3172;--ring:#fff3cf;--rim:#8d90c8;--c0:#b9bbdf;--c1:#4fe39a;--c2:#6db4ff;--c3:#ff7a86;--c4:#0b0d2a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Barlow,"Trebuchet MS",sans-serif}
 a{color:inherit;text-underline-offset:3px}
