@@ -69,6 +69,7 @@ Touring routes (`tours.py`, which also works out climbs beside the pistes from t
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/`, `docs/de/` and the other languages | plain pages for search engines, from `pages.py`, `parts.py` (resorts inside a linked area) and `ranks.py` (rankings) | on their own |
 | `docs/lang/<language>.js` | the texts of the app in one language (40 to 65 KB), from `app/lang/` and `langs.py` | when that language is in use |
+| `docs/fix/` | lists for mappers of what looks wrong in OpenStreetMap, from `fixes.py`, which reads `data/` itself (see "Map fixes for mappers" in FEATURES.md) | on their own |
 | `docs/tops.json` | the highest lift station of every area, for the snow job below (7 KB) | never by the page |
 | `docs/fonts/` | Barlow, the typeface, from `app/static/fonts/` | with the page |
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
@@ -209,6 +210,7 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | The pistes on the map of all areas | `skigraph/prints.py`, and `sketches()` in the template |
 | A resort inside a linked area that gets its own page | `PARTS` in `skigraph/parts.py`, then `bench/pictures.js <area>` |
 | The rankings | `skigraph/ranks.py`, and `RANKS` in `skigraph/pages.py` |
+| The lists for mappers | `skigraph/fixes.py`: `FIXES` for the areas, the rules and the texts |
 | The privacy note, or its contact | `privacy()` and `CONTACT` in `skigraph/pages.py` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
 | The Buy Me a Coffee button | `COFFEE` in `skigraph/export.py` for its address, `coffee()` in the template for its looks |

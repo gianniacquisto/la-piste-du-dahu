@@ -15,7 +15,7 @@ from .build import DRAG, build
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
-from . import amenities, ground, langs, live, pages, parts, peaks, places, prints, ranks, snow, tours, trails, trails_fetch, villages
+from . import amenities, fixes, ground, langs, live, pages, parts, peaks, places, prints, ranks, snow, tours, trails, trails_fetch, villages
 
 NAME = "La Piste du Dahu"
 SITE = "https://lapistedudahu.eu/"  # the public address, with a slash at the end. Change it here only, then export
@@ -395,4 +395,5 @@ if __name__ == "__main__":
     page = langs.prepare(source).replace("/*TONGUES*/{}", pack(spoken)).replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("/*NIGHT*/", (APP / "static" / "night.js").read_text()).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
     publish([u for made in (pages, parts, ranks) for u in made.write(DOCS, SITE, NAME, data, read)])
+    fixes.write(DOCS, NAME)
     print("docs/index.html", len(page) // 1024, "KB")
