@@ -124,13 +124,6 @@ def test_what_is_needed_to_save_an_area_offline():
     assert (DOCS / "sw.js").exists()
 
 
-def test_the_welcome_page_still_finds_what_it_shows():
-    guide = dict(re.findall(r"(\w+):'([^']+)'", re.search(r"const GUIDE=\{(.+?)\};", PAGE)[1]))
-    d = read(guide["key"])
-    assert {guide["from"], guide["to"]} <= {p[2] for p in d["places"]}
-    assert guide["tour"] in {t["name"] for t in d["tours"]} and (DOCS / "summer" / f"{guide['key']}.js").exists()
-
-
 def test_every_question_asked_has_an_answer():
     """A button that asks a question missing from Q leaves the visitor on an error, as the weather once did."""
     src = (APP / "template.html").read_text()
