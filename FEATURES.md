@@ -216,7 +216,7 @@ The turning and the still one have the name, the map turned to fill the sheet, a
 
 All come light or dark, in the language, units and piste colours in use. **Share** opens the phone's share sheet and shows only where the browser can share files; **Download** is always there. They are made on the device and sent nowhere. The visitor's position is never on them: a route that starts there shows the lift station or junction it starts from.
 
-The area's poster shows every piste, whatever colours are switched on and whatever is closed today. The turning and the still poster carry the credit to OpenStreetMap that the licence of the map data requires, and that of Camptocamp where its data is on it. The one to print shows no map, only the name of a summit, which is [too little to need it](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines). All three name the source of the terrain, with Copernicus where its data is on it, so a change to the design has to keep them readable.
+The area's poster shows every piste, whatever colours are switched on and whatever is closed today. The turning and the still poster carry the credit to OpenStreetMap that the licence of the map data requires, and that of Camptocamp where its data is on it. The one to print shows no map, only the name of a summit, which is [too little to need it](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines). The first two also name the source of the terrain, which for the one to print stands in the app. The notice of Copernicus is on all three in the seven areas with its data, so a change to the design has to keep them readable.
 
 ## Pages for search engines
 
