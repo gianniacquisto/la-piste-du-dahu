@@ -6,6 +6,7 @@ What each part of the app does, the rules it follows and the limits of its data.
 - [Where am I?](#where-am-i)
 - [Open today](#open-today)
 - [Weather](#weather)
+- [Sun clock](#sun-clock)
 - [Navigate: directions, toilets, restaurants, bars and shops](#navigate-directions-toilets-restaurants-bars-and-shops)
 - [Ski touring](#ski-touring)
 - [Summer](#summer)
@@ -28,6 +29,8 @@ What each part of the app does, the rules it follows and the limits of its data.
 | Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` (close to the best on areas where separate loops have to be joined) |
 | Longest run without a lift | `dag_longest_path` |
 | Steepest runs | average gradient, and the steepest 100 m in a row along the run (red and black only) |
+| Which pistes are in the sun | the place of the sun, and the shadows it throws over the terrain, see [Sun clock](#sun-clock) |
+| The dahu's runs | the slope of the ground across each piste: stretches of 200 m or more with the hill on one side |
 | The random skier | a Markov chain that picks each way on with equal chance: its stationary distribution, and expected hitting times from the fundamental matrix |
 | So near, yet so far | all-pairs `dijkstra`, over places 50 to 200 m apart |
 | Graph lab, under *Compare* | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas. *Most vertical per hour*, from the shortest path back to each lift, and the busiest junction, from `edge_betweenness_centrality`, are rankings there |
@@ -56,6 +59,10 @@ Directions name the lifts to ride and the pistes to follow, leaving out stretche
 
 The settings switch between ski and snowboard. On a snowboard the flat stretches are dotted on the map, listed by piste and named in directions, and their length is counted at 1.5 m/s, pushing on one foot. That time counts double when looking for a route, so it goes around a flat where that costs less. Skiers and snowboarders can avoid drag lifts too, with the button on a route: it is remembered, applies to day plans as well, and drag lifts are then used only where nothing else leads there. `flats()` in `analyze.py` finds the stretches. They are estimates: where a track crosses a steep slope the terrain data is too rough to tell, and nothing is marked. The reference answers worked out ahead of time (where to meet, farthest places, every run) stay those of a skier, and say so.
 
+### The dahu's runs
+
+A dahu has shorter legs on one side, so it needs the hill always on that side. `#piau-dahu` shows the pistes that suit the left and the right dahu, longest first. `sides()` compares the ground 60 m to the left and right of a piste: it counts from a slope of 8 in 100 across it (`ONESIDED`), and up to 75 m without one do not end a stretch (`SLACK`). Sections of a piste that follow each other count as one.
+
 ### Comparing areas
 
 `#stats` compares all the areas: totals, colours, and a ranking by length, lifts, height, steepness and more. A resort inside a linked area is counted once, with that area.
@@ -79,6 +86,15 @@ The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and 
 Each area opens with a line of weather: the temperature at its highest lift, and the snow, wind or sky to expect. It leads to `#piau-weather`: now, the next 24 hours and seven days, at the top or the base, with new snow, gusts and the freezing level.
 
 The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and no server. It is free for non-commercial use only, up to 10,000 calls a day, under CC BY 4.0, so the credit under the forecast has to stay. Its terms count voluntary donations as non-commercial, which covers the Buy Me a Coffee button. Check them again before adding adverts or anything paid. A forecast is asked for again after half an hour (`FRESH`). The last six areas are kept in the browser for a day (`KEPT`), so there is something to read without signal; the page then says how old it is. These are model estimates, not the resort's own measurements, and snow depth is left out on purpose because models are poor at it in mountains. The welcome film shows Zermatt's weather beside its lifts.
+
+## Sun clock
+
+`#piau-sun` shows which pistes are in the sun and lays the mountains' shadows over the map. It opens on the time it is now and moves on with it, every half minute. The slider goes from sunrise to sunset, **Play the day** runs through it in twelve seconds, and **Now** goes back to the real time. The curve over the slider is the share of the pistes in the sun all day long. Once the sun has set, the slider is that of the next day.
+
+- Times are those of the area, wherever the visitor is (`ZONES`).
+- The sun's place is worked out from the date and the position of the area (`sunOver()` in `app/static/night.js`), to a fraction of a degree. Sunrise and sunset are for a flat horizon, without the few minutes that the air adds.
+- Shadows come from the same heights as the relief: the fine grid of the area and the rougher ring of mountains around it. Trees, buildings, and mountains beyond that ring are left out, and a clear sky is assumed.
+- In the far north the sun does not rise around midwinter. The page then says so and shows no slider.
 
 ## Navigate: directions, toilets, restaurants, bars and shops
 
@@ -143,13 +159,13 @@ On phones the panel slides over the map and rests at one of three heights (`SNAP
 
 ### Settings
 
-The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the gear opens the settings: text size, light, dark or automatic, piste colours that stay apart with red-green colour blindness (`APART`), language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
+The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the gear opens the settings: text size, piste colours that stay apart with red-green colour blindness (`APART`), language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
 
 **Units**: everything stays metric inside, and `ht()`, `kms()`, `dist()`, `deg()`, `cm()` and `kmh()` turn it into feet, miles and °F where it is written out, so new text should use them and never add " m" or " km" itself.
 
 The settings also list the saved maps (`stored()`) and hold the links under About (`about()`).
 
-It opens light or dark to match the device and changes with it. The half-filled circle picks the other look, which is kept in the browser until the device's own look is picked again. Colours used by the page are the CSS variables at the top of the template; colours drawn on the map are in `THEMES`.
+**Light and dark** are not a setting. The app is light by day and dark at night where the visitor is, and changes by itself when night falls. The dark mode of the device plays no part. Night is when the sun is more than 6° under the horizon. The place is the visitor's position while their location is on, or else the city of their time zone in Europe; elsewhere the clock gives a rough one (`whereabout()` in `app/static/night.js`). The plain pages do the same. Colours used by the page are the CSS variables at the top of the template; colours drawn on the map are in `THEMES`.
 
 ### Languages
 

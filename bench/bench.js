@@ -13,7 +13,7 @@ const FRAMES = 30, CLICKS = 5;
 const median = v => [...v].sort((a, b) => a - b)[v.length >> 1], p95 = v => [...v].sort((a, b) => a - b)[Math.ceil(v.length * .95) - 1];
 
 async function open(browser, name, key) {
-  const { cpu, ...opts } = DEVICES[name], ctx = await browser.newContext({ ...opts, locale: 'en-GB' }), page = await ctx.newPage();
+  const { cpu, ...opts } = DEVICES[name], ctx = await browser.newContext({ ...opts, locale: 'en-GB', timezoneId: 'Europe/Paris' }), page = await ctx.newPage(); await page.clock.setFixedTime(new Date('2027-01-15T11:00:00Z')); // always by day, as the app turns dark at night
   await page.route(/^https?:/, r => r.abort()); // same fallback font every time, no network
   page.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exitCode = 1 });
   await page.goto(pathToFileURL(path.resolve(page0)) + '#' + (key || 'map') + '-en');
