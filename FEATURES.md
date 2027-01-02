@@ -133,6 +133,8 @@ In winter the map of all areas has a **Snow** switch. Switched on, the pins are 
 
 ## Sun clock
 
+The sun button on the map of an area (`#sunsw`) turns the sun clock on, and a second tap brings back what was open before. A map that was moved by hand stays where it is. It is not there in summer. The same view is a tile under More.
+
 `#piau-sun` shows which pistes are in the sun and lays the mountains' shadows over the map. It opens on the time it is now and moves on with it, every half minute. The slider goes from sunrise to sunset, **Play the day** runs through it in twelve seconds, and **Now** goes back to the real time. The curve over the slider is the share of the pistes in the sun all day long. Once the sun has set, the slider is that of the next day.
 
 - Times are those of the area, wherever the visitor is (`ZONES`).
@@ -142,7 +144,7 @@ In winter the map of all areas has a **Snow** switch. Switched on, the pins are 
 
 ## Navigate: directions, toilets, restaurants, bars and shops
 
-**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search box that leads to the way from A to B, and each kind of place once, with the closest one and the time to it. The kinds are toilets, restaurants, bars, places to buy a ski pass, ski rental, ski schools, groceries, bakeries, pharmacies and cash machines (`GROUP`).
+**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). Like the buttons for the visitor's place and the sun clock beside it, it shows an icon only; its name appears under the mouse and is read out by screen readers. It opens `#avoriaz-go`: a search box that leads to the way from A to B, and each kind of place once, with the closest one and the time to it. The kinds are toilets, restaurants, bars, places to buy a ski pass, ski rental, ski schools, groceries, bakeries, pharmacies and cash machines (`GROUP`).
 
 Picking a kind (`#avoriaz-eat`) shows those on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, and so on) takes the phone's location and opens the first of the list. A place shows what OpenStreetMap knows of it (food, terrace, hours, phone, website, menu), the piste and lift beside it, how long it takes, the way there (`approach()`, as for ski touring, but keeping to streets and paths where there are some, and searching up to 3 km around when none is near) and the other places around it. The map then shows every kind around it, the chosen kind filled in. **Photos and reviews** opens a Google Maps search for its name and village. Outside Navigate, toilets, restaurants and bars by the pistes show once the map is zoomed in.
 
@@ -163,7 +165,7 @@ Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resor
 
 ## Summer
 
-A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly. From May to October the app opens on summer, and the rest of the year on winter, by the device's date (`WARM`). An address that names a season (`#piau-winter`) or a question about pistes opens that one whatever the date.
+The **Hike** tab of an area swaps the pistes for footpaths, and **Ski** brings them back, at any time of the year. `#piau-summer` opens the paths directly. The map and the list of all areas have no switch: they are about hiking from May to October and about skiing the rest of the year, by the device's date (`WARM`), and so is an area when it is opened from them. An address of an area that names a season (`#piau-winter`) or a question about pistes opens that one whatever the date. Zooming out of an area and straight back into it keeps what was open.
 
 Hiking is in beta: its tab and its pages carry a **Beta** label, and it is open to everyone. The **Hike** tab opens on all the waymarked routes of the area, on the map and in a list, with a tile for each of the other two questions. Hemsedal and Jahorina have no waymarked route in OpenStreetMap, so the tab opens there on mapping a hike (`opens()`). `#piau-summer-hike` opens that directly elsewhere.
 
@@ -233,7 +235,7 @@ On phones the panel slides over the map and rests at one of three heights (`SNAP
 
 ### Settings
 
-The top bar is 60 px high on phones (`BAR`), the seasons are icons on the home page, and the gear opens the settings: text size, piste colours that stay apart with red-green colour blindness (`APART`), whether directions avoid closed pistes and lifts, the simulated skiers, language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
+The top bar is 60 px high on phones (`BAR`), and the gear opens the settings: text size, piste colours that stay apart with red-green colour blindness (`APART`), whether directions avoid closed pistes and lifts, the simulated skiers, language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
 
 **Units**: everything stays metric inside, and `ht()`, `kms()`, `dist()`, `deg()`, `cm()` and `kmh()` turn it into feet, miles and °F where it is written out, so new text should use them and never add " m" or " km" itself.
 
