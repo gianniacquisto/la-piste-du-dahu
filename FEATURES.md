@@ -24,6 +24,7 @@ What each part of the app does, the rules it follows and the limits of its data.
 | Which pistes are flat on a snowboard | stretches of 200 m or more under 3%, from the terrain |
 | Easiest way down from each lift | shortest path on the lowest colour that connects |
 | A recommended day (hidden for now, `PICKS` in `export.py`) | runs picked from guides and reviews, linked by shortest paths |
+| How far can I get | shortest times from the start: a piste counts once you can reach its top and ski it in the time on the slider |
 | What can I ski in a few hours | greedy: most new skiing per minute, always leaving time to get back |
 | Ski every run | directed Chinese postman: `network_simplex`, then `eulerian_circuit` (close to the best on areas where separate loops have to be joined) |
 | Longest run without a lift | `dag_longest_path` |
@@ -121,6 +122,18 @@ Two menus narrow that map to a country, a mountain range or both, and move it th
 
 The map shows every country with an area whole and fades out over the 175 km around them, so it has no visible edge.
 
+### Turned to fit the phone
+
+On an upright phone a resort opens turned to the side from which its pistes come out largest, which can be from the north; the compass shows where north is. About a third of the areas come out at least half as large again. Areas that gain less than 15% keep their usual view, and so do wide screens.
+
+### Simulated skiers
+
+On the opening screen of a resort in winter, dots ride the lifts and ski the pistes that are open and in the colours picked, at 60 times real speed. **They are not real people**, and the map says so: each takes a way at random at every junction, so a crowd on the map says nothing about queues. "Hide them" under the distance and a row in the settings turn them off. They also stay away with reduced motion set on the device, and on phones too slow to draw them smoothly.
+
+### How far can I get
+
+A wave of colour spreads from the start over the lifts and pistes, up to the time on the slider, with the share of the pistes reached. It starts at the place last used as a start, or at a tap on the map, and the details of a piste or lift have a button for it. It knows nothing about queues or breaks, and does not count the way back: for that, use "A few hours".
+
 ### Relief
 
 The relief is shaded per pixel with WebGL 2, with a coarser ring of mountains around each resort (`AROUND` in `fetch.py`) for the skyline. Without WebGL 2 the map is drawn with flat shades and no ring.
@@ -135,7 +148,7 @@ Villages are picked the same way, by their distance to a larger one, and more of
 
 ### Tabs and addresses
 
-The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on the four colours and two tiles, how far one gets and what to ski in a few hours. The tiles of the other questions wait behind **More**, in groups (`REST`; `NAME` and `GIST` hold what a tile says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked; it stays still with reduced motion set on the device.
+The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on the four colours and two tiles, how far one gets and what to ski in a few hours. The tiles of the other questions wait behind **More**, in groups (`REST`; `NAME` and `GIST` hold what a tile says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device.
 
 ### Tapping the map
 
@@ -153,7 +166,7 @@ On phones the panel slides over the map and rests at one of three heights (`SNAP
 
 ### Settings
 
-The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the gear opens the settings: text size, light, dark or automatic, piste colours that stay apart with red-green colour blindness (`APART`), language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
+The top bar is 60 px high there (`BAR`), the seasons are icons on the home page, and the gear opens the settings: text size, light, dark or automatic, piste colours that stay apart with red-green colour blindness (`APART`), the simulated skiers, language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
 
 **Units**: everything stays metric inside, and `ht()`, `kms()`, `dist()`, `deg()`, `cm()` and `kmh()` turn it into feet, miles and °F where it is written out, so new text should use them and never add " m" or " km" itself.
 
