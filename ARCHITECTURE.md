@@ -61,14 +61,14 @@ Touring routes (`tours.py`, which also works out climbs beside the pistes from t
 
 | Output | Holds | Loaded |
 |---|---|---|
-| `docs/index.html` | the whole app, a summary of every area and the overview map (about 960 KB, 320 KB gzipped) | first |
+| `docs/index.html` | the whole app, a summary of every area and the overview map (about 1 MB, 350 KB gzipped) | first |
 | `docs/winter/<area>.js` | graph, relief, touring routes, summits, villages, toilets, restaurants, bars, shops and precomputed answers (110 KB to 1.2 MB) | when the area is opened |
 | `docs/summer/<area>.js` | walking graph and wider relief (300 KB to 2.8 MB) | when its summer map is opened, or a touring approach needs paths |
 | `docs/pistes.js` | a light sketch of the pistes and lifts of every area, from `prints.py` (about 600 KB, 210 KB gzipped) | when the map of all areas is zoomed in |
 | `docs/ground/<i>_<j>.js` | finer ground for that map, in tiles of 102 km around the areas, one height every 750 m, and `n<i>_<j>.js` four times smaller and finer within 11 km of an area, from `ground.py` (about 40 KB, 22 KB gzipped each) | when the map is zoomed in near them |
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/`, `docs/de/` and the other languages | plain pages for search engines, from `pages.py`, `parts.py` (resorts inside a linked area) and `ranks.py` (rankings) | on their own |
-| `docs/lang/<language>.js` | the texts of the app in one language (40 to 65 KB), from `app/lang/` and `langs.py` | when that language is in use |
+| `docs/lang/<language>.js` | the texts of the app in one language (45 to 75 KB), from `app/lang/` and `langs.py` | when that language is in use |
 | `docs/fix/` | lists for mappers of what looks wrong in OpenStreetMap, from `fixes.py`, which reads `data/` itself (see "Map fixes for mappers" in FEATURES.md) | on their own |
 | `docs/tops.json` | the highest lift station of every area, for the snow job below (7 KB) | never by the page |
 | `docs/fonts/` | Barlow, the typeface, from `app/static/fonts/` | with the page |

@@ -10,7 +10,7 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 
 | Every area on one map | How far you get in an hour | Directions, one step at a time | Footpaths in summer |
 |:---:|:---:|:---:|:---:|
-| <img src=".github/readme/areas.jpg" width="190" alt="Map of Europe with a pin for each ski area, with the snow forecast for the next seven days switched on"> | <img src=".github/readme/far.jpg" width="190" alt="Pistes coloured from orange to purple by the time it takes to reach them from a point above Zermatt: 68% in one hour"> | <img src=".github/readme/steps.jpg" width="190" alt="Step 1 of 9: the Patrullarve lift, 8 minutes, then the pistes to follow"> | <img src=".github/readme/hike.jpg" width="190" alt="Summer map of Zermatt and Cervinia with its paths, mountain huts and a hike from A to B"> |
+| <img src=".github/readme/areas.jpg" width="190" alt="Map of Europe with a pin for each ski area, with the snow forecast for the next seven days switched on"> | <img src=".github/readme/far.jpg" width="190" alt="Pistes coloured from orange to purple by the time it takes to reach them from Furi, above Zermatt: 77% in one hour"> | <img src=".github/readme/steps.jpg" width="190" alt="Step 1 of 9: the Patrullarve lift, 8 minutes, then the pistes to follow"> | <img src=".github/readme/hike.jpg" width="190" alt="Summer map of Zermatt and Cervinia with its waymarked routes and mountain huts"> |
 
 ## What it does
 
@@ -34,7 +34,7 @@ It covers the largest areas of the Alps and the Pyrenees, and others from Scotla
 
 Each ski area is a directed graph: junctions are nodes, and pistes and lifts are one-way edges weighted by time. Python and [networkx](https://networkx.org) build the graphs from OpenStreetMap and work out the slow answers ahead of time. The rest, such as routes, is computed in the browser.
 
-The result is a static site in `docs/`, served by GitHub Pages. There is no server, database or API key, and the app itself is plain JavaScript without a framework. [ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts fit together.
+The result is a static site in `docs/`, served by GitHub Pages. There is no server, database or API key: the browser asks for the openings and the weather itself, and a scheduled GitHub job fetches the snow forecast for everyone. The app is plain JavaScript without a framework. [ARCHITECTURE.md](ARCHITECTURE.md) explains how the parts fit together.
 
 ## Run it yourself
 
@@ -60,12 +60,13 @@ The map data is in `data/`, so nothing has to be downloaded first.
 | `data/` | the downloaded map data |
 | `docs/` | the built site. Never edit it by hand, the export overwrites it |
 | `tests/`, `bench/` | the tests, the speed check and the script that takes each area's picture |
+| `.github/` | the job that fetches the snow forecast, and the pictures on this page |
 
 More on this in ARCHITECTURE.md: [adding a ski area](ARCHITECTURE.md#adding-a-ski-area), [downloading the data again](ARCHITECTURE.md#1-download), [where to change things](ARCHITECTURE.md#where-to-change-things) and [publishing](ARCHITECTURE.md#publishing).
 
 ## Mistakes on the map
 
-A missing lift or a piste in the wrong colour is best corrected in [OpenStreetMap](https://www.openstreetmap.org), where anyone can edit. The app shows the correction after its next map update. If you would rather not edit the map yourself, tap the piste or lift in the app and leave a note from there. For mappers, [a list of places to check](https://lapistedudahu.eu/fix/) shows where the data of a few areas looks wrong or incomplete. For a problem with the app itself, [open an issue](https://github.com/gianniacquisto/la-piste-du-dahu/issues).
+A missing lift or a piste in the wrong colour is best corrected in [OpenStreetMap](https://www.openstreetmap.org), where anyone can edit. The app shows the correction after its next map update. If you would rather not edit the map yourself, tap the piste or lift in the app, then **Something wrong here?**, to leave a note there. For mappers, [a list of places to check](https://lapistedudahu.eu/fix/) shows where the data of a few areas looks wrong or incomplete. For a problem with the app itself, [open an issue](https://github.com/gianniacquisto/la-piste-du-dahu/issues).
 
 ## Licence and credits
 
@@ -79,7 +80,7 @@ The map data in `data/` and `docs/` is not under the AGPL:
 | Some ski touring routes in the Pyrenees (`data/tours_camptocamp.json`, and those built into `docs/`) | © [Camptocamp](https://www.camptocamp.org) contributors, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), simplified; each one links to its page |
 | Lift names and today's openings | [LiftRadar](https://liftradar.eu/api), CC BY 4.0 |
 | Heights used to match those lifts | OpenSkiData, © OpenStreetMap contributors, ODbL |
-| Weather, read live | [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for non-commercial use only |
+| Weather, read live, and the snow forecast | [Open-Meteo](https://open-meteo.com/), CC BY 4.0, free for non-commercial use only |
 | Terrain | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), under its sources' own terms |
 | Terrain of seven areas in Sweden and Finland | Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved |
 | Country borders | [Natural Earth](https://www.naturalearthdata.com/), public domain |
