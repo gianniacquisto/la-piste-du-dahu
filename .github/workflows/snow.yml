@@ -1,5 +1,5 @@
-# The weekend's snow on the map of all areas: asks for every area's forecast once for all visitors, and keeps the answer
-# as the only file of the branch "snow". See skigraph/snow.py, and "Weekend snow" in ARCHITECTURE.md.
+# The coming snow on the map of all areas: asks for every area's forecast once for all visitors, and keeps the answer
+# as the only file of the branch "snow". See skigraph/snow.py, and "Coming snow" in ARCHITECTURE.md.
 name: Snow forecast
 on:
   schedule:

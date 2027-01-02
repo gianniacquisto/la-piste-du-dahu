@@ -12,7 +12,7 @@ from pathlib import Path
 API = "https://api.open-meteo.com/v1/forecast"
 TOPS = Path(__file__).resolve().parent.parent / "docs" / "tops.json"
 AT_ONCE = 50  # places in one request
-PAST, AHEAD = 2, 10  # days: on a Sunday the weekend began two days ago, and from noon the next one ends in seven
+AHEAD = 10  # days: the page shows seven from today, also when the file was made yesterday
 WAITS = 30, 90, 240  # seconds before each new try
 
 
@@ -25,7 +25,7 @@ def top(data):
 
 def address(places):
     at = "&".join(f"{k}={','.join(str(p[i]) for p in places)}" for i, k in enumerate(("latitude", "longitude", "elevation")))
-    return f"{API}?{at}&hourly=snowfall&timezone=Europe/Paris&past_days={PAST}&forecast_days={AHEAD}"
+    return f"{API}?{at}&hourly=snowfall&timezone=Europe/Paris&forecast_days={AHEAD}"
 
 
 def daily(hourly):

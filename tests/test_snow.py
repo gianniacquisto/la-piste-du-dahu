@@ -1,4 +1,4 @@
-"""The weekend's snow: the file the scheduled job makes, and what the page reads in it."""
+"""The coming snow: the file the scheduled job makes, and what the page reads in it."""
 import json, re, shutil, subprocess
 from datetime import datetime, timedelta
 import pytest
@@ -33,22 +33,20 @@ def test_days():
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
-def test_weekend(tmp_path):
+def test_week(tmp_path):
     src = re.search(r"/\* Weather \*/(.*?)/\* Words \*/", TEMPLATE, re.S)[1]
     js = tmp_path / "s.js"
     js.write_text(src + """
-const from=d=>Array.from({length:12},(_,i)=>new Date(Date.parse(d)+i*864e5).toISOString().slice(0,10));
-const at=(made,now)=>{const d=from(made),l=weekend(d,Date.parse(now));return l&&[d[l[0]],d[l[2]]]};
+const at=(made,now,n=9)=>{const d=Array.from({length:n},(_,i)=>new Date(Date.parse(made)+i*864e5).toISOString().slice(0,10)),l=week(d,Date.parse(now));return l&&[l.length,d[l[0]],d[l[6]]]};
 console.log(JSON.stringify({
-  wed:at('2027-01-04','2027-01-06T10:00Z'),fri:at('2026-12-30','2027-01-01T10:00Z'),sat:at('2026-12-31','2027-01-02T10:00Z'),
-  sun:at('2027-01-01','2027-01-03T10:59Z'),noon:at('2027-01-01','2027-01-03T11:00Z'),summer:at('2027-03-26','2027-03-28T10:00Z'),gone:at('2026-12-01','2027-01-06T10:00Z'),
+  day:at('2027-01-02','2027-01-02T10:00Z'),night:at('2027-01-02','2027-01-02T23:30Z'),clocks:at('2027-03-27','2027-03-27T10:00Z'),
+  short:at('2027-01-02','2027-01-05T10:00Z'),gone:at('2026-12-01','2027-01-06T10:00Z'),
   cm:fallen({snow:{a:[0,4.2,4.2,1.1],b:[0,1,null,2],c:[9,0,.2,.2]}},[1,2,3]),steps:[0,1,9,10,19,20,40,90].map(snowStep)}))""")
     got = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
-    first, second = ["2027-01-01", "2027-01-03"], ["2027-01-08", "2027-01-10"]
-    assert got["wed"] == second and got["fri"] == got["sat"] == got["sun"] == first
-    assert got["noon"] == second  # 11:00 in London is noon in the Alps
-    assert got["summer"] == ["2027-04-02", "2027-04-04"]  # 12:00 on the Sunday the clocks change
-    assert got["gone"] is None
+    assert got["day"] == [7, "2027-01-02", "2027-01-08"]
+    assert got["night"] == [7, "2027-01-03", "2027-01-09"]  # 23:30 in London is the next day in the Alps
+    assert got["clocks"] == [7, "2027-03-27", "2027-04-02"]  # the clocks change on the 28th
+    assert got["short"] is None and got["gone"] is None  # not all seven days are in the file
     assert got["cm"] == dict(a=10, c=0)  # whole cm, and nothing for an area with a day missing
     assert got["steps"] == [0, 1, 1, 2, 2, 3, 4, 4]
 
