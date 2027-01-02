@@ -20,7 +20,9 @@ What each part of the app does, the rules it follows and the limits of its data.
 | Question | Method |
 |---|---|
 | Ways from A to B | Dijkstra: the fastest, then again with what it used counting for more, or left out, for up to two others |
-| Best place to meet | `closeness_centrality` |
+| Best place for a group to meet | `closeness_centrality` |
+| Where do my friend and I meet soonest | two Dijkstra searches, then the lift station with the smallest time for whoever arrives last (`midway()`) |
+| When do I have to turn back | the way home that reaches its last lift soonest (`lastWay()`) |
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
 | Where could I get stuck | reachable from the base, but not an ancestor of it |
 | Which pistes are flat on a snowboard | stretches of 200 m or more under 3%, from the terrain |
@@ -57,6 +59,24 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. **Start** shows one step at a time in large type, with a sketch of it. Every way has it: from A to B, to a toilet, restaurant or shop, to the start of a touring route, a mapped hike, a waymarked route (a step to each landmark) and the day plan. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location.
 
+### Hands in gloves
+
+While the steps are open the screen stays on, where the browser can do that. Each step is read aloud; the speaker button turns that off, and the choice is remembered. Only voices stored on the device and in the language of the app are used, as others would send the words to a server. Without such a voice the button is not there.
+
+With the location on, the steps change by themselves (`reached()`): at the end of a step, and at each new piste inside one, the phone buzzes and says what comes next. That happens 35 to 90 metres before the point, sooner at higher speed, and only with a position good to 60 metres. Someone already on the next step is taken there. iPhones do not let web pages vibrate, so there the voice is the signal. With the screen locked or another app in front, the page gets no position and stays silent.
+
+### Meeting a friend
+
+*Meet friends* sends a link with the visitor's position, through the phone's own share sheet or copied. The friend's phone opens the area, asks where they are, and lists up to three lift stations by the time of whoever gets there last, each at their own level, hardest colour and pace, on skis or a snowboard. Only stations both can leave again towards the base are offered, where there are any. A second link sends the chosen spot back, and opens as a route to it.
+
+The link holds the position to 10 metres, the minute, the hardest colour, the level and whether they snowboard. It is the part of the address after `#`, which browsers do not send to websites. The position does not update: the page says how old it is, and warns after 30 minutes. Times assume both leave now.
+
+### Home in time
+
+*Be home by* takes where the visitor sleeps and when the lifts close, both kept on the device for each area. It shows the latest time to turn back: closing time, less the time to board the last lift needed, less 10 minutes in reserve. From the top of that lift the way home is all downhill or on foot. Where no lift is needed it says so. Closing times are typed by the visitor, as no open source has them for all areas, and one time stands for all lifts.
+
+The countdown shows on the map and in the directions for the rest of that day, follows the location, and warns 30 and 15 minutes before and when time is up. It is a web page, so it cannot warn while it is closed or the phone is locked.
+
 ### Snowboard and drag lifts
 
 The settings switch between ski and snowboard. On a snowboard the flat stretches are dotted on the map, listed by piste and named in directions, and their length is counted at 1.5 m/s, pushing on one foot. That time counts double when looking for a route, so it goes around a flat where that costs less. Skiers and snowboarders can avoid drag lifts too, with the button on a route: it is remembered, applies to day plans as well, and drag lifts are then used only where nothing else leads there. `flats()` in `analyze.py` finds the stretches. They are estimates: where a track crosses a steep slope the terrain data is too rough to tell, and nothing is marked. The reference answers worked out ahead of time (where to meet, farthest places, every run) stay those of a skier, and say so.
@@ -71,7 +91,7 @@ The list of mountains can be sorted: by height, length, lifts, steepness, the lo
 
 ## Where am I?
 
-The button on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits until the button is tapped again and is used on the page only, never sent anywhere. Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
+The button on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits until the button is tapped again and is used on the page only. It leaves the page only in a link the visitor chooses to send (see [Meeting a friend](#meeting-a-friend)). Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
 
 ## Open today
 

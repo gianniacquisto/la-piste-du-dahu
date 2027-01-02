@@ -14,7 +14,8 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 
 ## What it does
 
-- **Find the way.** Up to three routes from A to B, on the piste colours you choose, with step-by-step directions. It can avoid drag lifts, and flat pistes if you are on a snowboard.
+- **Find the way.** Up to three routes from A to B, on the piste colours you choose, with step-by-step directions. It can avoid drag lifts, and flat pistes if you are on a snowboard. Your phone can read each step aloud and move on by itself.
+- **Meet up, and get home.** Send a friend a link, and their phone finds the spot you both reach soonest. A countdown tells you when to turn back for the last lift.
 - **Tap the map.** Any piste or lift answers three questions: how to get there, how far you can go from it, and what is near.
 - **Plan the day.** How far you can get, spreading over the map minute by minute, the most new skiing in the hours you have, the best place to meet, the longest and the steepest runs, and the places where you could get stuck.
 - **Follow the sun.** See which pistes are in the sun now, with the mountains' shadows on the map, or slide through the day to find out when they will be.
@@ -23,7 +24,7 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 - **Leave the lifts.** Ski touring routes in winter, and in summer waymarked routes or a hike you map yourself, with height profiles and GPX files.
 - **Use it without signal.** Save an area and its map and routes open offline.
 
-It covers the largest areas of the Alps and the Pyrenees, and others from Scotland and Norway to Bulgaria and southern Spain, in a list you can search and sort. The app is in 24 languages. Your location, favourites and settings stay on your device.
+It covers the largest areas of the Alps and the Pyrenees, and others from Scotland and Norway to Bulgaria and southern Spain, in a list you can search and sort. The app is in 24 languages. Your favourites and settings stay on your device, and so does your location unless you send it to a friend yourself.
 
 [FEATURES.md](FEATURES.md) describes each part in detail, with its methods, assumptions and limits. Times are estimates, and the app knows nothing about snow or avalanche risk: on the mountain, the resort's signs and staff come first.
 
