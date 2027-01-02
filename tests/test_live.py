@@ -70,7 +70,7 @@ const out={ok:see([file(),null]),none:see([null,null]),yesterday:see([file({fetc
 const n=[[0,0,0],[1,0,9]],edge=(t,n,u,v,s)=>({t,n,u,v,s,r:t==='run'?1:0,len:1,p:[]});
 use({nodes:n,base:0,edges:[edge('lift','L2',0,1,1),edge('lift','L1',0,1,5),edge('run','R9',1,0,1),edge('run','R1',1,0,5)]});
 const time=()=>[route(0,1,4,closed())?.time,route(1,0,4,closed())?.time];
-out.before=time();const real=Date.now;Date.now=()=>now;LIVE.x={from,files:[file(),null]};out.avoid=time();
+out.before=time();const real=Date.now;Date.now=()=>now;LIVE.x={from,files:[file(),null]};out.avoid=time();out.rest=[usable(E[0]),usable(E[0],4,closed()),loop(4,S.closed).on.size,loop(4,closed()).on.size];
 S.reopened=['lift|L2'];out.reopened=time();S.reopened=[];S.closed=['L1'];out.both=time();S.closed=[];heed=0;out.ignored=time();heed=1;S.summer=1;out.summer=time();S.summer=0;
 Date.now=()=>now+2*36e5;out.evening2=time();S.closed=['L1'];out.eveningByHand=time();S.closed=[];
 Date.now=()=>now+864e5;out.nextDay=time();LIVE.x={files:[]};out.offline=time();console.log(JSON.stringify(out))""")
@@ -84,4 +84,5 @@ Date.now=()=>now+864e5;out.nextDay=time();LIVE.x={files:[]};out.offline=time();c
     assert out["evening2"] == [1, 1] and out["eveningByHand"] == [1, 1]
     assert out["mixed"]["state"]["lift|L1"] == "mixed" and out["agree"]["state"]["lift|L1"] == "open"
     assert out["before"] == out["ignored"] == out["summer"] == out["nextDay"] == out["offline"] == [1, 1]
+    assert out["rest"] == [True, False, 4, 2]  # only directions leave out what is reported closed
     assert out["avoid"] == [5, 5] and out["reopened"] == [1, 5] and out["both"] == [None, 5]
