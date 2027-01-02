@@ -34,3 +34,12 @@ console.log(JSON.stringify({{out,days,turned:dahuArea(7,[...keys].reverse())===d
     # Days follow the calendar of the visitor, summer time or not, and areas take turns.
     assert r["no"] == [1, 2, 182, 1] and r["turned"]
     assert len(set(r["days"])) > 150
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_page_parses(tmp_path):
+    """Two branches that each add a function of the same name merge cleanly, and then the page does not start at all."""
+    js = tmp_path / "page.js"
+    js.write_text(max(re.findall(r"<script>(.*?)</script>", (DOCS / "index.html").read_text(), re.S), key=len))
+    done = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-500:]
