@@ -1279,11 +1279,11 @@ function dusk(){const h=homeOf(),a=stand();if(a==null)return{h};const cl=closed(
   const end=new Date();end.setHours(...h.close.split(':'),0,0);const by=end-(r.before+RESERVE)*1000;return{h,a,r,by,left:by-Date.now()}}
 /* The countdown on the map and in the directions. rang: how urgent it was when last told, 0 to 3 */
 let rang=null;
-function tick(){const on=S.key&&!S.summer&&!WEL&&homeOf().on,x=on&&dusk(),e=$('dusk');e.hidden=!on;if(!on){rang=null;if($('dusk2'))$('dusk2').textContent='';return}
+function tick(){const on=S.key&&!S.summer&&homeOf().on,x=on&&dusk(),e=$('dusk');e.hidden=!on;if(!on){rang=null;if($('dusk2'))$('dusk2').textContent='';return}
   const u=x.left==null?0:x.left<=0?3:x.left<=9e5?2:x.left<=18e5?1:0,t=x.a==null?tr('Time to go home: where are you?','Heure du retour : où êtes-vous ?','ac46f'):!x.r?tr('No way there','Aucun itinéraire','200b9'):x.r.lift===null?tr('Home without a lift','Retour sans remontée','0296a'):x.left>0?tr(`Turn back in ${mins(x.left/1000)}`,`Demi-tour dans ${mins(x.left/1000)}`,'43adb',()=>[mins(x.left/1000)]):tr('Turn back now','Demi-tour maintenant','68d9a');
   if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=icon('day')+`<span>${esc(t)}</span>`}e.classList.toggle('soon',u>0);if($('dusk2'))$('dusk2').textContent=t;
   if(rang!=null&&u>rang){buzz([400,150,400,150,400]);if(trip)say(t,1);else hail(t)}rang=rang==null||u>rang||x.left>21e5?u:rang}
-setInterval(()=>{tick();if(S.q==='last'&&S.key&&!trip&&$('out')&&!box(document.activeElement)&&document.activeElement?.id!=='closes'&&!WEL)answer(1)},2e4);
+setInterval(()=>{tick();if(S.q==='last'&&S.key&&!trip&&$('out')&&!box(document.activeElement)&&document.activeElement?.id!=='closes')answer(1)},2e4);
 /* Panel */
 const panelEl=$('panel');let view={},playing=0;
 const CODE='https://github.com/gianniacquisto/la-piste-du-dahu';
