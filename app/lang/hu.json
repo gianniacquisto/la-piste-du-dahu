@@ -997,5 +997,6 @@
  "Your last choice was the best one.": "Az utolsó választásod volt a legjobb.",
  "There is only one way from A, so you have already taken it: {0}. You are at the black dot.": "A-ból csak egy út vezet, ezt már meg is tetted: {0}. A fekete pontnál vagy.",
  "Which way now?": "Merre tovább?",
- "How to play": "Így kell játszani"
+ "How to play": "Így kell játszani",
+ "Something wrong here? Leave a note on OpenStreetMap": "Valami nem stimmel itt? Hagyj megjegyzést az OpenStreetMapen"
 }

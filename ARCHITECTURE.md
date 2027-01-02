@@ -221,6 +221,7 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | The pistes on the map of all areas | `skigraph/prints.py`, and `sketches()` in the template |
 | A resort inside a linked area that gets its own page | `PARTS` in `skigraph/parts.py`, then `bench/pictures.js <area>` |
 | The rankings | `skigraph/ranks.py`, and `RANKS` in `skigraph/pages.py` |
+| The note link on a tapped piste or lift | `osmNote()` in the template |
 | The lists for mappers | `skigraph/fixes.py`: `FIXES` for the areas, the rules and the texts |
 | The privacy note, or its contact | `privacy()` and `CONTACT` in `skigraph/pages.py` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |

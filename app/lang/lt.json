@@ -997,5 +997,6 @@
  "Your last choice was the best one.": "Paskutinis pasirinkimas buvo geriausias.",
  "There is only one way from A, so you have already taken it: {0}. You are at the black dot.": "Iš A veda tik vienas kelias, todėl jį jau įveikėte: {0}. Jūs esate ties juodu tašku.",
  "Which way now?": "Kur toliau?",
- "How to play": "Kaip žaisti"
+ "How to play": "Kaip žaisti",
+ "Something wrong here? Leave a note on OpenStreetMap": "Čia kažkas negerai? Palikite pastabą OpenStreetMap"
 }

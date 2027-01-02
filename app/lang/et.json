@@ -997,5 +997,6 @@
  "Your last choice was the best one.": "Viimane valik oli parim.",
  "There is only one way from A, so you have already taken it: {0}. You are at the black dot.": "A-st viib ainult üks tee, nii et see on juba läbitud: {0}. Oled musta täpi juures.",
  "Which way now?": "Kuhu nüüd?",
- "How to play": "Kuidas mängida"
+ "How to play": "Kuidas mängida",
+ "Something wrong here? Leave a note on OpenStreetMap": "Kas siin on midagi valesti? Jäta märkus OpenStreetMapi"
 }
