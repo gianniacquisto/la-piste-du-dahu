@@ -899,5 +899,8 @@
  "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Няма път само по обявеното за отворено. Това е обичайният маршрут, със затворени лифтове или писти по него.",
  "Curiosities": "Любопитно",
  "Units": "Мерни единици",
- "Your location is off. Tap the button again to turn it on.": "Местоположението ви е изключено. Докоснете бутона отново, за да го включите."
+ "Your location is off. Tap the button again to turn it on.": "Местоположението ви е изключено. Докоснете бутона отново, за да го включите.",
+ "Weekend snow": "Сняг през уикенда",
+ "No new snow is forecast here.": "Тук не се очаква нов сняг.",
+ "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Прогноза за нов сняг от петък до неделя при най-високия лифт, изчислена от метеорологични модели."
 }

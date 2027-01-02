@@ -899,5 +899,8 @@
  "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Po tom, co je hlášeno jako otevřené, tam cesta nevede. Toto je obvyklá trasa se zavřenými lanovkami nebo sjezdovkami.",
  "Curiosities": "Zajímavosti",
  "Units": "Jednotky",
- "Your location is off. Tap the button again to turn it on.": "Vaše poloha je vypnutá. Dalším klepnutím na tlačítko ji zapnete."
+ "Your location is off. Tap the button again to turn it on.": "Vaše poloha je vypnutá. Dalším klepnutím na tlačítko ji zapnete.",
+ "Weekend snow": "Víkendový sníh",
+ "No new snow is forecast here.": "Nový sníh se tu nečeká.",
+ "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Předpověď nového sněhu od pátku do neděle u nejvyššího vleku nebo lanovky, odhad meteorologických modelů."
 }

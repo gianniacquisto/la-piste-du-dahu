@@ -2,7 +2,7 @@
 
 How the parts fit together. The [README](README.md) introduces the app, and [FEATURES.md](FEATURES.md) covers what each part of it does, how each question is answered and the limits of the data.
 
-La Piste du Dahu is a static site. Python turns public map data into graphs ahead of time and writes finished files to `docs/`, which GitHub Pages serves. Everything after that happens in the visitor's browser. There is no server, database, account or API key. While the page is open the browser asks two other sites for live data: which lifts and pistes are open today, and the weather.
+La Piste du Dahu is a static site. Python turns public map data into graphs ahead of time and writes finished files to `docs/`, which GitHub Pages serves. Everything after that happens in the visitor's browser. There is no server, database, account or API key. While the page is open the browser asks for live data: which lifts and pistes are open today, the weather, and the weekend's snow, a small file that a scheduled job makes for everybody.
 
 ```mermaid
 flowchart TD
@@ -22,6 +22,8 @@ flowchart TD
   DOCS -->|GitHub Pages, from main| BR["4. Browser<br>draws the map, answers live questions"]
   LR2[LiftRadar, what is open today] --> BR
   OM[Open-Meteo, the weather] --> BR
+  OM --> SN["Four times a day<br>snow.yml, snow.py"]
+  SN -->|snow.json on the branch snow| BR
 ```
 
 ## 1. Download
@@ -67,6 +69,7 @@ Touring routes (`tours.py`, which also works out climbs beside the pistes from t
 | `docs/live/<area>.js` | which of LiftRadar's lifts and pistes is which here (up to 25 KB), from `live.py` | when the area is opened, followed by today's state from liftradar.eu |
 | `docs/en/`, `docs/fr/`, `docs/de/` and the other languages | plain pages for search engines, from `pages.py`, `parts.py` (resorts inside a linked area) and `ranks.py` (rankings) | on their own |
 | `docs/lang/<language>.js` | the texts of the app in one language (40 to 65 KB), from `app/lang/` and `langs.py` | when that language is in use |
+| `docs/tops.json` | the highest lift station of every area, for the snow job below (7 KB) | never by the page |
 | `docs/fonts/` | Barlow, the typeface, from `app/static/fonts/` | with the page |
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
 | `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
@@ -125,6 +128,8 @@ The plain pages are made in Python, where `t(English, French, x=…)` does the s
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 
+**Weekend snow.** `.github/workflows/snow.yml` runs `skigraph/snow.py` at 01:17, 07:17, 13:17 and 19:17 UTC from October to May. It asks Open-Meteo for the snow at every place in `docs/tops.json` and replaces `snow.json`, the only file of the branch `snow`, which never grows a history and never touches `main`. The page reads it from raw.githubusercontent.com (`SNOWFILE`), at most every half hour and only when it shows the map of all areas in winter. `snowOf(area)` gives the cm and `snowDays()` the dates, `snowKey()` draws the line above the map. Without the file, or with an old one, the map looks as it did before. The job also runs when its own files change on `main`, and by hand under *Actions*. It fetches only `snow.py` and `tops.json`, so `snow.py` may use nothing else. GitHub [stops scheduled jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) of a public repository that has had no activity for 60 days: after a quiet summer, turn it on again under *Actions*.
+
 **The map** is two stacked canvases. `#land` is the relief, drawn with WebGL 2, or with flat shades where that is missing. `#top` is a 2D canvas with pistes, lifts, routes and names. While the map moves it draws quick frames, then one full frame when it stops. An area that has just been opened turns slowly (`spin()`) until the visitor touches the map or picks something; any other move of the camera ends it through `halt()` or `sail()`.
 
 **Between the two maps.** The map of all areas and the map of one area are separate scenes, in different projections. From high up the first shows heights 17 times over, from steeply above; on the way in `lens()` turns that into the view an open area has, so the two look alike where one replaces the other. Zooming in opens an area once its pistes fill most of the screen (`openK()`), and zooming out closes it at a smaller size (`leaveK()`), so that the map does not flip back and forth. `through()` decides this. `open()` notices when one map replaces the other: `crossing()` keeps a picture of the map that is left and `cross()` starts the new one at the same place, scale and direction. After a pinch the map stays under the fingers while the picture fades, and once they let go the area moves to the free part of the screen (`land1()`). A tap on a pin flies there first (`swoop()`) while the data loads, and then the camera moves on by itself. Turning back before the data is there cancels it. Zooming out and in again keeps the question and choices that were open (`kept1`). With reduced motion the maps change at once.
@@ -133,13 +138,13 @@ The plain pages are made in Python, where `t(English, French, x=…)` does the s
 
 **Keeping that zoom smooth.** The graphics card draws the land and the sketched pistes (`region()`, `sketches()`), only the blocks and areas in sight, and the whole-region mesh stays there when an area opens (`wide()`). Tiles of finer ground fade in over it (`finer()`), four downloads at a time, and run into the rough heights where no tile follows. While the map moves names keep their place at their pins, and are laid out again a few times a second.
 
-**Kept on the device.** Display settings, units (`ski-units`), language, colours, ski or snowboard (`ski-board`), avoiding drag lifts (`ski-drags`), whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. So are the favourites (`ski-favourites`, a list): an area by its key, a route by its area and name, because its place in the list can change when the map data is updated. Touring routes that share a name are told apart by start and length (`sameRoute()`). The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes two kinds of outside request: today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection. The privacy note (`privacy()` in `pages.py`) tells visitors all this in both languages: a change to what is kept or contacted changes the note and its date (`REVISED`) too.
+**Kept on the device.** Display settings, units (`ski-units`), language, colours, ski or snowboard (`ski-board`), avoiding drag lifts (`ski-drags`), whether location is on and that the device has been here before (`ski-met`) are in `localStorage`. So are the favourites (`ski-favourites`, a list): an area by its key, a route by its area and name, because its place in the list can change when the map data is updated. Touring routes that share a name are told apart by start and length (`sameRoute()`). The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes three kinds of outside request: today's openings (LiftRadar), the weather (Open-Meteo, which is sent the area's position, never the visitor's) and the weekend's snow (a file at GitHub, the same for everybody). Without a saved area there is no service worker, so the app needs a connection. The privacy note (`privacy()` in `pages.py`) tells visitors all this in both languages: a change to what is kept or contacted changes the note and its date (`REVISED`) too.
 
 ## Checks
 
 `python -m pytest` builds every area from `data/` and also needs Node. The code between `/* Graph */` and `/* Questions */` in the template is cut out and run in Node, and its routes and closures are compared with networkx. That code must therefore stay free of anything that needs a browser, and those two comments must stay. Other tests check the files in `docs/`.
 
-Nothing runs the tests or the export automatically. The steps for a change are: edit, export, test, commit `docs/` with the source, and merge to `main`. GitHub Pages then publishes it.
+Nothing runs the tests or the export automatically; the only scheduled job fetches the snow forecast. The steps for a change are: edit, export, test, commit `docs/` with the source, and merge to `main`. GitHub Pages then publishes it.
 
 To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, turning and answering in Chromium (needs [Playwright](https://playwright.dev)); add `--shots dir` to save screenshots and every answer, to compare two builds.
 
@@ -179,6 +184,7 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | A precomputed answer | `skigraph/analyze.py`, `payload()` in `skigraph/export.py`, and `Q` in the template |
 | A live answer | the `Graph` section and `Q` in the template |
 | The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
+| The weekend's snow | `skigraph/snow.py` and its workflow, `snowKey()` and `weekend()` in the template, and the colours `snow` in `THEMES` |
 | Favourites | the `Favourites` section in the template, and `sameRoute()` in `Graph` |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |

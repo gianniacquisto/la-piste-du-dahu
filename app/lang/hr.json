@@ -899,5 +899,8 @@
  "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Nema puta samo onim što je prijavljeno kao otvoreno. Ovo je uobičajeni put, sa zatvorenim žičarama ili stazama.",
  "Curiosities": "Zanimljivosti",
  "Units": "Jedinice",
- "Your location is off. Tap the button again to turn it on.": "Vaša je lokacija isključena. Ponovno dodirnite gumb da je uključite."
+ "Your location is off. Tap the button again to turn it on.": "Vaša je lokacija isključena. Ponovno dodirnite gumb da je uključite.",
+ "Weekend snow": "Snijeg za vikend",
+ "No new snow is forecast here.": "Ovdje se ne očekuje novi snijeg.",
+ "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Prognoza novog snijega od petka do nedjelje kod najviše žičare, procjena meteoroloških modela."
 }

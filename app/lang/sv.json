@@ -899,5 +899,8 @@
  "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Ingen väg dit via det som rapporteras öppet. Det här är den vanliga vägen, med stängda liftar eller pister.",
  "Curiosities": "Kuriosa",
  "Units": "Enheter",
- "Your location is off. Tap the button again to turn it on.": "Din position är avstängd. Tryck på knappen igen för att slå på den."
+ "Your location is off. Tap the button again to turn it on.": "Din position är avstängd. Tryck på knappen igen för att slå på den.",
+ "Weekend snow": "Helgens snö",
+ "No new snow is forecast here.": "Ingen nysnö väntas här.",
+ "Forecast of new snow from Friday to Sunday at the highest lift, estimated by weather models.": "Väntad nysnö från fredag till söndag vid den högsta liften, beräknad av vädermodeller."
 }
