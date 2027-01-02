@@ -3,9 +3,11 @@
 What each part of the app does, the rules it follows and the limits of its data. The [README](README.md) is the short introduction, and [ARCHITECTURE.md](ARCHITECTURE.md) explains how the code is put together. Names `like this` say where to look in the code: in `app/template.html`, unless another file is given.
 
 - [Questions and how they are answered](#questions-and-how-they-are-answered)
+- [The daily dahu](#the-daily-dahu)
 - [Where am I?](#where-am-i)
 - [Open today](#open-today)
 - [Weather](#weather)
+- [Coming snow](#coming-snow)
 - [Sun clock](#sun-clock)
 - [Navigate: directions, toilets, restaurants, bars and shops](#navigate-directions-toilets-restaurants-bars-and-shops)
 - [Ski touring](#ski-touring)
@@ -19,7 +21,9 @@ What each part of the app does, the rules it follows and the limits of its data.
 | Question | Method |
 |---|---|
 | Ways from A to B | Dijkstra: the fastest, then again with what it used counting for more, or left out, for up to two others |
-| Best place to meet | `closeness_centrality` |
+| Best place for a group to meet | `closeness_centrality` |
+| Where do my friend and I meet soonest | two Dijkstra searches, then the lift station with the smallest time for whoever arrives last (`midway()`) |
+| When do I have to turn back | the way home that reaches its last lift soonest (`lastWay()`) |
 | What can I ski at my level, or with a lift closed | descendants and ancestors of the base |
 | Where could I get stuck | reachable from the base, but not an ancestor of it |
 | Which pistes are flat on a snowboard | stretches of 200 m or more under 3%, from the terrain |
@@ -56,6 +60,24 @@ Each colour can be switched on or off. Nothing harder than the hardest one chose
 
 Directions name the lifts to ride and the pistes to follow, leaving out stretches too short to look for (`SIGN_M` and its neighbours in the template); every section is one tap away. **Start** shows one step at a time in large type, with a sketch of it. Every way has it: from A to B, to a toilet, restaurant or shop, to the start of a touring route, a mapped hike, a waymarked route (a step to each landmark) and the day plan. Start and finish are found by searching lift stations and pistes, by tapping the map, or from the phone's location.
 
+### Hands in gloves
+
+While the steps are open the screen stays on, where the browser can do that. Each step is read aloud; the speaker button turns that off, and the choice is remembered. Only voices stored on the device and in the language of the app are used, as others would send the words to a server. Without such a voice the button is not there.
+
+With the location on, the steps change by themselves (`reached()`): at the end of a step, and at each new piste inside one, the phone buzzes and says what comes next. That happens 35 to 90 metres before the point, sooner at higher speed, and only with a position good to 60 metres. Someone already on the next step is taken there. iPhones do not let web pages vibrate, so there the voice is the signal. With the screen locked or another app in front, the page gets no position and stays silent.
+
+### Meeting a friend
+
+*Meet friends* sends a link with the visitor's position, through the phone's own share sheet or copied. The friend's phone opens the area, asks where they are, and lists up to three lift stations by the time of whoever gets there last, each at their own level, hardest colour and pace, on skis or a snowboard. Only stations both can leave again towards the base are offered, where there are any. A second link sends the chosen spot back, and opens as a route to it.
+
+The link holds the position to 10 metres, the minute, the hardest colour, the level and whether they snowboard. It is the part of the address after `#`, which browsers do not send to websites. The position does not update: the page says how old it is, and warns after 30 minutes. Times assume both leave now.
+
+### Home in time
+
+*Be home by* takes where the visitor sleeps and when the lifts close, both kept on the device for each area. It shows the latest time to turn back: closing time, less the time to board the last lift needed, less 10 minutes in reserve. From the top of that lift the way home is all downhill or on foot. Where no lift is needed it says so. Closing times are typed by the visitor, as no open source has them for all areas, and one time stands for all lifts.
+
+The countdown shows on the map and in the directions for the rest of that day, follows the location, and warns 30 and 15 minutes before and when time is up. It is a web page, so it cannot warn while it is closed or the phone is locked.
+
 ### Snowboard and drag lifts
 
 The settings switch between ski and snowboard. On a snowboard the flat stretches are dotted on the map, listed by piste and named in directions, and their length is counted at 1.5 m/s, pushing on one foot. That time counts double when looking for a route, so it goes around a flat where that costs less. Skiers and snowboarders can avoid drag lifts too, with the button on a route: it is remembered, applies to day plans as well, and drag lifts are then used only where nothing else leads there. `flats()` in `analyze.py` finds the stretches. They are estimates: where a track crosses a steep slope the terrain data is too rough to tell, and nothing is marked. The reference answers worked out ahead of time (where to meet, farthest places, every run) stay those of a skier, and say so.
@@ -68,9 +90,19 @@ A dahu has shorter legs on one side, so it needs the hill always on that side. `
 
 The list of mountains can be sorted: by height, length, lifts, steepness, the longest run and more, or in summer by the length of footpaths and the number of waymarked routes (`MEASURES`). Each area shows the value it is sorted by, and where a piste or lift is behind it, its name; a tap then opens the area on that piste. The search box and the two menus work with any order. The order is in the address, as in `#list-bykm`, and the older `#stats` opens the list by length of pistes. Totals for all the areas are at the top of the graph lab (`#stats-lab`), where a resort inside a linked area is counted once, with that area.
 
+## The daily dahu
+
+A puzzle a day, the same for everyone, opened from the top of the list of mountains or at `#daily`. It names two lift stations, and the player picks a way on at each junction, in the panel or on the map, without going back. Where there is only one way on, the way continues by itself. Each choice then shows as good (it costs less than 20 seconds over the best one), a small detour (less than 3 minutes) or a long one. The score is the time of the best way as a percentage of the player's, with the good choices counted as perfect. *Share my score* sends the score and a row of coloured squares, which give nothing away.
+
+- **Same for everyone.** The date on the visitor's device picks the area and the two stations (`dahuArea()`, `dahuPair()`), so there is no server and no list to keep up. Times are those of an intermediate skier on skis with everything open, whatever the settings or today's closures. An update of the site that changes the areas or the map data can change the puzzle of that day.
+- **Worth solving.** The best way takes 15 to 70 minutes and 2 to 5 lifts, and has 4 to 8 choices, at least 3 of which cost 45 seconds or more when wrong. A test checks that every area gives such a puzzle. Small areas have few of them, so the same one can come back there months later.
+- **Kept on the device.** The choices of the day, the last score and the number of days in a row. *Show me the best way* gives up, and ends that row.
+
+Ways on that never lead to B are not offered. The Navigate button is hidden during the puzzle, but nothing stops a player from looking up the answer.
+
 ## Where am I?
 
-The button on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits until the button is tapped again and is used on the page only, never sent anywhere. Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
+The button on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits until the button is tapped again and is used on the page only. It leaves the page only in a link the visitor chooses to send (see [Meeting a friend](#meeting-a-friend)). Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
 
 ## Open today
 
@@ -87,6 +119,14 @@ The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and 
 Each area opens with a line of weather: the temperature at its highest lift, and the snow, wind or sky to expect. It leads to `#piau-weather`: now, the next 24 hours and seven days, at the top or the base, with new snow, gusts and the freezing level. Hours and days are those of the area (`ZONES`).
 
 The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and no server. It is free for non-commercial use only, up to 10,000 calls a day, under CC BY 4.0, so the credit under the forecast has to stay. Its terms count voluntary donations as non-commercial, which covers the Buy Me a Coffee button. Check them again before adding adverts or anything paid. A forecast is asked for again after half an hour (`FRESH`). The last six areas are kept in the browser for a day (`KEPT`), so there is something to read without signal; the page then says how old it is. These are model estimates, not the resort's own measurements, and snow depth is left out on purpose because models are poor at it in mountains.
+
+## Coming snow
+
+In winter the pins on the map of all areas are coloured by the new snow forecast for the next seven days, today included, and the names carry the amount. A tap on a day shows that day alone. Areas with most snow are named first. A tap on the line above the days lists the five areas that get most, in the chosen country and mountain range. The list of mountains can be sorted by the snow of the seven days.
+
+- The amounts are for the highest lift station of each area, as on its weather page, and are estimates by weather models. Today's is for the whole day, so part of it may have fallen already. Days are counted in Paris time everywhere. They say nothing about the snow that was there before, and the last days are less certain than the first.
+- They come from [Open-Meteo](https://open-meteo.com/) too (CC BY 4.0, credited in the list), but through one file made four times a day for everybody, from October to May. Asking for 217 areas counts as 217 calls, so about 46 visitors a day would use up the free limit if each browser asked by itself.
+- A forecast older than 30 hours (`STALE`) is not shown, nor an area with a day missing: its pin is then yellow, as in summer.
 
 ## Sun clock
 
@@ -136,7 +176,7 @@ Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened.
 
 ### All areas
 
-On a phone the home page opens on the map of all areas, and a second tab holds the list of mountains (`#list`), highest first, with its search box, the same two menus and the choice of order. Buttons above the list lead to screens that are not a mountain, such as the graph lab (`SHELF`). Wide screens show the map and the list side by side, without tabs. Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it.
+On a phone the home page opens on the map of all areas, and a second tab holds the list of mountains (`#list`), highest first, with its search box, the same two menus and the choice of order. Buttons above the list lead to screens that are not a mountain, the daily dahu and the graph lab (`SHELF`). Wide screens show the map and the list side by side, without tabs. Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it.
 
 Two menus narrow that map to a country, a mountain range or both, and move it there; on wide screens the list beside it follows. The choice is in the address, as in `#map-france-alps`. An area on a border counts in both countries.
 
