@@ -916,5 +916,18 @@
  "Its left legs are the shorter ones, so it needs the hill on its left all the way down.": "Tema vasakpoolsed jalad on lühemad, seega peab mäekülg olema kogu tee alla temast vasakul.",
  "Its longest runs": "Tema pikimad laskumised",
  "No run here keeps the hill on that side for long.": "Ühelgi siinsel nõlval pole mäekülg kaua sellel poolel.",
- "Worked out from the slope of the ground across each piste. The dahu itself has yet to confirm it.": "Arvutatud maapinna kalde järgi risti üle iga nõlva. Dahu ise pole seda veel kinnitanud."
+ "Worked out from the slope of the ground across each piste. The dahu itself has yet to confirm it.": "Arvutatud maapinna kalde järgi risti üle iga nõlva. Dahu ise pole seda veel kinnitanud.",
+ "How far can I get?": "Kui kaugele ma jõuan?",
+ "Watch it spread": "Vaata, kuidas see levib",
+ "Time": "Aeg",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "Osa sinu värvi nõlvadest, milleni jõuad ja mille saad selle aja jooksul ilma pausita läbi sõita.",
+ "Play again": "Esita uuesti",
+ "Or tap the map to start anywhere.": "Või puuduta kaarti, et alustada ükskõik kust.",
+ "The skiers on the map are simulated: each takes a way at random. ": "Suusatajad kaardil on simuleeritud: igaüks valib tee juhuslikult. ",
+ "Hide them": "Peida nad",
+ "You can bring the skiers back in the settings.": "Suusatajad saad tagasi tuua seadetes.",
+ "Simulated skiers on the map": "Simuleeritud suusatajad kaardil",
+ "Show": "Näita",
+ "Hide": "Peida",
+ "Simulated skiers": "Simuleeritud suusatajad"
 }

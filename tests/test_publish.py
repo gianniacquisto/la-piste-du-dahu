@@ -91,7 +91,7 @@ def test_the_privacy_note_is_linked_and_names_every_service_the_app_asks():
     for l in PRIVACY:
         at = f"{l}/{PRIVACY[l]}/"
         assert at in PAGES and f"'{at}'" in PAGE
-        asked = {urlsplit(u).hostname for u in re.findall(r"(?:fetch\(|askSky=l=>)'(https://[^']+)'", PAGE)}
+        asked = {urlsplit(u).hostname for u in re.findall(r"(?:fetch\(|askSky=.*?=>)'(https://[^']+)'", PAGE)}
         assert asked == {"liftradar.eu", "api.open-meteo.com"}  # another one belongs in the note too
         assert "https://liftradar.eu/" in PAGES[at] and "https://open-meteo.com/" in PAGES[at]
 
