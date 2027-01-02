@@ -141,7 +141,13 @@ The plain pages are made in Python, where `t(English, French, x=…)` does the s
 
 `python -m pytest` builds every area from `data/` and also needs Node. The code between `/* Graph */` and `/* Questions */` in the template is cut out and run in Node, and its routes and closures are compared with networkx. That code must therefore stay free of anything that needs a browser, and those two comments must stay. Other tests check the files in `docs/`.
 
+The tests run on every processor at once (`pytest.ini`, with pytest-xdist from `requirements.txt`). `tests/conftest.py` keeps the tests of one area together, so that it is built once, and starts with the largest areas. A full run takes about five minutes on four processors. While working, run only what the change touches: one file (`python -m pytest tests/test_sun.py`) or one area (`python -m pytest -k piau`). `-n0` runs them one after the other, for a debugger.
+
+The slowest answers in `analyze.py` do without networkx: `betweenness()`, `lift_criticality()` and `meeting_points()` give the same numbers many times faster, and `test_shortcuts_match_networkx` compares them on the areas of up to 200 places.
+
 Nothing runs the tests or the export automatically. The steps for a change are: edit, export, test, commit `docs/` with the source, and merge to `main`. GitHub Pages then publishes it.
+
+**One pull request at a time.** Every merge changes `docs/`, so a pull request that was tested earlier has to be exported and tested again on the new `main`. Doing that for all open ones after each merge is wasted, as the next merge undoes it. So they wait in a queue: only the first one merges `main` into its branch, exports, runs all the tests once and is merged. Then the next one starts. A test run still counts as long as no file has changed since.
 
 To check speed, `node bench/bench.js docs/index.html` times dragging, zooming, turning and answering in Chromium (needs [Playwright](https://playwright.dev)); add `--shots dir` to save screenshots and every answer, to compare two builds.
 
