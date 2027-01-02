@@ -131,7 +131,7 @@ body:not(.key):not(.stats) aside{background:linear-gradient(var(--sky) 60px,var(
 .peak .u{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 .bar4{display:flex;height:18px;padding:3px;border-radius:3px;background:var(--k)}.bar4 i{height:12px;box-shadow:inset 0 0 0 1px var(--rim)}.bar4 i:not(:last-child){box-shadow:none}
 .none{padding:30px 16px;background:var(--bg)}
-#foot{position:relative;padding-bottom:12px}#listing,#privacy{display:flex;align-items:center;min-height:44px;font-weight:600;color:inherit}body:not(.key):not(.stats) #foot{background:var(--bg);margin-top:0;padding-top:2px}
+#foot{position:relative;padding-bottom:12px}#listing{display:flex;align-items:center;min-height:44px;font-weight:600;color:inherit}body:not(.key):not(.stats) #foot{background:var(--bg);margin-top:0;padding-top:2px}
 
 main{grid-area:1/2/4/2;position:relative;overflow:hidden;background:var(--sea)}
 /* The map being left, fading over the one that opens */
@@ -295,7 +295,7 @@ h1{text-wrap:balance}
 @media(max-width:800px){.home #hint{bottom:calc(104px/var(--z))}.key #hint{top:calc(60px + 8px/var(--z));bottom:auto}.key #hail:not(:empty)~#hint{display:none}}
 .big #hint{--z:1.3;padding-left:16px}@media(max-width:800px){.big .key #hint{top:calc(60px*2/1.3 + 6px)}}
 @media(prefers-reduced-motion:reduce){#hint{animation:none}}
-#foot .tip{margin:8px 0 4px}#foot .thanks{margin:12px 0 0}@media(min-width:801px){#foot>:is(#fix,#coffee,#listing,#privacy,.again){margin-left:16px}#fix,#coffee{margin-right:16px}}.tip{text-decoration:none}
+#foot .tip{margin:8px 0 4px}#foot .thanks{margin:12px 0 0}@media(min-width:801px){#foot>:is(#fix,#coffee,#listing,.again){margin-left:16px}#fix,#coffee{margin-right:16px}}.tip{text-decoration:none}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
 </style><noscript><style>body.wait>#panel{display:block!important}</style></noscript></head><body class="wait"><div id="busy" role="status" hidden></div>
 <main><canvas id="land"></canvas><canvas id="top"></canvas><canvas id="crowd" aria-hidden="true"></canvas>
@@ -313,7 +313,7 @@ h1{text-wrap:balance}
 <div id="scope" class="scope" role="group"></div>
 <div id="crumb" hidden></div>
 <div id="qs"><!--AREAS--></div>
-<div id="foot"><p id="fix" class="note"></p><div id="coffee"></div><a id="listing"></a><a id="privacy"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
+<div id="foot"><p id="fix" class="note"></p><div id="coffee"></div><a id="listing"></a><button id="again1" class="again"></button><details class="note"><summary id="how"></summary><div id="howtext"></div></details></div>
 </aside>
 <button id="side" aria-controls="panel"></button>
 <dialog id="look" aria-labelledby="looktitle"></dialog>
@@ -1277,7 +1277,7 @@ weather:{t:()=>tr('Weather','Météo'),f(){const at=heights(SLOPES[S.key]),one=a
 level:{t:()=>tr('What can I ski at my level?','Que puis-je skier à mon niveau ?'),f(){const l=loop(S.lv,S.closed),mine=[...l.on].filter(i=>!avoided(E[i]));
   return{fill:new Set(mine),ctl:skyBar()+lvall(),
   html:big(`${km(Math.min(skied(mine),D.total*1000))} ${tr('of','sur')} ${kms(D.total,1)}`)+openToday()+`<p class="note">${tr('Tap a place on the map: how to get there, how far you can go from it, and what is near.','Touchez un lieu sur la carte : comment y aller, jusqu’où aller ensuite et ce qu’il y a autour.')}</p>`+(D.picks?tiles('best'):'')
-  +`<p class="note">${tr('The distance counts runs you can reach from ','La distance compte les pistes accessibles depuis ')+esc(nm(N[D.base][3]))+tr(' and get back from, never skiing anything harder than ',' avec retour possible, sans jamais dépasser la difficulté ')+LV()[S.lv-1].toLowerCase()+'.'+(S.skip.length?tr(' Not counted: ',' Non comptées : ')+S.skip.map(r=>LV()[r-1].toLowerCase()).join(', ')+'.':'')}</p>`+lvnote()+(board?`<p class="note">${flatKey()} ${tr('Flat on a snowboard. ','Plat en snowboard. ')}<button class="lnk" data-ask="stuck">${tr('See which pistes','Voir les pistes')}</button></p>`:'')+(chose('crowd')==='off'||calm()?'':`<p class="note">${tr('The skiers on the map are simulated: each takes a way at random. ','Les skieurs sur la carte sont simulés : chacun choisit son chemin au hasard. ')}<button class="lnk" id="crowdoff">${tr('Hide them','Les masquer')}</button></p>`)+shut()}}},
+  +`<p class="note">${tr('The distance counts runs you can reach from ','La distance compte les pistes accessibles depuis ')+esc(nm(N[D.base][3]))+tr(' and get back from, never skiing anything harder than ',' avec retour possible, sans jamais dépasser la difficulté ')+LV()[S.lv-1].toLowerCase()+'.'+(S.skip.length?tr(' Not counted: ',' Non comptées : ')+S.skip.map(r=>LV()[r-1].toLowerCase()).join(', ')+'.':'')}</p>`+lvnote()+(board?`<p class="note">${flatKey()} ${tr('Flat on a snowboard. ','Plat en snowboard. ')}<button class="lnk" data-ask="stuck">${tr('See which pistes','Voir les pistes')}</button></p>`:'')+(chose('crowd')==='off'||calm()?'':`<p class="note">${tr('The skiers on the map are simulated: each takes a way at random.','Les skieurs sur la carte sont simulés : chacun choisit son chemin au hasard.')}</p>`)+shut()}}},
 stuck:{t:()=>tr('Where could I get stuck?','Où risque-t-on de rester coincé ?'),f(){const l=loop(S.lv,S.closed),on=[],L=new Set,R=new Set;
   E.forEach((e,i)=>{if(usable(e)&&l.f.has(e.u)&&!l.b.has(e.v)){if(e.t!=='walk')on.push(i);if(l.b.has(e.u)&&e.t!=='walk')(e.t==='lift'?L:R).add(e.n?nm(e.n):link())}});
   const c=L.size+R.size,li=(s,h)=>s.size?`<p><b>${h}</b><br>${esc([...s].sort().join(', '))}</p>`:'';
@@ -1443,7 +1443,7 @@ const CRED=()=>tr('Map data ©','Données ©')+' <a href="https://www.openstreet
 /* The code's page and its licence */
 const source=()=>`<a href="${CODE}">${tr('Source code','Code source')}</a> (<a href="${CODE}/blob/main/LICENSE">AGPL-3.0</a>).`;
 /* The privacy note is a plain page for each language (PRIVACY in skigraph/pages.py) */
-const noteAt=()=>tr('en/privacy/','fr/confidentialite/'),noteName=()=>tr('Privacy','Confidentialité'),sources=()=>`${CRED()} <a href="${noteAt()}">${noteName()}</a>`;
+const noteAt=()=>tr('en/privacy/','fr/confidentialite/'),noteName=()=>tr('Privacy','Confidentialité');
 /* A plain link to the author's page, so nothing is loaded from there before a tap. Nothing at all while COFFEE in skigraph/export.py is empty */
 const coffee=()=>'{{COFFEE}}'&&`<p class="thanks">${tr('Enjoying the app and finding it useful? You can support it here.','L’application vous plaît et vous est utile ? Vous pouvez la soutenir ici.')}</p><a class="act alt tip" href="{{COFFEE}}" target="_blank" rel="noopener">${icon('coffee')}${tr('Buy me a coffee','Offrez-moi un café')}</a>`;
 /* The slowest and the fastest speed of SKI in build.py, at the visitor's level, in km/h */
@@ -1454,11 +1454,10 @@ function words(){
   $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?S.land||S.range?(n=>tr(`${n} ${n===1?'ski area':'ski areas'}`,`${n} ${n===1?'domaine':'domaines'}`))(shown().length):tr('Zoom in to a ski area.','Zoomez sur un domaine.'):S.key?`${kms(D.total,1)}, ${lifts(D.nlifts)}`+(phone()&&textSize>1.1?'':`, ${high(D.low)} ${tr('to','à')} ${ht(D.high).replace(' ','\u00a0')}`):S.all===1?tr('Totals and rankings, all over Europe','Totaux et classements dans toute l’Europe'):(n=>n===1?S.summer?tr('1 hiking map','1 carte de rando'):tr('1 ski map','1 plan des pistes'):S.summer?tr(`${n} hiking maps`,`${n} cartes de rando`):tr(`${n} ski maps`,`${n} plans des pistes`))(shown().length);sieve();
   $('back').innerHTML=icon('back');$('back').hidden=!S.key&&S.all!==1;$('seek').innerHTML=icon('search');$('seek').hidden=!!S.key||S.all!==2||!phone();$('theme').innerHTML=icon('gear');$('hunt').placeholder=tr('Name or region','Nom ou région');hunt();
   document.body.className=S.key?'key'+(S.summer?' hike':''):['home','home stats','home map'][+S.all||0];
-  $('me').hidden=!S.key;$('nav').hidden=$('sunsw').hidden=!S.key||!!S.summer;for(const[id,i,t]of[['nav','route',Q.go.t()],['sunsw','sun',NAME.sun()]]){const b=$(id);b.innerHTML=icon(i);b.title=t;b.setAttribute('aria-label',t)}$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=sources();
+  $('me').hidden=!S.key;$('nav').hidden=$('sunsw').hidden=!S.key||!!S.summer;for(const[id,i,t]of[['nav','route',Q.go.t()],['sunsw','sun',NAME.sun()]]){const b=$(id);b.innerHTML=icon(i);b.title=t;b.setAttribute('aria-label',t)}$('reset').textContent=tr('Reset','Recentrer');$('cred').innerHTML=CRED();
   const aria={back:tr('All resorts','Toutes les stations'),seek:tr('Search ski areas','Chercher un domaine'),hunt:tr('Search ski areas','Chercher un domaine'),theme:tr('Settings: text size, colours and language','Réglages : taille du texte, couleurs et langue'),tabs:tr('Sections','Rubriques'),ccw:tr('Turn the map left','Tourner la carte à gauche'),cw:tr('Turn the map right','Tourner la carte à droite'),zin:tr('Zoom in','Zoomer'),zout:tr('Zoom out','Dézoomer'),info:tr('© OpenStreetMap, all map credits','© OpenStreetMap, toutes les sources'),grip:tr('Resize the panel','Redimensionner le panneau'),top:S.key?tr('Relief map of the resort. Use the menus to choose places without the map.','Carte en relief du domaine. Les menus permettent de choisir sans la carte.'):tr('Map of the French Alps and Pyrenees with the resorts. The same resorts are listed in the panel.','Carte des Alpes françaises et des Pyrénées avec les stations. La même liste figure dans le panneau.')};
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
   starred();tab();$('coffee').innerHTML=coffee();
-  $('privacy').href=noteAt();$('privacy').textContent=noteName();
   /* The map is OpenStreetMap's, so a mistake is put right there: on an open area the note starts on its part of the map */
   $('fix').innerHTML=tr('Something missing or wrong? The map comes from OpenStreetMap, where anyone can correct it. Corrections appear here after our next map update.','Une erreur ou un manque ? La carte vient d’OpenStreetMap, que chacun peut corriger. Les corrections apparaissent ici après notre prochaine mise à jour de la carte.')+` <a href="https://www.openstreetmap.org/${S.key?`note/new#map=15/${D.at[0].toFixed(5)}/${D.at[1].toFixed(5)}`:'fixthemap'}" target="_blank" rel="noopener">${tr('Tell OpenStreetMap','Signaler à OpenStreetMap')}</a>`;
   $('listing').href=lang+'/'+(S.key?ALL.resorts[S.key].slug+'/':'');$('listing').textContent=S.key?tr('List of all pistes and lifts','Liste des pistes et remontées'):tr('Ski maps, area by area','Plans des pistes, domaine par domaine');
@@ -1570,7 +1569,7 @@ $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)
   if(b.id==='swap'){[S.a,S.b]=[S.b,S.a];S.as={a:S.as?.b,b:S.as?.a};S.loc=null;S.own=1;return panel()}
   if(b.id==='nodrags'){choose1('drags',shy?null:1);saddle();answer();return $('nodrags')?.focus({preventScroll:true})}if(d.unshun){S.no=S.no.filter(x=>x!==d.unshun);answer();return ($('nodrags')||$('shun'))?.focus({preventScroll:true})}
   if(b.id==='heed'){choose1('shut',heed?'all':null);heed=+!heed;return panel()}if(b.id==='reuse'){const k=idOf(E[S.it]),l=S.reopened||[];S.reopened=l.includes(k)?l.filter(x=>x!==k):[...l,k];return panel()}
-  if(b.id==='flow')return flow();if(b.id==='crowdoff'){choose1('crowd','off');answer();return hail(tr('You can bring the skiers back in the settings.','Vous pouvez faire revenir les skieurs dans les réglages.'))}
+  if(b.id==='flow')return flow();
   if(b.id==='farfrom'){S.a=spotOf(whole1(S.it));S.as={...S.as,a:E[S.it].n?nm(E[S.it].n):null};S.loc=null;S.own=1;return ask('far')}
   if(b.id==='nearto'){S.s=spotOf(whole1(S.it));S.as={...S.as,s:E[S.it].n?nm(E[S.it].n):null};return ask('go')}
   if(b.id==='unpick')return ask(S.from);if(b.id==='stopit'){const n=E[S.it].n;S.closed=S.closed.includes(n)?S.closed.filter(x=>x!==n):[...S.closed,n];return panel()}

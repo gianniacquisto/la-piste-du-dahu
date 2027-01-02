@@ -197,7 +197,7 @@ A twist with two fingers turns the map around the point between them, and the tw
 
 ### Simulated skiers
 
-On the opening screen of a resort in winter, dots ride the lifts and ski the pistes in the colours picked, reported closed or not, at 60 times real speed. **They are not real people**, and the map says so: each takes a way at random at every junction, so a crowd on the map says nothing about queues. "Hide them" under the distance and a row in the settings turn them off. They also stay away with reduced motion set on the device, and on phones too slow to draw them smoothly.
+On the opening screen of a resort in winter, dots ride the lifts and ski the pistes in the colours picked, reported closed or not, at 60 times real speed. **They are not real people**, and the map says so: each takes a way at random at every junction, so a crowd on the map says nothing about queues. A row in the settings turns them off. They also stay away with reduced motion set on the device, and on phones too slow to draw them smoothly.
 
 ### How far can I get
 
@@ -283,7 +283,7 @@ The area's poster shows every piste, whatever colours are switched on and whatev
 
 The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area in each of the 24 languages, from the same data: `docs/fr/cauterets/`, `docs/en/cauterets/`, `docs/de/cauterets/` and so on, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and the start of each language, such as `docs/fr/`, lists everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.
 
-The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the foot of the app. Other languages link to the English one.
+The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the settings of the app. Other languages link to the English one.
 
 Two more kinds of page are made the same way, and a test checks both:
 
