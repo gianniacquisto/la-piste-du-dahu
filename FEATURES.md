@@ -165,6 +165,14 @@ A first visitor at the bare address gets a film of about a minute that plays by 
 
 **Save for offline** keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
 
+### Posters
+
+**Make a poster** turns the open area into a picture to share or print: its name, its map turned to fill the sheet, a band with the length of each piste colour, and its figures. The button is under "Save for offline" on the first page of an area. The same button on a route from A to B, the longest run, a ski touring route, a mapped hike or a waymarked route puts that route on the poster, with its own figures. On the list of waymarked routes it makes a poster of them all.
+
+It comes light or dark, in the language, units and piste colours in use, as a JPEG of 2160 × 2700 pixels (4:5). **Share** opens the phone's share sheet and shows only where the browser can share files; **Download** is always there. The picture is made on the device and sent nowhere. The visitor's position is never on it: a route that starts there shows the lift station or junction it starts from.
+
+The area's poster shows every piste, whatever colours are switched on and whatever is closed today. Each poster carries the credit to OpenStreetMap that the licence of the map data requires, and that of Camptocamp or Copernicus where their data is on it, so a change to the design has to keep them readable.
+
 ## Pages for search engines
 
 The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area in each of the 24 languages, from the same data: `docs/fr/cauterets/`, `docs/en/cauterets/`, `docs/de/cauterets/` and so on, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and the start of each language, such as `docs/fr/`, lists everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.

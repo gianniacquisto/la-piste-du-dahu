@@ -2,6 +2,7 @@
 import json, re
 from pathlib import Path
 from urllib.parse import urlsplit
+from skigraph.copernicus import AREAS as COPERNICUS
 from skigraph.export import APP, COFFEE, SITE, read, read_back, version
 from skigraph.pages import FOLD, JUMP, LANGS, PRIVACY, RANKING, RANKS, TOP, TOURING, TOURS, lifts, pistes, say, slug
 from skigraph.parts import PARTS, journeys, split
@@ -20,6 +21,14 @@ def test_the_start_of_the_page_stands_on_its_own():
         assert f'href="en/{slug(RESORTS[k]["name"])}/"' in START and f'href="fr/{slug(RESORTS[k]["name"])}/"' in START
     for credit in ("openstreetmap.org/copyright", "camptocamp.org", "by-sa/3.0"):
         assert credit in START
+
+
+def test_posters_credit_the_map_and_name_the_site():
+    poster = PAGE[PAGE.index("function print("):PAGE.index("let SHOWN")]
+    assert urlsplit(SITE).hostname in poster and "{{" not in poster
+    for credit in ("openstreetmap.org/copyright", "CC BY-SA 3.0", "Copernicus DEM GLO-30", "all rights reserved"):
+        assert credit in poster
+    assert {k for k in RESORTS if read_back(k).get("cop")} == set(COPERNICUS)
 
 
 def test_every_address_is_the_public_one_and_every_file_exists():

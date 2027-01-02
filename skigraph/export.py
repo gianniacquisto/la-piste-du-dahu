@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt
 from .analyze import *
 from .build import DRAG, build
+from .copernicus import AREAS as COPERNICUS
 from .fetch import AROUND_ZOOM, DATA, REGION, REGION_ZOOM, around, extent
 from .resorts import RESORTS
 from .terrain import Terrain
@@ -350,6 +351,7 @@ def summary(data, key):
     today = DOCS / "live" / f"{key}.js"
     return dict({k: data[k] for k in ("name", "area", "wider", "at", "low", "high", "total")}, summer=data.get("summer"), slug=pages.slug(data["name"]), ntours=len(data["tours"]), lands=places.lands(key), ranges=places.ranges(key), stats=stats(data), crest=skyline(data),
                 **(dict(live=version(today.read_text())) if today.exists() else {}),
+                **(dict(cop=1) if key in COPERNICUS else {}),  # its terrain has a credit of its own, which a poster has to show
                 size=sum((DOCS / kind / f"{key}.js").stat().st_size for kind in ("winter", "summer")[:1 + bool(data.get("summer"))]),  # bytes, for saving it offline
                 v=version((DOCS / "winter" / f"{key}.js").read_text()))
 
@@ -391,7 +393,7 @@ if __name__ == "__main__":
         js = langs.built(l, source, NAME)
         (DOCS / "lang" / f"{l}.js").write_text(js)
         spoken[l] = [langs.name(l), version(js)]
-    page = langs.prepare(source).replace("/*TONGUES*/{}", pack(spoken)).replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
+    page = langs.prepare(source).replace("/*TONGUES*/{}", pack(spoken)).replace("{{NAME}}", NAME).replace("{{COFFEE}}", html.escape(COFFEE)).replace("{{HOST}}", urlsplit(SITE).hostname).replace("<!--SHARE-->", share(world["pins"])).replace("<!--AREAS-->", areas(data)).replace("/*DATA*/null", blob)
     (DOCS / "index.html").write_text(page)
     publish([u for made in (pages, parts, ranks) for u in made.write(DOCS, SITE, NAME, data, read)])
     print("docs/index.html", len(page) // 1024, "KB")

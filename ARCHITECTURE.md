@@ -71,7 +71,7 @@ Touring routes (`tours.py`, which also works out climbs beside the pistes from t
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
 | `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
 
-`index.html` is `app/template.html` with six placeholders filled in: `{{NAME}}`, `{{COFFEE}}`, `/*TONGUES*/{}` (the languages in `docs/lang/`), `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
+`index.html` is `app/template.html` with seven placeholders filled in: `{{NAME}}`, `{{COFFEE}}`, `{{HOST}}` (the address on posters), `/*TONGUES*/{}` (the languages in `docs/lang/`), `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
 
 With area names as arguments, only those areas are built again; the summaries of the others are read back from `docs/winter/`. A change to the Python that affects every area therefore needs a full export.
 
@@ -118,6 +118,8 @@ To add a stop to the film, put an entry in the `stops` array of `welcome()`, bef
 - `see()`: the points `[x, y, height]` the camera should fit in view.
 
 Four marks tie a stop to the rest of the code: `hero` (the first one), `today` (redrawn when today's lifts and weather arrive), `tour` (no horizon) and `summer` (uses the paths, and has to be the last one before the map of all areas). Then open `#welcome` on a phone-sized and a desktop window, in English, French and one longer language such as German, translate the new texts (`python -m skigraph.langs`), and run `tests/test_publish.py`.
+
+**Posters.** `posterOf()` says what goes on a poster: title, figures, metres on each colour, and the `view` the map has to show. `print()` draws it with the map's own code: it borrows the two canvases, `cam`, `S`, `view` and the theme, sets them to the size of the sheet, and gives everything back before the browser paints again. A new variable that the drawing depends on therefore belongs in `was` there. `POSTER` is set meanwhile, and `lid()`, `fit()`, `north()` and `draw()` look at it. A device that cannot hold the full size gets half of it. The credits are written at the end of `print()`; `cop` in the summary of an area (`export.py`) marks the seven with Copernicus terrain.
 
 **Languages.** `tr(English, French)` holds every text. At export `langs.prepare()` adds to each call a short id and the values inside its English text, so in other languages `tr()` looks the id up in the loaded `docs/lang/` file and fills the values in. Keep each half one string, a template string if it has values; words picked by a condition inside it must be plain strings, as in `${n===1?'route':'routes'}`. Texts that come from a table (`DAYS`, `CUISINE`, `PERK`) or from the build (`nm()`, areas, countries, ranges) are looked up by their English words. To add a language, add `app/lang/<language>.json` and `app/lang/pages/<language>.json`, and its plural forms to `CATEGORIES` and `plural()` if it has none there. `tests/test_langs.py` checks the values and plural forms.
 
@@ -180,6 +182,7 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | A live answer | the `Graph` section and `Q` in the template |
 | The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
 | Favourites | the `Favourites` section in the template, and `sameRoute()` in `Graph` |
+| Posters | the `Poster` section in the template |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
 | The pistes on the map of all areas | `skigraph/prints.py`, and `sketches()` in the template |
