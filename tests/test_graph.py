@@ -146,7 +146,7 @@ def test_page_matches_networkx(built, tmp_path):
         want.append([t, km(H, loop_runs(H, base))])
         d = nx.single_source_dijkstra_path_length(H, names[a], weight="s")
         most = rnd.choice([600, 1800, 3600, 7200])
-        reach.append(sum(x["len"] for u, _, x in H.edges(data=True) if x["kind"] == "run" and d.get(u, 1e9) + x["s"] <= most))
+        reach.append(sum(x["length"] for u, _, x in H.edges(data=True) if x["type"] == "run" and d.get(u, 1e9) + x["s"] <= most))
         times.append(most)
     js = tmp_path / "t.js"
     js.write_text(f"""let S={{lv:4,closed:[]}};{src}
@@ -157,8 +157,8 @@ S.skip=[1];for(const lv of[2,4]){{const r=plan(lv,[],4*3600),q=r.path.map(i=>E[i
   plans.push(r.time<=4*3600+1&&q.every(e=>e.r<=lv)&&q.every((e,i)=>e.v===q[(i+1)%q.length].u))}}
 const greens=(a,b,s)=>{{S.skip=s;const r=route(a,b,4,[]);return r&&r.path.reduce((m,i)=>m+(E[i].t==='run'&&E[i].r===1?E[i].s:0),0)}};
 const skip={json.dumps(cases[:40])}.map(([a,b])=>[greens(a,b,[]),greens(a,b,[1])]);S.skip=[];
-const reach={json.dumps(cases)}.map(([a,,l,c],i)=>within1(wave(a,l,c),{json.dumps(times)}[i]));
-console.log(JSON.stringify({{plans,skip,reach,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
+const waves={json.dumps(cases)}.map(([a,,l,c],i)=>within1(wave(a,l,c),{json.dumps(times)}[i]));
+console.log(JSON.stringify({{plans,skip,waves,got:{json.dumps(cases)}.map(([a,b,l,c])=>[route(a,b,l,c)?.time??null,loop(l,c).m/1000])}}))""")
     out = json.loads(subprocess.run(["node", str(js)], capture_output=True, text=True, check=True).stdout)
     assert all(out["plans"])
     s = stats(data)
@@ -169,7 +169,7 @@ console.log(JSON.stringify({{plans,skip,reach,got:{json.dumps(cases)}.map(([a,b,
     assert s["tour"] == pytest.approx(sum(G.edges[e]["time"] for e in grand_tour(G, base)), rel=.001)
     # Turning greens off never adds green skiing, and never makes a place unreachable.
     assert all((a is None) == (b is None) and (a is None or b <= a + .01) for a, b in out["skip"])
-    assert out["reach"] == pytest.approx(reach, rel=.001, abs=20)
+    assert out["waves"] == pytest.approx(reach, rel=.001, abs=20)
     assert any(w[0] is None for w in want) and any(w[0] for w in want)
     for g, w in zip(out["got"], want):
         assert g[0] == (None if w[0] is None else pytest.approx(w[0], abs=.01))
