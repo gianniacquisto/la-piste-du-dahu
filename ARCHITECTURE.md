@@ -119,7 +119,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 **What an area opens on.** `opens()` gives the first question of a season: the colours in winter, all the waymarked routes in summer, or mapping a hike where the area has none. That question is left out of the address. `above()` leads back to it, and `BETA` lists the activities that carry a Beta label.
 
-**The menu.** `features()` lists what the menu holds on the page that is open, in groups of `[icon, name, what a tap does, other words, a line for the results]`, and leaves out what an area lacks. `openMenu()` draws it in `#menu`, and `listMenu()` filters it. A new feature belongs there, with words people may type for it. Its name is best the one it already has elsewhere (`NAME`, `GROUP`). Lifts and pistes come from `matches()`, the search of Navigate, and `headTo()` opens the way to one. Translations go by English text, so the menu of a restaurant is "Food menu" there, a text of its own.
+**The menu.** `features()` lists what the menu holds on the page that is open, in groups of `[icon, name, what a tap does, other words, a line for the results, 1 if it is on the page or the map]`, and leaves out what an area lacks. `openMenu()` draws it in `#menu`, and `listMenu()` filters it. A new feature belongs there, with words people may type for it, and not on a page as well: what does stay on a page or the map gets the 1, and then only the search finds it. `geared()` shows the gear only where there is no menu. Its name is best the one it already has elsewhere (`NAME`, `GROUP`). Lifts and pistes come from `matches()`, the search of Navigate, and `headTo()` opens the way to one. Translations go by English text, so the menu of a restaurant is "Food menu" there, a text of its own.
 
 **Hints.** `hint()` shows the three hints of a first visit in `#hint`, over the map, and `panel()` calls it each time. `HINTS()` holds the texts, with a summer version of the last two. `ski-hint` counts the hints that are over: `begin()` sets it to 0 when `known()` finds no earlier visit, and no value means none to show. `hint()` also decides when one has been followed: an area opened, a piste or lift tapped (in summer a waymarked route, or two taps where there is none), another question asked. Opening the menu (`openMenu()`) ends the third too. `greetAgain()` starts over. Keep it at three: to tell of something new, reword one. Then look at them at `#welcome` on a phone-sized and a desktop window, in a longer language such as German, and run `tests/test_hints.py`.
 
@@ -217,9 +217,9 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | When it is light or dark | `app/static/night.js` |
 | Favourites | the `Favourites` section in the template, and `sameRoute()` in `Graph` |
 | Posters | the `Poster` section in the template |
-| A tile on the first page of skiing | `NAME`, `GIST` and `Q` in the template |
+| A question about an area | `NAME`, `GIST` and `Q` in the template, and its place in the menu |
 | Something in the menu | `features()` in the template; a question about pistes that needs no icon goes in `REST` |
-| A screen that is not about one area | `SHELF` in the template, for its button above the list of mountains and its place in the menu |
+| A screen that is not about one area | `SHELF` in the template, for its place in the menu and its button above the list on wide screens |
 | A way to sort the list of mountains | `MEASURES` in the template, and `stats()` in `export.py` for its figures |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
