@@ -326,6 +326,23 @@ def test_graph_lab(built):
     assert sum(e["s"] for e in way) == pytest.approx(there, abs=len(way)) and L["back"] == pytest.approx(back, abs=1) and there <= back
 
 
+def test_shortcuts_match_networkx(built):
+    """How busy each run is, and what closing each lift costs, are worked out without networkx to save time. Here they are again with it."""
+    G, _ = built
+    if len(G) > 200:  # slow on the larger areas
+        return
+    base = base_of(G)
+    want = nx.edge_betweenness_centrality(G, weight="time")
+    assert betweenness(G) == pytest.approx(want, abs=1e-12)
+    for r in lift_criticality(G, base):
+        H = G.copy()
+        H.remove_edges_from(lift_groups(G)[r["lift"]])
+        assert r["lost"] == pytest.approx(km(G, loop_runs(G, base)) - km(G, loop_runs(H, base)), abs=.051)
+    near = nx.closeness_centrality(home_loop(G, base), distance="time")
+    for m in meeting_points(G, base):
+        assert m["minutes"] == pytest.approx(1 / near[m["node"]] / 60, abs=.051)
+
+
 def test_busiest_junction(built):
     """The junction that Compare names for an area, and its share of the fastest routes, against networkx."""
     G, data = built
