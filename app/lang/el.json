@@ -997,5 +997,6 @@
  "Your last choice was the best one.": "Η τελευταία σας επιλογή ήταν η καλύτερη.",
  "There is only one way from A, so you have already taken it: {0}. You are at the black dot.": "Από το A φεύγει μόνο μία διαδρομή, άρα την έχετε ήδη κάνει: {0}. Βρίσκεστε στη μαύρη κουκκίδα.",
  "Which way now?": "Από πού τώρα;",
- "How to play": "Πώς παίζεται"
+ "How to play": "Πώς παίζεται",
+ "Something wrong here? Leave a note on OpenStreetMap": "Κάτι λάθος εδώ; Αφήστε μια σημείωση στο OpenStreetMap"
 }

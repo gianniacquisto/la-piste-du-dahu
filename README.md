@@ -65,7 +65,7 @@ More on this in ARCHITECTURE.md: [adding a ski area](ARCHITECTURE.md#adding-a-sk
 
 ## Mistakes on the map
 
-A missing lift or a piste in the wrong colour is best corrected in [OpenStreetMap](https://www.openstreetmap.org), where anyone can edit. The app shows the correction after its next map update. For mappers, [a list of places to check](https://lapistedudahu.eu/fix/) shows where the data of a few areas looks wrong or incomplete. For a problem with the app itself, [open an issue](https://github.com/gianniacquisto/la-piste-du-dahu/issues).
+A missing lift or a piste in the wrong colour is best corrected in [OpenStreetMap](https://www.openstreetmap.org), where anyone can edit. The app shows the correction after its next map update. If you would rather not edit the map yourself, tap the piste or lift in the app and leave a note from there. For mappers, [a list of places to check](https://lapistedudahu.eu/fix/) shows where the data of a few areas looks wrong or incomplete. For a problem with the app itself, [open an issue](https://github.com/gianniacquisto/la-piste-du-dahu/issues).
 
 ## Licence and credits
 

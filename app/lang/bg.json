@@ -997,5 +997,6 @@
  "Your last choice was the best one.": "Последният ви избор беше най-добрият.",
  "There is only one way from A, so you have already taken it: {0}. You are at the black dot.": "От A тръгва само един път, затова вече сте го изминали: {0}. Вие сте в черната точка.",
  "Which way now?": "Накъде сега?",
- "How to play": "Как се играе"
+ "How to play": "Как се играе",
+ "Something wrong here? Leave a note on OpenStreetMap": "Нещо не е наред тук? Оставете бележка в OpenStreetMap"
 }

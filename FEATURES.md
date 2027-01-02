@@ -221,7 +221,7 @@ A tap on the winter map picks the closest piste or lift and gives three answers 
 - **How far from here?** The share of the pistes within an hour of the tapped place.
 - **What is near?** The closest toilet, restaurant or bar, and the time to it.
 
-The figures of the piste or lift follow, with buttons to start a route there or to mark a lift as closed. "From here" means the junction nearest to the tapped point, along that piste or lift. The tap does something else where the question needs it: it picks a start or finish in directions, the start in "How far can I get?", a route in touring, and a stop of the hike in summer.
+The figures of the piste or lift follow, with buttons to start a route there or to mark a lift as closed. Under them, **Something wrong here?** opens OpenStreetMap's page for a new note, at the tapped point or halfway along the piste or lift if it was picked another way. The visitor writes and sends the note there, and OpenStreetMap may ask them to sign in; the app sends nothing itself. Mappers read notes, and a fix reaches the app with the next map update. "From here" means the junction nearest to the tapped point, along that piste or lift. The tap does something else where the question needs it: it picks a start or finish in directions, the start in "How far can I get?", a route in touring, and a stop of the hike in summer.
 
 ### The panel
 
