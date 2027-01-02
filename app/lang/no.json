@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Ruter går utenom lange flate løyper der de kan, varsler om de andre og regner med tiden det tar å skyve.",
  "Routes through one junction": "Ruter gjennom ett kryss",
  "Routes to choose from": "Ruter å velge mellom",
- "Routes, day plans and distances avoid what is reported closed.": "Veier, dagsplaner og avstander unngår det som er meldt stengt.",
- "Routes, day plans and distances include what is reported closed.": "Veier, dagsplaner og avstander tar med det som er meldt stengt.",
  "Runs not to take": "Løyper du ikke bør ta",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "La oss møtes her: {0}",
  "You have arrived.": "Du er framme.",
  "Read the steps aloud": "Les trinnene høyt",
- "Use my location to change steps by itself": "Bruk posisjonen min til å bytte trinn automatisk"
+ "Use my location to change steps by itself": "Bruk posisjonen min til å bytte trinn automatisk",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Veier unngår det som er meldt stengt. Alt annet tar det med.",
+ "Directions use what is reported closed too, like everything else here.": "Veier tar også med det som er meldt stengt, som alt annet her.",
+ "Closed pistes and lifts": "Stengte løyper og heiser",
+ "Avoid": "Unngå",
+ "Show all": "Vis alle",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Bare veier unngår det skistedet melder stengt i dag. Med «Vis alle» tar de det også med."
 }

@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Rute zaobilaze duge ravne staze gdje mogu, upozoravaju na ostale i računaju vrijeme odguravanja.",
  "Routes through one junction": "Putevi kroz jedno križanje",
  "Routes to choose from": "Rute na izbor",
- "Routes, day plans and distances avoid what is reported closed.": "Putovi, dnevni planovi i udaljenosti izbjegavaju ono što je prijavljeno kao zatvoreno.",
- "Routes, day plans and distances include what is reported closed.": "Putovi, dnevni planovi i udaljenosti uključuju i ono što je prijavljeno kao zatvoreno.",
  "Runs not to take": "Staze kojima ne treba ići",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Nađimo se ovdje: {0}",
  "You have arrived.": "Stigli ste.",
  "Read the steps aloud": "Čitaj korake naglas",
- "Use my location to change steps by itself": "Samostalno mijenjaj korake prema mojoj lokaciji"
+ "Use my location to change steps by itself": "Samostalno mijenjaj korake prema mojoj lokaciji",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Putovi izbjegavaju ono što je prijavljeno kao zatvoreno. Sve ostalo to uključuje.",
+ "Directions use what is reported closed too, like everything else here.": "Putovi uključuju i ono što je prijavljeno kao zatvoreno, kao i sve ostalo ovdje.",
+ "Closed pistes and lifts": "Zatvorene staze i žičare",
+ "Avoid": "Izbjegni",
+ "Show all": "Prikaži sve",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Samo putovi izbjegavaju ono što skijalište danas prijavi kao zatvoreno. Uz „Prikaži sve” i oni to uključuju."
 }

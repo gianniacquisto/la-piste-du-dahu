@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Traseele ocolesc pârtiile plate lungi unde pot, avertizează asupra celorlalte și includ timpul de împins.",
  "Routes through one junction": "Trasee printr-o singură intersecție",
  "Routes to choose from": "Trasee la alegere",
- "Routes, day plans and distances avoid what is reported closed.": "Traseele, planurile de zi și distanțele evită ce este raportat închis.",
- "Routes, day plans and distances include what is reported closed.": "Traseele, planurile de zi și distanțele includ ce este raportat închis.",
  "Runs not to take": "Pârtii de evitat",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Ne întâlnim aici: {0}",
  "You have arrived.": "Ați ajuns.",
  "Read the steps aloud": "Citește pașii cu voce tare",
- "Use my location to change steps by itself": "Folosește locația mea pentru a schimba singur pașii"
+ "Use my location to change steps by itself": "Folosește locația mea pentru a schimba singur pașii",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Traseele evită ce este raportat închis. Tot restul include și acestea.",
+ "Directions use what is reported closed too, like everything else here.": "Traseele includ și ce este raportat închis, ca tot restul de aici.",
+ "Closed pistes and lifts": "Pârtii și instalații închise",
+ "Avoid": "Evită",
+ "Show all": "Arată tot",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Doar traseele evită ce raportează stațiunea ca închis astăzi. Cu „Arată tot” includ și ele acestea."
 }

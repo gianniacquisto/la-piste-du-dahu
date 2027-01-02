@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Az útvonalak lehetőség szerint elkerülik a hosszú sík pályákat, figyelmeztetnek a többire, és beszámítják a lökés idejét.",
  "Routes through one junction": "Egy elágazáson áthaladó útvonalak",
  "Routes to choose from": "Választható útvonalak",
- "Routes, day plans and distances avoid what is reported closed.": "Az útvonalak, napi tervek és távolságok elkerülik a zártnak jelentett részeket.",
- "Routes, day plans and distances include what is reported closed.": "Az útvonalak, napi tervek és távolságok a zártnak jelentett részeket is tartalmazzák.",
  "Runs not to take": "Pályák, amelyekre ne menjen rá",
  "Salzburg": "Salzburg",
  "Sarajevo": "Szarajevó",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Találkozzunk itt: {0}",
  "You have arrived.": "Megérkeztél.",
  "Read the steps aloud": "Lépések felolvasása",
- "Use my location to change steps by itself": "Lépések automatikus váltása a helyzetem alapján"
+ "Use my location to change steps by itself": "Lépések automatikus váltása a helyzetem alapján",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Az útvonalak elkerülik a zártnak jelentett részeket. Minden más beleszámítja őket.",
+ "Directions use what is reported closed too, like everything else here.": "Az útvonalak a zártnak jelentett részeket is használják, mint itt minden más.",
+ "Closed pistes and lifts": "Zárt pályák és felvonók",
+ "Avoid": "Elkerülés",
+ "Show all": "Összes mutatása",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Csak az útvonalak kerülik el, amit a síterep ma zártnak jelent. Az „Összes mutatása” választásával azok is használják."
 }

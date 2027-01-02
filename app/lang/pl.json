@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Drogi omijają długie płaskie trasy, gdzie to możliwe, ostrzegają przed pozostałymi i doliczają czas odpychania.",
  "Routes through one junction": "Drogi przez jedno rozwidlenie",
  "Routes to choose from": "Trasy do wyboru",
- "Routes, day plans and distances avoid what is reported closed.": "Drogi, plany dnia i odległości omijają to, co zgłoszono jako zamknięte.",
- "Routes, day plans and distances include what is reported closed.": "Drogi, plany dnia i odległości uwzględniają to, co zgłoszono jako zamknięte.",
  "Runs not to take": "Trasy, których nie brać",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajewo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Spotkajmy się tutaj: {0}",
  "You have arrived.": "Jesteś na miejscu.",
  "Read the steps aloud": "Czytaj kroki na głos",
- "Use my location to change steps by itself": "Zmieniaj kroki samoczynnie według mojego położenia"
+ "Use my location to change steps by itself": "Zmieniaj kroki samoczynnie według mojego położenia",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Trasy przejazdu omijają to, co zgłoszono jako zamknięte. Wszystko inne to uwzględnia.",
+ "Directions use what is reported closed too, like everything else here.": "Trasy przejazdu uwzględniają też to, co zgłoszono jako zamknięte, jak wszystko inne tutaj.",
+ "Closed pistes and lifts": "Zamknięte trasy i wyciągi",
+ "Avoid": "Omijaj",
+ "Show all": "Pokaż wszystko",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Tylko trasy przejazdu omijają to, co ośrodek zgłasza dziś jako zamknięte. Po wybraniu „Pokaż wszystko” też to uwzględniają."
 }

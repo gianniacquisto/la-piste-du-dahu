@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Trasy sa dlhým rovinám vyhýbajú, kde sa dá, na ostatné upozornia a počítajú čas odrážania.",
  "Routes through one junction": "Cesty cez jednu križovatku",
  "Routes to choose from": "Trasy na výber",
- "Routes, day plans and distances avoid what is reported closed.": "Trasy, denné plány a vzdialenosti sa vyhýbajú tomu, čo je hlásené ako zatvorené.",
- "Routes, day plans and distances include what is reported closed.": "Trasy, denné plány a vzdialenosti zahŕňajú aj to, čo je hlásené ako zatvorené.",
  "Runs not to take": "Zjazdovky, po ktorých nejazdiť",
  "Salzburg": "Salzbursko",
  "Sarajevo": "Sarajevo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Stretneme sa tu: {0}",
  "You have arrived.": "Ste v cieli.",
  "Read the steps aloud": "Čítať kroky nahlas",
- "Use my location to change steps by itself": "Meniť kroky samy podľa mojej polohy"
+ "Use my location to change steps by itself": "Meniť kroky samy podľa mojej polohy",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Trasy sa vyhýbajú tomu, čo je hlásené ako zatvorené. Všetko ostatné to zahŕňa.",
+ "Directions use what is reported closed too, like everything else here.": "Trasy zahŕňajú aj to, čo je hlásené ako zatvorené, rovnako ako všetko ostatné tu.",
+ "Closed pistes and lifts": "Zatvorené zjazdovky a lanovky",
+ "Avoid": "Vyhnúť sa",
+ "Show all": "Zobraziť všetko",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Len trasy sa vyhýbajú tomu, čo stredisko dnes hlási ako zatvorené. S voľbou „Zobraziť všetko“ to zahŕňajú tiež."
 }

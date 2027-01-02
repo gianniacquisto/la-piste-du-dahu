@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Marsruudid lähevad võimalusel pikkadest tasastest nõlvadest mööda, hoiatavad teiste eest ja arvestavad tõukamise aega.",
  "Routes through one junction": "Marsruudid läbi ühe ristmiku",
  "Routes to choose from": "Marsruudid valikuks",
- "Routes, day plans and distances avoid what is reported closed.": "Teekonnad, päevaplaanid ja kaugused väldivad seda, mis on suletuks märgitud.",
- "Routes, day plans and distances include what is reported closed.": "Teekonnad, päevaplaanid ja kaugused sisaldavad ka seda, mis on suletuks märgitud.",
  "Runs not to take": "Nõlvad, millele mitte minna",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Kohtume siin: {0}",
  "You have arrived.": "Oled kohal.",
  "Read the steps aloud": "Loe sammud ette",
- "Use my location to change steps by itself": "Vaheta samme ise minu asukoha järgi"
+ "Use my location to change steps by itself": "Vaheta samme ise minu asukoha järgi",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Teekonnad väldivad seda, mis on suletuks märgitud. Kõik muu arvestab ka seda.",
+ "Directions use what is reported closed too, like everything else here.": "Teekonnad kasutavad ka seda, mis on suletuks märgitud, nagu kõik muu siin.",
+ "Closed pistes and lifts": "Suletud nõlvad ja tõstukid",
+ "Avoid": "Väldi",
+ "Show all": "Näita kõiki",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Ainult teekonnad väldivad seda, mille keskus on täna suletuks märkinud. Valikuga „Näita kõiki“ kasutavad ka need seda."
 }

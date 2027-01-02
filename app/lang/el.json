@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Οι διαδρομές παρακάμπτουν τις μεγάλες επίπεδες πίστες όπου γίνεται, προειδοποιούν για τις άλλες και μετρούν τον χρόνο για σπρώξιμο.",
  "Routes through one junction": "Διαδρομές από μία διασταύρωση",
  "Routes to choose from": "Διαδρομές προς επιλογή",
- "Routes, day plans and distances avoid what is reported closed.": "Οι διαδρομές, τα ημερήσια πλάνα και οι αποστάσεις αποφεύγουν ό,τι αναφέρεται κλειστό.",
- "Routes, day plans and distances include what is reported closed.": "Οι διαδρομές, τα ημερήσια πλάνα και οι αποστάσεις περιλαμβάνουν ό,τι αναφέρεται κλειστό.",
  "Runs not to take": "Πίστες που να μην πάρετε",
  "Salzburg": "Σάλτσμπουργκ",
  "Sarajevo": "Σαράγεβο",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Ας βρεθούμε εδώ: {0}",
  "You have arrived.": "Φτάσατε.",
  "Read the steps aloud": "Ανάγνωση των βημάτων δυνατά",
- "Use my location to change steps by itself": "Αυτόματη αλλαγή βημάτων με την τοποθεσία μου"
+ "Use my location to change steps by itself": "Αυτόματη αλλαγή βημάτων με την τοποθεσία μου",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Οι διαδρομές αποφεύγουν ό,τι αναφέρεται κλειστό. Όλα τα άλλα το περιλαμβάνουν.",
+ "Directions use what is reported closed too, like everything else here.": "Οι διαδρομές περιλαμβάνουν και ό,τι αναφέρεται κλειστό, όπως όλα τα άλλα εδώ.",
+ "Closed pistes and lifts": "Κλειστές πίστες και αναβατήρες",
+ "Avoid": "Αποφυγή",
+ "Show all": "Εμφάνιση όλων",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Μόνο οι διαδρομές αποφεύγουν ό,τι το χιονοδρομικό αναφέρει κλειστό σήμερα. Με το «Εμφάνιση όλων» το περιλαμβάνουν κι αυτές."
 }

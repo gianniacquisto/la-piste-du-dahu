@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "I percorsi aggirano le lunghe piste piatte dove possono, avvisano delle altre e contano il tempo per spingere.",
  "Routes through one junction": "Percorsi attraverso un incrocio",
  "Routes to choose from": "Percorsi tra cui scegliere",
- "Routes, day plans and distances avoid what is reported closed.": "Percorsi, giornate e distanze evitano ciò che risulta chiuso.",
- "Routes, day plans and distances include what is reported closed.": "Percorsi, giornate e distanze comprendono ciò che risulta chiuso.",
  "Runs not to take": "Piste da non prendere",
  "Salzburg": "Salisburghese",
  "Sarajevo": "Sarajevo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Troviamoci qui: {0}",
  "You have arrived.": "Sei arrivato.",
  "Read the steps aloud": "Leggi i passaggi ad alta voce",
- "Use my location to change steps by itself": "Usa la mia posizione per cambiare passaggio da solo"
+ "Use my location to change steps by itself": "Usa la mia posizione per cambiare passaggio da solo",
+ "Directions avoid what is reported closed. Everything else counts it too.": "I percorsi evitano ciò che risulta chiuso. Tutto il resto lo comprende.",
+ "Directions use what is reported closed too, like everything else here.": "Anche i percorsi comprendono ciò che risulta chiuso, come tutto il resto qui.",
+ "Closed pistes and lifts": "Piste e impianti chiusi",
+ "Avoid": "Evita",
+ "Show all": "Mostra tutto",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Solo i percorsi evitano ciò che la stazione dà per chiuso oggi. Con «Mostra tutto» lo comprendono anche loro."
 }

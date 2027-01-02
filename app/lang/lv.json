@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Maršruti, kur var, apiet garas līdzenas trases, brīdina par pārējām un ieskaita atsperšanās laiku.",
  "Routes through one junction": "Maršruti caur vienu krustojumu",
  "Routes to choose from": "Maršruti izvēlei",
- "Routes, day plans and distances avoid what is reported closed.": "Maršruti, dienas plāni un attālumi izvairās no tā, kas norādīts kā slēgts.",
- "Routes, day plans and distances include what is reported closed.": "Maršruti, dienas plāni un attālumi ietver arī to, kas norādīts kā slēgts.",
  "Runs not to take": "Trases, pa kurām nebraukt",
  "Salzburg": "Zalcburga",
  "Sarajevo": "Sarajeva",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Tiksimies šeit: {0}",
  "You have arrived.": "Jūs esat galā.",
  "Read the steps aloud": "Lasīt soļus skaļi",
- "Use my location to change steps by itself": "Mainīt soļus automātiski pēc manas atrašanās vietas"
+ "Use my location to change steps by itself": "Mainīt soļus automātiski pēc manas atrašanās vietas",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Maršruti izvairās no tā, kas norādīts kā slēgts. Viss pārējais to ietver.",
+ "Directions use what is reported closed too, like everything else here.": "Maršruti ietver arī to, kas norādīts kā slēgts, tāpat kā viss pārējais šeit.",
+ "Closed pistes and lifts": "Slēgtās trases un pacēlāji",
+ "Avoid": "Izvairīties",
+ "Show all": "Rādīt visu",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Tikai maršruti izvairās no tā, ko kūrorts šodien norāda kā slēgtu. Ar “Rādīt visu” arī tie to ietver."
 }

@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Les rutes envolten les pistes planes llargues on poden, avisen de les altres i compten el temps d’empènyer.",
  "Routes through one junction": "Rutes que passen per una cruïlla",
  "Routes to choose from": "Rutes per triar",
- "Routes, day plans and distances avoid what is reported closed.": "Les rutes, els plans del dia i les distàncies eviten el que consta com a tancat.",
- "Routes, day plans and distances include what is reported closed.": "Les rutes, els plans del dia i les distàncies inclouen el que consta com a tancat.",
  "Runs not to take": "Pistes que no has de fer",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Quedem aquí: {0}",
  "You have arrived.": "Has arribat.",
  "Read the steps aloud": "Llegeix els passos en veu alta",
- "Use my location to change steps by itself": "Usa la meva ubicació per canviar de pas sol"
+ "Use my location to change steps by itself": "Usa la meva ubicació per canviar de pas sol",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Les rutes eviten el que consta com a tancat. Tota la resta ho inclou.",
+ "Directions use what is reported closed too, like everything else here.": "Les rutes també inclouen el que consta com a tancat, com tota la resta aquí.",
+ "Closed pistes and lifts": "Pistes i remuntadors tancats",
+ "Avoid": "Evita",
+ "Show all": "Mostra-ho tot",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Només les rutes eviten el que l’estació dona per tancat avui. Amb «Mostra-ho tot» també ho inclouen."
 }

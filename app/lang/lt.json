@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Maršrutai, kur gali, aplenkia ilgas lygias trasas, įspėja apie kitas ir įskaičiuoja stūmimosi laiką.",
  "Routes through one junction": "Maršrutai per vieną sankryžą",
  "Routes to choose from": "Maršrutai pasirinkti",
- "Routes, day plans and distances avoid what is reported closed.": "Maršrutai, dienos planai ir atstumai vengia to, kas nurodyta kaip uždaryta.",
- "Routes, day plans and distances include what is reported closed.": "Maršrutai, dienos planai ir atstumai apima ir tai, kas nurodyta kaip uždaryta.",
  "Runs not to take": "Trasos, kuriomis nesileisti",
  "Salzburg": "Zalcburgas",
  "Sarajevo": "Sarajevas",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Susitikime čia: {0}",
  "You have arrived.": "Atvykote.",
  "Read the steps aloud": "Skaityti žingsnius balsu",
- "Use my location to change steps by itself": "Keisti žingsnius savaime pagal mano vietą"
+ "Use my location to change steps by itself": "Keisti žingsnius savaime pagal mano vietą",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Maršrutai vengia to, kas nurodyta kaip uždaryta. Visa kita tai įtraukia.",
+ "Directions use what is reported closed too, like everything else here.": "Maršrutai apima ir tai, kas nurodyta kaip uždaryta, kaip ir visa kita čia.",
+ "Closed pistes and lifts": "Uždarytos trasos ir keltuvai",
+ "Avoid": "Vengti",
+ "Show all": "Rodyti viską",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Tik maršrutai vengia to, ką kurortas šiandien nurodo kaip uždarytą. Pasirinkus „Rodyti viską“, ir jie tai įtraukia."
 }

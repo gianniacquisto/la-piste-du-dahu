@@ -408,8 +408,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Rutter går runt långa platta pister där det går, varnar för de andra och räknar in tiden för att sparka.",
  "Routes through one junction": "Vägar genom en korsning",
  "Routes to choose from": "Rutter att välja mellan",
- "Routes, day plans and distances avoid what is reported closed.": "Vägar, dagsplaner och avstånd undviker det som rapporteras stängt.",
- "Routes, day plans and distances include what is reported closed.": "Vägar, dagsplaner och avstånd tar med det som rapporteras stängt.",
  "Runs not to take": "Pister att inte ta",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -931,5 +929,11 @@
  "Let’s meet here: {0}": "Vi ses här: {0}",
  "You have arrived.": "Du är framme.",
  "Read the steps aloud": "Läs upp stegen",
- "Use my location to change steps by itself": "Använd min position för att byta steg automatiskt"
+ "Use my location to change steps by itself": "Använd min position för att byta steg automatiskt",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Vägar undviker det som rapporteras stängt. Allt annat tar med det.",
+ "Directions use what is reported closed too, like everything else here.": "Vägar tar också med det som rapporteras stängt, som allt annat här.",
+ "Closed pistes and lifts": "Stängda pister och liftar",
+ "Avoid": "Undvik",
+ "Show all": "Visa alla",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Bara vägar undviker det som skidorten rapporterar stängt i dag. Med ”Visa alla” tar de också med det."
 }
