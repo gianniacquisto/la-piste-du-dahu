@@ -430,8 +430,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Маршрутите заобикалят дългите равни писти, където могат, предупреждават за останалите и включват времето за оттласкване.",
  "Routes through one junction": "Маршрути през едно разклонение",
  "Routes to choose from": "Маршрути за избор",
- "Routes, day plans and distances avoid what is reported closed.": "Маршрутите, дневните планове и разстоянията избягват обявеното за затворено.",
- "Routes, day plans and distances include what is reported closed.": "Маршрутите, дневните планове и разстоянията включват обявеното за затворено.",
  "Runs not to take": "Писти, които да не карате",
  "Salzburg": "Залцбург",
  "Sarajevo": "Сараево",
@@ -982,5 +980,11 @@
  "Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.": "Намерете най-бързия път от A до B. На всяко разклонение изберете накъде да продължите, тук или на картата. Връщане назад няма.",
  "{0} so far. You are at {1}, and B is at {2}.": "{0} дотук. Вие сте на {1}, а B е на {2}.",
  "Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.": "Днес загадката е еднаква за всички. Всичко се смята за отворено, а времената са за скиор със средно ниво.",
- "Show me the best way": "Покажи най-добрия път"
+ "Show me the best way": "Покажи най-добрия път",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Маршрутите избягват обявеното за затворено. Всичко останало го включва.",
+ "Directions use what is reported closed too, like everything else here.": "Маршрутите включват и обявеното за затворено, както всичко останало тук.",
+ "Closed pistes and lifts": "Затворени писти и лифтове",
+ "Avoid": "Избягвай",
+ "Show all": "Покажи всички",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Само маршрутите избягват това, което курортът обявява за затворено днес. С „Покажи всички“ и те го включват."
 }

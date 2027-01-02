@@ -430,8 +430,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Marsruudid lähevad võimalusel pikkadest tasastest nõlvadest mööda, hoiatavad teiste eest ja arvestavad tõukamise aega.",
  "Routes through one junction": "Marsruudid läbi ühe ristmiku",
  "Routes to choose from": "Marsruudid valikuks",
- "Routes, day plans and distances avoid what is reported closed.": "Teekonnad, päevaplaanid ja kaugused väldivad seda, mis on suletuks märgitud.",
- "Routes, day plans and distances include what is reported closed.": "Teekonnad, päevaplaanid ja kaugused sisaldavad ka seda, mis on suletuks märgitud.",
  "Runs not to take": "Nõlvad, millele mitte minna",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -982,5 +980,11 @@
  "Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.": "Leia kiireim tee punktist A punkti B. Vali igal ristumiskohal, kust edasi minna, siin või kaardil. Tagasi võtta ei saa.",
  "{0} so far. You are at {1}, and B is at {2}.": "Seni {0}. Oled kõrgusel {1} ja B on kõrgusel {2}.",
  "Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.": "Täna on kõigil sama mõistatus. Kõik loetakse avatuks ja ajad kehtivad keskmise tasemega suusatajale.",
- "Show me the best way": "Näita parimat teed"
+ "Show me the best way": "Näita parimat teed",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Teekonnad väldivad seda, mis on suletuks märgitud. Kõik muu arvestab ka seda.",
+ "Directions use what is reported closed too, like everything else here.": "Teekonnad kasutavad ka seda, mis on suletuks märgitud, nagu kõik muu siin.",
+ "Closed pistes and lifts": "Suletud nõlvad ja tõstukid",
+ "Avoid": "Väldi",
+ "Show all": "Näita kõiki",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Ainult teekonnad väldivad seda, mille keskus on täna suletuks märkinud. Valikuga „Näita kõiki“ kasutavad ka need seda."
 }

@@ -430,8 +430,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Ruter går uden om lange flade pister, hvor de kan, advarer om de andre og regner tiden til at skubbe med.",
  "Routes through one junction": "Ruter gennem ét kryds",
  "Routes to choose from": "Ruter at vælge mellem",
- "Routes, day plans and distances avoid what is reported closed.": "Ruter, dagsplaner og afstande undgår det, der er meldt lukket.",
- "Routes, day plans and distances include what is reported closed.": "Ruter, dagsplaner og afstande tager det med, der er meldt lukket.",
  "Runs not to take": "Pister, du ikke skal tage",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -982,5 +980,11 @@
  "Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.": "Find den hurtigste vej fra A til B. Vælg vejen videre ved hvert knudepunkt, her eller på kortet. Du kan ikke gå tilbage.",
  "{0} so far. You are at {1}, and B is at {2}.": "{0} indtil nu. Du er i {1}, og B ligger i {2}.",
  "Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.": "Alle får den samme gåde i dag. Alt regnes som åbent, og tiderne gælder for en øvet skiløber.",
- "Show me the best way": "Vis mig den bedste vej"
+ "Show me the best way": "Vis mig den bedste vej",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Ruter undgår det, der er meldt lukket. Alt andet tager det med.",
+ "Directions use what is reported closed too, like everything else here.": "Ruter tager også det med, der er meldt lukket, ligesom alt andet her.",
+ "Closed pistes and lifts": "Lukkede pister og lifte",
+ "Avoid": "Undgå",
+ "Show all": "Vis alle",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Kun ruter undgår det, som skiområdet melder lukket i dag. Med “Vis alle” tager de det også med."
 }

@@ -17,7 +17,7 @@ def test_compare_opens_on_the_piste_it_names(tmp_path):
 const fs=require('fs'),dir={json.dumps(str(ROOT / "docs" / "winter"))};let S;
 {graph}
 {line("const wants=")}
-{re.search(r"^const allOn=.*?^  return recs}", src, re.M | re.S)[0].replace("closed()", "[]")}
+{re.search(r"^const allOn=.*?^  return recs}", src, re.M | re.S)[0].replace("S.closed", "[]")}
 {re.search(r"const colours=c=>.*?(?=;$)", src, re.M)[0]};
 {re.search(r"^function first[(].*?(?=^[$])", src, re.M | re.S)[0]}
 const bad=[];let n=0;

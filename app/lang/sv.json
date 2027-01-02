@@ -430,8 +430,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Rutter går runt långa platta pister där det går, varnar för de andra och räknar in tiden för att sparka.",
  "Routes through one junction": "Vägar genom en korsning",
  "Routes to choose from": "Rutter att välja mellan",
- "Routes, day plans and distances avoid what is reported closed.": "Vägar, dagsplaner och avstånd undviker det som rapporteras stängt.",
- "Routes, day plans and distances include what is reported closed.": "Vägar, dagsplaner och avstånd tar med det som rapporteras stängt.",
  "Runs not to take": "Pister att inte ta",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -982,5 +980,11 @@
  "Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.": "Hitta den snabbaste vägen från A till B. Välj väg vidare vid varje korsning, här eller på kartan. Det går inte att gå tillbaka.",
  "{0} so far. You are at {1}, and B is at {2}.": "{0} hittills. Du är på {1} och B ligger på {2}.",
  "Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.": "Alla får samma gåta i dag. Allt räknas som öppet, och tiderna gäller för en medelgod skidåkare.",
- "Show me the best way": "Visa den bästa vägen"
+ "Show me the best way": "Visa den bästa vägen",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Vägar undviker det som rapporteras stängt. Allt annat tar med det.",
+ "Directions use what is reported closed too, like everything else here.": "Vägar tar också med det som rapporteras stängt, som allt annat här.",
+ "Closed pistes and lifts": "Stängda pister och liftar",
+ "Avoid": "Undvik",
+ "Show all": "Visa alla",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Bara vägar undviker det som skidorten rapporterar stängt i dag. Med ”Visa alla” tar de också med det."
 }

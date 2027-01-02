@@ -430,8 +430,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Les rutes envolten les pistes planes llargues on poden, avisen de les altres i compten el temps d’empènyer.",
  "Routes through one junction": "Rutes que passen per una cruïlla",
  "Routes to choose from": "Rutes per triar",
- "Routes, day plans and distances avoid what is reported closed.": "Les rutes, els plans del dia i les distàncies eviten el que consta com a tancat.",
- "Routes, day plans and distances include what is reported closed.": "Les rutes, els plans del dia i les distàncies inclouen el que consta com a tancat.",
  "Runs not to take": "Pistes que no has de fer",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -982,5 +980,11 @@
  "Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.": "Trobeu el camí més ràpid d’A a B. A cada cruïlla, trieu per on continuar, aquí o al mapa. No es pot tornar enrere.",
  "{0} so far. You are at {1}, and B is at {2}.": "{0} fins ara. Sou a {1}, i B és a {2}.",
  "Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.": "Avui tothom té el mateix enigma. Es considera que tot és obert, i els temps són els d’un esquiador de nivell intermedi.",
- "Show me the best way": "Mostra el millor camí"
+ "Show me the best way": "Mostra el millor camí",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Les rutes eviten el que consta com a tancat. Tota la resta ho inclou.",
+ "Directions use what is reported closed too, like everything else here.": "Les rutes també inclouen el que consta com a tancat, com tota la resta aquí.",
+ "Closed pistes and lifts": "Pistes i remuntadors tancats",
+ "Avoid": "Evita",
+ "Show all": "Mostra-ho tot",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Només les rutes eviten el que l’estació dona per tancat avui. Amb «Mostra-ho tot» també ho inclouen."
 }

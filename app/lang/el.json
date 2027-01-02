@@ -430,8 +430,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Οι διαδρομές παρακάμπτουν τις μεγάλες επίπεδες πίστες όπου γίνεται, προειδοποιούν για τις άλλες και μετρούν τον χρόνο για σπρώξιμο.",
  "Routes through one junction": "Διαδρομές από μία διασταύρωση",
  "Routes to choose from": "Διαδρομές προς επιλογή",
- "Routes, day plans and distances avoid what is reported closed.": "Οι διαδρομές, τα ημερήσια πλάνα και οι αποστάσεις αποφεύγουν ό,τι αναφέρεται κλειστό.",
- "Routes, day plans and distances include what is reported closed.": "Οι διαδρομές, τα ημερήσια πλάνα και οι αποστάσεις περιλαμβάνουν ό,τι αναφέρεται κλειστό.",
  "Runs not to take": "Πίστες που να μην πάρετε",
  "Salzburg": "Σάλτσμπουργκ",
  "Sarajevo": "Σαράγεβο",
@@ -982,5 +980,11 @@
  "Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.": "Βρείτε την πιο γρήγορη διαδρομή από το A στο B. Σε κάθε διασταύρωση επιλέξτε τη συνέχεια, εδώ ή στον χάρτη. Δεν υπάρχει επιστροφή.",
  "{0} so far. You are at {1}, and B is at {2}.": "{0} ως τώρα. Βρίσκεστε στα {1} και το B στα {2}.",
  "Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.": "Σήμερα όλοι έχουν τον ίδιο γρίφο. Όλα θεωρούνται ανοιχτά και οι χρόνοι αφορούν σκιέρ μεσαίου επιπέδου.",
- "Show me the best way": "Δείξε μου την καλύτερη διαδρομή"
+ "Show me the best way": "Δείξε μου την καλύτερη διαδρομή",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Οι διαδρομές αποφεύγουν ό,τι αναφέρεται κλειστό. Όλα τα άλλα το περιλαμβάνουν.",
+ "Directions use what is reported closed too, like everything else here.": "Οι διαδρομές περιλαμβάνουν και ό,τι αναφέρεται κλειστό, όπως όλα τα άλλα εδώ.",
+ "Closed pistes and lifts": "Κλειστές πίστες και αναβατήρες",
+ "Avoid": "Αποφυγή",
+ "Show all": "Εμφάνιση όλων",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Μόνο οι διαδρομές αποφεύγουν ό,τι το χιονοδρομικό αναφέρει κλειστό σήμερα. Με το «Εμφάνιση όλων» το περιλαμβάνουν κι αυτές."
 }

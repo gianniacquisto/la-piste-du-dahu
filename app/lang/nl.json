@@ -430,8 +430,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Routes gaan waar mogelijk om lange vlakke pistes heen, waarschuwen voor de andere en tellen de duwtijd mee.",
  "Routes through one junction": "Routes door één kruispunt",
  "Routes to choose from": "Routes om uit te kiezen",
- "Routes, day plans and distances avoid what is reported closed.": "Routes, dagplannen en afstanden vermijden wat als gesloten is gemeld.",
- "Routes, day plans and distances include what is reported closed.": "Routes, dagplannen en afstanden bevatten ook wat als gesloten is gemeld.",
  "Runs not to take": "Pistes om niet te nemen",
  "Salzburg": "Salzburg",
  "Sarajevo": "Sarajevo",
@@ -982,5 +980,11 @@
  "Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.": "Vind de snelste weg van A naar B. Kies op elk kruispunt hoe je verdergaat, hier of op de kaart. Je kunt niet terug.",
  "{0} so far. You are at {1}, and B is at {2}.": "Tot nu toe {0}. Je bent op {1} en B ligt op {2}.",
  "Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.": "Iedereen heeft vandaag dezelfde puzzel. Alles telt als open en de tijden gelden voor een gemiddelde skiër.",
- "Show me the best way": "Toon de beste weg"
+ "Show me the best way": "Toon de beste weg",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Routes vermijden wat als gesloten is gemeld. Al het andere telt het mee.",
+ "Directions use what is reported closed too, like everything else here.": "Routes gebruiken ook wat als gesloten is gemeld, net als al het andere hier.",
+ "Closed pistes and lifts": "Gesloten pistes en liften",
+ "Avoid": "Vermijden",
+ "Show all": "Alles tonen",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Alleen routes vermijden wat een skigebied vandaag als gesloten meldt. Met ‘Alles tonen’ gebruiken ook zij het."
 }

@@ -430,8 +430,6 @@
  "Routes go around long flat pistes where they can, warn you about the others and count the time to push.": "Las rutas rodean las pistas llanas largas donde pueden, avisan de las demás y cuentan el tiempo de empujar.",
  "Routes through one junction": "Rutas que pasan por un cruce",
  "Routes to choose from": "Rutas a elegir",
- "Routes, day plans and distances avoid what is reported closed.": "Las rutas, los planes del día y las distancias evitan lo que consta como cerrado.",
- "Routes, day plans and distances include what is reported closed.": "Las rutas, los planes del día y las distancias incluyen lo que consta como cerrado.",
  "Runs not to take": "Pistas que no conviene tomar",
  "Salzburg": "Salzburgo",
  "Sarajevo": "Sarajevo",
@@ -982,5 +980,11 @@
  "Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.": "Encuentra el camino más rápido de A a B. En cada cruce, elige por dónde seguir, aquí o en el mapa. No hay vuelta atrás.",
  "{0} so far. You are at {1}, and B is at {2}.": "{0} hasta ahora. Estás a {1}, y B está a {2}.",
  "Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.": "Hoy todos tienen el mismo acertijo. Todo se considera abierto, y los tiempos son los de un esquiador de nivel intermedio.",
- "Show me the best way": "Mostrar el mejor camino"
+ "Show me the best way": "Mostrar el mejor camino",
+ "Directions avoid what is reported closed. Everything else counts it too.": "Las rutas evitan lo que consta como cerrado. Todo lo demás lo incluye.",
+ "Directions use what is reported closed too, like everything else here.": "Las rutas también incluyen lo que consta como cerrado, como todo lo demás aquí.",
+ "Closed pistes and lifts": "Pistas y remontes cerrados",
+ "Avoid": "Evitar",
+ "Show all": "Mostrar todo",
+ "Only directions avoid what a resort reports closed today. “Show all” uses it there too.": "Solo las rutas evitan lo que la estación da por cerrado hoy. Con «Mostrar todo» también lo incluyen."
 }
