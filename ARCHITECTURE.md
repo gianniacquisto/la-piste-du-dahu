@@ -119,7 +119,9 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 **What an area opens on.** `opens()` gives the first question of a season: the colours in winter, all the waymarked routes in summer, or mapping a hike where the area has none. That question is left out of the address. `above()` leads back to it, and `BETA` lists the activities that carry a Beta label.
 
-**Hints.** `hint()` shows the three hints of a first visit in `#hint`, over the map, and `panel()` calls it each time. `HINTS()` holds the texts, with a summer version of the last two. `ski-hint` counts the hints that are over: `begin()` sets it to 0 when `known()` finds no earlier visit, and no value means none to show. `hint()` also decides when one has been followed: an area opened, a piste or lift tapped (in summer a waymarked route, or two taps where there is none), another question asked. Pulling the panel all the way up (`rise()`) ends the third too. `greetAgain()` starts over. Keep it at three: to tell of something new, reword one. Then look at them at `#welcome` on a phone-sized and a desktop window, in a longer language such as German, and run `tests/test_hints.py`.
+**The menu.** `features()` lists what the menu holds on the page that is open, in groups of `[icon, name, what a tap does, other words, a line for the results]`, and leaves out what an area lacks. `openMenu()` draws it in `#menu`, and `listMenu()` filters it. A new feature belongs there, with words people may type for it. Its name is best the one it already has elsewhere (`NAME`, `GROUP`). Lifts and pistes come from `matches()`, the search of Navigate, and `headTo()` opens the way to one. Translations go by English text, so the menu of a restaurant is "Food menu" there, a text of its own.
+
+**Hints.** `hint()` shows the three hints of a first visit in `#hint`, over the map, and `panel()` calls it each time. `HINTS()` holds the texts, with a summer version of the last two. `ski-hint` counts the hints that are over: `begin()` sets it to 0 when `known()` finds no earlier visit, and no value means none to show. `hint()` also decides when one has been followed: an area opened, a piste or lift tapped (in summer a waymarked route, or two taps where there is none), another question asked. Opening the menu (`openMenu()`) ends the third too. `greetAgain()` starts over. Keep it at three: to tell of something new, reword one. Then look at them at `#welcome` on a phone-sized and a desktop window, in a longer language such as German, and run `tests/test_hints.py`.
 
 **Posters.** `posterOf()` says what goes on a poster: title, figures, metres on each colour, and the `view` the map has to show. `print()` draws the still one and each frame of the turning one with the map's own code: it borrows the two canvases, `cam`, `S`, `view` and the theme, sets them to the size of the sheet, and gives everything back before the browser paints again. A new variable that the drawing depends on therefore belongs in `was` there. `POSTER` is set meanwhile, and `lid()`, `fit()`, `north()` and `draw()` look at it. A device that cannot hold the full size gets half of it. `credits()` writes the credits on every kind, on the one to print only that of Copernicus; `cop` in the summary of an area (`export.py`) marks the seven with Copernicus terrain.
 
@@ -215,8 +217,9 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | When it is light or dark | `app/static/night.js` |
 | Favourites | the `Favourites` section in the template, and `sameRoute()` in `Graph` |
 | Posters | the `Poster` section in the template |
-| A tile on the first page of skiing | `NAME`, `GIST` and `Q` in the template, and its group in `REST` (the tiles behind More) |
-| A screen that is not about one area | `SHELF` in the template, for its button above the list of mountains |
+| A tile on the first page of skiing | `NAME`, `GIST` and `Q` in the template |
+| Something in the menu | `features()` in the template; a question about pistes that needs no icon goes in `REST` |
+| A screen that is not about one area | `SHELF` in the template, for its button above the list of mountains and its place in the menu |
 | A way to sort the list of mountains | `MEASURES` in the template, and `stats()` in `export.py` for its figures |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |

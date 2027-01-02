@@ -18,11 +18,42 @@ def keys(name):
 
 def test_every_tile_has_a_name_a_gist_and_an_answer():
     answers = set(re.findall(r"^(\w+):\{t:\(\)=>", SRC, re.M))
-    behind = re.findall(r"'(\w+)'", "".join(re.findall(r"\),\[('.*?)\]\]", line("const REST="))))
+    behind = re.findall(r"'(\w+)'", line("const REST="))
+    menu = re.findall(r"item\('(\w+)'", re.search(r"^function features\(\)\{.*?^let MENU", SRC, re.M | re.S)[0])
     shown = re.findall(r"'(\w+)'", "".join(re.findall(r"tiles\(([^)]*)\)", SRC)))
-    assert len(behind) == len(set(behind)) >= 8 and not set(behind) & set(shown)
-    for k in {*behind, *shown}:
+    assert len(behind) == len(set(behind)) >= 8 and not set(behind) & {*shown, *menu}
+    for k in {*behind, *menu, *shown}:
         assert k in answers and k in keys("NAME") and k in keys("GIST"), k
+    assert keys("NAME") - {"best"} == {*behind, *menu}  # every question can be found in the menu
+
+
+def menu_code():
+    """features() and the search of the menu, as they are on the page."""
+    return "\n".join([re.search(r"^const menuTab=.*?^function listMenu", SRC, re.M | re.S)[0].removesuffix("function listMenu")])
+
+
+STAND_INS = """const tr=(en,fr)=>en,icon=i=>i,phone=()=>1,S={},NAME=new Proxy({},{get:(_,k)=>()=>k}),GIST=NAME,CAN=1,SAVED=new Set,REST=['longest'],D={amenities:[1],routes:[1]},groupOf=o=>o;
+const GROUP=()=>['Toilets','Restaurants','Bars','Ski rental','Ski schools'],SHELF=()=>[['route','The daily dahu',()=>{},''],['chart','Graph lab',()=>{}]],isLive=()=>S.live,snows=()=>S.snow,favs=()=>[],$=()=>({hidden:S.nogps});
+"""
+
+
+def test_the_menu_holds_only_what_is_there(tmp_path):
+    names = js(tmp_path, STAND_INS + menu_code() + """
+const at=s=>{for(const k in S)delete S[k];Object.assign(S,s);return features().flatMap(x=>x[1]).filter(Boolean).map(x=>x[1])};
+console.log(JSON.stringify([at({key:'a',live:1}),at({key:'a',nogps:1}),at({key:'a',summer:1}),at({snow:1}),at({summer:1,snow:1})]))""")
+    full, bare, summer, home, warm = names
+    assert {"Directions", "Where am I?", "Food and drink", "Open today", "sun", "Use offline", "longest", "Graph lab"} <= set(full)
+    assert "Toilets" not in full  # the stand-in area has a restaurant only
+    assert not {"Where am I?", "Open today"} & set(bare)
+    assert {"trail", "hike", "reach", "Weather"} <= set(summer) and not {"Directions", "sun", "longest"} & set(summer)
+    assert "Where it snows" in home and "Where it snows" not in warm and "Favourites" not in home
+
+
+def test_the_menu_finds_words_in_any_alphabet(tmp_path):
+    assert js(tmp_path, STAND_INS + menu_code() + """
+const has=(t,q)=>hasAll(plain1(t),plain1(q).trim());
+console.log(JSON.stringify([has('Food and drink lunch, coffee','LUN'),has('Τουαλέτες','τουαλετ'),has('Тоалетни','тоал'),has('Sun clock','lock'),has('Blue or green way down','green blue')]))""") == [
+        True, True, True, False, True]
 
 
 def test_every_order_of_the_list_is_one_word_of_the_address():

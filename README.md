@@ -10,12 +10,13 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 
 | Every area on one map | How far you get in an hour | Directions, one step at a time | Footpaths in summer |
 |:---:|:---:|:---:|:---:|
-| <img src=".github/readme/areas.jpg" width="190" alt="Map of Europe with a pin for each ski area, with the snow forecast for the next seven days switched on"> | <img src=".github/readme/far.jpg" width="190" alt="Pistes coloured from orange to purple by the time it takes to reach them from Furi, above Zermatt: 77% in one hour"> | <img src=".github/readme/steps.jpg" width="190" alt="Step 1 of 9: the Patrullarve lift, 8 minutes, then the pistes to follow"> | <img src=".github/readme/hike.jpg" width="190" alt="Summer map of Zermatt and Cervinia with its waymarked routes and mountain huts"> |
+| <img src=".github/readme/areas.jpg" width="190" alt="Map of Europe with a pin for each ski area, with the snow forecast for the next seven days switched on"> | <img src=".github/readme/far.jpg" width="190" alt="Pistes coloured from orange to purple by the time it takes to reach them from Furi, above Zermatt: 76% in one hour"> | <img src=".github/readme/steps.jpg" width="190" alt="Step 1 of 9: the Patrullarve lift, 8 minutes, then the pistes to follow"> | <img src=".github/readme/hike.jpg" width="190" alt="Summer map of Zermatt and Cervinia with its waymarked routes and mountain huts"> |
 
 ## What it does
 
 - **Find the way.** Up to three routes from A to B, on the piste colours you choose, with step-by-step directions. It can avoid drag lifts, and flat pistes if you are on a snowboard. Your phone can read each step aloud and move on by itself.
 - **Meet up, and get home.** Send a friend a link, and their phone finds the spot you both reach soonest. A countdown tells you when to turn back for the last lift.
+- **Find it in the menu.** One button names every feature on one sheet, with a search that understands words such as "lunch" or "last lift".
 - **Tap the map.** Any piste or lift answers three questions: how to get there, how far you can go from it, and what is near. Twist with two fingers to turn the map around the spot you are looking at.
 - **Plan the day.** How far you can get, spreading over the map minute by minute, the most new skiing in the hours you have, the best place to meet, the longest and the steepest runs, and the places where you could get stuck.
 - **Follow the sun.** See which pistes are in the sun now, with the mountains' shadows on the map, or slide through the day to find out when they will be.
