@@ -6,6 +6,7 @@ What each part of the app does, the rules it follows and the limits of its data.
 - [Where am I?](#where-am-i)
 - [Open today](#open-today)
 - [Weather](#weather)
+- [Coming snow](#coming-snow)
 - [Sun clock](#sun-clock)
 - [Navigate: directions, toilets, restaurants, bars and shops](#navigate-directions-toilets-restaurants-bars-and-shops)
 - [Ski touring](#ski-touring)
@@ -107,6 +108,14 @@ The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and 
 Each area opens with a line of weather: the temperature at its highest lift, and the snow, wind or sky to expect. It leads to `#piau-weather`: now, the next 24 hours and seven days, at the top or the base, with new snow, gusts and the freezing level. Hours and days are those of the area (`ZONES`).
 
 The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and no server. It is free for non-commercial use only, up to 10,000 calls a day, under CC BY 4.0, so the credit under the forecast has to stay. Its terms count voluntary donations as non-commercial, which covers the Buy Me a Coffee button. Check them again before adding adverts or anything paid. A forecast is asked for again after half an hour (`FRESH`). The last six areas are kept in the browser for a day (`KEPT`), so there is something to read without signal; the page then says how old it is. These are model estimates, not the resort's own measurements, and snow depth is left out on purpose because models are poor at it in mountains.
+
+## Coming snow
+
+In winter the pins on the map of all areas are coloured by the new snow forecast for the next seven days, today included, and the names carry the amount. A tap on a day shows that day alone. Areas with most snow are named first. A tap on the line above the days lists the five areas that get most, in the chosen country and mountain range. The list of mountains can be sorted by the snow of the seven days.
+
+- The amounts are for the highest lift station of each area, as on its weather page, and are estimates by weather models. Today's is for the whole day, so part of it may have fallen already. Days are counted in Paris time everywhere. They say nothing about the snow that was there before, and the last days are less certain than the first.
+- They come from [Open-Meteo](https://open-meteo.com/) too (CC BY 4.0, credited in the list), but through one file made four times a day for everybody, from October to May. Asking for 217 areas counts as 217 calls, so about 46 visitors a day would use up the free limit if each browser asked by itself.
+- A forecast older than 30 hours (`STALE`) is not shown, nor an area with a day missing: its pin is then yellow, as in summer.
 
 ## Sun clock
 
