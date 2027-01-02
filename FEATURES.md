@@ -15,6 +15,7 @@ What each part of the app does, the rules it follows and the limits of its data.
 - [The map](#the-map)
 - [The page](#the-page)
 - [Pages for search engines](#pages-for-search-engines)
+- [Map fixes for mappers](#map-fixes-for-mappers)
 
 ## Questions and how they are answered
 
@@ -278,3 +279,19 @@ Two more kinds of page are made the same way, and a test checks both:
 They share `app/static/page.css`. Their pictures, also used as link previews, are taken from the built map: run `node bench/pictures.js <area>` for a new area, or without names after a change to how the map looks. An area's resorts get theirs in the same run. It starts Python for them: set `PYTHON` if yours is not `python`.
 
 The home page is one address in all languages. What search engines and link previews read there (`share`, `areas`) is in French, with "plan des pistes" beside the name, since that is what most people type; in English they search for "ski map". Avoid "carte des pistes", which mostly brings up cycle paths.
+
+## Map fixes for mappers
+
+[lapistedudahu.eu/fix/](https://lapistedudahu.eu/fix/) lists places where OpenStreetMap looks wrong or incomplete, for people who edit the map. It covers a few areas for now (`FIXES` in `skigraph/fixes.py`), in English only. The app does not link to it and search engines are asked not to list it. Each place links to the map object, to the editor and to a new map note. The page asks mappers to put `#lapistedudahu` in their changeset comment.
+
+Before inviting people to work through the lists together, follow the [Organised Editing Guidelines](https://osmfoundation.org/wiki/Organised_Editing_Guidelines): a wiki page for the activity, and a post to the affected communities at least two weeks ahead.
+
+| List | What is listed |
+|---|---|
+| Lifts without a line | both stations are mapped, at least 50 m apart, and no lift line passes within 60 m of both |
+| Pistes that may be drawn uphill | the line climbs 15 m or more on the terrain and hardly goes down. Runs tagged as two-way or for classic cross-country are left out |
+| Pistes with an outline and no line | named, falls 50 m or more. Freeride, training slopes and the areas with `outlines` are left out |
+| Lifts without a name | except carpets, rope tows and funiculars |
+| Pistes without a name or number | 300 m or longer, with a difficulty |
+
+These are candidates, not proven mistakes. Of the 39 runs that the uphill rule found in all areas on 2 January 2027, a second terrain model (Copernicus) agreed that 33 climb by more than 5 m. Climbs of less than 15 m are left out because the two models then disagreed about as often as not. The lists show the map as last downloaded, so something may be fixed already. Nothing edits OpenStreetMap by itself.
