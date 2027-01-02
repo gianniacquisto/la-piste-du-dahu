@@ -32,7 +32,7 @@ What each part of the app does, the rules it follows and the limits of its data.
 | Steepest runs | average gradient, and the steepest 100 m in a row along the run (red and black only) |
 | The random skier | a Markov chain that picks each way on with equal chance: its stationary distribution, and expected hitting times from the fundamental matrix |
 | So near, yet so far | all-pairs `dijkstra`, over places 50 to 200 m apart |
-| Graph lab, under *Compare* | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas. *Most vertical per hour*, from the shortest path back to each lift, and the busiest junction, from `edge_betweenness_centrality`, are rankings there |
+| Graph lab, above the list of mountains | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas. *Most vertical per hour*, from the shortest path back to each lift, and the busiest junction, from `edge_betweenness_centrality`, are ways to sort that list |
 
 `skigraph/analyze.py` has one function for each answer worked out ahead of time; the rest are computed in the browser.
 
@@ -60,7 +60,7 @@ The settings switch between ski and snowboard. On a snowboard the flat stretches
 
 ### Comparing areas
 
-`#stats` compares all the areas: totals, colours, and a ranking by length, lifts, height, steepness and more. A resort inside a linked area is counted once, with that area.
+The list of mountains can be sorted: by height, length, lifts, steepness, the longest run and more, or in summer by the length of footpaths and the number of waymarked routes (`MEASURES`). Each area shows the value it is sorted by, and where a piste or lift is behind it, its name; a tap then opens the area on that piste. The search box and the two menus work with any order. The order is in the address, as in `#list-bykm`, and the older `#stats` opens the list by length of pistes. Totals for all the areas are at the top of the graph lab (`#stats-lab`), where a resort inside a linked area is counted once, with that area.
 
 ## The daily dahu
 
@@ -90,7 +90,7 @@ The page asks [LiftRadar](https://liftradar.eu/api) (CC BY 4.0) which lifts and 
 
 Each area opens with a line of weather: the temperature at its highest lift, and the snow, wind or sky to expect. It leads to `#piau-weather`: now, the next 24 hours and seven days, at the top or the base, with new snow, gusts and the freezing level.
 
-The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and no server. It is free for non-commercial use only, up to 10,000 calls a day, under CC BY 4.0, so the credit under the forecast has to stay. Its terms count voluntary donations as non-commercial, which covers the Buy Me a Coffee button. Check them again before adding adverts or anything paid. A forecast is asked for again after half an hour (`FRESH`). The last six areas are kept in the browser for a day (`KEPT`), so there is something to read without signal; the page then says how old it is. These are model estimates, not the resort's own measurements, and snow depth is left out on purpose because models are poor at it in mountains. The welcome film shows Zermatt's weather beside its lifts.
+The browser asks [Open-Meteo](https://open-meteo.com/) directly, with no key and no server. It is free for non-commercial use only, up to 10,000 calls a day, under CC BY 4.0, so the credit under the forecast has to stay. Its terms count voluntary donations as non-commercial, which covers the Buy Me a Coffee button. Check them again before adding adverts or anything paid. A forecast is asked for again after half an hour (`FRESH`). The last six areas are kept in the browser for a day (`KEPT`), so there is something to read without signal; the page then says how old it is. These are model estimates, not the resort's own measurements, and snow depth is left out on purpose because models are poor at it in mountains.
 
 ## Navigate: directions, toilets, restaurants, bars and shops
 
@@ -127,7 +127,7 @@ Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened.
 
 ### All areas
 
-On a phone the home page opens on the map of all areas, with two more tabs: the list of areas, highest first (`#list`), and the comparison (`#stats`). Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it.
+On a phone the home page opens on the map of all areas, and a second tab holds the list of mountains (`#list`), highest first, with its search box, the same two menus and the choice of order. Buttons above the list lead to screens that are not a mountain, the daily dahu and the graph lab (`SHELF`). Wide screens show the map and the list side by side, without tabs. Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it.
 
 Two menus narrow that map to a country, a mountain range or both, and move it there; on wide screens the list beside it follows. The choice is in the address, as in `#map-france-alps`. An area on a border counts in both countries.
 
@@ -159,7 +159,17 @@ Villages are picked the same way, by their distance to a larger one, and more of
 
 ### Tabs and addresses
 
-The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on the four colours and a tile for each question (`NAME`, `GIST`). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device. Tapping a piste or lift on the map shows its details, except while choosing a start and finish.
+The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on the four colours and two tiles, how far one gets and what to ski in a few hours. The tiles of the other questions wait behind **More**, in groups (`REST`; `NAME` and `GIST` hold what a tile says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device.
+
+### Tapping the map
+
+A tap on the winter map picks the closest piste or lift and gives three answers about it, each a button to the whole answer (`three()`):
+
+- **Take me there:** the time from the visitor, or else from the start they picked or the base, with today's closures and their colours.
+- **How far from here?** The share of the pistes within an hour of the tapped place.
+- **What is near?** The closest toilet, restaurant or bar, and the time to it.
+
+The figures of the piste or lift follow, with buttons to start a route there or to mark a lift as closed. "From here" means the junction nearest to the tapped point, along that piste or lift. The tap does something else where the question needs it: it picks a start or finish in directions, the start in "How far can I get?", a route in touring, and a stop of the hike in summer.
 
 ### The panel
 
@@ -179,9 +189,9 @@ It opens light or dark to match the device and changes with it. The half-filled 
 
 The app is in English, French and 22 more European languages: it follows the browser language, the settings have a list, and addresses like `#avoriaz-fr` open one resort in one language. English and French sit inline in the template as `tr('English','French')`. The others are in `app/lang/<language>.json`, by English text; `skigraph/langs.py` explains how values and plurals are written. After adding or changing a text, run `python -m skigraph.langs`, which lists what each language lacks, and translate it. Until then it shows in English. The texts of the plain pages for search engines are in `app/lang/pages/`, in the same way. The notes on single resorts and the privacy note are in English and French only.
 
-### Welcome page
+### Hints for a first visit
 
-A first visitor at the bare address gets a film of about a minute that plays by itself. The camera goes once around one real area while the app answers its own questions there: a route, colours, a closed lift, a day, the nearest toilet, saving the resort for offline use (shown, not done), touring and summer. It skips like stories: tap the right side for the next stop and the left third for the one before, hold to pause, or use the arrow keys. The other controls are pause, language and the way into the app; with reduced motion set on the device, it cuts between still views. It ends on the map of all areas with a search box. Links to an area, anyone who has used the app on that device, saved areas and the installed app skip it. `#welcome` or "Watch the tour of the app" at the end of the home page opens it again. The area, route and touring route are `GUIDE` in the template; to show a new feature, add an entry to `stops`.
+A first visitor lands on the real map and gets three short hints, one at a time, in a dark card over it. On the map of all areas: tap a ski area or zoom in to it. In an area: tap any piste or lift for the way there, how far you can go from it and what is near. Then: the panel has more, such as the weather and ideas for the day. In summer the last two speak of walks. Each goes by itself once it has been followed, or with its cross. A link straight to an area starts at the second. Anyone who used the app before on that device sees none. "Show the hints again" at the end of the home page, or `#welcome`, starts them over. On a phone an open area's hint steps aside while a message shows in the same place.
 
 ### Favourites and offline
 
