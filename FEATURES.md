@@ -133,7 +133,7 @@ In winter the map of all areas has a **Snow** switch. Switched on, the pins are 
 
 ## Sun clock
 
-The sun button on the map of an area (`#sunsw`) turns the sun clock on, and a second tap brings back what was open before. A map that was moved by hand stays where it is. It is an icon on phones and is not there in summer. The same view is a tile under More.
+The sun button on the map of an area (`#sunsw`) turns the sun clock on, and a second tap brings back what was open before. A map that was moved by hand stays where it is. It is not there in summer. The same view is a tile under More.
 
 `#piau-sun` shows which pistes are in the sun and lays the mountains' shadows over the map. It opens on the time it is now and moves on with it, every half minute. The slider goes from sunrise to sunset, **Play the day** runs through it in twelve seconds, and **Now** goes back to the real time. The curve over the slider is the share of the pistes in the sun all day long. Once the sun has set, the slider is that of the next day.
 
@@ -144,7 +144,7 @@ The sun button on the map of an area (`#sunsw`) turns the sun clock on, and a se
 
 ## Navigate: directions, toilets, restaurants, bars and shops
 
-**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). It opens `#avoriaz-go`: a search box that leads to the way from A to B, and each kind of place once, with the closest one and the time to it. The kinds are toilets, restaurants, bars, places to buy a ski pass, ski rental, ski schools, groceries, bakeries, pharmacies and cash machines (`GROUP`).
+**Navigate** is a button on the winter map, apart from the tabs (`NAV` in the template). Like the buttons for the visitor's place and the sun clock beside it, it shows an icon only; its name appears under the mouse and is read out by screen readers. It opens `#avoriaz-go`: a search box that leads to the way from A to B, and each kind of place once, with the closest one and the time to it. The kinds are toilets, restaurants, bars, places to buy a ski pass, ski rental, ski schools, groceries, bakeries, pharmacies and cash machines (`GROUP`).
 
 Picking a kind (`#avoriaz-eat`) shows those on the map and lists them by the time to get there from a lift, a piste, a village or the phone's location, on the colours the visitor skis. **Closest toilet** (or restaurant, and so on) takes the phone's location and opens the first of the list. A place shows what OpenStreetMap knows of it (food, terrace, hours, phone, website, menu), the piste and lift beside it, how long it takes, the way there (`approach()`, as for ski touring, but keeping to streets and paths where there are some, and searching up to 3 km around when none is near) and the other places around it. The map then shows every kind around it, the chosen kind filled in. **Photos and reviews** opens a Google Maps search for its name and village. Outside Navigate, toilets, restaurants and bars by the pistes show once the map is zoomed in.
 
