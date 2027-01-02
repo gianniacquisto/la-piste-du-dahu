@@ -899,5 +899,18 @@
  "No way there on what is reported open. This is the usual route, with closed lifts or pistes on it.": "Няма път само по обявеното за отворено. Това е обичайният маршрут, със затворени лифтове или писти по него.",
  "Curiosities": "Любопитно",
  "Units": "Мерни единици",
- "Your location is off. Tap the button again to turn it on.": "Местоположението ви е изключено. Докоснете бутона отново, за да го включите."
+ "Your location is off. Tap the button again to turn it on.": "Местоположението ви е изключено. Докоснете бутона отново, за да го включите.",
+ "How far can I get?": "Докъде мога да стигна?",
+ "Watch it spread": "Вижте как се разширява",
+ "Time": "Време",
+ "The share of the pistes of your colours that you can reach and ski in that time, without a break.": "Делът от пистите във вашите цветове, до които можете да стигнете и да карате за това време, без почивка.",
+ "Play again": "Пусни отново",
+ "Or tap the map to start anywhere.": "Или докоснете картата, за да започнете отвсякъде.",
+ "The skiers on the map are simulated: each takes a way at random. ": "Скиорите на картата са симулирани: всеки избира пътя си случайно. ",
+ "Hide them": "Скрий ги",
+ "You can bring the skiers back in the settings.": "Можете да върнете скиорите от настройките.",
+ "Simulated skiers on the map": "Симулирани скиори на картата",
+ "Show": "Покажи",
+ "Hide": "Скрий",
+ "Simulated skiers": "Симулирани скиори"
 }
