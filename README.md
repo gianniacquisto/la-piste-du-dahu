@@ -46,7 +46,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 python -m skigraph.export piau   # rebuild the page and one area; without a name, all of them
-python -m pytest                 # all the tests, about five minutes; add -k piau for one area
+python -m pytest                 # all the tests, about six minutes; add -k piau for one area
 ```
 
 The map data is in `data/`, so nothing has to be downloaded first.
