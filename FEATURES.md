@@ -39,7 +39,7 @@ What each part of the app does, the rules it follows and the limits of its data.
 | The dahu's runs | the slope of the ground across each piste: stretches of 200 m or more with the hill on one side |
 | The random skier | a Markov chain that picks each way on with equal chance: its stationary distribution, and expected hitting times from the fundamental matrix |
 | So near, yet so far | all-pairs `dijkstra`, over places 50 to 200 m apart |
-| Graph lab, above the list of mountains | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas. *Most vertical per hour*, from the shortest path back to each lift, and the busiest junction, from `edge_betweenness_centrality`, are ways to sort that list |
+| Graph lab, in the menu | how hops grow with the number of junctions, ways per junction, first digits of piste lengths against Benford's law, and the strangest areas. *Most vertical per hour*, from the shortest path back to each lift, and the busiest junction, from `edge_betweenness_centrality`, are ways to sort that list |
 
 `skigraph/analyze.py` has one function for each answer worked out ahead of time; the rest are computed in the browser.
 
@@ -133,7 +133,7 @@ In winter the map of all areas has a **Snow** switch. Switched on, the pins are 
 
 ## Sun clock
 
-The sun button on the map of an area (`#sunsw`) turns the sun clock on, and a second tap brings back what was open before. A map that was moved by hand stays where it is. It is not there in summer. The same view is in the menu.
+The sun button on the map of an area (`#sunsw`) turns the sun clock on, and a second tap brings back what was open before. A map that was moved by hand stays where it is. It is not there in summer.
 
 `#piau-sun` shows which pistes are in the sun and lays the mountains' shadows over the map. It opens on the time it is now and moves on with it, every half minute. The slider goes from sunrise to sunset, **Play the day** runs through it in twelve seconds, and **Now** goes back to the real time. The curve over the slider is the share of the pistes in the sun all day long. Once the sun has set, the slider is that of the next day.
 
@@ -167,7 +167,7 @@ Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resor
 
 The **Hike** tab of an area swaps the pistes for footpaths, and **Ski** brings them back, at any time of the year. `#piau-summer` opens the paths directly. The map and the list of all areas have no switch: they are about hiking from May to October and about skiing the rest of the year, by the device's date (`WARM`), and so is an area when it is opened from them. An address of an area that names a season (`#piau-winter`) or a question about pistes opens that one whatever the date. Zooming out of an area and straight back into it keeps what was open.
 
-Hiking is in beta: its tab and its pages carry a **Beta** label, and it is open to everyone. The **Hike** tab opens on all the waymarked routes of the area, on the map and in a list, with a tile for each of the other two questions. Hemsedal and Jahorina have no waymarked route in OpenStreetMap, so the tab opens there on mapping a hike (`opens()`). `#piau-summer-hike` opens that directly elsewhere.
+Hiking is in beta: its tab and its pages carry a **Beta** label, and it is open to everyone. The **Hike** tab opens on all the waymarked routes of the area, on the map and in a list, and the other two questions are in the [menu](#the-menu). Hemsedal and Jahorina have no waymarked route in OpenStreetMap, so the tab opens there on mapping a hike (`opens()`). `#piau-summer-hike` opens that directly elsewhere.
 
 - **Map a hike**: up to eight stops, one way, there and back, or as a loop that avoids the way out (paths already used cost three times their time). It gives distance, climb, time, difficulty, a height profile, directions and a GPX file.
 - **Waymarked routes**: the signed walking routes in OpenStreetMap that cross the map, drawn in the colour of their difficulty and picked there or from a list. Where several share a path, a tap opens the shortest and lists the others. The open route shows its length, climb, descent, walking time, difficulty, height profile, kinds of path, the landmarks along it with the time to each, a link to drive to its start and a GPX file, and can be turned round. OpenStreetMap gives its paths in no order, so `tread()` works out how to walk them: branches and variants stay on the map but out of the figures, and gaps are named.
@@ -181,7 +181,7 @@ Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened.
 
 ### All areas
 
-On a phone the home page opens on the map of all areas, and a second tab holds the list of mountains (`#list`), highest first, with its search box, the same two menus and the choice of order. Buttons above the list lead to screens that are not a mountain, the daily dahu and the graph lab (`SHELF`). Wide screens show the map and the list side by side, without tabs. Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it.
+On a phone the home page opens on the map of all areas, and a second tab holds the list of mountains (`#list`), highest first, with its search box, the same two menus and the choice of order. The screens that are not a mountain, the daily dahu and the graph lab (`SHELF`), are in the [menu](#the-menu). Wide screens show the map and the list side by side, without tabs or menu, so those two have buttons above the list there. Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it.
 
 Two menus narrow that map to a country, a mountain range or both, and move it there; on wide screens the list beside it follows. The choice is in the address, as in `#map-france-alps`. An area on a border counts in both countries.
 
@@ -197,7 +197,7 @@ A twist with two fingers turns the map around the point between them, and the tw
 
 ### Simulated skiers
 
-On the opening screen of a resort in winter, dots ride the lifts and ski the pistes in the colours picked, reported closed or not, at 60 times real speed. **They are not real people**, and the map says so: each takes a way at random at every junction, so a crowd on the map says nothing about queues. "Hide them" under the distance and a row in the settings turn them off. They also stay away with reduced motion set on the device, and on phones too slow to draw them smoothly.
+On the opening screen of a resort in winter, dots ride the lifts and ski the pistes in the colours picked, reported closed or not, at 60 times real speed. **They are not real people**, and the map says so: each takes a way at random at every junction, so a crowd on the map says nothing about queues. A row in the settings turns them off. They also stay away with reduced motion set on the device, and on phones too slow to draw them smoothly.
 
 ### How far can I get
 
@@ -217,17 +217,15 @@ Villages are picked the same way, by their distance to a larger one, and more of
 
 ### Tabs and addresses
 
-The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Touring and hiking carry a Beta label. Hiking opens on the waymarked routes. Skiing opens on the four colours and two tiles, how far one gets and what to ski in a few hours. The other questions are in the [menu](#the-menu) (`NAME` and `GIST` hold what a tile or a search result says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device.
+The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Touring and hiking carry a Beta label. Hiking opens on the waymarked routes. Skiing opens on the weather, the four colours and what is open today. The other questions are in the [menu](#the-menu) (`NAME` and `GIST` hold what a search result says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the first page. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device.
 
 ### The menu
 
-**Menu** is the last tab at the bottom of the screen, in every area and, on a phone, on the two home pages. It opens one sheet that names every feature, without submenus (`features()`). What a skier needs on the day has an icon, in groups: get around, plan your day, keep and share. The longest run, the curiosities, the daily dahu and the graph lab are names only, at the end. In summer the sheet holds the walks instead of the questions about pistes, and on the home pages it finds an area, shows where it snows, sorts the list and opens the settings. What is not available is left out: toilets where none is mapped, or openings where none are reported. Wide screens show the map of all areas beside the list with everything in sight, so there is no menu there.
+**Menu** is the last tab at the bottom of the screen, in every area and, on a phone, on the two home pages. It opens one sheet without submenus (`features()`). Everything has one place: what is in the menu is not on the pages too, and what a page or the map already shows is not in the menu. So the weather, what is open today, the round buttons on the map (the visitor's place, the sun clock and Navigate) and the search, order and snow of the home pages are not on the sheet. What a skier needs on the day has an icon, in groups: get around, plan your day, and the app, with the poster, the settings and saving for offline. The longest run, the curiosities, the daily dahu and the graph lab are names only, at the end. In summer the sheet holds the walks instead of the questions about pistes, and on the home pages the daily dahu, the graph lab, the settings and the hints. What is not available is left out, such as toilets where none is mapped. Wide screens show the map of all areas beside the list with everything in sight, so there is no menu there, and a gear at the top opens the settings. So it does on the daily dahu, which has no tabs.
 
-The search box at its top finds a feature by its name or by other words for it, such as "lunch" for food and drink, in the language of the app. After the features come the lifts and pistes by that name, which open the way there, or on the home pages the ski areas. Capitals and accents do not matter. The sheet opens without the keyboard, and takes the full height of the screen while searching, so that the box stays in sight.
+In an area, the search box at its top finds a feature by its name or by other words for it, such as "lunch" for food and drink, in the language of the app. It also finds what is on the page or the map, such as the weather or Navigate. After the features come the lifts and pistes by that name and open the way there. Capitals and accents do not matter. The sheet opens without the keyboard, and takes the full height of the screen while searching, so that the box stays in sight.
 
-At the foot of the sheet stands a small dahu on its slope, without a label. A tap makes it hop and tell what a dahu is (`egg()`). It steps aside during a search.
-
-The round buttons on the map for the visitor's place, the sun clock and Navigate do the same as their names in the menu.
+At the foot of the sheet stands a goat emoji, without a label. A tap makes it hop and tell what a dahu is (`egg()`). It steps aside during a search.
 
 ### Tapping the map
 
@@ -245,7 +243,7 @@ On phones the panel slides over the map and rests at one of three heights (`SNAP
 
 ### Settings
 
-The top bar is 60 px high on phones (`BAR`), and the gear opens the settings: text size, piste colours that stay apart with red-green colour blindness (`APART`), whether directions avoid closed pistes and lifts, the simulated skiers, language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
+The top bar is 60 px high on phones (`BAR`). The settings are in the [menu](#the-menu), or behind the gear where there is none: text size, piste colours that stay apart with red-green colour blindness (`APART`), whether directions avoid closed pistes and lifts, the simulated skiers, language, and a button to add the app to the home screen. Where the browser has an install window the button opens it; on iPhone and iPad, which have none, it says where to tap (`toScreen()`). It is hidden once the app is installed. Text size starts from the phone's or browser's own setting where the browser shares it (`phoneSize`) and zooms everything but the map (`--z`). Buttons are at least 44 px high. Each area opens with the colours picked last.
 
 **Units**: everything stays metric inside, and `ht()`, `kms()`, `dist()`, `deg()`, `cm()` and `kmh()` turn it into feet, miles and °F where it is written out, so new text should use them and never add " m" or " km" itself.
 
@@ -259,17 +257,17 @@ The app is in English, French and 22 more European languages: it follows the bro
 
 ### Hints for a first visit
 
-A first visitor lands on the real map and gets three short hints, one at a time, in a dark card over it. On the map of all areas: tap a ski area or zoom in to it. In an area: tap any piste or lift for the way there, how far you can go from it and what is near. Then: everything else is in the menu, such as the closest toilet, the sun and ideas for the day. In summer the last two speak of the waymarked routes and of walks. Each goes by itself once it has been followed, or with its cross. A link straight to an area starts at the second. Anyone who used the app before on that device sees none. "Show the hints again" at the end of the home page, or `#welcome`, starts them over. On a phone an open area's hint steps aside while a message shows in the same place.
+A first visitor lands on the real map and gets three short hints, one at a time, in a dark card over it. On the map of all areas: tap a ski area or zoom in to it. In an area: tap any piste or lift for the way there, how far you can go from it and what is near. Then: everything else is in the menu, such as the closest toilet, meeting friends and ideas for the day. In summer the last two speak of the waymarked routes and of walks. Each goes by itself once it has been followed, or with its cross. A link straight to an area starts at the second. Anyone who used the app before on that device sees none. "Show the hints again" in the menu of the home pages, or at the end of the page on a wide screen, or `#welcome`, starts them over. On a phone an open area's hint steps aside while a message shows in the same place.
 
 ### Favourites and offline
 
 **Favourites** are kept in the browser, on that device only. The star in the top bar saves the open area; the star beside the name of a waymarked or ski touring route saves that route. They are listed at the top of the home page, above the areas saved offline, and a route opens straight on its map.
 
-**Save for offline** keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
+**Save for offline**, in the menu of an area, keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
 
 ### Posters
 
-**Make a poster** turns the open area into something to share or print. The button is under "Save for offline" on the first page of an area. The same button on a route from A to B, the longest run, a ski touring route, a mapped hike or a waymarked route puts that route on the poster, with its own figures. On the list of waymarked routes it makes a poster of them all. There are three kinds:
+**Make a poster** turns the open area into something to share or print. It is in the menu of an area. A button on a route from A to B, the longest run, a ski touring route, a mapped hike or a waymarked route puts that route on the poster, with its own figures. From the list of waymarked routes the menu makes a poster of them all. There are three kinds:
 
 - **To print**, the first choice: an illustration of the mountains in a few flat colours, without the map, the pistes or the figures. It shows the real ground around the most striking summit of the area, with heights drawn steeper than they are, and names the area and that summit. It is signed La Piste du Dahu, with the horns of the icon, and has no web address. The trees are drawn where forest is likely at that height and latitude, not where there is one. A JPEG of 3240 × 4584 pixels in the shape of A4 and A3. On a route it is the poster of the whole area.
 - **Still**: a JPEG of 2160 × 2700 pixels (4:5).
@@ -285,7 +283,7 @@ The area's poster shows every piste, whatever colours are switched on and whatev
 
 The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area in each of the 24 languages, from the same data: `docs/fr/cauterets/`, `docs/en/cauterets/`, `docs/de/cauterets/` and so on, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and the start of each language, such as `docs/fr/`, lists everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.
 
-The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the foot of the app. Other languages link to the English one.
+The privacy note is two more of these pages, `docs/en/privacy/` and `docs/fr/confidentialite/`, linked from every page and from the settings of the app. Other languages link to the English one.
 
 Two more kinds of page are made the same way, and a test checks both:
 

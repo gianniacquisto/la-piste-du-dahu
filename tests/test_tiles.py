@@ -32,21 +32,29 @@ def menu_code():
     return "\n".join([re.search(r"^const menuTab=.*?^function listMenu", SRC, re.M | re.S)[0].removesuffix("function listMenu")])
 
 
-STAND_INS = """const tr=(en,fr)=>en,icon=i=>i,phone=()=>1,S={},NAME=new Proxy({},{get:(_,k)=>()=>k}),GIST=NAME,CAN=1,SAVED=new Set,REST=['longest'],D={amenities:[1],routes:[1]},groupOf=o=>o;
-const GROUP=()=>['Toilets','Restaurants','Bars','Ski rental','Ski schools'],SHELF=()=>[['route','The daily dahu',()=>{},''],['chart','Graph lab',()=>{}]],isLive=()=>S.live,snows=()=>S.snow,favs=()=>[],$=()=>({hidden:S.nogps});
+STAND_INS = """const tr=(en,fr)=>en,icon=i=>i,phone=()=>1,S={},NAME=new Proxy({},{get:(_,k)=>()=>k}),GIST=NAME,CAN=1,REST=['longest'],D={amenities:[1],routes:[1]},groupOf=o=>o;
+const GROUP=()=>['Toilets','Restaurants','Bars','Ski rental','Ski schools'],SHELF=()=>[['route','The daily dahu',()=>{},''],['chart','Graph lab',()=>{}]],isLive=()=>S.live,opens=()=>'trail',keep=()=>'',$=()=>({hidden:S.nogps});
 """
 
 
 def test_the_menu_holds_only_what_is_there(tmp_path):
     names = js(tmp_path, STAND_INS + menu_code() + """
-const at=s=>{for(const k in S)delete S[k];Object.assign(S,s);return features().flatMap(x=>x[1]).filter(Boolean).map(x=>x[1])};
-console.log(JSON.stringify([at({key:'a',live:1}),at({key:'a',nogps:1}),at({key:'a',summer:1}),at({snow:1}),at({summer:1,snow:1})]))""")
-    full, bare, summer, home, warm = names
+const at=s=>{for(const k in S)delete S[k];Object.assign(S,s);return features().flatMap(x=>x[1]).filter(Boolean).map(x=>[x[1],x[5]||0])};
+console.log(JSON.stringify([at({key:'a',live:1}),at({key:'a',nogps:1}),at({key:'a',summer:1}),at({})]))""")
+    full, bare, summer, home = map(dict, names)
     assert {"Directions", "Where am I?", "Food and drink", "Open today", "sun", "Use offline", "longest", "Graph lab"} <= set(full)
     assert "Toilets" not in full  # the stand-in area has a restaurant only
     assert not {"Where am I?", "Open today"} & set(bare)
     assert {"trail", "hike", "reach", "Weather"} <= set(summer) and not {"Directions", "sun", "longest"} & set(summer)
-    assert "Where it snows" in home and "Where it snows" not in warm and "Favourites" not in home
+    assert set(home) == {"The daily dahu", "Graph lab", "Settings", "Show the hints again"}
+    # what is on the page or the map is only found by the search, never on the sheet as well
+    assert {k for k, seen in full.items() if seen} == {"Directions", "Where am I?", "Weather", "Open today", "sun", "Use offline"}
+    assert {k for k, seen in summer.items() if seen} == {"Where am I?", "Weather", "trail", "Use offline"}
+
+
+def test_what_is_in_the_menu_is_not_on_a_page_too():
+    assert set(re.findall(r"'(\w+)'", "".join(re.findall(r"tiles\(([^)]*)\)", SRC)))) <= {"best"}
+    assert SRC.count("keep()") == 1  # saving for offline, in features()
 
 
 def test_the_menu_finds_words_in_any_alphabet(tmp_path):
