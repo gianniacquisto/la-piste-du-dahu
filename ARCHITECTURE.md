@@ -201,7 +201,7 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | The rankings | `skigraph/ranks.py`, and `RANKS` in `skigraph/pages.py` |
 | The privacy note, or its contact | `privacy()` and `CONTACT` in `skigraph/pages.py` |
 | The name or address of the site | `NAME` and `SITE` in `skigraph/export.py` |
-| The Buy Me a Coffee button | `COFFEE` in `skigraph/export.py` for its address, `coffee()` in the template for its looks |
+| The Buy Me a Coffee button | `COFFEE` in `skigraph/export.py` for its address, `coffee()` in the template for its looks, `posterCard()` for the one under a poster |
 | Anything in `docs/` | not by hand: export overwrites it, and `bench/pictures.js` the pictures |
 
 ### Saved areas
