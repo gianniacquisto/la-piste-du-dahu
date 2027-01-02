@@ -3,6 +3,7 @@
 What each part of the app does, the rules it follows and the limits of its data. The [README](README.md) is the short introduction, and [ARCHITECTURE.md](ARCHITECTURE.md) explains how the code is put together. Names `like this` say where to look in the code: in `app/template.html`, unless another file is given.
 
 - [Questions and how they are answered](#questions-and-how-they-are-answered)
+- [The daily dahu](#the-daily-dahu)
 - [Where am I?](#where-am-i)
 - [Open today](#open-today)
 - [Weather](#weather)
@@ -89,6 +90,16 @@ A dahu has shorter legs on one side, so it needs the hill always on that side. `
 
 The list of mountains can be sorted: by height, length, lifts, steepness, the longest run and more, or in summer by the length of footpaths and the number of waymarked routes (`MEASURES`). Each area shows the value it is sorted by, and where a piste or lift is behind it, its name; a tap then opens the area on that piste. The search box and the two menus work with any order. The order is in the address, as in `#list-bykm`, and the older `#stats` opens the list by length of pistes. Totals for all the areas are at the top of the graph lab (`#stats-lab`), where a resort inside a linked area is counted once, with that area.
 
+## The daily dahu
+
+A puzzle a day, the same for everyone, opened from the top of the list of mountains or at `#daily`. It names two lift stations, and the player picks a way on at each junction, in the panel or on the map, without going back. Where there is only one way on, the way continues by itself. Each choice then shows as good (it costs less than 20 seconds over the best one), a small detour (less than 3 minutes) or a long one. The score is the time of the best way as a percentage of the player's, with the good choices counted as perfect. *Share my score* sends the score and a row of coloured squares, which give nothing away.
+
+- **Same for everyone.** The date on the visitor's device picks the area and the two stations (`dahuArea()`, `dahuPair()`), so there is no server and no list to keep up. Times are those of an intermediate skier on skis with everything open, whatever the settings or today's closures. An update of the site that changes the areas or the map data can change the puzzle of that day.
+- **Worth solving.** The best way takes 15 to 70 minutes and 2 to 5 lifts, and has 4 to 8 choices, at least 3 of which cost 45 seconds or more when wrong. A test checks that every area gives such a puzzle. Small areas have few of them, so the same one can come back there months later.
+- **Kept on the device.** The choices of the day, the last score and the number of days in a row. *Show me the best way* gives up, and ends that row.
+
+Ways on that never lead to B are not offered. The Navigate button is hidden during the puzzle, but nothing stops a player from looking up the answer.
+
 ## Where am I?
 
 The button on the map marks the visitor's position, names the nearest piste or lift and follows them until the map is dragged. It asks for permission once, stays on for later visits until the button is tapped again and is used on the page only. It leaves the page only in a link the visitor chooses to send (see [Meeting a friend](#meeting-a-friend)). Inside the resort, up to 2 km from a junction, routes start from there unless another start is picked. `track()` and `mine()` in the template are the only way to the position; a position less certain than `VAGUE` metres is not used.
@@ -161,7 +172,7 @@ Footpaths load from `docs/summer/<resort>.js` when a summer map is first opened.
 
 ### All areas
 
-On a phone the home page opens on the map of all areas, and a second tab holds the list of mountains (`#list`), highest first, with its search box, the same two menus and the choice of order. Buttons above the list lead to screens that are not a mountain, such as the graph lab (`SHELF`). Wide screens show the map and the list side by side, without tabs. Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it.
+On a phone the home page opens on the map of all areas, and a second tab holds the list of mountains (`#list`), highest first, with its search box, the same two menus and the choice of order. Buttons above the list lead to screens that are not a mountain, the daily dahu and the graph lab (`SHELF`). Wide screens show the map and the list side by side, without tabs. Zoom in on that map to see the pistes, and further to open an area; zoom out of an area to come back. The land goes on around an open area once its map is moved, with the areas next to it: move the map across to one, or tap its name, to open it.
 
 Two menus narrow that map to a country, a mountain range or both, and move it there; on wide screens the list beside it follows. The choice is in the address, as in `#map-france-alps`. An area on a border counts in both countries.
 
