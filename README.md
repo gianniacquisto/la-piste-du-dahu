@@ -15,6 +15,7 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 ## What it does
 
 - **Find the way.** Up to three routes from A to B, on the piste colours you choose, with step-by-step directions. It can avoid drag lifts, and flat pistes if you are on a snowboard.
+- **Tap the map.** Any piste or lift answers three questions: how to get there, how far you can go from it, and what is near.
 - **Plan the day.** How far you can get, spreading over the map minute by minute, the most new skiing in the hours you have, the best place to meet, the longest and the steepest runs, and the places where you could get stuck.
 - **Know what is open.** Routes go around the lifts and pistes that the resort reports closed today, where that is known. Each area has its weather for the week.
 - **Find what is near.** The closest toilet, restaurant, bar, ski rental, ski school or cash machine, and the way there.
@@ -22,7 +23,7 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 - **Share it.** Turn an area or a route into a poster with its map, its name and its figures.
 - **Use it without signal.** Save an area and its map and routes open offline.
 
-It covers the largest areas of the Alps and the Pyrenees, and others from Scotland and Norway to Bulgaria and southern Spain. The app is in 24 languages. Your location, favourites and settings stay on your device.
+It covers the largest areas of the Alps and the Pyrenees, and others from Scotland and Norway to Bulgaria and southern Spain, in a list you can search and sort. The app is in 24 languages. Your location, favourites and settings stay on your device.
 
 [FEATURES.md](FEATURES.md) describes each part in detail, with its methods, assumptions and limits. Times are estimates, and the app knows nothing about snow or avalanche risk: on the mountain, the resort's signs and staff come first.
 
