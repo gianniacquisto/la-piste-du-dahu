@@ -1638,7 +1638,7 @@ function print(x,look,d,film){
       const east=[...(x.view.pins||[]).map(([n])=>N[n]),...x.view.ends||[]].some(q=>{const[u,v]=P(q[0],q[1],height(q[0],q[1]));return u<90&&v>h-foot-80});POSTER.east=east;if(film)film.east=east}
     if(film){SUN=film.sun;POSTER.east=film.east;const q=turned(film.stops,film.turn*24);cam.az=film.from+film.turn*2*Math.PI;fitk=cam.k=Math.exp(q[0]);[,cam.x,cam.y,skylineAt]=q;if(film.set)[PAINT,GROUPED,WORDS,BADGES]=film.set;FADE=film.fade||null;
       /* Names are laid out again every so often, and those that come and go fade by the clock of the film. At the end they return to those of the start */
-      const id=w=>w.slice(0,3).join();terrain();const last=film.t>=film.ends&&!film.last;if(last)film.last=1;if(!film.set||last||!film.last&&film.t-film.named>=.8){const old=film.set?WORDS:null;film.named=film.t;FADE=null;if(last)WORDS=film.words;else draw();film.words??=WORDS;if(old){const a=new Set(old.map(id)),b=new Set(WORDS.map(id));FADE={f:0,gone:old.filter(w=>!b.has(id(w))),fresh:new Set(WORDS.filter(w=>!a.has(id(w))))}}}
+      const id=w=>w.slice(0,3).join();terrain();const last=film.t>=film.ends&&!film.last;if(last)film.last=1;if(!film.set||last||!film.last&&film.t-film.named>=1.4){const old=film.set?WORDS:null;film.named=film.t;FADE=null;if(last)WORDS=film.words;else draw();film.words??=WORDS;if(old){const a=new Set(old.map(id)),b=new Set(WORDS.map(id));FADE={f:0,gone:old.filter(w=>!b.has(id(w))),fresh:new Set(WORDS.filter(w=>!a.has(id(w))))}}}
       if(FADE)FADE.f=Math.min(1,(film.t-film.named)/.35);draw(1);film.fade=FADE;film.set=[PAINT,GROUPED,WORDS,BADGES];FADE=null}
     else{terrain();draw()}
     if(look==='dark'){const s=g.createLinearGradient(0,0,0,sub+70);s.addColorStop(0,'#232a6b');s.addColorStop(.55,'#9a5f9e');s.addColorStop(1,'#ffb092');g.fillStyle=s}else g.fillStyle=TH.skin;g.fillRect(0,0,w,h);
@@ -1664,12 +1664,12 @@ function credits(g,x,x0,x1,y,s,ink){const{wide,put}=quill(g),site=x.plain?'{{NAM
 /* The value at u between stops that go round in a circle, without a jolt at any of them */
 function turned(stops,u){const n=stops.length,i=Math.floor(u),f=u-i,[p,q,r,s]=[-1,0,1,2].map(d=>stops[((i+d)%n+n)%n]);return q.map((v,j)=>v+f/2*(r[j]-p[j]+f*(2*p[j]-5*v+4*r[j]-s[j]+f*(3*(v-r[j])+s[j]-p[j]))))}
 /* The turning poster: one full turn, so that it can play round and round. Every frame is drawn in its own time and encoded on the device. alive: whether it is still wanted, told: how far it is */
-const FILM={fps:25,secs:16,d:2};let filmed=null; /* the codec this browser can write, '' for none */
-async function codec(){if(filmed!=null)return filmed;const[width,height]=SHEET.map(v=>v*FILM.d);filmed='';if(G&&!G.isContextLost()&&self.VideoEncoder)for(const c of['avc1.640028','avc1.4D0028','avc1.42E028'])try{if((await VideoEncoder.isConfigSupported({codec:c,width,height,bitrate:4e6,framerate:FILM.fps,avc:{format:'avc'}})).supported){filmed=c;break}}catch{}return filmed}
+const FILM={fps:25,secs:32,d:2};let filmed=null; /* the codec this browser can write, '' for none */
+async function codec(){if(filmed!=null)return filmed;const[width,height]=SHEET.map(v=>v*FILM.d);filmed='';if(G&&!G.isContextLost()&&self.VideoEncoder)for(const c of['avc1.640028','avc1.4D0028','avc1.42E028'])try{if((await VideoEncoder.isConfigSupported({codec:c,width,height,bitrate:3e6,framerate:FILM.fps,avc:{format:'avc'}})).supported){filmed=c;break}}catch{}return filmed}
 async function film(x,look,wanted,told){
   const{fps,secs,d}=FILM,[width,height]=SHEET.map(v=>v*d),n=fps*secs,parts=[],f={out:null,t:0,named:0,ends:secs-.4};let conf,bad,cover;
   const enc=new VideoEncoder({output:(c,m)=>{conf??=m?.decoderConfig?.description;const b=new Uint8Array(c.byteLength);c.copyTo(b);parts.push({b,key:c.type==='key',at:Math.round(c.timestamp*fps/1e6)})},error:e=>bad=e});
-  enc.configure({codec:filmed,width,height,bitrate:4e6,framerate:fps,avc:{format:'avc'}});
+  enc.configure({codec:filmed,width,height,bitrate:3e6,framerate:fps,avc:{format:'avc'}});
   /* The map keeps its last picture on top of it meanwhile, as its canvases have the size of the film */
   terrain();draw();cover=document.createElement('canvas');cover.width=land.width;cover.height=land.height;const k=cover.getContext('2d');k.drawImage(land,0,0);k.drawImage(top,0,0);$('crowd').before(cover);
   try{for(let i=0;i<n;i++){if(!wanted()||!T)return null;if(bad)throw bad;f.t=i/fps;f.turn=i/n;
@@ -1749,7 +1749,7 @@ async function art(x,look,d,told){
   put(area.name,m-1,y+53,`800 ${size(area.name,46,800,FAT,room)}px ${FAT}`,ink);const right=`700 16px ${THIN}`,fact=(peak?peak[3]+', ':'')+ht(high),rw=wide(fact,right);put(fact,w-m,y+76,right,ink,'right');const t=tr(...area.area);put(t,m,y+76,`500 ${size(t,16,500,THIN,room-rw-16)}px ${THIN}`,soft);
   credits(g,{plain:ink},m,w-m,h-20,.8,soft);return c}
 let SHOWN=null; /* the poster in the dialog: {x: posterOf(), kind: turn, still or print, look, done: what has been made, by kind and look: {file, url, sheet}, bad, far: how much of it is ready} */
-const KINDS=()=>[...filmed?[['turn',tr('Turning','Animée')]]:[],['still',tr('Still','Fixe')],['print',tr('To print','À imprimer')]];
+const KINDS=()=>[['print',tr('To print','À imprimer')],['still',tr('Still','Fixe')],...filmed?[['turn',tr('Turning','Animée')]]:[]];
 function posterCard(){const{x,kind,look,bad,done}=SHOWN,made=done[kind+look],{file,url}=made||{},can=file&&navigator.canShare?.({files:[file]}),alt=esc(tr(`Poster: ${x.title}`,`Affiche : ${x.title}`)),still=kind==='turn'&&done['still'+look],tip='{{COFFEE}}'&&`<a class="act go" id="postertip" href="{{COFFEE}}" target="_blank" rel="noopener">${icon('coffee')}${tr('Buy me a coffee','Offrez-moi un café')}</a><p class="note">${tr('The poster is free. A coffee helps keep the app going.','L’affiche est gratuite. Un café aide à faire vivre l’application.')}</p>`,pick=(of,now,l)=>l.map(([k,t])=>`<button id="in${k}" data-${of}="${k}" aria-pressed="${k===now}">${t}</button>`).join('');
   $('poster').innerHTML=`<header><h2 id="postertitle">${tr('Poster','Affiche')}</h2><button class="rnd" id="posteroff" aria-label="${tr('Close','Fermer')}">${icon('close')}</button></header>
   <div class="scope" role="group" aria-label="${tr('Kind of poster','Type d’affiche')}">${pick('kind',kind,KINDS())}</div>
@@ -1767,7 +1767,7 @@ async function makePoster(kind,look){const me=SHOWN={...SHOWN,kind,look,bad:0},{
   if(kind==='print')for(const d of[6,4,2]){if(!wanted())return;try{const c=await art(x,look,d,far),b=c&&await toJpeg(c,.93);if(b){if(wanted())keep('print',b,'-a3.jpg',fileName(ALL.resorts[S.key].name));break}}catch(e){console.warn(e)}}
   if(kind==='turn'&&wanted()){show();try{const b=await film(x,look,wanted,far);if(b&&wanted())keep('turn',b,'.mp4')}catch(e){console.warn(e);filmed='';if(wanted())return makePoster('still',look)}}
   if(wanted()){me.bad=done[kind+look]?0:1;show()}}
-async function openPoster(){const x=posterOf();x.file=fileName(x.title===x.sub||!x.walk?x.title:`${x.sub} ${x.title}`);const me=SHOWN={x,done:{}};$('poster').innerHTML='';$('poster').showModal();await codec();if(SHOWN===me)void makePoster(filmed&&!calm()?'turn':'still',mode)}
+async function openPoster(){const x=posterOf();x.file=fileName(x.title===x.sub||!x.walk?x.title:`${x.sub} ${x.title}`);const me=SHOWN={x,done:{}};$('poster').innerHTML='';$('poster').showModal();await codec();if(SHOWN===me)void makePoster('print',mode)}
 const dropPoster=()=>{const l=Object.values(SHOWN?.done||{});setTimeout(()=>l.forEach(o=>URL.revokeObjectURL(o.url)),9000)};
 $('poster').onclick=e=>{const b=e.target.closest('button'),kind=b?.dataset.kind;if(b?.id==='posteroff'||e.target===$('poster')&&!inside($('poster'),e))return $('poster').close();if(b?.dataset.in&&b.dataset.in!==SHOWN.look)void makePoster(SHOWN.kind,b.dataset.in);if(kind&&kind!==SHOWN.kind)void makePoster(kind,SHOWN.look);
   if(b?.id==='sendposter')navigator.share({files:[SHOWN.done[SHOWN.kind+SHOWN.look].file],title:SHOWN.x.title}).catch(()=>{})};
