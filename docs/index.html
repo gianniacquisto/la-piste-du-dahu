@@ -59,8 +59,7 @@ h1{flex:1;margin:0;font-size:39px;line-height:1;font-weight:800}
 .key h1{order:8;flex:1 0 100%;font-size:var(--fs,54px)}
 #intro{order:9;flex:1 0 100%;margin:0;font-weight:600}.key #intro{margin-top:-6px}
 .rnd{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:24px;background:var(--ctl)}
-.key #theme{order:3}.key #fav{order:2}.key #season{order:2}.key #back{margin-right:auto}
-#under{order:7;flex:1 0 100%;display:flex;justify-content:space-between}
+.key #theme{order:3}.key #fav{order:2}.key #back{margin-right:auto}
 .suncurve{display:block;width:100%;height:56px;margin:8px 0 -8px;padding:0 10px}.suncurve path{fill:var(--acc)}.suncurve line{stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}.clock{display:flex;justify-content:space-between;font-weight:600}
 .scope{display:flex;padding:3px;border-radius:24px;background:var(--sec)}
 .pick{position:relative;display:block}.pick select{appearance:none;width:100%;height:48px;padding:0 38px 0 18px;border:0;border-radius:24px;background:var(--ctl);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pick option{background:var(--bg);color:var(--ink);font-weight:500}.pick svg{position:absolute;right:14px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none}
@@ -176,7 +175,7 @@ main{grid-area:1/2/4/2;position:relative;overflow:hidden;background:var(--sea)}
 :root[data-theme=dark] .key main{background:linear-gradient(#232a6b,#9a5f9e 24%,#ffb092 42%,var(--bg) 60%)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #top{cursor:grab}#crowd{pointer-events:none}
-.tools{position:absolute;right:12px;top:12px;display:flex;gap:6px}.home .tools button{box-shadow:0 1px 6px #0003}
+.tools{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:none}.tools button{pointer-events:auto;white-space:nowrap}.home .tools button{box-shadow:0 1px 6px #0003}
 .tools button{height:44px;min-width:44px;padding:0 12px;border:0;border-radius:22px;background:var(--ctl);font-weight:700}
 /* You are here: an element over the map, so it can pulse and move without drawing the map again */
 #you{position:absolute;left:0;top:0;pointer-events:none;color:var(--you)}#you>*{position:absolute;transform:translate(-50%,-50%)}
@@ -189,7 +188,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 @keyframes pulse{from{transform:scale(1);opacity:.6}to{transform:scale(3.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){#you .pulse{display:none}}
 #dusk{display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 6px #0003;background:var(--seg);color:var(--segi)}#dusk.soon{background:#d91e2b;color:#fff}#dusk[hidden]{display:none}
-#me,#nav{display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 6px #0003}#nav{background:var(--acc);color:var(--acci)}#nav[aria-pressed=true]{background:var(--seg);color:var(--segi)}#me[aria-pressed=true]{background:var(--you);color:#fff}:root[data-theme=dark] #me[aria-pressed=true]{color:#101216}
+#me,#sunsw,#nav{display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 6px #0003}#nav{background:var(--acc);color:var(--acci)}#nav[aria-pressed=true],#sunsw[aria-pressed=true]{background:var(--seg);color:var(--segi)}#me[aria-pressed=true]{background:var(--you);color:#fff}:root[data-theme=dark] #me[aria-pressed=true]{color:#101216}
 #hail{position:absolute;left:12px;top:12px;z-index:1;max-width:min(360px,calc(100% - 24px));margin:0;padding:10px 16px;border-radius:22px;background:var(--seg);color:var(--segi);font-weight:600;pointer-events:none}#hail:empty{display:none}
 #tip{position:absolute;pointer-events:none;background:var(--seg);color:var(--segi);padding:5px 10px;border-radius:6px;font-size:15px;max-width:260px;display:none}
 #info{position:absolute;right:4px;bottom:4px;height:44px;border:0;background:none;padding:0 6px;font-size:13px;font-weight:600}
@@ -269,7 +268,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  .stowed .key aside,.stowed .key #fade{visibility:hidden}.stowed .key aside{transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility 0s .28s}
  .stowed .key .tools{bottom:calc(52px*var(--z) + 46px)}.stowed .key #info{bottom:calc(52px*var(--z) + 2px)}.stowed .key #cred{bottom:calc(52px*var(--z) + 46px)}
  .key .tools{top:auto;bottom:calc(var(--hid,0px) + 76px);right:10px;z-index:1}.home .tools{top:auto;bottom:48px;right:10px}.home #cred{bottom:96px}
- .key .tools{left:10px;flex-wrap:wrap-reverse;justify-content:flex-end;pointer-events:none}.tools button{pointer-events:auto}.key main:not(.moved) .tools>:not(#me,#nav,#dusk){display:none}
+ .key .tools{left:10px;flex-wrap:wrap-reverse}.key main:not(.moved) .tools>:not(#me,#sunsw,#nav,#dusk){display:none}
  .key #hail{top:calc(60px*var(--z) + 8px)}
  .key #info{bottom:calc(var(--hid,0px) + 30px);z-index:1}.key #cred{bottom:calc(var(--hid,0px) + 74px);z-index:1}
 }
@@ -290,13 +289,12 @@ h1{text-wrap:balance}
  #head h1,.key h1{grid-area:1/1;align-self:end;font-size:var(--fs,26px);line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #head #intro{grid-area:2/1;align-self:start;margin:0;font-size:13px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  :is(.key,.stats) #head h1{grid-area:1/2}:is(.key,.stats) #head #intro{grid-area:2/2}:is(.key,.stats) #back{margin:0}.stats #theme{grid-column:4}
- #head>:is(#back,#season,#seek,#fav,#theme){grid-row:1/3}#head #back{grid-column:1}.key #season{grid-column:3}
+ #head>:is(#back,#seek,#fav,#theme){grid-row:1/3}#head #back{grid-column:1}
  #head>#hunt{grid-area:3/1/4/-1;height:44px;margin-top:8px;font-size:16px}
  #head>#sift{grid-area:4/1/5/-1;margin-top:8px}#sift select{height:44px;font-size:16px}
  /* Larger text: on the home pages the title gets a line of its own above the buttons */
- .big .home:not(.stats) #head{grid-template-columns:1fr auto auto;row-gap:0}.big .home:not(.stats) #head h1{grid-area:1/1/2/-1}.big .home:not(.stats) #head #intro{grid-area:2/1/3/-1}.big .home:not(.stats) #head>:is(#season,#seek,#theme){grid-row:3;margin-top:6px}.big .home:not(.stats) #head #season{grid-column:1;justify-self:start}.big .home:not(.stats) #head>#hunt{grid-area:4/1/5/-1}.big .home:not(.stats) #head>#sift{grid-area:5/1/6/-1}
+ .big .home:not(.stats) #head{grid-template-columns:1fr auto auto;row-gap:0}.big .home:not(.stats) #head h1{grid-area:1/1/2/-1}.big .home:not(.stats) #head #intro{grid-area:2/1/3/-1}.big .home:not(.stats) #head>:is(#seek,#theme){grid-row:3;margin-top:6px}.big .home:not(.stats) #head>#hunt{grid-area:4/1/5/-1}.big .home:not(.stats) #head>#sift{grid-area:5/1/6/-1}
  .rnd{width:44px;height:44px}svg.i{width:22px;height:22px}
- #head #season button{display:grid;place-items:center;width:44px;min-width:44px;min-height:44px;padding:0}
  #tabs{padding:2px 6px calc(2px + env(safe-area-inset-bottom))!important}#tabs button{min-height:46px;gap:1px;font-size:12px}
  #crumb{gap:10px;margin-bottom:4px;padding:2px 12px 6px}#crumb h2{font-size:16px}#up{width:44px;height:44px}.where{height:44px;font-size:15px}.a h3{font-size:15px;margin:12px 0 6px}.tile{min-height:66px;padding:9px 12px;font-size:13px}.tile b{font-size:16px}
  aside>.scope{margin:0 12px 6px}.scope button{min-height:44px;font-size:14px}
@@ -328,13 +326,13 @@ h1{text-wrap:balance}
 #foot .again{display:block;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline}
 </style><noscript><style>body.wait>#panel{display:block!important}</style></noscript></head><body class="wait"><div id="busy" role="status" hidden></div>
 <main><canvas id="land"></canvas><canvas id="top"></canvas><canvas id="crowd" aria-hidden="true"></canvas>
-<div class="tools"><button id="ccw">↺</button><button id="cw">↻</button><button id="zin">+</button><button id="zout">−</button><button id="reset">Reset</button><button id="me" aria-pressed="false" hidden></button><button id="nav" aria-pressed="false" hidden></button><button id="dusk" hidden></button></div>
+<div class="tools"><button id="ccw">↺</button><button id="cw">↻</button><button id="zin">+</button><button id="zout">−</button><button id="reset">Reset</button><button id="me" aria-pressed="false" hidden></button><button id="sunsw" aria-pressed="false" hidden></button><button id="nav" aria-pressed="false" hidden></button><button id="dusk" hidden></button></div>
 <div id="you" hidden><i class="acc"></i><i class="pulse"></i><i class="way"></i><i class="me"></i><b></b></div><p id="hail" role="status"></p><div id="hint" role="status" hidden></div>
 <div id="snow" hidden></div><div id="tip"></div><button id="info" aria-expanded="false" aria-controls="cred"><span id="sim" hidden></span>© OpenStreetMap</button><p id="cred" hidden></p></main>
 <header id="head"><button id="back" class="rnd"></button><h1 id="h1">La Piste du Dahu</h1><button id="seek" class="rnd"></button><button id="fav" class="rnd star" hidden></button><button id="theme" class="rnd"></button>
 <input id="hunt" type="search" autocomplete="off" enterkeyhint="search" hidden>
 <div id="sift" role="group"><label><select id="land-in"></select></label><label><select id="range-in"></select></label></div>
-<div id="under"><div id="season" class="scope" role="group"></div></div>
+
 <p id="intro"></p></header>
 <div id="fade"></div>
 <nav id="tabs"></nav>
@@ -797,7 +795,7 @@ function stretches(len,side,gap=0){const out=[];let a=-1,b=-1,m=0,miss=0;const e
 /* Words */
 let lang='en';
 /* The other languages (skigraph/langs.py): each one's name and version, and, once its file is loaded, its texts. The export adds the last two arguments of tr(): the id of a text, and its values */
-const TONGUES={"bg":["Български","789a5ba9"],"ca":["Català","661f94a2"],"cs":["Čeština","3e8c6752"],"da":["Dansk","94812878"],"de":["Deutsch","f3135950"],"el":["Ελληνικά","5cf397d1"],"es":["Español","4d208a81"],"et":["Eesti","07af3654"],"fi":["Suomi","5c729c8c"],"hr":["Hrvatski","528ff09d"],"hu":["Magyar","e1f44746"],"it":["Italiano","c9dadc84"],"lt":["Lietuvių","9fdd418b"],"lv":["Latviešu","ac45d195"],"nl":["Nederlands","7a0fbb6e"],"no":["Norsk","82ea4233"],"pl":["Polski","0a49c7a0"],"pt":["Português","3937d2ff"],"ro":["Română","5aa3ff2f"],"sk":["Slovenčina","1819a042"],"sl":["Slovenščina","7a503f82"],"sv":["Svenska","6b2d9c69"]},SPOKEN={};self.skiLang=(l,d)=>{SPOKEN[l]=d};
+const TONGUES={"bg":["Български","e71524db"],"ca":["Català","436193fa"],"cs":["Čeština","13365579"],"da":["Dansk","0624c8e9"],"de":["Deutsch","5527d99a"],"el":["Ελληνικά","20d487c1"],"es":["Español","726f5c3c"],"et":["Eesti","97032711"],"fi":["Suomi","e14cb35d"],"hr":["Hrvatski","0938c90c"],"hu":["Magyar","89df186d"],"it":["Italiano","6dacd46c"],"lt":["Lietuvių","0b37a062"],"lv":["Latviešu","8af1bac1"],"nl":["Nederlands","22de6657"],"no":["Norsk","9a404689"],"pl":["Polski","8d7f70f7"],"pt":["Português","a319ba2a"],"ro":["Română","35172349"],"sk":["Slovenčina","2c097b14"],"sl":["Slovenščina","e42846be"],"sv":["Svenska","4e76dff3"]},SPOKEN={};self.skiLang=(l,d)=>{SPOKEN[l]=d};
 const LOCAL=()=>lang==='fr'?'fr-FR':lang==='en'?'en-GB':lang;
 const lookUp=(en,id,values)=>{const d=SPOKEN[lang],t=id?d?.ids[id]:d?.texts[en];if(t==null)return en;const v=values?.();
   return(v?t.replace(/\{(\d+)(?:([|?])([^}]*))?\}/g,(m,i,k,f)=>{const x=v[i];if(!k)return x;f=f.split('|');if(k==='?')return f[x?0:1]||'';const n=typeof x==='number'?x:+x,c=d.cats.indexOf(new Intl.PluralRules(lang).select(n));return f[c]??f.at(-1)}):t).replace(/ %/g,'\u00a0%')};
@@ -1480,11 +1478,10 @@ const kph=i=>Math.round([2.3,3.8][i]*3.6*skill);
 function words(){
   document.documentElement.lang=lang;
   title();document.title=S.key?`${D.name}, ${S.summer?tr('hiking map','carte de randonnée','4d95b'):tr('3D ski map','plan des pistes en 3D','aa6d7')}`:tr('La Piste du Dahu: 3D ski maps, plan des pistes and hiking','La Piste du Dahu : plan des pistes, ski de rando et randonnée','47cf7');
-  $('season').hidden=!!S.key||S.all===1||!HIKES;$('season').setAttribute('aria-label',tr('Season','Saison','6c7a4'));$('season').innerHTML=[tr('Winter','Hiver','b18e6'),tr('Summer','Été','95884')].map((t,i)=>`<button id="y${i}" data-summer="${i}" aria-pressed="${i===+S.summer}" aria-label="${t}" title="${t}">${phone()?icon(i?'sun':'snow'):t}</button>`).join('');
   $('intro').textContent=S.key&&S.summer?hikes(S.key):S.all===2?S.land||S.range?(n=>tr(`${n} ${n===1?'ski area':'ski areas'}`,`${n} ${n===1?'domaine':'domaines'}`,'ec1c8',()=>[n]))(shown().length):tr('Zoom in to a ski area.','Zoomez sur un domaine.','25161'):S.key?`${kms(D.total,1)}, ${lifts(D.nlifts)}`+(phone()&&textSize>1.1?'':`, ${high(D.low)} ${tr('to','à','01b6e')} ${ht(D.high).replace(' ','\u00a0')}`):S.all===1?tr('Totals and rankings, all over Europe','Totaux et classements dans toute l’Europe','38478'):(n=>n===1?S.summer?tr('1 hiking map','1 carte de rando','31e95'):tr('1 ski map','1 plan des pistes','863eb'):S.summer?tr(`${n} hiking maps`,`${n} cartes de rando`,'af927',()=>[n]):tr(`${n} ski maps`,`${n} plans des pistes`,'7e4a4',()=>[n]))(shown().length);sieve();
   $('back').innerHTML=icon('back');$('back').hidden=!S.key&&S.all!==1;$('seek').innerHTML=icon('search');$('seek').hidden=!!S.key||S.all!==2||!phone();$('theme').innerHTML=icon('gear');$('hunt').placeholder=tr('Name or region','Nom ou région','592a5');hunt();
   document.body.className=S.key?'key'+(S.summer?' hike':''):['home','home stats','home map'][+S.all||0];
-  {const small=phone();$('under').hidden=!!S.key||small;if(small)$('seek').before($('season'));else $('under').prepend($('season'))}$('me').hidden=!S.key;$('nav').hidden=!S.key||!!S.summer;$('nav').innerHTML=icon('route')+tr('Navigate','Navigation','49af5');$('reset').textContent=tr('Reset','Recentrer','526d6');$('cred').innerHTML=sources();
+  $('me').hidden=!S.key;$('nav').hidden=$('sunsw').hidden=!S.key||!!S.summer;$('nav').innerHTML=icon('route')+tr('Navigate','Navigation','49af5');$('sunsw').innerHTML=icon('sun')+(phone()?'':NAME.sun());$('sunsw').title=NAME.sun();$('sunsw').setAttribute('aria-label',NAME.sun());$('reset').textContent=tr('Reset','Recentrer','526d6');$('cred').innerHTML=sources();
   const aria={back:tr('All resorts','Toutes les stations','43bac'),seek:tr('Search ski areas','Chercher un domaine','11d54'),hunt:tr('Search ski areas','Chercher un domaine','11d54'),theme:tr('Settings: text size, colours and language','Réglages : taille du texte, couleurs et langue','2b3f4'),tabs:tr('Sections','Rubriques','855c3'),ccw:tr('Turn the map left','Tourner la carte à gauche','7fe3c'),cw:tr('Turn the map right','Tourner la carte à droite','c35fb'),zin:tr('Zoom in','Zoomer','7b911'),zout:tr('Zoom out','Dézoomer','52ebc'),info:tr('© OpenStreetMap, all map credits','© OpenStreetMap, toutes les sources','59945'),grip:tr('Resize the panel','Redimensionner le panneau','f5abf'),top:S.key?tr('Relief map of the resort. Use the menus to choose places without the map.','Carte en relief du domaine. Les menus permettent de choisir sans la carte.','29bd7'):tr('Map of the French Alps and Pyrenees with the resorts. The same resorts are listed in the panel.','Carte des Alpes françaises et des Pyrénées avec les stations. La même liste figure dans le panneau.','eaa44')};
   for(const k in aria)$(k).setAttribute('aria-label',aria[k]);
   starred();tab();$('coffee').innerHTML=coffee();
@@ -1537,7 +1534,7 @@ const pair=()=>{const k=Object.keys(ALL.resorts).find(k=>ALL.resorts[k].wider&&(
 /* While a route shows, phones name it over the map */
 function title(){const r=S.q==='route'&&S.key&&!S.summer&&innerWidth<=800&&view.on?.length,h=$('h1');$('fav').hidden=!S.key||r;h.textContent=r?tr(`${called('a')} to ${called('b')}`,`${called('a')} à ${called('b')}`,'8ad8f',()=>[called('a'),called('b')]):S.key?ALL.resorts[S.key].name:S.all===1?tr('Graph lab','Labo de graphes','4d08c'):'La Piste du Dahu';
   /* Long names get smaller letters so they stay on one line, or on two when that would be too small */
-  h.style.setProperty('--fs',(phone()?Math.min(26,Math.max(S.key?16:18,Math.floor((innerWidth/textSize-(S.key?$('fav').hidden?132:184:S.all===1?132:textSize>1.1?24:$('seek').hidden?180:232))*2.35/h.textContent.length))):Math.min(54,Math.max(36,Math.floor(760/h.textContent.length))))+'px')}
+  h.style.setProperty('--fs',(phone()?Math.min(26,Math.max(S.key?16:18,Math.floor((innerWidth/textSize-(S.key?$('fav').hidden?132:184:S.all===1?132:textSize>1.1?24:$('seek').hidden?84:136))*2.35/h.textContent.length))):Math.min(54,Math.max(36,Math.floor(760/h.textContent.length))))+'px')}
 function panel(){
   hint();
   if(CAST&&(!S.key||asked()!=='sun'))unshine();
@@ -1550,7 +1547,7 @@ function panel(){
   const acts=ACTS(),q=asked();$('tabs').hidden=acts.length<2||q==='daily';if(q==='daily')$('scope').hidden=true;$('tabs').innerHTML=acts.map(([k,t,i],n)=>`<button id="g${n}" data-act="${k}" aria-pressed="${k===home(q)}">${icon(i)}${t}${beta(k)}</button>`).join('');
   if(S.summer&&!TRAILS[S.key]){view={};$('qs').innerHTML=`<div class="a" role="status">${S.failed===2?p(tr('This area has no summer map yet.','Ce domaine n’a pas encore de carte d’été.','5fe53')):S.failed?p(tr('The paths could not be loaded. Check your connection.','Les sentiers n’ont pas pu être chargés. Vérifiez votre connexion.','ad9ae'))+`<button class="act" id="again">${tr('Try again','Réessayer','f915a')}</button>`:p(tr('Loading the paths…','Chargement des sentiers…','af723'))}</div>`;draw();return}
   view=Q[S.q].f();title();const deep=S.q!=='it'&&S.q!==above();$('nav').setAttribute('aria-pressed',NAV.includes(q));
-  $('foot').hidden=deep||S.q==='it';$('nav').hidden=!!S.summer||S.q==='daily';$('crumb').hidden=!deep;if(deep)$('crumb').innerHTML=`<button class="rnd" id="up" aria-label="${tr('Back to the overview','Retour à l’aperçu','7eaa2')}">${icon('back')}</button><h2>${Q[S.q].t()}${NAV.includes(S.q)||S.q==='weather'?'':beta(home())}</h2>`;
+  $('foot').hidden=deep||S.q==='it';$('nav').hidden=$('sunsw').hidden=!!S.summer||S.q==='daily';$('sunsw').setAttribute('aria-pressed',asked()==='sun');$('crumb').hidden=!deep;if(deep)$('crumb').innerHTML=`<button class="rnd" id="up" aria-label="${tr('Back to the overview','Retour à l’aperçu','7eaa2')}">${icon('back')}</button><h2>${Q[S.q].t()}${NAV.includes(S.q)||S.q==='weather'?'':beta(home())}</h2>`;
   $('qs').innerHTML=`<section class="q"${S.q==='level'?` aria-label="${Q.level.t()}"`:''}>${!deep&&BETA.includes(home())?`<h2>${Q[S.q].t()}${beta(home())}</h2>`:''}<div class="a">${view.low?'':view.ctl||''}<div id="out">${view.html}</div>${view.low?view.ctl:''}</div></section>`;
   if(f)$(f)?.focus({preventScroll:true});draw();remind();
 }
@@ -1568,11 +1565,14 @@ let stepped=0;
 function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;S.setup=null;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route'||FROM.includes(q)||q==='far')useMe();aimed();if(q==='eat'||q==='go')fromHere();if(!quiet)stow(0);panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat'||was==='daily')glide(0,500);flow()}
 $('dusk').onclick=()=>{if(S.q!=='last')ask('last');stow(0)};
 $('nav').onclick=()=>{if(S.q!=='go')ask('go')};
+/* The sun button shows the sun clock over the map as it stands, and a second tap brings back what was open before, with the sheet as it was */
+let sunless=null;
+$('sunsw').onclick=()=>{if(asked()!=='sun'){const q=asked();sunless={key:S.key,q,i:S[q],also:S.also,snap,stowed};return ask('sun')}
+  const o=sunless?.key===S.key?sunless:{q:'level',snap};sunless=null;ask(o.q);if((o.q==='touring'||o.q==='trail')&&o.i!=null)pick(o.i,o.also);if(phone()){if(o.stowed)stow(1);else if(o.snap!==snap)rise(o.snap)}};
 $('crumb').onclick=e=>{if(!e.target.closest('button'))return;const back=stepped;stepped=0;ask(above(),back);if(back)history.back()};
 $('scope').onclick=e=>{const{key:k}=e.target.closest('button')?.dataset||{};if(k&&k!==S.key)go(k)};
-$('season').onclick=e=>{const y=e.target.closest('button')?.dataset.summer;if(y&&+y!==+S.summer)write(S.key,lang,S.all===2?2:0,+y)};
 /* From the map of a phone, the search opens the list of areas */
-$('seek').onclick=()=>{history.pushState(null,'','#list-'+(S.summer?'summer-':WARM?'winter-':'')+lang);open(null,{});$('hunt').focus()};
+$('seek').onclick=()=>{history.pushState(null,'','#list-'+lang);open(null,{});$('hunt').focus()};
 $('sift').onchange=()=>{sift($('land-in').value,$('range-in').value);write(null,lang,S.all)};
 $('hunt').oninput=()=>{wanted=$('hunt').value;panel();panelEl.scrollTop=0};
 $('tabs').onclick=e=>{const{act,all}=e.target.closest('button')?.dataset||{};if(all){stow(0);return write(null,lang,+all)}if(!act)return;stow(0);const summer=act==='hike',q=summer?opens(S.key,1):act;if(summer!==!!S.summer)write(S.key,lang,0,summer,q);else ask(q)};
@@ -2150,7 +2150,7 @@ function level(T,x,y){const zg=(i,j)=>T.z[j*T.w+i],fx=Math.min(Math.max((x-T.x)/
 let GAIN=1,lensed=0;const HIGH=8e-4,NEAR=5e-3;
 function lens(k=cam.k){if(S.key||k===lensed)return;lensed=k;const t=Math.min(1,Math.max(0,Math.log(k/HIGH)/Math.log(NEAR/HIGH))),e=t*t*(3-2*t);EX=17*(1.5/17)**e;TILT=.98-.3*e;GAIN=11*(1.8/11)**e}
 function P(x,y,z){lens();x-=X0;y-=Y0;const c=Math.cos(cam.az),s=Math.sin(cam.az);return[W/2+cam.x+(x*c-y*s)*cam.k,H/2+cam.y-((x*s+y*c)*Math.sin(TILT)+(z-Z0)*EX*Math.cos(TILT))*cam.k]}
-/* Both seasons are centred on the winter resort, so switching keeps the map where it is */
+/* Both seasons are centred on the winter resort, so going from skiing to hiking keeps the map where it is */
 const frame=()=>SLOPES[S.key].nodes;
 /* The map of all areas, unpacked the first time it shows. Without a graphics card every other point is enough. off: metres outside the countries */
 const levels=s=>Array.from(s,c=>(c=c.charCodeAt(0),c-35-(c>60)-(c>92)));
@@ -2657,7 +2657,7 @@ function through(f,x,y){if(seam||flight&&!flight.done)return 1;
   const t=cam.k*f;if(f<=1){if(flight?.was&&t<openK(flight.key)*.6){history.replaceState(null,'',flight.was);flight=past=null;busy(null)}return 0} /* turned back before it was there */
   if(t<.003||!mapUp())return 0;let k=nearSketch(x,y,Math.min(W,H)*.25);if(!k||t<openK(k))k=t>closeUp()?nearSketch(x,y,1e9,1):null;if(!k||awaited===k||flight?.key===k)return 0;past='near';flight={key:k,done:1,was:location.hash||'#'};enter(k);return 1}
 /* Back into the area that was left by zooming out: on the same question */
-function enter(k){if(kept1?.key===k&&!!kept1.S.summer===!!S.summer){write(k,lang,0,S.summer,kept1.S.q);kept1.hash=location.hash}else go(k)}
+function enter(k){if(kept1?.key===k){write(k,lang,0,kept1.S.summer,kept1.S.q);kept1.hash=location.hash}else go(k)}
 /* The sketches of skigraph/prints.py, asked for once the map is zoomed in: for each area its box in metres around the base, and a path for each colour and for the lifts */
 let asked1=0;self.skiPistes=l=>{SKETCH={};for(const[k,rows]of Object.entries(l)){const b=[0,0,0,0];
   SKETCH[k]={b,raw:rows,rows:rows.map(row=>{const o=new Path2D;for(const l of row){let x=0,y=0;for(let i=0;i<l.length;i+=2){x+=l[i]*30;y+=l[i+1]*30;o[i?'lineTo':'moveTo'](x,y);b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}}return o})}}};
@@ -2788,20 +2788,20 @@ function hint(){const e=$('hint'),was=told1();if(was>2||S.key&&S.q==='daily')ret
   const html=`<span><small>${n+1}/3</small>${HINTS()[n]()}</span><button id="hintoff" aria-label="${tr('Close','Fermer','d3d2e')}">${icon('close')}</button>`;if(e.dataset.now!==html){e.dataset.now=html;e.innerHTML=html}}
 $('hint').onclick=e=>{if(e.target.closest('button')){hinted(told1());hint()}};
 /* From the foot of the home page, and at #welcome, where a film used to be */
-function greetAgain(l=lang){choose1('hint',0);write(null,l,2*phone(),S.summer||null);if(!S.key){panel();panelEl.scrollTop=0}}
+function greetAgain(l=lang){choose1('hint',0);write(null,l,2*phone());if(!S.key){panel();panelEl.scrollTop=0}}
 /* On a phone the bare address is the map of all areas and #list the list of them; wide screens show both at once. */
 /* Address: #welcome shows the hints again; #avoriaz, #fr or #avoriaz-fr; -summer shows the paths; #stats or #stats-fr compares all resorts, #map shows them on a map, #map-france-alps those of one country and range */
 /* #piau-steep-peak2 opens on the third piste by steepest 100 m. Only links from the plain pages say so; the app leaves it out */
 /* An old link to a guides' day opens the area itself when that day is hidden */
 /* Pages that show no such choice leave it out of the address and keep the one made before */
 const sifts=(key,all)=>!key&&all!==1,listed=(key,all)=>!key&&(!all||all===2&&!phone());
-/* An address that names no season opens the one of today's date: hiking from May to October, skiing the rest of the year.
+/* The map and the list of all areas follow today's date: hiking from May to October, skiing the rest of the year. So does an area whose address names no season.
    A question about pistes is a winter one whatever the date, and an area with no summer map opens on skiing */
 const WARM=(m=>m>=4&&m<=9)(new Date().getMonth());
 /* #daily opens the area of today's puzzle, whatever area an older link names */
-function read(){const w=location.hash.slice(1).split('-'),key=w.includes('daily')?dahuToday():w.find(x=>x in ALL.resorts)||null,said=w.includes('summer')||w.includes('winter'),all=w.includes('lab')?1:w.includes('stats')?0:w.includes('map')||phone()&&!w.includes('list')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;const by=w.find(x=>/^by./.test(x)&&x.slice(2)in MEASURES)?.slice(2)||(w.includes('stats')?'km':listed(key,all)?'high':S.by||'high');const q=w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks));return{named:w.some(x=>['stats','map','list'].includes(x)),land,range:range&&within(land,range).length?range:null,said,q,sent:w.find(x=>/^(to[\da-z]+_[\da-z]+|at[\da-z]+_[\da-z]+_[\da-z]+_[1-4][0-2][01])$/.test(x)),welcome:w.includes('welcome'),by,lang:w.find(spoken),key,all,summer:HIKES&&(said?w.includes('summer'):WARM&&(!key||!!ALL.resorts[key].summer)&&(!q||['weather','hike','trail','reach'].includes(q))),peak:w.find(x=>/^peak\d$/.test(x))?.slice(4)}}
+function read(){const w=location.hash.slice(1).split('-'),key=w.includes('daily')?dahuToday():w.find(x=>x in ALL.resorts)||null,said=w.includes('summer')||w.includes('winter'),all=w.includes('lab')?1:w.includes('stats')?0:w.includes('map')||phone()&&!w.includes('list')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;const by=w.find(x=>/^by./.test(x)&&x.slice(2)in MEASURES)?.slice(2)||(w.includes('stats')?'km':listed(key,all)?'high':S.by||'high');const q=w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks));return{named:w.some(x=>['stats','map','list'].includes(x)),land,range:range&&within(land,range).length?range:null,said,q,sent:w.find(x=>/^(to[\da-z]+_[\da-z]+|at[\da-z]+_[\da-z]+_[\da-z]+_[1-4][0-2][01])$/.test(x)),welcome:w.includes('welcome'),by,lang:w.find(spoken),key,all,summer:HIKES&&(key&&said?w.includes('summer'):WARM&&(!key||!!ALL.resorts[key].summer)&&(!q||['weather','hike','trail','reach'].includes(q))),peak:w.find(x=>/^peak\d$/.test(x))?.slice(4)}}
 /* The season is named only where the date would give another one. null leaves it to the date, as after the rankings, which have none */
-const write=(key,l,all,summer=S.all===1?null:S.summer,q=key===S.key?asked():'')=>{location.hash=[key||[phone()?'list':'','stats-lab','map'][+all||0],all===1?'':summer?'summer':WARM&&summer!=null?'winter':'',...(sifts(key,+all||0)?[S.land,S.range]:[]),listed(key,+all||0)&&S.by&&S.by!=='high'?'by'+S.by:'',key&&q!==opens(key,summer)?q:'',l].filter(Boolean).join('-')};
+const write=(key,l,all,summer=S.all===1?null:S.summer,q=key===S.key?asked():'')=>{location.hash=[key||[phone()?'list':'','stats-lab','map'][+all||0],!key||all===1?'':summer?'summer':WARM&&summer!=null?'winter':'',...(sifts(key,+all||0)?[S.land,S.range]:[]),listed(key,+all||0)&&S.by&&S.by!=='high'?'by'+S.by:'',key&&q!==opens(key,summer)?q:'',l].filter(Boolean).join('-')};
 function open(key,keep,still){
   /* From the map of all areas: fly to the area first. Its data loads meanwhile, and it opens once both are done */
   if(key&&mapUp()&&!calm()&&flight?.key!==key){const me=flight={key};past={cam:{...cam},W,H};swoop(key);setTimeout(()=>{if(flight!==me)return;me.done=1;if(SLOPES[key])open(key,me.keep||keep)},SWOOP)}
