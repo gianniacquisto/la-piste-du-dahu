@@ -133,7 +133,7 @@ In winter the map of all areas has a **Snow** switch. Switched on, the pins are 
 
 ## Sun clock
 
-The sun button on the map of an area (`#sunsw`) turns the sun clock on, and a second tap brings back what was open before. A map that was moved by hand stays where it is. It is not there in summer. The same view is a tile under More.
+The sun button on the map of an area (`#sunsw`) turns the sun clock on, and a second tap brings back what was open before. A map that was moved by hand stays where it is. It is not there in summer. The same view is in the menu.
 
 `#piau-sun` shows which pistes are in the sun and lays the mountains' shadows over the map. It opens on the time it is now and moves on with it, every half minute. The slider goes from sunrise to sunset, **Play the day** runs through it in twelve seconds, and **Now** goes back to the real time. The curve over the slider is the share of the pistes in the sun all day long. Once the sun has set, the slider is that of the next day.
 
@@ -217,7 +217,17 @@ Villages are picked the same way, by their distance to a larger one, and more of
 
 ### Tabs and addresses
 
-The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Touring and hiking carry a Beta label. Hiking opens on the waymarked routes. Skiing opens on the four colours and two tiles, how far one gets and what to ski in a few hours. The tiles of the other questions wait behind **More**, in groups (`REST`; `NAME` and `GIST` hold what a tile says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device.
+The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Touring and hiking carry a Beta label. Hiking opens on the waymarked routes. Skiing opens on the four colours and two tiles, how far one gets and what to ski in a few hours. The other questions are in the [menu](#the-menu) (`NAME` and `GIST` hold what a tile or a search result says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device.
+
+### The menu
+
+**Menu** is the last tab at the bottom of the screen, in every area and, on a phone, on the two home pages. It opens one sheet that names every feature, without submenus (`features()`). What a skier needs on the day has an icon, in groups: get around, plan your day, keep and share. The longest run, the curiosities, the daily dahu and the graph lab are names only, at the end. In summer the sheet holds the walks instead of the questions about pistes, and on the home pages it finds an area, shows where it snows, sorts the list and opens the settings. What is not available is left out: toilets where none is mapped, or openings where none are reported. Wide screens show the map of all areas beside the list with everything in sight, so there is no menu there.
+
+The search box at its top finds a feature by its name or by other words for it, such as "lunch" for food and drink, in the language of the app. After the features come the lifts and pistes by that name, which open the way there, or on the home pages the ski areas. Capitals and accents do not matter. The sheet opens without the keyboard, and takes the full height of the screen while searching, so that the box stays in sight.
+
+At the foot of the sheet stands a small dahu on its slope, without a label. A tap makes it hop and tell what a dahu is (`egg()`). It steps aside during a search.
+
+The round buttons on the map for the visitor's place, the sun clock and Navigate do the same as their names in the menu.
 
 ### Tapping the map
 
@@ -249,7 +259,7 @@ The app is in English, French and 22 more European languages: it follows the bro
 
 ### Hints for a first visit
 
-A first visitor lands on the real map and gets three short hints, one at a time, in a dark card over it. On the map of all areas: tap a ski area or zoom in to it. In an area: tap any piste or lift for the way there, how far you can go from it and what is near. Then: the panel has more, such as the weather and ideas for the day. In summer the last two speak of the waymarked routes and of walks. Each goes by itself once it has been followed, or with its cross. A link straight to an area starts at the second. Anyone who used the app before on that device sees none. "Show the hints again" at the end of the home page, or `#welcome`, starts them over. On a phone an open area's hint steps aside while a message shows in the same place.
+A first visitor lands on the real map and gets three short hints, one at a time, in a dark card over it. On the map of all areas: tap a ski area or zoom in to it. In an area: tap any piste or lift for the way there, how far you can go from it and what is near. Then: everything else is in the menu, such as the closest toilet, the sun and ideas for the day. In summer the last two speak of the waymarked routes and of walks. Each goes by itself once it has been followed, or with its cross. A link straight to an area starts at the second. Anyone who used the app before on that device sees none. "Show the hints again" at the end of the home page, or `#welcome`, starts them over. On a phone an open area's hint steps aside while a message shows in the same place.
 
 ### Favourites and offline
 
