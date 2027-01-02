@@ -16,7 +16,7 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 
 - **Find the way.** Up to three routes from A to B, on the piste colours you choose, with step-by-step directions. It can avoid drag lifts, and flat pistes if you are on a snowboard. Your phone can read each step aloud and move on by itself.
 - **Meet up, and get home.** Send a friend a link, and their phone finds the spot you both reach soonest. A countdown tells you when to turn back for the last lift.
-- **Tap the map.** Any piste or lift answers three questions: how to get there, how far you can go from it, and what is near.
+- **Tap the map.** Any piste or lift answers three questions: how to get there, how far you can go from it, and what is near. Twist with two fingers to turn the map around the spot you are looking at.
 - **Plan the day.** How far you can get, spreading over the map minute by minute, the most new skiing in the hours you have, the best place to meet, the longest and the steepest runs, and the places where you could get stuck.
 - **Follow the sun.** See which pistes are in the sun now, with the mountains' shadows on the map, or slide through the day to find out when they will be.
 - **Know what is open.** Directions go around the lifts and pistes that the resort reports closed today, where that is known, or show them all if you prefer. Each area has its weather for the week, and the map of Europe shows where it will snow in the next seven days.
