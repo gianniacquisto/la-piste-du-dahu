@@ -248,6 +248,20 @@ A first visitor lands on the real map and gets three short hints, one at a time,
 
 **Save for offline** keeps an area on the device, so its map and routes open without signal; saved areas come first on the home page. Links and areas that were not saved still need a connection.
 
+### Posters
+
+**Make a poster** turns the open area into something to share or print. The button is under "Save for offline" on the first page of an area. The same button on a route from A to B, the longest run, a ski touring route, a mapped hike or a waymarked route puts that route on the poster, with its own figures. On the list of waymarked routes it makes a poster of them all. There are three kinds:
+
+- **Turning**, the first choice: a video of 16 seconds in which the map makes one full turn, so it can play round and round. MP4, 1080 × 1350 pixels (4:5), about 8 to 10 MB, without sound. The still one shows while the video is made, with how much is done. Browsers that cannot make such a video, or draw the map without the graphics card, do not offer it. People who ask their device for less motion start with the still one.
+- **Still**: a JPEG of 2160 × 2700 pixels (4:5).
+- **To print**: an illustration of the mountains in a few flat colours, without the map, the pistes or the figures. It shows the real ground around the most striking summit of the area, with heights drawn steeper than they are, and names the area and that summit. It is signed La Piste du Dahu, with the horns of the icon, and has no web address. The trees are drawn where forest is likely at that height and latitude, not where there is one. A JPEG of 3240 × 4584 pixels in the shape of A4 and A3. On a route it is the poster of the whole area.
+
+The turning and the still one have the name, the map turned to fill the sheet, a band with the length of each piste colour, and the figures. Each colour is as wide as its share, but never too narrow for its length to be written on it. Ski touring routes have no band, as they have no colours.
+
+All come light or dark, in the language, units and piste colours in use. **Share** opens the phone's share sheet and shows only where the browser can share files; **Download** is always there. Under them, **Buy me a coffee** stands out as the main button, with a line saying the poster is free: nothing is asked for or held back, and it must stay that way for the weather's terms (below). It is left out where the app has no such address. They are made on the device and sent nowhere. The visitor's position is never on them: a route that starts there shows the lift station or junction it starts from.
+
+The area's poster shows every piste, whatever colours are switched on and whatever is closed today. The turning and the still poster carry the credit to OpenStreetMap that the licence of the map data requires, and that of Camptocamp where its data is on it. The one to print shows no map, only the name of a summit, which is [too little to need it](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines). The first two also name the source of the terrain, which for the one to print stands in the app. The notice of Copernicus is on all three in the seven areas with its data, so a change to the design has to keep them readable.
+
 ## Pages for search engines
 
 The map is one address, so search engines see one page. `skigraph/pages.py` therefore writes a plain page per area in each of the 24 languages, from the same data: `docs/fr/cauterets/`, `docs/en/cauterets/`, `docs/de/cauterets/` and so on, with the picture, figures, every named run and lift, and links into the map. Areas with at least `TOURS` touring routes also get a page about them, and the start of each language, such as `docs/fr/`, lists everything. The export makes them all again each time and puts them in the sitemap; addresses come from the area's name, so renaming an area moves its page.

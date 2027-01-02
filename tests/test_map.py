@@ -15,7 +15,7 @@ def test_zoom_limits_of_all_areas(w, h, tmp_path):
     fit = re.search(r"^let widek=.*?(?=^/\* Every move)", src, re.M | re.S)[0]
     js = tmp_path / "zoom.js"
     js.write_text(f"""
-const W={w},H={h},T={{}},GPS={{}},S={{key:null}},view={{}},ALL={{region:{{frame:[-2e6,-2e6,2e6,2e6]}}}},X0=0,Y0=0,Z0=0,hid=0;
+const W={w},H={h},T={{}},GPS={{}},S={{key:null}},view={{}},ALL={{region:{{frame:[-2e6,-2e6,2e6,2e6]}}}},X0=0,Y0=0,Z0=0,hid=0,POSTER=null;
 let EX=17,TILT=.98;
 let held,moving,fitk,skylineAt,cam={{az:0,k:.2,x:0,y:0}};
 const halt=()=>0,all=()=>0,move=()=>0,lid=()=>60,sifted=()=>false;
