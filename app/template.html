@@ -1486,7 +1486,7 @@ function mp4(parts,conf,w,h,fps){
   return new Blob([new Uint8Array([...ftyp,...moov(head),...u32(size),...asc('mdat')]),...parts.map(p=>p.b)],{type:'video/mp4'})}
 /* The mountains of an area as an illustration, for the poster to print: the real ground in a few flat colours, seen from where its highest summit stands out most. No map is drawn on it.
    told: how far it is, may end it with false */
-async function mountains(w,h,look,told){
+async function mountains(w,h,look,d,told){
   const T=D.terrain;
   const r=D.around||T,lat=Math.abs(D.at[0]),WOOD=Math.min(2050,2050-(lat-46)*75),top0=T.z.reduce((a,b)=>Math.max(a,b)),low0=T.z.reduce((a,b)=>Math.min(a,b));
   const wide=(T.w-1)*T.step,deep=(T.h-1)*T.step,size=Math.min(wide,deep),mx=T.x+wide/2,my=T.y+deep/2;
@@ -1503,8 +1503,8 @@ async function mountains(w,h,look,told){
   const v=best,lo=Math.min(...v.l),mean=v.l.reduce((p,q)=>p+q)/41,TOP=.27;
   const ex=Math.min(Math.max(1.9,Math.min(3.2,900/(tz-low0)*1.9)),Math.max(1.2,.2*tall*2*FOV/Math.max(.02,v.hi-mean))),f=w/2/FOV,hy=h*TOP+v.hi*ex*f;
   const fine=(x,y)=>Math.min(1,Math.max(0,Math.min(x-T.x,y-T.y,T.x+wide-x,T.y+deep-y)/rim));
-  const C=look==='dark'?{sky:['#1b1f52','#6a4c93','#e8968c'],sun:'#ffe3c2',mist:[222,140,140],lit:[[255,214,196],[240,176,172]],shade:[[92,78,150],[66,58,124]],fir:[[24,24,66],[40,36,92]],wood:[62,54,122],woodlit:[150,108,150]}
-    :{sky:['#8ecdd6','#cfe6dc','#f6e4c8'],sun:'#fff6df',mist:[244,226,200],lit:S.summer?[[240,222,176],[206,206,140]]:[[255,250,240],[250,232,210]],shade:S.summer?[[120,150,140],[92,128,112]]:[[122,160,190],[92,132,170]],fir:[[24,62,72],[44,92,92]],wood:S.summer?[70,120,104]:[116,155,182],woodlit:S.summer?[132,166,116]:[238,236,226]};
+  const C=look==='dark'?{sky:['#1b1f52','#6a4c93','#e8968c'],sun:'#ffe3c2',mist:[222,140,140],lit:[[255,214,196],[240,176,172]],shade:[[92,78,150],[66,58,124]],fir:[[24,24,66],[40,36,92]],firlit:[104,76,142],trunk:[38,24,56],wood:[62,54,122],woodlit:[150,108,150]}
+    :{sky:['#8ecdd6','#cfe6dc','#f6e4c8'],sun:'#fff6df',mist:[244,226,200],lit:S.summer?[[240,222,176],[206,206,140]]:[[255,250,240],[250,232,210]],shade:S.summer?[[120,150,140],[92,128,112]]:[[122,160,190],[92,132,170]],fir:[[24,62,72],[40,86,86]],firlit:S.summer?[92,142,92]:[74,128,114],trunk:[74,58,52],wood:S.summer?[70,120,104]:[116,155,182],woodlit:S.summer?[132,166,116]:[238,236,226]};
   const out=document.createElement('canvas');out.width=w;out.height=h;const g=out.getContext('2d'),sky=g.createLinearGradient(0,0,0,hy-mean*ex*f);C.sky.forEach((c,i)=>sky.addColorStop(i/2,c));g.fillStyle=sky;g.fillRect(0,0,w,h);
   /* sun on the lower side of the skyline */
   const L=v.l.slice(4,16).reduce((a,b)=>a+b),R=v.l.slice(25,37).reduce((a,b)=>a+b),left=L<R,sx=w*(left?.27:.73),su=Math.round((left?.27:.73)*40),sy=Math.max(h*.13,hy-v.l[su]*ex*f-w*.1);g.fillStyle=C.sun;g.beginPath();g.arc(sx,sy,w*.1,0,7);g.fill();
@@ -1521,16 +1521,28 @@ async function mountains(w,h,look,told){
   /* mist in the valleys: every ridge fades where a nearer one stands in front of it */
   const fade=h*.085;for(let i=0;i<w;i++){let m=0,last=Zs[(h-1)*w+i],at=h;for(let j=h-1;j>=0;j--){const o=j*w+i,t=Zs[o];if(t>1e8)break;if(t>last*1.1+size*.04){m=Math.min(.75,(t/last-1)*.9);at=j}last=t;const k=m*Math.exp(-(at-j)/fade*2.2);if(k>.02){const p=px[o],c=[p&255,p>>8&255,p>>16&255];px[o]=pack(mix(c,C.mist,k))}}}
   g.putImageData(img,0,0);
-  /* firs: each stands on the ground and is hidden by what is nearer */
-  const rnd=(i,j)=>{const q=Math.sin(i*127.1+j*311.7)*43758.5453;return q-Math.floor(q)},firs=[],gap=Math.max(26,size*.0085);
-  for(let t=size*.9;t>size*.05;t-=gap){const n=Math.ceil(t*FOV/gap);for(let k=-n;k<=n;k++){const row=Math.round(t/gap),uu=(k+rnd(k,row)-.5)*gap/t,tt=t+rnd(row,k)*gap,X=v.x+(v.s+v.c*uu)*tt,Y=v.y+(v.c-v.s*uu)*tt,z=ground(X,Y),edge=(WOOD-z)/260;if(rnd(k+9,row+5)>edge*.8||Math.abs(uu)>FOV)continue;
-    const px0=w/2+uu*f,py=hy-(z-v.z)/tt*ex*f,tall=(22+rnd(k,row+3)*16)*Math.min(2,size/4500)/tt*f*1.6;if(py>h+tall||py<0||tall<2)continue;const zs=Zs[Math.min(h-1,Math.max(0,Math.floor(py-tall*.3)))*w+Math.min(w-1,Math.max(0,px0|0))];if(zs<tt*.9)continue;firs.push([tt,px0,py,tall,rnd(row,k+1)])}}
-  for(const[t,x0,y0,s,q]of firs){const c=mix(q>.5?C.fir[0]:C.fir[1],C.mist,hazeAt(t));g.fillStyle=`rgb(${c.map(Math.round)})`;g.beginPath();g.moveTo(x0,y0-s);g.lineTo(x0+s*.2,y0);g.lineTo(x0-s*.2,y0);g.fill()}
+  /* firs: each stands on the ground and is hidden by what is nearer. They grow in groups, thin out towards the line of the trees, and no two are the same */
+  const rnd=(i,j)=>{const q=Math.sin(i*127.1+j*311.7)*43758.5453;return q-Math.floor(q)},firs=[],gap=Math.max(20,size*.0066),
+    groves=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),e=k=>k*k*(3-2*k),a=e(x-i),b=e(y-j);return(rnd(i,j)*(1-a)+rnd(i+1,j)*a)*(1-b)+(rnd(i,j+1)*(1-a)+rnd(i+1,j+1)*a)*b};
+  for(let t=size*.9;t>size*.05;t-=gap){const n=Math.ceil(t*FOV/gap),row=Math.round(t/gap);for(let k=-n;k<=n;k++){const uu=(k+rnd(k,row)-.5)*gap/t,tt=t+rnd(row,k)*gap,X=v.x+(v.s+v.c*uu)*tt,Y=v.y+(v.c-v.s*uu)*tt,z=ground(X,Y),edge=(WOOD-z)/260;if(rnd(k+9,row+5)>Math.min(1,edge)*Math.min(1,Math.max(.04,groves(X/gap/9,Y/gap/9)*3.4-1))||Math.abs(uu)>FOV)continue;
+    const px0=w/2+uu*f,py=hy-(z-v.z)/tt*ex*f,tall=(17+rnd(k,row+3)**1.5*26)*Math.min(1,.55+edge*.5)*Math.min(2,size/4500)/tt*f*1.6;if(py>h+tall||py<0||tall<2)continue;const zs=Zs[Math.min(h-1,Math.max(0,Math.floor(py-tall*.3)))*w+Math.min(w-1,Math.max(0,px0|0))];if(zs<tt*.9)continue;firs.push([tt,px0,py,tall,rnd(row,k+1)])}}
+  const ink=(c,t,o=1)=>`rgba(${mix(c,C.mist,hazeAt(t)).map(Math.round)},${o})`,poly=(l,c)=>{g.fillStyle=c;g.beginPath();for(const[x,y]of l)g.lineTo(x,y);g.fill()};
+  for(const[t,x0,y0,s,q]of firs.sort((a,b)=>b[0]-a[0])){const big=s/d,n=big<5?3:big<14?5:big<34?8:11,wide=.17+q*.07,id=Math.round(q*9973),dark=mix(...C.fir,rnd(id,1)*.55);
+    /* One side from the top down: every layer of branches hangs a little, and the next begins further in */
+    const rim=k=>{const l=[];for(let i=1;i<=n;i++){const p=i/n,r=rnd(id+i*7,k),x=s*wide*p**.8*(.78+r*.4),y=-s*(.94-p*.86);l.push([x,y+s*(.012+r*.012)],[x*.52,y-s*.006])}return l},L=rim(2),R=rim(5),at=(l,k)=>l.map(([x,y])=>[x0+x*k,y0+y]),tip=[x0,y0-s],foot=[x0,y0-s*.07];
+    /* Its shadow lies on the ground, away from the sun */
+    if(big>4)poly([[x0+s*.03,y0],[x0-side*s*.26,y0+s*.075],[x0-side*s*.62,y0+s*.1],[x0-side*s*.3,y0+s*.015],[x0-s*.03*side,y0-s*.01]],ink(C.shade[1],t,S.summer?.35:.45));
+    if(big>3)poly([[x0-s*.014,y0-s*.12],[x0+s*.014,y0-s*.12],[x0+s*.02,y0],[x0-s*.02,y0]],ink(C.trunk,t));
+    poly([tip,...at(R,1),foot,...at(L,-1).reverse()],ink(dark,t));if(big<3)continue;
+    /* The side to the sun is lighter, with a ragged edge down the middle */
+    const sunny=side>0?R:L,far=side>0?L:R;poly([tip,...at(sunny,side),foot,...sunny.map(([x,y],i)=>[x0+side*x*(i%2?.5:.02),y0+y]).reverse()],ink(mix(dark,C.firlit,.75),t));
+    /* Snow lies on the branches, more of it where the sun is */
+    if(!S.summer&&big>5)for(const[l,k,c,most]of[[sunny,side,C.lit[0],.8],[far,-side,C.shade[0],.55]])for(let i=0;i<l.length;i+=2){const[x,y]=l[i],r=rnd(id+i,k+11);if(r<.22)continue;const up=s*.86/n*(.3+r*.3);poly([[x0+k*x*(1-most*r),y0+y-up],[x0+k*x*.99,y0+y-s*.002],[x0+k*x*.72,y0+y-s*.004],[x0+k*x*(.9-most*r),y0+y-up*.45]],ink(c,t,.95))}}
   return{c:out,top}}
 /* The poster to print has the shape of A4, A3 and A2. Under the picture stand the name of the area and its summit */
 const PAPER=[540,764];
 async function art(x,look,d,told){
-  const[w,h]=PAPER,c=document.createElement('canvas'),m=30,ph=598,pic=await mountains((w-2*m)*d,ph*d,look,told);if(!pic)return null;c.width=w*d;c.height=h*d;const g=c.getContext('2d'),{put,size,wide}=quill(g),ink=look==='dark'?'#fff':'#16202e',soft=look==='dark'?'#c9c3e6':'#5d6673';
+  const[w,h]=PAPER,c=document.createElement('canvas'),m=30,ph=598,pic=await mountains((w-2*m)*d,ph*d,look,d,told);if(!pic)return null;c.width=w*d;c.height=h*d;const g=c.getContext('2d'),{put,size,wide}=quill(g),ink=look==='dark'?'#fff':'#16202e',soft=look==='dark'?'#c9c3e6':'#5d6673';
   g.fillStyle=look==='dark'?'#14173f':'#fdfbf6';g.fillRect(0,0,w*d,h*d);g.scale(d,d);g.save();g.beginPath();g.roundRect(m,m,w-2*m,ph,20);g.clip();g.drawImage(pic.c,m,m,w-2*m,ph);g.restore();
   const area=ALL.resorts[S.key],near=(D.peaks||[]).map(p=>[Math.hypot(p[0]-pic.top[0],p[1]-pic.top[1]),p]).sort((a,b)=>a[0]-b[0])[0],peak=near&&near[0]<700?near[1]:null,high=peak?.[2]||D.terrain.z.reduce((a,b)=>Math.max(a,b)),y=m+ph,room=w-2*m;
   put(area.name,m-1,y+53,`800 ${size(area.name,46,800,FAT,room)}px ${FAT}`,ink);const right=`700 16px ${THIN}`,fact=(peak?peak[3]+', ':'')+ht(high),rw=wide(fact,right);put(fact,w-m,y+76,right,ink,'right');const t=tr(...area.area);put(t,m,y+76,`500 ${size(t,16,500,THIN,room-rw-16)}px ${THIN}`,soft);
