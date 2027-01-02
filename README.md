@@ -21,7 +21,7 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 - **Follow the sun.** See which pistes are in the sun now, with the mountains' shadows on the map, or slide through the day to find out when they will be.
 - **Know what is open.** Routes go around the lifts and pistes that the resort reports closed today, where that is known. Each area has its weather for the week, and the map of Europe shows where it will snow in the next seven days.
 - **Find what is near.** The closest toilet, restaurant, bar, ski rental, ski school or cash machine, and the way there.
-- **Leave the lifts.** Ski touring routes in winter, and in summer waymarked routes or a hike you map yourself, with height profiles and GPX files.
+- **Leave the lifts** (beta). Ski touring routes in winter, and in summer all the waymarked routes or a hike you map yourself, with height profiles and GPX files.
 - **Play the daily dahu.** One puzzle a day, the same for everyone: find the quickest way from A to B, junction by junction, and share your score.
 - **Use it without signal.** Save an area and its map and routes open offline.
 
