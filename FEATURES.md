@@ -107,6 +107,8 @@ Picking a kind (`#avoriaz-eat`) shows those on the map and lists them by the tim
 
 ## Ski touring
 
+Touring is in beta: its tab and its pages carry a **Beta** label (`BETA` in the template). It is open to everyone.
+
 Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resort, a **Touring** tab draws those that start within 500 m of a lift or piste (`START_M` in `tours.py`), to pick there or from a list, with length, climb, time up, a height profile and a GPX file. Six Pyrenean areas have none there and use [Camptocamp](https://www.camptocamp.org) instead: up to 30 routes each with a drawn track and a ski rating of at most 3.3, best documented first (`CAMP_*` in `tours.py`).
 
 - `skigraph/tours.py` downloads them (`python -m skigraph.tours`, cached in `data/tours*.json`), joins their pieces and measures them. They stay out of the graph, so no route, day plan or total uses them. Away from the pistes the app never makes one up.
@@ -119,6 +121,8 @@ Where OpenStreetMap has ski touring routes (`piste:type=skitour`) around a resor
 ## Summer
 
 A Winter / Summer switch swaps the pistes for footpaths. `#piau-summer` opens one directly. From May to October the app opens on summer, and the rest of the year on winter, by the device's date (`WARM`). An address that names a season (`#piau-winter`) or a question about pistes opens that one whatever the date.
+
+Hiking is in beta: its tab and its pages carry a **Beta** label, and it is open to everyone. The **Hike** tab opens on all the waymarked routes of the area, on the map and in a list, with a tile for each of the other two questions. Hemsedal and Jahorina have no waymarked route in OpenStreetMap, so the tab opens there on mapping a hike (`opens()`). `#piau-summer-hike` opens that directly elsewhere.
 
 - **Map a hike**: up to eight stops, one way, there and back, or as a loop that avoids the way out (paths already used cost three times their time). It gives distance, climb, time, difficulty, a height profile, directions and a GPX file.
 - **Waymarked routes**: the signed walking routes in OpenStreetMap that cross the map, drawn in the colour of their difficulty and picked there or from a list. Where several share a path, a tap opens the shortest and lists the others. The open route shows its length, climb, descent, walking time, difficulty, height profile, kinds of path, the landmarks along it with the time to each, a link to drive to its start and a GPX file, and can be turned round. OpenStreetMap gives its paths in no order, so `tread()` works out how to walk them: branches and variants stay on the map but out of the figures, and gaps are named.
@@ -164,7 +168,7 @@ Villages are picked the same way, by their distance to a larger one, and more of
 
 ### Tabs and addresses
 
-The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Skiing opens on the four colours and two tiles, how far one gets and what to ski in a few hours. The tiles of the other questions wait behind **More**, in groups (`REST`; `NAME` and `GIST` hold what a tile says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device.
+The tabs of a resort are activities: skiing, ski touring where there are routes, and hiking where there is a summer map (`ACTS`). Touring and hiking carry a Beta label. Hiking opens on the waymarked routes. Skiing opens on the four colours and two tiles, how far one gets and what to ski in a few hours. The tiles of the other questions wait behind **More**, in groups (`REST`; `NAME` and `GIST` hold what a tile says). Each question has its own address, such as `#avoriaz-steep-en`, so the browser's back button returns to the tiles. The map of a resort turns slowly once it is opened, until the map is touched or something is picked. On phones it sways a little to each side instead, because it is turned to the side that fits an upright screen best. It stays still with reduced motion set on the device.
 
 ### Tapping the map
 
@@ -196,7 +200,7 @@ The app is in English, French and 22 more European languages: it follows the bro
 
 ### Hints for a first visit
 
-A first visitor lands on the real map and gets three short hints, one at a time, in a dark card over it. On the map of all areas: tap a ski area or zoom in to it. In an area: tap any piste or lift for the way there, how far you can go from it and what is near. Then: the panel has more, such as the weather and ideas for the day. In summer the last two speak of walks. Each goes by itself once it has been followed, or with its cross. A link straight to an area starts at the second. Anyone who used the app before on that device sees none. "Show the hints again" at the end of the home page, or `#welcome`, starts them over. On a phone an open area's hint steps aside while a message shows in the same place.
+A first visitor lands on the real map and gets three short hints, one at a time, in a dark card over it. On the map of all areas: tap a ski area or zoom in to it. In an area: tap any piste or lift for the way there, how far you can go from it and what is near. Then: the panel has more, such as the weather and ideas for the day. In summer the last two speak of the waymarked routes and of walks. Each goes by itself once it has been followed, or with its cross. A link straight to an area starts at the second. Anyone who used the app before on that device sees none. "Show the hints again" at the end of the home page, or `#welcome`, starts them over. On a phone an open area's hint steps aside while a message shows in the same place.
 
 ### Favourites and offline
 

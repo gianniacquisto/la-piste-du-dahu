@@ -20,7 +20,7 @@ No account and nothing to install. It is made for the phone in your pocket, and 
 - **Follow the sun.** See which pistes are in the sun now, with the mountains' shadows on the map, or slide through the day to find out when they will be.
 - **Know what is open.** Routes go around the lifts and pistes that the resort reports closed today, where that is known. Each area has its weather for the week.
 - **Find what is near.** The closest toilet, restaurant, bar, ski rental, ski school or cash machine, and the way there.
-- **Leave the lifts.** Ski touring routes in winter, and in summer waymarked routes or a hike you map yourself, with height profiles and GPX files.
+- **Leave the lifts** (beta). Ski touring routes in winter, and in summer all the waymarked routes or a hike you map yourself, with height profiles and GPX files.
 - **Use it without signal.** Save an area and its map and routes open offline.
 
 It covers the largest areas of the Alps and the Pyrenees, and others from Scotland and Norway to Bulgaria and southern Spain, in a list you can search and sort. The app is in 24 languages. Your location, favourites and settings stay on your device.
