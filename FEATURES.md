@@ -262,7 +262,9 @@ The home page is one address in all languages. What search engines and link prev
 
 ## Map fixes for mappers
 
-[lapistedudahu.eu/fix/](https://lapistedudahu.eu/fix/) lists places where OpenStreetMap looks wrong or incomplete, for people who edit the map. It covers a few areas for now (`FIXES` in `skigraph/fixes.py`), in English only. The app does not link to it and search engines are asked not to list it. Each place links to the map object, to the editor and to a new map note.
+[lapistedudahu.eu/fix/](https://lapistedudahu.eu/fix/) lists places where OpenStreetMap looks wrong or incomplete, for people who edit the map. It covers a few areas for now (`FIXES` in `skigraph/fixes.py`), in English only. The app does not link to it and search engines are asked not to list it. Each place links to the map object, to the editor and to a new map note. The page asks mappers to put `#lapistedudahu` in their changeset comment.
+
+Before inviting people to work through the lists together, follow the [Organised Editing Guidelines](https://osmfoundation.org/wiki/Organised_Editing_Guidelines): a wiki page for the activity, and a post to the affected communities at least two weeks ahead.
 
 | List | What is listed |
 |---|---|

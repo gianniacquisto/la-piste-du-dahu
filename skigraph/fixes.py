@@ -21,6 +21,7 @@ SMALL = {"magic_carpet", "rope_tow", "funicular"}  # often have no name of their
 TRAINING = re.compile(r"stade|stadium|slalom", re.I)  # race training slopes, rightly drawn as areas
 
 OSM = "https://www.openstreetmap.org/"
+TAG = "#lapistedudahu"  # asked for in changeset comments, as the Organised Editing Guidelines do
 
 
 def uphill(runs, z):
@@ -130,7 +131,7 @@ def write(docs, brand, keys=FIXES):
         total = sum(map(len, kinds.values()))
         body = [f"<h1>{html.escape(name)}: what to check in OpenStreetMap</h1>",
                 f'<p>{total} places where the map looks wrong or incomplete, in {f"data downloaded on {date}" if date else "our last download of the map"}. They are found by a program and some are false alarms, or fixed since. Check each one before you change anything.</p>',
-                '<p>Use what you saw on the ground: signs, your own photos and GPS tracks. <a href="https://wiki.openstreetmap.org/wiki/Don%27t_copy_from_other_maps">Do not copy from piste maps or other maps</a>, and do not change these in bulk.</p>']
+                f'<p>Use what you saw on the ground: signs, your own photos and GPS tracks. <a href="https://wiki.openstreetmap.org/wiki/Don%27t_copy_from_other_maps">Do not copy from piste maps or other maps</a>, and do not change these in bulk. If you edit from this list, put {TAG} in your changeset comment, so that others can see where it came from.</p>']
         for kind, (head, how) in KINDS.items():
             if kinds[kind]:
                 body.append(f'<h2>{head} ({len(kinds[kind])})</h2><p>{how}</p><ul class="plain">' +
