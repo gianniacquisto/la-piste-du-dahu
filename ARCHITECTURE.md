@@ -71,7 +71,7 @@ Touring routes (`tours.py`, which also works out climbs beside the pistes from t
 | `docs/sw.js` | opens saved areas without a connection, see below | when a first area is saved |
 | `sitemap.xml`, icons, manifest and so on | copied from `app/static/` or generated | as needed |
 
-`index.html` is `app/template.html` with six placeholders filled in: `{{NAME}}`, `{{COFFEE}}`, `/*TONGUES*/{}` (the languages in `docs/lang/`), `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
+`index.html` is `app/template.html` with seven placeholders filled in: `/*NIGHT*/` (`app/static/night.js`), `{{NAME}}`, `{{COFFEE}}`, `/*TONGUES*/{}` (the languages in `docs/lang/`), `<!--SHARE-->`, `<!--AREAS-->` and `/*DATA*/null`.
 
 With area names as arguments, only those areas are built again; the summaries of the others are read back from `docs/winter/`. A change to the Python that affects every area therefore needs a full export.
 
@@ -98,6 +98,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 | Live | Precomputed |
 |---|---|
 | routes, how far I can get, what suits my level, where I could get stuck, closed lifts, a few hours of skiing, and the longest and steepest runs once a colour is off or something is closed | ski every run, meeting points, and the curiosities: random skier, near but far (`lab()` in `analyze.py`) |
+| which pistes are in the sun, the dahu's runs | |
 | hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants, bars and shops | longest and steepest runs on every colour, easiest way down, recommended day. Laps, farthest places, most-used links, sectors and how much each lift matters are still in the file: the order of the list of mountains and the plain pages use some, and no question shows them |
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
@@ -113,6 +114,10 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 **Languages.** `tr(English, French)` holds every text. At export `langs.prepare()` adds to each call a short id and the values inside its English text, so in other languages `tr()` looks the id up in the loaded `docs/lang/` file and fills the values in. Keep each half one string, a template string if it has values; words picked by a condition inside it must be plain strings, as in `${n===1?'route':'routes'}`. Texts that come from a table (`DAYS`, `CUISINE`, `PERK`) or from the build (`nm()`, areas, countries, ranges) are looked up by their English words. To add a language, add `app/lang/<language>.json` and `app/lang/pages/<language>.json`, and its plural forms to `CATEGORIES` and `plural()` if it has none there. `tests/test_langs.py` checks the values and plural forms.
 
 The plain pages are made in Python, where `t(English, French, x=…)` does the same with named values: `{x}`, or `{n|lift|lifts}` with the forms in the order of `CATEGORIES`. Their other languages are in `app/lang/pages/`, by English text, where `"addresses"` holds the words used in page addresses (`WORDS` in `pages.py`). Changing one of those words moves pages that search engines already know. Names of areas and runs are put in as they are, so a translation should not need to bend them: write "Pistenplan: {a}".
+
+**Light and dark.** `app/static/night.js` runs before the first paint and decides which of the two it is, from the sun over the visitor. The export puts it inside the page, so that a saved page has it too, and the plain pages load it. `dress()` applies it, and `dusk()` looks again twice a minute. To see the other look while working on the app, change the clock of the browser (`page.clock` in Playwright), as `bench/pictures.js` does to take its pictures by day.
+
+**Sun clock.** `castAt(t)` works out, for every point of the two height grids, the height under which the ground is in shade. `shadow()` does that in one pass along the sun's rays, a few milliseconds for an area. The graphics card gets those heights with the ground (`castUp()`) and shades each pixel under them (`clk` in the shader); `litBy()` compares them with the lines of the pistes. `CAST` holds the result while the question is open, and everything goes back to the usual light without it. The pieces of piste in the sun, and those of a dahu, are added to the end of `LINE`, after the first `OWN`. The code under `/* Sun */` must stay free of the browser, as `tests/test_sun.py` runs it in Node.
 
 **One answer.** Each entry of `Q` is a question. Its `f()` returns the text for the panel and what to light up on the map. `panel()` shows the first and `draw()` the second.
 
@@ -130,7 +135,7 @@ The plain pages are made in Python, where `t(English, French, x=…)` does the s
 
 **Keeping that zoom smooth.** The graphics card draws the land and the sketched pistes (`region()`, `sketches()`), only the blocks and areas in sight, and the whole-region mesh stays there when an area opens (`wide()`). Tiles of finer ground fade in over it (`finer()`), four downloads at a time, and run into the rough heights where no tile follows. While the map moves names keep their place at their pins, and are laid out again a few times a second.
 
-**Kept on the device.** Display settings, units (`ski-units`), language, colours, ski or snowboard (`ski-board`), avoiding drag lifts (`ski-drags`), hiding the simulated skiers (`ski-crowd`), whether location is on and that the device has been here before (`ski-met`), how many hints are over (`ski-hint`) are in `localStorage`. So are the favourites (`ski-favourites`, a list): an area by its key, a route by its area and name, because its place in the list can change when the map data is updated. Touring routes that share a name are told apart by start and length (`sameRoute()`). The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes two kinds of outside request: today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection. The privacy note (`privacy()` in `pages.py`) tells visitors all this in both languages: a change to what is kept or contacted changes the note and its date (`REVISED`) too.
+**Kept on the device.** Text size, piste colours, units (`ski-units`), language, colours, ski or snowboard (`ski-board`), avoiding drag lifts (`ski-drags`), hiding the simulated skiers (`ski-crowd`), whether location is on and that the device has been here before (`ski-met`), how many hints are over (`ski-hint`) are in `localStorage`. So are the favourites (`ski-favourites`, a list): an area by its key, a route by its area and name, because its place in the list can change when the map data is updated. Touring routes that share a name are told apart by start and length (`sameRoute()`). The visitor's position stays in the page. The last weather forecasts (`ski-weather`) are kept there too. The page itself makes two kinds of outside request: today's openings (LiftRadar) and the weather (Open-Meteo, which is sent the area's position, never the visitor's). Without a saved area there is no service worker, so the app needs a connection. The privacy note (`privacy()` in `pages.py`) tells visitors all this in both languages: a change to what is kept or contacted changes the note and its date (`REVISED`) too.
 
 ## Checks
 
@@ -176,6 +181,8 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | A precomputed answer | `skigraph/analyze.py`, `payload()` in `skigraph/export.py`, and `Q` in the template |
 | A live answer | the `Graph` section and `Q` in the template |
 | The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
+| The sun clock | `Sun` in the template, `castAt()` and what follows it, and `Q.sun` |
+| When it is light or dark | `app/static/night.js` |
 | Favourites | the `Favourites` section in the template, and `sameRoute()` in `Graph` |
 | A tile on the first page of skiing | `NAME`, `GIST` and `Q` in the template, and its group in `REST` (the tiles behind More) |
 | A screen that is not about one area | `SHELF` in the template, for its button above the list of mountains |
