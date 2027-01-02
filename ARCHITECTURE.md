@@ -98,7 +98,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 | Live | Precomputed |
 |---|---|
 | routes, what suits my level, where I could get stuck, closed lifts, a few hours of skiing, and the longest and steepest runs once a colour is off or something is closed | ski every run, meeting points, and the curiosities: random skier, near but far (`lab()` in `analyze.py`) |
-| hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants, bars and shops | longest and steepest runs on every colour, easiest way down, recommended day. Laps, farthest places, most-used links, sectors and how much each lift matters are still in the file: Compare and the plain pages use some, and no question shows them |
+| hikes, how far I can walk, the way to a touring route, the nearest toilets, restaurants, bars and shops | longest and steepest runs on every colour, easiest way down, recommended day. Laps, farthest places, most-used links, sectors and how much each lift matters are still in the file: the order of the list of mountains and the plain pages use some, and no question shows them |
 
 **State.** `S` holds the visitor's choices: area, season, question, colours, start and finish. `D`, `N` and `E` are the open area's data, nodes and edges.
 
@@ -106,7 +106,7 @@ A change to this format has to be made in `export.py` or `trails.py`, in the tem
 
 **Snowboard.** `board` and `shy` are outside `S`, as they hold for every area. `strap()` adds the time to push to `e.s` of the runs with flats, and `toll()` is what a section counts for when comparing ways. `saddle()` applies a change of either, and has to clear any answer kept from before.
 
-**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. On a phone the bare address is that map and `#list` the list of areas; wide screens show both at once. `#stats` compares the areas and `#stats-lab` opens the graph lab, drawn by `labs()` from `stats()` and `laws()` in `export.py`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work. The season is named only where it differs from the one of today's date (`WARM`), so a link without one follows the date of whoever opens it. A link from a page about pistes names `winter`. What the address does not say, such as which route or piste to pick, waits in `wish` until the area has loaded (`wished()`): a favourite route, or the piste or lift of a tapped Compare row.
+**Address.** The part after `#` names the area, season, question and language, as in `#avoriaz-steep-en`, or the country and mountain range the map of all areas is narrowed to, as in `#map-france-alps`. On a phone the bare address is that map and `#list` the list of areas; wide screens show both at once. `#list-bykm` sorts the list by that entry of `MEASURES`, `#stats` is an older address for the same, and `#stats-lab` opens the graph lab, drawn by `labs()` from `stats()` and `laws()` in `export.py`. `write()` sets it, `read()` parses it, and the `hashchange` listener calls `open()` for another area or season and `ask()` for another question. This is what makes links and the back button work. The season is named only where it differs from the one of today's date (`WARM`), so a link without one follows the date of whoever opens it. A link from a page about pistes names `winter`. What the address does not say, such as which route or piste to pick, waits in `wish` until the area has loaded (`wished()`): a favourite route, or the piste or lift behind a row of the sorted list.
 
 **Welcome page.** `welcome()` shows it to first visitors (see `known()`), over the same map and with the same functions as the app; `WEL` is set while it is open, and `leave()` hands the page back. Its numbers are computed on the spot, so none is written down.
 
@@ -180,6 +180,9 @@ The name is `NAME` and the public address `SITE` in `skigraph/export.py`. They f
 | A live answer | the `Graph` section and `Q` in the template |
 | The weather | the `Weather` section, `sky()` and `Q.weather` in the template |
 | Favourites | the `Favourites` section in the template, and `sameRoute()` in `Graph` |
+| A tile on the first page of skiing | `NAME`, `GIST` and `Q` in the template, and its group in `REST` (the tiles behind More) |
+| A screen that is not about one area | `SHELF` in the template, for its button above the list of mountains |
+| A way to sort the list of mountains | `MEASURES` in the template, and `stats()` in `export.py` for its figures |
 | Look, wording or controls | `app/template.html` |
 | The plain pages | `skigraph/pages.py` and `app/static/page.css` |
 | The pistes on the map of all areas | `skigraph/prints.py`, and `sketches()` in the template |
