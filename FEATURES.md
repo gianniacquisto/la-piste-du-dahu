@@ -89,7 +89,7 @@ A dahu has shorter legs on one side, so it needs the hill always on that side. `
 
 ### Comparing areas
 
-The list of mountains can be sorted: by height, length, lifts, steepness, the longest run and more, or in summer by the length of footpaths and the number of waymarked routes (`MEASURES`). Each area shows the value it is sorted by, and where a piste or lift is behind it, its name; a tap then opens the area on that piste. The search box and the two menus work with any order. The order is in the address, as in `#list-bykm`, and the older `#stats` opens the list by length of pistes. Totals for all the areas are at the top of the graph lab (`#stats-lab`), where a resort inside a linked area is counted once, with that area.
+The list of mountains can be sorted: by height, length, lifts, steepness, the longest run and more, or in summer by the length of footpaths and the number of waymarked routes (`MEASURES`). Each area shows the value it is sorted by, and where a piste or lift is behind it, its name; a tap then opens the area on that piste. The search box and the two menus work with any order. Sorted by coming snow in dark mode, the rows run from dark for the most to pale for the least, as the pins of the map do. The order is in the address, as in `#list-bykm`, and the older `#stats` opens the list by length of pistes. Totals for all the areas are at the top of the graph lab (`#stats-lab`), where a resort inside a linked area is counted once, with that area.
 
 ## The daily dahu
 
