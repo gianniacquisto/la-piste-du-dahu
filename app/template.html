@@ -685,11 +685,11 @@ const dahuArea=(no,keys)=>keys.map(k=>[stir(no+k),k]).sort((a,b)=>a[0]-b[0]||(a[
 const plainS=e=>e.s0??e.s;
 /* Seconds from every place to b */
 function homeward(b){const d=N.map(()=>1/0),{q,push,pop}=heap(b);d[b]=0;while(q.length){const[t,u]=pop();if(t>d[u])continue;for(const i of IN[u]){const e=E[i],c=t+plainS(e);if(c<d[e.u]){d[e.u]=c;push([c,e.u])}}}return d}
-/* The sections to take from u that still lead to b, leaving out those straight back to where one came from */
-const onward=(u,from,d)=>{const l=OUT[u].filter(i=>d[E[i].v]<1/0&&E[i].v!==u),m=l.filter(i=>E[i].v!==from);return m.length?m:l};
+/* The sections to take from u that still lead to b, leaving out those straight back to where one came from, unless turning back is quickest. past: on the way through, where turning back is never offered */
+const onward=(u,from,d,past)=>{const l=OUT[u].filter(i=>d[E[i].v]<1/0&&E[i].v!==u),m=l.filter(i=>E[i].v!==from),far=m.reduce((t,i)=>Math.min(t,plainS(E[i])+d[E[i].v]),1/0);return m.length&&(past||far<=d[u]+.01)?m:l};
 const allWalk=x=>x.path.every(i=>E[i].t==='walk');
 /* The choices at u: each goes on to the next place with a choice, or to b. loss: the seconds it costs over the best one. A walk to where something quicker leads too is no choice */
-function choices(u,from,b,d){return onward(u,from,d).map(i=>{const path=[i],seen=new Set([u]);for(;;){const e=E[path.at(-1)];if(e.v===b||seen.has(e.v))break;seen.add(e.v);const l=onward(e.v,e.u,d);if(l.length!==1)break;path.push(l[0])}
+function choices(u,from,b,d){return onward(u,from,d).map(i=>{const path=[i],seen=new Set([u]);for(;;){const e=E[path.at(-1)];if(e.v===b||seen.has(e.v))break;seen.add(e.v);const l=onward(e.v,e.u,d,1);if(l.length!==1)break;path.push(l[0])}
   const s=path.reduce((t,k)=>t+plainS(E[k]),0),to=E[path.at(-1)].v;return{path,s,to,loss:s+d[to]-d[u]}}).filter((x,i,l)=>!allWalk(x)||!l.some((y,k)=>y.to===x.to&&(y.s<x.s||y.s===x.s&&k<i))).sort((x,y)=>(E[x.path[0]].t!=='lift')-(E[y.path[0]].t!=='lift')||E[x.path[0]].r-E[y.path[0]].r||x.path[0]-y.path[0])}
 /* Follows picks, the first section of each choice made, from a. u: where that leads, l: what there is to choose from there, or nothing at b. log: the choices made. With best, goes on the best way */
 const SLIP=20,SLIPS=180; /* seconds: a choice that costs less than the first is as good as the best one, one that costs more than the second is a long detour */
@@ -704,7 +704,7 @@ function dahuPair(no,key){let h=stir(key+no);const any=l=>{h=stir('d'+h);return 
       if(up>1&&up<6&&w.log.length>3&&w.log.length<9&&w.log.every(c=>c.l.length<(t<300?6:t<500?8:99))&&w.log.filter(c=>c.l.every(x=>x===c.x||x.loss>=45)).length>2)return{a,b,d,best:w}}}
   return null}
 /* 100 for the best way, 50 for one that takes twice as long */
-const dahuScore=(best,log)=>Math.floor(100*best/(best+log.reduce((t,c)=>t+c.lost,0)));
+const dahuScore=(best,log)=>Math.floor(100/(1+log.reduce((t,c)=>t+c.lost,0)/best));
 /* Questions */
 
 /* Weather */

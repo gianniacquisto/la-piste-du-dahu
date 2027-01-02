@@ -121,6 +121,9 @@ ol li span{flex:1}.sign{display:flex;gap:10px;align-items:baseline;padding:2px 0
 .lv.gr button{font-size:15px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .keep{margin:14px 0}.keep .act{width:100%}.keep p{margin:6px 0 0}.keep p:first-child{margin:0 0 6px}.keep .has{display:flex;align-items:center;gap:10px;min-height:48px;margin:0!important;padding-left:16px;border-radius:24px;background:var(--sec)}.has strong{flex:1}.has button{min-height:48px;padding:0 16px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
 .saved{display:flex;flex-wrap:wrap;gap:8px;margin-top:-22px;padding:0 16px 42px}:root[data-theme=dark] .saved{margin-top:-34px;padding-top:12px;background:linear-gradient(#9a5f9e calc(100% - 50px),#ffb092)}.saved p{display:flex;align-items:center;gap:8px;flex:1 0 100%;margin:0;font-weight:700}.saved button{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--ctl);font-weight:700;text-align:left}.saved button+p{margin-top:8px}.saved span{line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saved small{display:block;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.saved .dahu{flex:1 0 100%;min-height:58px;border-radius:18px;background:var(--seg);color:var(--segi)}.dahu span{flex:1}.dahu small{display:block;font-weight:600}
+.row.pickway{grid-template-columns:auto 1fr auto}.pickway .n{display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--seg);color:var(--segi)}
+.sqs{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 0;padding:0}.sqs li{display:grid;place-items:center;min-width:38px;height:38px;padding:0 4px;border-radius:10px;font-weight:800}.sq0{background:#0b7a3e;color:#fff}.sq1{background:#ffd200;color:#101216}.sq2{background:#c81e2e;color:#fff}.shared{white-space:pre-line}
 :is(.star[aria-pressed=true],.full) svg{fill:currentColor}
 @media(max-width:800px){.saved{margin-top:-18px;padding:0 12px 34px}:root[data-theme=dark] .saved{margin-top:-26px;padding-top:8px}}
 .prof{display:block;width:100%;height:auto;margin:10px 0}
@@ -693,6 +696,34 @@ let heed=1,shutBy={};const LIVE={},now1=()=>{const l=LIVE[S.key];if(!l?.files||S
 function closed(){const t=now1();if(!heed||!t?.steer)return S.closed;const b=shutBy;if(b.t===t&&b.c===S.closed&&b.o===S.reopened)return b.set;
   const set=new Set(S.closed.map(n=>'lift|'+n));for(const[k,s]of t.state)if(s==='closed'&&!S.reopened?.includes(k))set.add(k);shutBy={t,c:S.closed,o:S.reopened,set};return set}
 
+/* The daily dahu: one way to find a day, from A to B, the same for everyone. The date alone picks the area and the two places, and times are those of an intermediate skier with everything open, so no setting changes it.
+   A new version of the site can change the puzzle of the day, when areas or map data have changed */
+const DAHU1=Date.UTC(2027,0,2)/864e5,dahuNo=(t=new Date())=>Math.max(1,Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5-DAHU1+1);
+const stir=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,h|1);h^=h+Math.imul(h^h>>>7,h|61);return(h^h>>>14)>>>0};
+const dahuArea=(no,keys)=>keys.map(k=>[stir(no+k),k]).sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:1))[0][1];
+const plainS=e=>e.s0??e.s;
+/* Seconds from every place to b */
+function homeward(b){const d=N.map(()=>1/0),{q,push,pop}=heap(b);d[b]=0;while(q.length){const[t,u]=pop();if(t>d[u])continue;for(const i of IN[u]){const e=E[i],c=t+plainS(e);if(c<d[e.u]){d[e.u]=c;push([c,e.u])}}}return d}
+/* The sections to take from u that still lead to b, leaving out those straight back to where one came from, unless turning back is quickest. past: on the way through, where turning back is never offered */
+const onward=(u,from,d,past)=>{const l=OUT[u].filter(i=>d[E[i].v]<1/0&&E[i].v!==u),m=l.filter(i=>E[i].v!==from),far=m.reduce((t,i)=>Math.min(t,plainS(E[i])+d[E[i].v]),1/0);return m.length&&(past||far<=d[u]+.01)?m:l};
+const allWalk=x=>x.path.every(i=>E[i].t==='walk');
+/* The choices at u: each goes on to the next place with a choice, or to b. loss: the seconds it costs over the best one. A walk to where something quicker leads too is no choice */
+function choices(u,from,b,d){return onward(u,from,d).map(i=>{const path=[i],seen=new Set([u]);for(;;){const e=E[path.at(-1)];if(e.v===b||seen.has(e.v))break;seen.add(e.v);const l=onward(e.v,e.u,d,1);if(l.length!==1)break;path.push(l[0])}
+  const s=path.reduce((t,k)=>t+plainS(E[k]),0),to=E[path.at(-1)].v;return{path,s,to,loss:s+d[to]-d[u]}}).filter((x,i,l)=>!allWalk(x)||!l.some((y,k)=>y.to===x.to&&(y.s<x.s||y.s===x.s&&k<i))).sort((x,y)=>(E[x.path[0]].t!=='lift')-(E[y.path[0]].t!=='lift')||E[x.path[0]].r-E[y.path[0]].r||x.path[0]-y.path[0])}
+/* Follows picks, the first section of each choice made, from a. u: where that leads, l: what there is to choose from there, or nothing at b. log: the choices made. With best, goes on the best way */
+const SLIP=20,SLIPS=180; /* seconds: a choice that costs less than the first is as good as the best one, one that costs more than the second is a long detour */
+function dahuWay(a,b,d,picks,best){let u=a,from=-1,k=0;const path=[],log=[];
+  for(;;){if(u===b)return{u,path,log,l:null};const l=choices(u,from,b,d);let x=l[0];
+    if(l.length>1){x=best?l.reduce((p,q)=>q.loss<p.loss?q:p):l.find(y=>y.path[0]===picks[k]);if(!x)return{u,path,log,l};k++;log.push({at:u,l,x,lost:x.loss<SLIP?0:x.loss})}
+    path.push(...x.path);from=E[path.at(-1)].u;u=x.to}}
+/* Two lift stations with 2 to 5 lifts between them, 4 to 8 choices on the best way, with no more than 5 ways on at each where the area allows it, and at least 3 where a wrong one costs something */
+function dahuPair(no,key){let h=stir(key+no);const any=l=>{h=stir('d'+h);return l[h%l.length]},st=N.flatMap((n,i)=>n[4]&&n[3]?[i]:[]);
+  for(let t=0;t<600;t++){const b=any(st),d=homeward(b),l=st.filter(a=>d[a]>900&&d[a]<4200&&N[a][3]!==N[b][3]);
+    for(let m=0;m<12&&l.length;m++){const a=any(l),w=dahuWay(a,b,d,[],1),up=new Set(w.path.filter(i=>E[i].t==='lift').map(i=>E[i].n)).size;
+      if(up>1&&up<6&&w.log.length>3&&w.log.length<9&&w.log.every(c=>c.l.length<(t<300?6:t<500?8:99))&&w.log.filter(c=>c.l.every(x=>x===c.x||x.loss>=45)).length>2)return{a,b,d,best:w}}}
+  return null}
+/* 100 for the best way, 50 for one that takes twice as long */
+const dahuScore=(best,log)=>Math.floor(100/(1+log.reduce((t,c)=>t+c.lost,0)/best));
 /* Questions */
 
 /* Weather */
@@ -718,7 +749,7 @@ function forecast({hourly:h},t=Date.now()){
 /* Words */
 let lang='en';
 /* The other languages (skigraph/langs.py): each one's name and version, and, once its file is loaded, its texts. The export adds the last two arguments of tr(): the id of a text, and its values */
-const TONGUES={"bg":["Български","e4f1589f"],"ca":["Català","0a2930d8"],"cs":["Čeština","d710116c"],"da":["Dansk","cfd4385d"],"de":["Deutsch","2315f049"],"el":["Ελληνικά","bb1ac9f4"],"es":["Español","dd55ce9f"],"et":["Eesti","45d326cf"],"fi":["Suomi","7847a626"],"hr":["Hrvatski","098b8406"],"hu":["Magyar","834ac868"],"it":["Italiano","2965e747"],"lt":["Lietuvių","66d9af48"],"lv":["Latviešu","b012edd9"],"nl":["Nederlands","3bbd31d9"],"no":["Norsk","076beda7"],"pl":["Polski","289c11d7"],"pt":["Português","16a192fa"],"ro":["Română","50e4c089"],"sk":["Slovenčina","04c8c098"],"sl":["Slovenščina","bfd2090e"],"sv":["Svenska","cc99c855"]},SPOKEN={};self.skiLang=(l,d)=>{SPOKEN[l]=d};
+const TONGUES={"bg":["Български","cbe4c07f"],"ca":["Català","54ce4541"],"cs":["Čeština","e282055b"],"da":["Dansk","459baee0"],"de":["Deutsch","c2bf4dbf"],"el":["Ελληνικά","d0ce05d9"],"es":["Español","c5bb725c"],"et":["Eesti","2be58bf7"],"fi":["Suomi","6537ba68"],"hr":["Hrvatski","4ac70130"],"hu":["Magyar","59fb74fd"],"it":["Italiano","6d652dac"],"lt":["Lietuvių","ec1ddd2d"],"lv":["Latviešu","a3e906db"],"nl":["Nederlands","2ef90019"],"no":["Norsk","3f8fc040"],"pl":["Polski","6ebe9d06"],"pt":["Português","3a468c35"],"ro":["Română","100c7102"],"sk":["Slovenčina","f9b0db86"],"sl":["Slovenščina","f4a6413e"],"sv":["Svenska","0bddf405"]},SPOKEN={};self.skiLang=(l,d)=>{SPOKEN[l]=d};
 const LOCAL=()=>lang==='fr'?'fr-FR':lang==='en'?'en-GB':lang;
 const lookUp=(en,id,values)=>{const d=SPOKEN[lang],t=id?d?.ids[id]:d?.texts[en];if(t==null)return en;const v=values?.();
   return(v?t.replace(/\{(\d+)(?:([|?])([^}]*))?\}/g,(m,i,k,f)=>{const x=v[i];if(!k)return x;f=f.split('|');if(k==='?')return f[x?0:1]||'';const n=typeof x==='number'?x:+x,c=d.cats.indexOf(new Intl.PluralRules(lang).select(n));return f[c]??f.at(-1)}):t).replace(/ %/g,'\u00a0%')};
@@ -1038,7 +1069,46 @@ function avoidBox(path){
   return`<div class="shun">${drags?`<button class="act alt" id="nodrags" aria-pressed="${!!shy}">${tr('Avoid drag lifts','Éviter les téléskis','de486')}</button>`:''}`
     +no.map(k=>`<button class="act alt" data-unshun="${esc(k)}" aria-label="${tr('Stop avoiding','Ne plus éviter','eae2e')} ${esc(nm(k.slice(k.indexOf('|')+1)))}">${tr('Without ','Sans ','75e36')}${esc(nm(k.slice(k.indexOf('|')+1)))} ×</button>`).join('')
     +(choices?`<select id="shun" aria-label="${tr('Avoid a lift or piste','Éviter une remontée ou une piste','c794a')}"><option value="">${tr('Avoid a lift or piste…','Éviter une remontée ou une piste…','a13fb')}</option>${choices}</select>`:'')+'</div>'}
+/* The daily dahu on the page. Kept on the device as ski-daily: {no, at: the puzzle it belongs to, picks, end: the score once it is over, run: how many days in a row, last: the last puzzle solved} */
+const dahuToday=()=>dahuArea(dahuNo(),areas()),dahuKept=()=>{try{const k=JSON.parse(chose('daily'));return k&&typeof k==='object'?k:{}}catch{return{}}};
+let DAHU={};
+function dahu(){const no=dahuNo();if(DAHU.E!==E||DAHU.no!==no&&dahuToday()===S.key)DAHU={E,no,...dahuPair(no,S.key)};
+  const{a,b,d}=DAHU,at=[S.key,a,b].join(),k=dahuKept(),mine=k.no===DAHU.no&&k.at===at?k:{no:DAHU.no,at,picks:[],run:k.run||0,last:k.last||0};return{...DAHU,mine,way:dahuWay(a,b,d,mine.picks)}}
+/* Takes the choice that starts with section i, or with null gives up */
+function dahuGo(i){const g=dahu(),k={...g.mine};if(k.end!=null||i!=null&&!g.way.l?.some(x=>x.path[0]===i))return;
+  if(i==null)k.end=0;else{k.picks=[...k.picks,i];const w=dahuWay(g.a,g.b,g.d,k.picks);if(!w.l){k.end=dahuScore(g.d[g.a],w.log);k.run=k.last===k.no-1?k.run+1:1;k.last=k.no}}
+  choose1('daily',JSON.stringify(k));panel();panelEl.scrollTop=0;if(!snap)rise(1);glide(1,500)}
+/* Halfway along a choice, where its number goes */
+function halfway(path){const q=path.flatMap(i=>E[i].p);let g=q.reduce((m,x,i)=>i?m+gap(x,q[i-1]):0,0)/2;for(let i=1;i<q.length;i++){const l=gap(q[i],q[i-1]);if(g<=l){const f=l?g/l:0;return[0,1].map(k=>q[i-1][k]+(q[i][k]-q[i-1][k])*f)}g-=l}return q.at(-1)}
+const dahuName=x=>{const e=E[x.path[0]],l=[...new Set(x.path.filter(i=>E[i].t!=='walk').map(i=>E[i].n).filter(Boolean))].map(nm).slice(0,2).join(', ');return e.t==='lift'?tr('Ride ','Prendre ','fcd38')+l:l||(e.t==='walk'?tr('Walk','Marcher','7a16a'):link())};
+/* Runs f with the times of the puzzle in place of those of the visitor */
+const plainly=f=>{const was=E.map(e=>[e.s,e.flat]);for(const e of E){e.s=plainS(e);e.flat=0}try{return f()}finally{E.forEach((e,i)=>[e.s,e.flat]=was[i])}};
+const lostMin=c=>Math.max(1,Math.round(c.lost/60)),dahuMark=c=>c.lost?c.lost<SLIPS?1:2:0;
+const dahuMarks=log=>log.length?`<ul class="sqs">${log.map(c=>`<li class="sq${dahuMark(c)}" aria-label="${c.lost?tr(`${lostMin(c)} min lost`,`${lostMin(c)} min perdues`,'c620f',()=>[lostMin(c)]):tr('Best choice','Meilleur choix','88ddc')}">${c.lost?'+'+lostMin(c):icon('check')}</li>`).join('')}</ul>`:'';
+const dahuText=g=>`La Piste du Dahu: ${tr('The daily dahu','Le dahu du jour','ca42c')} ${g.no}\n${g.mine.end}% ${g.way.log.map(c=>['🟩','🟨','🟥'][dahuMark(c)]).join('')}\n${location.origin+location.pathname}#daily`;
+async function dahuShare(){const text=dahuText(dahu()),say=t=>{const e=$('shared');if(e)e.textContent=t};if(phone()&&navigator.share)try{return await navigator.share({text})}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);say(tr('Copied. Paste it where you like.','Copié. Collez-le où vous voulez.','71ddd'))}catch{say(text)}}
+/* A tap on a choice or its number on the map */
+function dahuTap(x,y,r){const l=dahu();if(l.mine.end!=null)return;const o=l.way.l,k=closest(o.map(c=>{const q=halfway(c.path);return[c,P(...q,height(...q)+3)]}),x,y,r+4),i=k?null:lineAt(o.flatMap(c=>c.path),x,y,r),c=k||i!=null&&o.find(c=>c.path.includes(i));if(c)dahuGo(c.path[0])}
+/* On the home page */
+const dahuCard=()=>{const k=dahuKept(),no=dahuNo(),done=k.no===no&&k.end!=null;return`<button id="daily" class="dahu">${icon('route')}<span>${tr('The daily dahu','Le dahu du jour','ca42c')}<small>${esc(ALL.resorts[dahuToday()].name)}: ${done?tr(`${k.end}% today, a new puzzle tomorrow`,`${k.end} % aujourd’hui, nouvelle énigme demain`,'f1930',()=>[k.end]):tr('find the quickest way','trouvez le chemin le plus rapide','979d5')}</small></span>${icon('fwd')}</button>`};
 const Q={
+daily:{t:()=>tr('The daily dahu','Le dahu du jour','ca42c'),f(){const g=dahu(),{a,b,d,best,mine,way:w}=g,over=mine.end!=null,spent=sum(w.path,plainS),lost=sum1(w.log.map(c=>c.lost)),name=n=>esc(nm(N[n][3]).split(' / ')[0]);
+  const head=`<p class="big">${tr(`${name(a)} to ${name(b)}`,`${name(a)} à ${name(b)}`,'8ad8f',()=>[name(a),name(b)])}</p>`,pins=[[a,'A'],[b,'B']];
+  if(over){const worst=w.log.reduce((m,c)=>c.lost>(m?.lost||0)?c:m,null),good=worst?.l.reduce((m,c)=>c.loss<m.loss?c:m),mine1=new Set(w.path);
+    return{on:w.path,vivid:0,alt:best.path.filter(i=>!mine1.has(i)),pins,see:[...w.path,...best.path].flatMap(i=>E[i].p),
+      html:(mine.end?`<p class="big huge">${mine.end}${tr('%',' %','0bcef')}</p>`+p(`<strong>${mine.end===100?tr('As sure-footed as a dahu. No way is quicker.','Le pied sûr d’un dahu. Aucun chemin n’est plus rapide.','fd013'):mine.end>=85?tr('Nearly a dahu.','Presque un dahu.','5a1a3'):mine.end>=60?tr('You took the scenic way.','Vous avez pris la route panoramique.','ccd67'):tr('The dahu has been waiting for you.','Le dahu vous attend depuis un moment.','bef28')}</strong>`):big(tr('The dahu got there without you','Le dahu est arrivé sans vous','2889b')))
+      +dahuMarks(w.log)+head+p(mine.end?tr(`You took ${mins(d[a]+lost)}. The best way takes ${mins(d[a])}.`,`Vous avez mis ${mins(d[a]+lost)}. Le meilleur chemin prend ${mins(d[a])}.`,'7688a',()=>[mins(d[a]+lost),mins(d[a])]):tr(`The best way takes ${mins(d[a])}.`,`Le meilleur chemin prend ${mins(d[a])}.`,'98021',()=>[mins(d[a])]))
+      +(worst&&dahuName(worst.x)!==dahuName(good)?p(tr(`Your longest detour: ${esc(dahuName(worst.x))}. This was quicker: ${esc(dahuName(good))}.`,`Votre plus long détour : ${esc(dahuName(worst.x))}. Plus rapide : ${esc(dahuName(good))}.`,'357b1',()=>[esc(dahuName(worst.x)),esc(dahuName(good))])):'')
+      +(mine.end&&mine.run>1?p(tr(`${mine.run} days in a row.`,`${mine.run} jours de suite.`,'7aa78',()=>[mine.run])):'')
+      +(mine.end?`<button class="act go" id="dahushare">${icon('share')}${tr('Share my score','Partager mon score','86aee')}</button><p class="note shared" id="shared" role="status"></p>`:'')
+      +`<p class="note">${tr('A new puzzle comes every day at midnight.','Une nouvelle énigme arrive chaque jour à minuit.','a129e')}</p><div class="acts"><button class="act alt" data-ask="level">${tr('Explore this ski area','Explorer ce domaine','9dac5')}</button></div>`+h3(tr('The best way','Le meilleur chemin','e05f8'))+plainly(()=>steps(best.path))}}
+  const at=w.u,marks=w.l.map((x,i)=>[...halfway(x.path),String(i+1)]),pts=[N[at],N[b],...marks,...w.l.map(x=>N[x.to])],lim=k=>{const v=pts.map(q=>q[k]),lo=Math.min(...v),hi=Math.max(...v),m=Math.max(250,(hi-lo)*.12);return[lo-m,hi+m]},[x0,x1]=lim(0),[y0,y1]=lim(1);
+  return{on:w.path,vivid:1,alt:w.l.flatMap(x=>x.path),pins,marks,dot:at!==a&&w.path.length?w.path.at(-1):null,see:[[x0,y0],[x0,y1],[x1,y0],[x1,y1]].map(q=>[...q,N[at][2]]),
+    html:head+(w.log.length?'':p(tr('Find the quickest way from A to B. Pick a way on at each junction, here or on the map. There is no going back.','Trouvez le chemin le plus rapide de A à B. À chaque jonction, choisissez la suite, ici ou sur la carte. Pas de retour en arrière.','7393c')))
+    +dahuMarks(w.log)+(spent?p(tr(`${mins(spent)} so far. You are at ${ht(N[at][2])}, and B is at ${ht(N[b][2])}.`,`${mins(spent)} jusqu’ici. Vous êtes à ${ht(N[at][2])}, et B est à ${ht(N[b][2])}.`,'2ad6b',()=>[mins(spent),ht(N[at][2]),ht(N[b][2])])):'')
+    +`<div role="group" aria-label="${tr('Routes to choose from','Trajets au choix','3261b')}">`+w.l.map((x,i)=>{const e=E[x.path[0]],r=Math.max(...x.path.map(i=>E[i].t==='run'?E[i].r:0));return`<button class="row vs opt pickway" data-dahu="${x.path[0]}"><b class="n">${i+1}</b><span>${esc(dahuName(x))}<small>${r?`<i class="dot" style="--c:${COL[r]}"></i> ${LV()[r-1].toLowerCase()}, `:''}${dist(sum(x.path,e=>e.len))}, ${tr('to ','vers ','fd269')}${N[x.to][4]?name(x.to):ht(N[x.to][2])}</small></span><span>${mins(x.s)}</span></button>`}).join('')+'</div>'
+    +`<p class="note">${tr('Everyone gets the same puzzle today. Everything counts as open, and times are for an intermediate skier.','Tout le monde a la même énigme aujourd’hui. Tout est supposé ouvert, et les temps sont ceux d’un skieur intermédiaire.','e1b10')}</p><div class="acts"><button class="act alt" id="giveup">${tr('Show me the best way','Montrer le meilleur chemin','3df18')}</button></div>`}}},
 hike:{t:()=>'',f(){const st=stopsOf(),h=hike(st,S.grade,S.back),still=st.every(x=>x===st[0]),go={l:h&&!still?hikeSteps(h.path,S.back===1):[],to:called(S.back?'a':LETTERS[S.n-1])};
   const ctl=skyBar()+tiles('trail','reach')+h3(tr('Map a hike','Tracer une randonnée','9ca49'))+[...LETTERS].slice(0,S.n).map((k,i)=>`<div class="stop"><div>${finder(k,`${k.toUpperCase()}. `+(i?i===S.n-1?tr('Finish','Arrivée','a20dd'):tr('Stop','Étape','11a75'):tr('Start','Départ','a6122')))}</div>${S.n>2?`<button class="drop" style="align-self:end" data-drop="${i}" aria-label="${tr('Remove stop','Retirer l’étape','a8eea')} ${k.toUpperCase()}">×</button>`:''}</div>`+(i?'':`<button class="act" id="here">${tr('Start from my location','Partir de ma position','8e1a8')}</button><p class="note" id="loc" role="status">${esc(whereabouts())}</p>`)).join('')
     +`<div class="acts">${S.n<LETTERS.length?`<button class="act alt" id="more">${tr('Add a stop','Ajouter une étape','9b1db')}</button>`:''}<button class="act alt" id="fresh">${tr('Start a new hike','Nouvelle randonnée','6879b')}</button></div><p class="note" id="taps">${S.taps===0?tr('Tap the map where the hike starts.','Touchez le départ sur la carte.','93fbb'):tr('Or tap the map: the first tap sets the start, and each one after adds a stop.','Ou touchez la carte : le premier point fixe le départ, chaque suivant ajoute une étape.','b28e1')}</p>`
@@ -1280,7 +1350,7 @@ function peaks(){
   const l=q?all.filter(x=>text(x).includes(q)).sort((a,b)=>part(a)-part(b)):all; /* whole words first: Åre before Zillertal Arena */
   const here=q?[]:[...SAVED].sort((a,b)=>ALL.resorts[b].high-ALL.resorts[a].high);
   const mine1=q?'':favList(),off=here.map(k=>`<button id="o-${k}" data-key="${k}">${esc(ALL.resorts[k].name)}</button>`).join('');
-  return(mine1||off?`<div class="saved">${mine1&&`<p class="full">${icon('star')}${tr('Favourites','Favoris','3ca34')}</p>${mine1}`}${off&&`<p>${icon('check')}${tr('Saved offline','Prêts hors connexion','3e86f')}</p>${off}`}</div>`:'')+(l.map(({k,w,d},i)=>{const[b,c]=haze(all.length<2?0:i/(all.length-1),i),{by}=d.stats,n=ALL.resorts[k].name;
+  return(!q?`<div class="saved">${dahuCard()}${mine1&&`<p class="full">${icon('star')}${tr('Favourites','Favoris','3ca34')}</p>${mine1}`}${off&&`<p>${icon('check')}${tr('Saved offline','Prêts hors connexion','3e86f')}</p>${off}`}</div>`:'')+(l.map(({k,w,d},i)=>{const[b,c]=haze(all.length<2?0:i/(all.length-1),i),{by}=d.stats,n=ALL.resorts[k].name;
     return`<button class="peak" id="r-${w}" data-key="${w}" style="--b:${b};--i:${c};--k:${TH.back}"><svg viewBox="0 0 64 32" preserveAspectRatio="none" aria-hidden="true"><path d="${skyline(k)}"/></svg><span class="t"><span>${esc(w===k?n:`${n}, ${d.name}`)}</span><span>${ht(d.high)}</span></span><span class="u">${S.summer?`<span>${hikes(w)}</span>`:`<span class="bar4" style="width:${Math.max(9,d.total/most*78)}%" role="img" aria-label="${LV().map((x,r)=>`${x} ${kms(by[r+1]/1000)}`).join(', ')}">${[1,2,3,4].map(r=>`<i style="flex:${by[r]} 0 0;background:${COL[r]}"></i>`).join('')}</span><span>${kms(d.total)}</span>`}</span></button>`}).join('')||`<p class="none" role="status">${tr('No ski area by that name. Try a region or country, such as Austria.','Aucun domaine de ce nom. Essayez une région ou un pays, comme Autriche.','16d36')}</p>`)}
 function hunt(on){$('hunt').hidden=!on;$('seek').setAttribute('aria-expanded',!!on);if(!on)$('hunt').value=wanted=''}
 /* A resort and the linked area around it */
@@ -1296,10 +1366,10 @@ function panel(){
   $('foot').hidden=false;
   if(!S.key){view={};$('scope').hidden=true;$('tabs').hidden=false;$('tabs').innerHTML=[[2,'map',tr('Map','Carte','46f3e')],[0,'level',tr('Mountains','Montagnes','8e8c2')],[1,'chart',tr('Compare','Comparer','7eece')]].map(([i,k,t])=>`<button id="v${i}" data-all="${i}" aria-pressed="${i===(+S.all||0)}">${icon(k)}${t}</button>`).join('');
     $('qs').innerHTML=S.all===1?compare():peaks();if(f)$(f)?.focus({preventScroll:true});draw();return}
-  const acts=ACTS(),q=asked();$('tabs').hidden=acts.length<2;$('tabs').innerHTML=acts.map(([k,t,i],n)=>`<button id="g${n}" data-act="${k}" aria-pressed="${k===home(q)}">${icon(i)}${t}</button>`).join('');
+  const acts=ACTS(),q=asked();$('tabs').hidden=acts.length<2||q==='daily';if(q==='daily')$('scope').hidden=true;$('tabs').innerHTML=acts.map(([k,t,i],n)=>`<button id="g${n}" data-act="${k}" aria-pressed="${k===home(q)}">${icon(i)}${t}</button>`).join('');
   if(S.summer&&!TRAILS[S.key]){view={};$('qs').innerHTML=`<div class="a" role="status">${S.failed===2?p(tr('This area has no summer map yet.','Ce domaine n’a pas encore de carte d’été.','5fe53')):S.failed?p(tr('The paths could not be loaded. Check your connection.','Les sentiers n’ont pas pu être chargés. Vérifiez votre connexion.','ad9ae'))+`<button class="act" id="again">${tr('Try again','Réessayer','f915a')}</button>`:p(tr('Loading the paths…','Chargement des sentiers…','af723'))}</div>`;draw();return}
   view=Q[S.q].f();title();const deep=S.q!=='it'&&S.q!==above();$('nav').setAttribute('aria-pressed',NAV.includes(q));
-  $('foot').hidden=deep||S.q==='it';$('crumb').hidden=!deep;if(deep)$('crumb').innerHTML=`<button class="rnd" id="up" aria-label="${tr('Back to the overview','Retour à l’aperçu','7eaa2')}">${icon('back')}</button><h2>${Q[S.q].t()}</h2>`;
+  $('foot').hidden=deep||S.q==='it';$('nav').hidden=!!S.summer||S.q==='daily';$('crumb').hidden=!deep;if(deep)$('crumb').innerHTML=`<button class="rnd" id="up" aria-label="${tr('Back to the overview','Retour à l’aperçu','7eaa2')}">${icon('back')}</button><h2>${Q[S.q].t()}</h2>`;
   $('qs').innerHTML=`<section class="q"${S.q==='level'?` aria-label="${Q.level.t()}"`:''}>${S.q==='touring'?`<h2>${Q[S.q].t()}</h2>`:''}<div class="a">${view.ctl||''}<div id="out">${view.html}</div></div></section>`;
   if(f)$(f)?.focus({preventScroll:true});draw();
 }
@@ -1314,7 +1384,7 @@ function play(){const all=D.tour,speed=Math.max(1,Math.round(all.length/450))/11
   const go=t=>{playing=requestAnimationFrame(go);at=Math.min(all.length,at+Math.min(100,Math.max(0,t-last))*speed);last=t;const k=Math.floor(at),next=k!==S.step;S.step=k;if(k>=all.length)stop();if(next){$('step').value=k;answer(playing)}
     if(playing&&!calm()){view.part=[all[k],at-k];draw(1)}};playing=requestAnimationFrame(go)}
 let stepped=0;
-function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route')useMe();if(q==='eat'||q==='go')fromHere();if(!quiet)stow(0);panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat')glide(0,500)}
+function ask(q,quiet){stop();if((q==='weather'||NAV.includes(q))&&S.q!=='weather'&&!NAV.includes(asked()))S.act=home(asked());const was=S.q;S.q=q;if(q!==was&&(q==='trail'||q==='touring')){S.also=[];S[q]=q==='touring'&&D.tours.length===1?0:null}if(!quiet&&q!=='it'){stepped=was===above(q)&&q!==was;write(S.key,lang,0)}if(q==='tour')S.step=D.tour.length;if(q==='route')useMe();if(q==='eat'||q==='go')fromHere();if(!quiet)stow(0);panel();panelEl.scrollTop=0;if(!snap)rise(1);if(S.summer&&view.on?.length||view.see)glide(1,500);else if(was==='touring'||was==='trail'||was==='eat'||was==='daily')glide(0,500)}
 $('nav').onclick=()=>{if(S.q!=='go')ask('go')};
 $('crumb').onclick=e=>{if(!e.target.closest('button'))return;const back=stepped;stepped=0;ask(above(),back);if(back)history.back()};
 $('scope').onclick=e=>{const{key:k}=e.target.closest('button')?.dataset||{};if(k&&k!==S.key)go(k)};
@@ -1327,6 +1397,7 @@ $('hunt').oninput=()=>{wanted=$('hunt').value;panel();panelEl.scrollTop=0};
 $('tabs').onclick=e=>{const{act,all}=e.target.closest('button')?.dataset||{};if(all){stow(0);return write(null,lang,+all)}if(!act)return;stow(0);const summer=act==='hike';if(summer!==!!S.summer)write(S.key,lang,0,summer,act);else ask(act)};
 $('qs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.fav){const f=favs()[d.fav];if(!f)return panel();wish=f;return write(f.k,lang,0,f.q==='trail',f.q)}
+  if(b.id==='daily')return void(location.hash='daily-'+lang);if(d.dahu)return dahuGo(+d.dahu);if(b.id==='giveup')return dahuGo(null);if(b.id==='dahushare')return void dahuShare();
   if(d.go)return write(d.key,lang,0,false,d.go);
   if(d.key&&S.all===1&&!S.lab&&MEASURES[S.by][4]){const top=MEASURES[S.by][4],was=location.hash;wish={k:d.key,q:top.q,top};write(d.key,lang,0,false,top.q);if(location.hash===was)fetchWinter(d.key,{});return} /* same address: it failed to load before */
   if(d.key)return go(d.key);if(b.id==='star'){favour(d.q,+d.i);answer();return $('star').focus({preventScroll:true})}if(b.id==='unroute')return pick(null);if(d.set==='trail'||d.set==='touring')return pick(+d.i,S.also.includes(+d.i)?S.also:[]);if(b.id==='save')return void save(S.key);if(b.id==='unsave')return void unsave(S.key);if(b.id==='reload')return location.reload();if(d.ask)return ask(d.ask);if(b.id==='start')return follow1();if(b.id==='again'){S.failed=0;fetchTrails(S.key);return panel()}if(S.summer&&hiking(b,d))return;if(d.where){S.where=+d.where;return panel()}if(d.peak){S.peak=+d.peak;S.steep=0;return panel()}if(b.id==='tolab'||d.lab){S.lab=d.lab?+d.lab:1;write(null,lang,1);if(d.lab){panel();panelEl.scrollTop=0;$('lab'+d.lab).focus({preventScroll:true})}return}
@@ -1972,7 +2043,7 @@ function paintTrails(on){
 const seenShut=e=>['route','level','stuck','day','it'].includes(S.q)&&!!now1()?.steer&&!S.reopened?.includes(e.id)&&stateOf(e)==='closed';
 function paint(on){
   if(S.summer)return paintTrails(on);
-  const hi=!!view.on,fill=view.fill,out=[],add=(i,w,col,a=1,dash=SOLID)=>out.push([i,w,col,a,dash,0]),head=(i,w,col)=>out.push([i,w,col,1,SOLID,1]);
+  const hi=!!view.on&&!view.vivid,fill=view.fill,out=[],add=(i,w,col,a=1,dash=SOLID)=>out.push([i,w,col,a,dash,0]),head=(i,w,col)=>out.push([i,w,col,1,SOLID,1]);
   E.forEach((e,i)=>{const lit=fill?fill.has(i):!hi,a=lit?1:fill?.28:.42;
     if(e.t==='walk'){if(!hi&&!fill&&!view.heat)add(i,1.2,TH.grey,.5,[2,4]);return}
     if(view.heat){const w=(view.load||D.between)[i]/view.heat;add(i,1+w*12,w>.35?HOT:e.t==='lift'?INK:COL[e.r],w>.35?.95:.5);return}
@@ -1983,7 +2054,7 @@ function paint(on){
     each((i,me)=>{if(!me)add(i,5.5,TH.halo,.9)});each((i,me)=>{if(!me)add(i,3,TH.tour)});
     for(const[w,c,a]of TH.route)each((i,me)=>{if(me)add(i,w,c,a)});each((i,me,hard)=>{if(me&&hard)add(i,6,COL[3])})}
   if(view.alt&&!view.part){for(const i of view.alt)add(i,7,TH.halo,.9);for(const i of view.alt)add(i,3.5,INK,.75,[6,6])}
-  if(hi&&!view.part){for(const[w,c,a]of TH.route)on.forEach(i=>add(i,w,c,a));on.forEach(i=>head(i,3.6,TH.arrow))}
+  if(view.on&&!view.part){for(const[w,c,a]of TH.route)on.forEach(i=>add(i,w,c,a));on.forEach(i=>head(i,3.6,TH.arrow))}
   if(!view.heat&&S.q!=='touring'){const at=E.length+TOURS.length,l1=view.dots&&loop(S.lv,closed()).on,lit=FLATS.flatMap((e,i)=>(view.dots?l1.has(e):hi?on.has(e):!fill||fill.has(e))&&!seenShut(E[e])?[i+at]:[]);for(const i of lit)add(i,7.5,TH.flat[1],1,[.1,7]);for(const i of lit)add(i,4.6,TH.flat[0],1,[.1,7])}
   return out;
 }
@@ -2146,6 +2217,7 @@ top.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);
 top.addEventListener('pointerup',e=>{pt.delete(e.pointerId);if(moving||landed)settle();if(moved>6||pt.size||seam)return;
   if(S.key){const k=Object.keys(NEXT).find(k=>{const b=NEXT[k];return e.offsetX>b[0]-4&&e.offsetX<b[2]+4&&e.offsetY>b[1]-6&&e.offsetY<b[3]+18});if(k)return across(k,1)}
   if(S.q==='touring'){const k=tourAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(k!=null&&k!==S.touring)pick(k);return}
+  if(S.q==='daily')return dahuTap(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);
   if(S.q==='trail'){const l=trailAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(l&&(l.length>1||l[0]!==S.trail))pick(l[(l.indexOf(S.trail)+1)%l.length],l);return}
   if(S.key&&!S.summer&&S.q!=='route'){const b=badgeAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(b!=null)return pickStop(b);const i=edgeAt(e.offsetX,e.offsetY,e.pointerType==='touch'?24:14);if(i!=null){if(S.q!=='it')S.from=S.q;S.it=i;ask('it')}return}
   const n=nearest(e.offsetX,e.offsetY,e.pointerType==='touch'?36:26);if(n==null)return;if(!S.key)return crowd(n,e.offsetX,e.offsetY)?nudge(()=>zoom(2.6,e.offsetX,e.offsetY,1)):enter(whole(n));
@@ -2345,7 +2417,8 @@ const sifts=(key,all)=>!key&&(all===2||!all&&!phone());
 /* An address that names no season opens the one of today's date: hiking from May to October, skiing the rest of the year.
    A question about pistes is a winter one whatever the date, and an area with no summer map opens on skiing */
 const WARM=(m=>m>=4&&m<=9)(new Date().getMonth());
-function read(){const w=location.hash.slice(1).split('-'),key=w.find(x=>x in ALL.resorts)||null,said=w.includes('summer')||w.includes('winter'),all=w.includes('stats')?1:w.includes('map')||phone()&&!w.includes('list')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;const q=w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks));return{named:w.some(x=>['stats','map','list'].includes(x)),land,range:range&&within(land,range).length?range:null,said,q,welcome:w.includes('welcome'),lab:+(all===1&&w.includes('lab')),lang:w.find(spoken),key,all,summer:HIKES&&(said?w.includes('summer'):WARM&&(!key||!!ALL.resorts[key].summer)&&(!q||['weather','hike','trail','reach'].includes(q))),peak:w.find(x=>/^peak\d$/.test(x))?.slice(4)}}
+/* #daily opens the area of today's puzzle, whatever area an older link names */
+function read(){const w=location.hash.slice(1).split('-'),key=w.includes('daily')?dahuToday():w.find(x=>x in ALL.resorts)||null,said=w.includes('summer')||w.includes('winter'),all=w.includes('stats')?1:w.includes('map')||phone()&&!w.includes('list')?2:0,old=sifts(key,all)?{}:S,land=w.find(x=>x in ALL.region.lands)||old.land||null,range=w.find(x=>x in ALL.region.ranges)||old.range||null;const q=w.find(x=>x!=='it'&&x in Q&&(x!=='best'||SLOPES[key]?.picks));return{named:w.some(x=>['stats','map','list'].includes(x)),land,range:range&&within(land,range).length?range:null,said,q,welcome:w.includes('welcome'),lab:+(all===1&&w.includes('lab')),lang:w.find(spoken),key,all,summer:HIKES&&(said?w.includes('summer'):WARM&&(!key||!!ALL.resorts[key].summer)&&(!q||['weather','hike','trail','reach'].includes(q))),peak:w.find(x=>/^peak\d$/.test(x))?.slice(4)}}
 /* The season is named only where the date would give another one. null leaves it to the date, as after the rankings, which have none */
 const write=(key,l,all,summer=S.all===1?null:S.summer,q=key===S.key?asked():'')=>{location.hash=[key||[phone()?'list':'','stats','map'][+all||0],!key&&+all===1&&S.lab?'lab':'',all===1?'':summer?'summer':WARM&&summer!=null?'winter':'',...(sifts(key,+all||0)?[S.land,S.range]:[]),key&&q!=='level'&&q!=='hike'?q:'',l].filter(Boolean).join('-')};
 function open(key,keep,still){if(WEL)leave();choose1('met',1);
@@ -2357,7 +2430,7 @@ function open(key,keep,still){if(WEL)leave();choose1('met',1);
   if(key&&summer){useTrails(TRAILS[key]||{...SLOPES[key],nodes:[],edges:[],marks:[]});if(TRAILS[key]){if(S.a==null)[S.a,S.b]=firstWalk()}else fetchTrails(key)}
   else if(key){use(SLOPES[key]);askLive();S.a??=D.demo[0];S.b??=D.demo[1];S.step??=D.tour.length}
   if(!still)held=GPS.follow=0; /* the panel would redraw a map that was moved by hand before the new one is laid out */
-  if(key)rise(snap);else{hid=0;root.classList.remove('up')}scene();if(S.q==='route')useMe();hail('');wished();words();panel();panelEl.scrollTop=0;if(GPS.fix)greet();top.parentNode.classList.remove('moved');const routes=S.q==='touring'||S.q==='trail';again?seam.anew():leaves?cross(leaves,+routes):still&&held&&!routes?all():still&&!on?fit(+routes):spin(+routes,on?.on)}
+  if(key)rise(S.q==='daily'?Math.max(1,snap):snap);else{hid=0;root.classList.remove('up')}scene();if(S.q==='route')useMe();hail('');wished();words();panel();panelEl.scrollTop=0;if(GPS.fix)greet();top.parentNode.classList.remove('moved');const routes=S.q==='touring'||S.q==='trail'||S.q==='daily';again?seam.anew():leaves?cross(leaves,+routes):still&&held&&!routes?all():still&&!on?fit(+routes):spin(+routes,on?.on)}
 /* A page that failed to load is already in the address, so asking for it again has to load it directly */
 function go(key){key&&key===read().key&&key!==S.key?fetchWinter(key,{}):write(key,lang)}
 $('back').onclick=()=>write(null,lang,from2);
