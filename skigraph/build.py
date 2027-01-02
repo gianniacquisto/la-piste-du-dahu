@@ -336,17 +336,19 @@ def build(key):
                                drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / WALK, pts=pts)
                     walks += 1
     # A station still cut off from the runs gets a walk to its nearest usable junction.
+    xy = lambda n: (G.nodes[n]["lat"], G.nodes[n]["lon"])
     def near_run(s, incoming):
         ok = [n for n in G if n != s and any(d["type"] == "run" for *_, d in (G.in_edges if incoming else G.out_edges)(n, data=True))]
-        xy = lambda n: (G.nodes[n]["lat"], G.nodes[n]["lon"])
         n = min(ok, key=lambda n: dist(xy(s), xy(n)))
-        return n, dist(xy(s), xy(n)), xy
+        return n, dist(xy(s), xy(n))
     far = []
     for s in stops:
         bottom = any(d["type"] == "lift" for *_, d in G.out_edges(s, data=True))
         stuck = not G.in_degree(s) if bottom else not G.out_degree(s)
-        n, L, xy = near_run(s, bottom)
-        if stuck and L <= REACH_M:
+        if not stuck:
+            continue
+        n, L = near_run(s, bottom)
+        if L <= REACH_M:
             for u, v in ((s, n), (n, s)):
                 G.add_edge(u, v, type="walk", kind="walk", name=None, osm=None, length=L, rank=0,
                            drop=G.nodes[u]["ele"] - G.nodes[v]["ele"], time=L / WALK, pts=[xy(u), xy(v)])

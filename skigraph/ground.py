@@ -103,8 +103,10 @@ def small(i, j, big, places, unflat):
     step = STEP / PARTS
     x, y = points(i, j, step)
     d = np.full(x.shape, np.inf)
+    west, east, south, north = x.min() - CLOSE, x.max() + CLOSE, y.min() - CLOSE, y.max() + CLOSE
     for a, b in places:
-        d = np.minimum(d, np.hypot(x - a, y - b))
+        if west < a < east and south < b < north:  # the others are too far away to count
+            d = np.minimum(d, np.hypot(x - a, y - b))
     w = np.clip((CLOSE - d) / CLOSE_RIM, 0, 1)
     rough = sample(big, dict(x=i // PARTS * SIZE - STEP, y=j // PARTS * SIZE - STEP, step=STEP), x, y)
     px, py = pixels(x, y, unflat, AROUND_ZOOM)

@@ -30,6 +30,7 @@ class Terrain:
     def __call__(self, lat, lon):
         x, y = self.px(lat, lon)
         i, j = int(y), int(x)
-        fy, fx = y - i, x - j
-        q = self.z[i:i + 2, j:j + 2]
-        return float((q[0, 0] * (1 - fx) + q[0, 1] * fx) * (1 - fy) + (q[1, 0] * (1 - fx) + q[1, 1] * fx) * fy)
+        if i < 0 or j < 0:
+            raise IndexError("outside these tiles")
+        fy, fx, q = y - i, x - j, self.z.item  # asked for a million times per area: one number at a time is the fastest way
+        return (q(i, j) * (1 - fx) + q(i, j + 1) * fx) * (1 - fy) + (q(i + 1, j) * (1 - fx) + q(i + 1, j + 1) * fx) * fy
